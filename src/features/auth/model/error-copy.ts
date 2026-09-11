@@ -1,0 +1,66 @@
+import type { ApiError } from '@/shared/lib/http/api-error'
+
+export type ErrorContext = 'credentials' | 'password-confirmation' | 'generic'
+
+const CODE_KEYS: Readonly<Record<string, string>> = {
+  invalid_refresh_token: 'errors.session_ended',
+  unauthorized: 'errors.session_ended',
+  invalid_verification_token: 'errors.invalid_verification_token',
+  invalid_reset_token: 'errors.invalid_reset_token',
+  invalid_reactivation_token: 'errors.invalid_reactivation_token',
+  email_already_taken: 'errors.email_already_taken',
+  username_already_taken: 'errors.username_already_taken',
+  username_retired: 'errors.username_retired',
+  conflict: 'errors.conflict',
+  invalid_email: 'errors.invalid_email',
+  invalid_username: 'errors.invalid_username',
+  weak_password: 'errors.weak_password',
+  validation_error: 'errors.validation_error',
+  service_unavailable: 'errors.service_unavailable',
+  payload_too_large: 'errors.payload_too_large',
+  session_not_found: 'errors.session_not_found',
+  user_not_found: 'errors.not_found',
+  not_found: 'errors.not_found',
+  forbidden: 'errors.forbidden',
+  network: 'errors.network',
+  timeout: 'errors.timeout',
+  refresh_abandoned: 'errors.session_ended',
+  method_not_allowed: 'errors.unknown',
+  internal_error: 'errors.unknown',
+  bad_request: 'errors.unknown',
+  malformed_response: 'errors.unknown',
+}
+
+export function errorCopyKey(error: ApiError, context: ErrorContext): string {
+  if (error.code === 'invalid_credentials') {
+    return context === 'password-confirmation'
+      ? 'errors.wrong_password'
+      : 'errors.invalid_credentials'
+  }
+  if (error.code === 'too_many_requests') {
+    return error.retryAfterSeconds !== null
+      ? 'errors.too_many_requests_in'
+      : 'errors.too_many_requests'
+  }
+  return CODE_KEYS[error.code] ?? 'errors.unknown'
+}
+
+export function formatRetryDuration(seconds: number, locale: string): string {
+  const useMinutes = seconds >= 60
+  const value = useMinutes ? Math.ceil(seconds / 60) : Math.max(seconds, 1)
+  return new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: useMinutes ? 'minute' : 'second',
+    unitDisplay: 'long',
+  }).format(value)
+}
+
+export function errorFlashValues(
+  error: ApiError,
+  locale: string,
+): { duration: string } | undefined {
+  if (error.code === 'too_many_requests' && error.retryAfterSeconds !== null) {
+    return { duration: formatRetryDuration(error.retryAfterSeconds, locale) }
+  }
+  return undefined
+}
