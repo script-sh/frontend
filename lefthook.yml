@@ -1,0 +1,10 @@
+pre-commit:
+  parallel: false
+  commands:
+    biome:
+      glob: '*.{js,jsx,ts,tsx,json,jsonc,css}'
+      run: pnpm exec biome check --staged
+    typecheck:
+      run: pnpm typecheck
+    test:
+      run: pnpm exec vitest run --changed

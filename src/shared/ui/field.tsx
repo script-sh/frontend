@@ -1,0 +1,74 @@
+'use client'
+
+import type { ReactElement, ReactNode } from 'react'
+import { cloneElement, isValidElement, useId } from 'react'
+
+export type FieldProps = {
+  label: string
+  htmlFor?: string
+  description?: string
+  error?: string
+  required?: boolean
+  children: ReactNode
+}
+
+type InjectedControlProps = {
+  id?: string
+  required?: boolean
+  invalid?: boolean
+  'aria-invalid'?: 'true' | undefined
+  'aria-describedby'?: string | undefined
+  'aria-errormessage'?: string | undefined
+}
+
+export function Field({
+  label,
+  htmlFor,
+  description,
+  error,
+  required = false,
+  children,
+}: FieldProps): ReactNode {
+  const generatedId = useId()
+  const controlId = htmlFor ?? generatedId
+  const descriptionId = description ? `${controlId}-description` : undefined
+  const errorId = error ? `${controlId}-error` : undefined
+  const describedBy = [descriptionId, errorId].filter((value) => value !== undefined).join(' ')
+
+  const injected: InjectedControlProps = {
+    id: controlId,
+    required,
+    invalid: Boolean(error),
+    'aria-invalid': error ? 'true' : undefined,
+    'aria-describedby': describedBy.length > 0 ? describedBy : undefined,
+    'aria-errormessage': errorId,
+  }
+
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<InjectedControlProps>, injected)
+    : children
+
+  return (
+    <div>
+      <label
+        htmlFor={controlId}
+        className="mb-1.5 block text-body-small text-weight-medium text-fg-muted"
+      >
+        {label}
+      </label>
+      {description ? (
+        <p id={descriptionId} className="mb-1.5 text-body-small text-fg-subtle">
+          {description}
+        </p>
+      ) : null}
+      {control}
+      <p
+        id={errorId}
+        role={error ? 'alert' : undefined}
+        className="mt-1.5 min-h-5 text-body-small text-fg-danger"
+      >
+        {error ?? ''}
+      </p>
+    </div>
+  )
+}

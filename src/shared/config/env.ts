@@ -1,0 +1,17 @@
+import { z } from 'zod'
+
+const envSchema = z.object({
+  NEXT_PUBLIC_API_URL: z
+    .string()
+    .url('NEXT_PUBLIC_API_URL must be an absolute URL')
+    .refine((value) => !value.endsWith('/'), 'NEXT_PUBLIC_API_URL must not end with a slash'),
+})
+
+const parsed = envSchema.parse({
+  NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+})
+
+export const env: { readonly apiUrl: string; readonly apiBase: string } = {
+  apiUrl: parsed.NEXT_PUBLIC_API_URL,
+  apiBase: `${parsed.NEXT_PUBLIC_API_URL}/api/v1`,
+}
