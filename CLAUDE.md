@@ -73,6 +73,10 @@ an import side effect.
 - No `lucide-react` import outside `shared/ui/icon.tsx`.
 - No `any`. No non-null `!` — restructure instead.
 
+**`docs/` holds specs, plans and decision records — prose only.** No scripts,
+no generated output, nothing executable. A one-off script belongs in the
+session scratchpad, not in a directory that ships in a pull request.
+
 **Tests: few, each aimed at a way the code can be silently wrong.** Do not test
 happy paths the type checker already guarantees. `docs/planning/TESTS.md` records
 what is deliberately untested and why. New tests on a critical path should be
@@ -115,8 +119,8 @@ and the suggested backend fix.
 
 | Document | Purpose |
 |---|---|
-| `../monolith/docs/BACKEND_ISSUES.md` | the conflict log. **Nine of its entries are already closed but still listed as open** — `SPEC.md` §22.2 has the closure table; only B-04 and B-11 remain live |
-| `../monolith/docs/FRONTEND_REQUIREMENTS.md` | the work order, plus open questions |
+| `../monolith/docs/BACKEND_ISSUES.md` | the conflict log, re-verified 2026-09-12. Eleven entries are closed and marked ✅; B-04 and B-11 are live. Its last section records the fourteen contract dependencies this client now has |
+| `../monolith/docs/FRONTEND_REQUIREMENTS.md` | the original work order. Every milestone has shipped; kept for the reasoning |
 
 **Never change monolith *code* from this repository.** Writing to
 `../monolith/docs/` is allowed and expected; everything under
