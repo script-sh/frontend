@@ -1,0 +1,125 @@
+{
+  "common": {
+    "appName": "script.sh",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "signIn": "Sign in"
+  },
+  "preferences": {
+    "theme": {
+      "label": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": {
+      "label": "Language"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "forgotPassword": "Forgot password?",
+      "noAccount": "New user?",
+      "signUpLink": "Sign up"
+    },
+    "signup": {
+      "title": "Create your account",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "usernameLabel": "Username",
+      "submit": "Create account",
+      "emailExists": "An account with this email already exists.",
+      "haveAccount": "Existing user?",
+      "signInLink": "Log in"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "emailLabel": "Email",
+      "submit": "Send reset link",
+      "sentHeading": "Check your email",
+      "sent": "If that address is registered, a link is on its way. The link is valid for one hour.",
+      "tryDifferent": "Try a different address",
+      "backToLogin": "Back to sign in"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "passwordLabel": "New password",
+      "submit": "Change password",
+      "successHeading": "Password changed",
+      "success": "Your password has been changed. All devices have been signed out.",
+      "invalidHeading": "Link no longer valid",
+      "requestNewLink": "Request a new link",
+      "retrySameLink": "The link is still valid — fix the highlighted field and try again."
+    },
+    "verify": {
+      "title": "Confirming your email",
+      "successHeading": "Email confirmed",
+      "success": "Your email address is confirmed.",
+      "goToSettings": "Go to settings",
+      "invalidHeading": "Link no longer valid",
+      "resend": "Resend confirmation email",
+      "resendSent": "Sent. Check your inbox.",
+      "signInToResend": "Sign in and request a new link from Settings."
+    },
+    "reactivate": {
+      "title": "Restoring your account",
+      "successHeading": "Account restored",
+      "success": "Your account has been restored. Sign in to continue.",
+      "invalidHeading": "Link no longer valid"
+    },
+    "notice": {
+      "passwordChanged": "Your password has been changed. Sign in again.",
+      "deactivated": "Your account has been deactivated.",
+      "sessionEnded": "Your session has ended. Sign in again."
+    },
+    "oauthDivider": "or continue with",
+    "oauthProviders": "Google · GitHub",
+    "oauthComingSoon": "coming soon",
+    "loginSubtitle": "Log in to your account",
+    "signupSubtitle": "Create your account",
+    "emailHint": "You will need access to this address to verify it.",
+    "tagline": "Infrastructure as a URL."
+  },
+  "validation": {
+    "required": "This field is required.",
+    "tooLong": "Too long.",
+    "password_too_short": "Use at least 8 characters.",
+    "password_too_long_bytes": "Too long — at most 72 bytes. Accented and non-Latin characters count as more than one.",
+    "username_reserved": "This username is reserved."
+  },
+  "errors": {
+    "pageNotFoundTitle": "There isn't a page here.",
+    "boundaryTitle": "Something went wrong.",
+    "tryAgain": "Try again",
+    "goHome": "Go home",
+    "requestIdLabel": "Request ID",
+    "invalid_credentials": "Incorrect email or password.",
+    "wrong_password": "That password is not correct.",
+    "session_ended": "Your session has ended. Sign in again.",
+    "invalid_verification_token": "This confirmation link is no longer valid or has already been used.",
+    "invalid_reset_token": "This password reset link is no longer valid. Request a new one.",
+    "invalid_reactivation_token": "This restore link is no longer valid.",
+    "email_already_taken": "An account with this email already exists.",
+    "username_already_taken": "This username is taken. Try another.",
+    "username_retired": "This username is not available.",
+    "conflict": "Some of these details are already taken.",
+    "invalid_email": "Enter a valid email address (70 characters maximum).",
+    "invalid_username": "3–50 characters: lowercase letters, digits, hyphen and underscore, starting and ending with a letter or digit.",
+    "weak_password": "That password is too long — 72 bytes maximum. Accented and non-Latin characters count as more than one.",
+    "validation_error": "Check the highlighted fields.",
+    "validation_error_field": "Check this field.",
+    "too_many_requests_in": "Too many attempts. Try again in {duration}.",
+    "too_many_requests": "Too many attempts. Try again in a few minutes.",
+    "service_unavailable": "This is temporarily unavailable. Try again in a moment.",
+    "payload_too_large": "That request was too large.",
+    "session_not_found": "That session has already ended.",
+    "not_found": "Not found.",
+    "forbidden": "You do not have access to that.",
+    "unknown": "Something went wrong. Try again.",
+    "network": "Can't reach the server. Check your connection and try again.",
+    "timeout": "The server took too long to respond. Try again."
+  }
+}
