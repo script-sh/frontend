@@ -1,0 +1,163 @@
+# script.sh frontend — working agreements
+
+Next.js web client for the script.sh platform. The API lives in the sibling
+`../monolith` repository.
+
+## Read first
+
+| Document | What it holds |
+|---|---|
+| [`docs/planning/STATE.md`](./docs/planning/STATE.md) | where the work stands and what to do next — **start here** |
+| [`docs/planning/SPEC.md`](./docs/planning/SPEC.md) | the approved implementation spec (v5), four rounds of adversarial review |
+| [`docs/planning/PLANNING.md`](./docs/planning/PLANNING.md) | every settled product decision, and the verified facts behind them |
+| [`docs/planning/CONTRACT_PROBES.md`](./docs/planning/CONTRACT_PROBES.md) | live HTTP evidence against the running backend — outranks the source when they disagree |
+| [`docs/planning/FIXES.md`](./docs/planning/FIXES.md) | the open fix queue |
+| [`../monolith/docs/FRONTEND_INTEGRATION.md`](../monolith/docs/FRONTEND_INTEGRATION.md) | the backend contract |
+
+`docs/ARCHITECTURE.md` predates the spec and is only partly valid — `PLANNING.md`
+§1.1 lists what is stale in it. `docs/DESIGN_SYSTEM.md` and `docs/COMPONENTS.md`
+describe a Notion-styled design that was replaced by GitHub Primer; `SPEC.md` §4
+and §5 supersede them. `docs/ROADMAP.md` describes an abandoned plan.
+
+---
+
+## Git
+
+> ### Never create a commit.
+> Write the code, stage it if asked, and **propose** the commit message in the
+> response. The human runs `git commit`. The same goes for `git push`,
+> `git merge`, `git rebase`, tags, and PR creation — propose, do not execute.
+
+**Commit messages** — Conventional Commits, lowercase subject, imperative mood, no
+trailing period, ≤72 chars. Body wrapped at 72, explaining *why* when it is not
+self-evident.
+
+**No trailers.** No `Co-Authored-By`. No `Generated with`. No tool attribution of
+any kind, anywhere in the message.
+
+Work happens on `feature/*` branches in `.worktrees/`, never directly on `main`.
+
+---
+
+## Code
+
+**Write no comments.** None — not explanatory, not section headers, not `TODO`,
+not JSDoc, in any file type. Naming and structure carry the meaning. A Biome
+suppression comment is also a comment: when a rule genuinely must be suppressed,
+add a scoped override to `biome.json` instead. There are five, each scoped to one
+file and each justified on its own merits.
+
+**Layer boundaries**, enforced by Biome:
+
+```
+app/       routing & composition only — no business logic
+widgets/   composite, cross-feature UI
+features/  one bounded slice; cross-feature access via index.ts only
+shared/    the leaf — never imports upward
+```
+
+Because `shared/` may not import `features/`, four things reach across that line
+through registered sinks rather than imports: the access-token store, the
+unauthorized handler, the `QueryClient`, and the router. Registration is explicit —
+`ensureSessionWiring()`, called by `<SessionBoundary>`. Do not turn it back into
+an import side effect.
+
+- Named exports only, except where Next requires a default.
+- Filenames `kebab-case`, components `PascalCase`.
+- Server Components by default; `'use client'` only where state, effects, or event
+  handlers require it.
+- `ref` is a normal prop (React 19). No `forwardRef`.
+- **No colour literals outside `src/shared/styles/`.** Everything is `var(--…)`.
+- No path string literals — use `shared/config/routes.ts`.
+- No `fetch` outside `shared/lib/http/`.
+- No `lucide-react` import outside `shared/ui/icon.tsx`.
+- No `any`. No non-null `!` — restructure instead.
+
+**Tests: few, each aimed at a way the code can be silently wrong.** Do not test
+happy paths the type checker already guarantees. `docs/planning/TESTS.md` records
+what is deliberately untested and why. New tests on a critical path should be
+mutation-checked: break the code deliberately and confirm exactly one test fails.
+
+**Every commit must pass** `pnpm lint && pnpm typecheck && pnpm test`.
+
+---
+
+## The three things most likely to be got wrong
+
+1. **Concurrent refresh.** The monolith revokes every session for a user when it
+   sees a rotated refresh token again — but only past a **10-second grace**
+   (`refresh_session.py:29`), and only for a token revoked *by rotation*
+   (`:77`); logout, password change, deactivation and reset all write a different
+   reason and can never trigger it. So the blast radius of a bug here is one tab
+   losing its session, not every device. `refreshOnce()` in
+   `shared/lib/http/refresh-lock.ts` is still load-bearing: its retry window is
+   `0 ≤ Δ ≤ G − T` measured from **issue** time, and `REFRESH_TIMEOUT_MS` appears
+   in that inequality — it is not a tuning knob. Do not add a second code path
+   that calls `/auth/refresh`.
+
+2. **Session `status: 'unknown'` is not `'anonymous'`.** Collapsing the two
+   bounces every route on every cold load. Handle all three states.
+
+3. **Do not render controls that cannot work.** Ship the feature or omit it — no
+   disabled inputs, no "coming soon" rows, no links to dead pages. What the API
+   can actually do today is in `../monolith/docs/FRONTEND_INTEGRATION.md`; what it
+   cannot is §8 of the same file. `PATCH /users/me` and
+   `POST /users/me/username` do not exist and are not planned.
+
+---
+
+## Backend conflicts
+
+When the backend blocks, conflicts with, or contradicts what the frontend needs,
+**log it** rather than silently working around it. Each entry gets a severity, the
+source file and line, what actually breaks, the frontend workaround if one exists,
+and the suggested backend fix.
+
+| Document | Purpose |
+|---|---|
+| `../monolith/docs/BACKEND_ISSUES.md` | the conflict log. **Nine of its entries are already closed but still listed as open** — `SPEC.md` §22.2 has the closure table; only B-04 and B-11 remain live |
+| `../monolith/docs/FRONTEND_REQUIREMENTS.md` | the work order, plus open questions |
+
+**Never change monolith *code* from this repository.** Writing to
+`../monolith/docs/` is allowed and expected; everything under
+`../monolith/src/` and `../monolith/tests/` is off limits.
+
+---
+
+## Environment
+
+Node 22 and **pnpm**. `corepack enable` without a flag fails with `EACCES` on a
+system-owned `/usr/bin`; use
+`corepack enable --install-directory ~/.local/bin && corepack install -g pnpm@10`.
+
+```bash
+pnpm install
+pnpm dev            # localhost:3000
+pnpm test           # vitest
+pnpm test:e2e       # playwright; needs ../monolith running
+```
+
+`.env.local`, from `.env.example` — one variable, and `env.ts` refuses to boot
+without it:
+
+```
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+The monolith's dev `.env` needs two overrides, both of which fail silently if
+missing:
+
+```
+PUBLIC_BASE_URL=http://localhost:3000   # else emailed links point at the API and
+                                        # the three ?token= routes are unreachable
+REFRESH_COOKIE_SECURE=false             # else the cookie is dropped over plain http
+```
+
+Start the backend with `cd ../monolith && make up`. With `EMAIL_BACKEND=console`,
+emailed links are printed to the API log:
+`docker compose logs -f api | grep -A6 'Email to'`.
+
+**Deployment constraint:** the frontend and API must share a registrable domain in
+every environment (`app.script.sh` + `api.script.sh`). The refresh cookie is
+`SameSite=Strict`, so a preview URL pointed at the production API will never
+receive it.
