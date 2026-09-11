@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "../shared/styles/tokens.css";
+@import "../shared/styles/typography.css";
+@import "../shared/styles/primitives.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-default: var(--bgColor-default);
+  --color-muted: var(--bgColor-muted);
+  --color-inset: var(--bgColor-inset);
+  --color-overlay: var(--overlay-bgColor);
+  --color-neutral-muted: var(--bgColor-neutral-muted);
+  --color-skeleton: var(--skeleton-bgColor);
+  --color-control: var(--control-bgColor-rest);
+  --color-hover: var(--overlayColor-hover);
+  --color-active: var(--overlayColor-active);
+  --color-selected: var(--overlayColor-selected);
+  --color-accent-emphasis: var(--bgColor-accent-emphasis);
+  --color-accent-muted: var(--bgColor-accent-muted);
+  --color-success-muted: var(--bgColor-success-muted);
+  --color-attention-muted: var(--bgColor-attention-muted);
+  --color-danger-muted: var(--bgColor-danger-muted);
+  --color-fg-default: var(--fgColor-default);
+  --color-fg-muted: var(--fgColor-muted);
+  --color-fg-subtle: var(--fgColor-subtle);
+  --color-fg-onEmphasis: var(--fgColor-onEmphasis);
+  --color-fg-accent: var(--fgColor-accent);
+  --color-fg-success: var(--fgColor-success);
+  --color-fg-attention: var(--fgColor-attention);
+  --color-fg-danger: var(--fgColor-danger);
+  --color-fg-disabled: var(--fgColor-disabled);
+  --color-border-default: var(--borderColor-default);
+  --color-border-muted: var(--borderColor-muted);
+  --color-border-neutral-emphasis: var(--borderColor-neutral-emphasis);
+  --color-border-accent-emphasis: var(--borderColor-accent-emphasis);
+  --color-border-danger-emphasis: var(--borderColor-danger-emphasis);
+  --color-border-disabled: var(--borderColor-disabled);
+  --radius-small: var(--borderRadius-small);
+  --radius-medium: var(--borderRadius-medium);
+  --radius-large: var(--borderRadius-large);
+  --radius-control: var(--borderRadius-control);
+  --radius-full: var(--borderRadius-full);
+  --spacing-4: var(--base-size-4);
+  --spacing-8: var(--base-size-8);
+  --spacing-12: var(--base-size-12);
+  --spacing-16: var(--base-size-16);
+  --spacing-24: var(--base-size-24);
+  --spacing-32: var(--base-size-32);
+  --spacing-40: var(--base-size-40);
+  --spacing-48: var(--base-size-48);
+  --font-sans: var(--fontStack-sans);
+  --font-mono: var(--fontStack-mono);
+}
