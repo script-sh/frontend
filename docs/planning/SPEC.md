@@ -1505,10 +1505,19 @@ with that page's skeleton; every page is dynamically rendered because the locale
 
 ### 10.1 `/` — home ③
 
-Gated. Renders the `(app)` layout — header and an empty `<main>`. **No data of its own**, no
-loading state, no error state, and therefore no `auth: 'required'` call on mount — which is why
-§23.4 does not use it. Deliberately, literally empty (R3-2). Its job is to prove the chrome renders
-and to be a safe landing target after signup (S-1).
+> **SUPERSEDED by D2.** `PLAYBOOKS_SPEC.md` §5.1 replaces this section in full: `/` is the signed-in
+> user's playbook list, with data, a loading state, an error state, an empty state, pagination and
+> `GET /api/v1/playbooks` under `auth: 'required'` on mount. Shipped on `feature/playbooks`.
+>
+> **Two consequences.** (1) §23.4 below justifies choosing `/settings/security` for the
+> concurrent-refresh E2E because `/` "has no data of its own". The *setup check* is unaffected and
+> still correct, but that stated reason is now false — all five `(app)` routes refresh on load, so
+> the test may use `/`. (2) Sign-in lands on `/` (S-1), which now performs a real fetch.
+
+The original text, kept for the reasoning: gated; renders the `(app)` layout — header and an empty
+`<main>`. No data of its own, no loading state, no error state, and therefore no `auth: 'required'`
+call on mount. Deliberately, literally empty (R3-2). Its job is to prove the chrome renders and to be
+a safe landing target after signup (S-1).
 
 ### 10.2 `/login` ②
 

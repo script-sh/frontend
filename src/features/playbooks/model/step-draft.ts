@@ -1,0 +1,148 @@
+import type { OsTargetValue, StepContextJson } from '../api/types'
+
+export type StepModule = 'package' | 'directory' | 'command' | 'raw_shell'
+
+export type ArgvDraft = { key: string; value: string }
+
+export type PackageDraft = { module: 'package'; name: string; state: 'present' | 'absent' }
+export type DirectoryDraft = {
+  module: 'directory'
+  path: string
+  state: 'present' | 'absent'
+  mode: string
+  owner: string
+}
+export type CommandDraft = { module: 'command'; argv: ArgvDraft[] }
+export type RawShellDraft = { module: 'raw_shell'; script: string }
+export type StepPayloadDraft = PackageDraft | DirectoryDraft | CommandDraft | RawShellDraft
+
+export type StepDraft = {
+  key: string
+  payload: StepPayloadDraft
+  context: StepContextJson | null
+  hashId: string | null
+}
+
+export const STEP_MODULES: readonly StepModule[] = ['package', 'directory', 'command', 'raw_shell']
+
+function freshKey(): string {
+  return crypto.randomUUID()
+}
+
+export function newArgvDraft(value = ''): ArgvDraft {
+  return { key: freshKey(), value }
+}
+
+export function emptyPayload(module: StepModule): StepPayloadDraft {
+  switch (module) {
+    case 'package':
+      return { module: 'package', name: '', state: 'present' }
+    case 'directory':
+      return { module: 'directory', path: '', state: 'present', mode: '', owner: '' }
+    case 'command':
+      return { module: 'command', argv: [newArgvDraft()] }
+    case 'raw_shell':
+      return { module: 'raw_shell', script: '' }
+  }
+}
+
+export function newStepDraft(module: StepModule): StepDraft {
+  return { key: freshKey(), payload: emptyPayload(module), context: null, hashId: null }
+}
+
+export function withFreshKeys(payload: StepPayloadDraft): StepPayloadDraft {
+  return payload.module === 'command'
+    ? { module: 'command', argv: payload.argv.map((argument) => newArgvDraft(argument.value)) }
+    : { ...payload }
+}
+
+export function duplicateStepDraft(step: StepDraft): StepDraft {
+  return {
+    key: freshKey(),
+    payload: withFreshKeys(step.payload),
+    context: step.context === null ? null : { ...step.context },
+    hashId: step.hashId,
+  }
+}
+
+export function moveStep(steps: readonly StepDraft[], from: number, to: number): StepDraft[] {
+  const moved = steps[from]
+  if (moved === undefined || to < 0 || to >= steps.length) return [...steps]
+  const rest = steps.filter((_, index) => index !== from)
+  return [...rest.slice(0, to), moved, ...rest.slice(to)]
+}
+
+export function removeArgv(payload: CommandDraft, argvKey: string): CommandDraft {
+  return { module: 'command', argv: payload.argv.filter((argument) => argument.key !== argvKey) }
+}
+
+export function setArgvValue(payload: CommandDraft, argvKey: string, value: string): CommandDraft {
+  return {
+    module: 'command',
+    argv: payload.argv.map((argument) =>
+      argument.key === argvKey ? { key: argument.key, value } : argument,
+    ),
+  }
+}
+
+export type EditorState = {
+  title: string
+  osTarget: OsTargetValue | null
+  steps: StepDraft[]
+}
+
+function sameArgv(left: readonly ArgvDraft[], right: readonly ArgvDraft[]): boolean {
+  return (
+    left.length === right.length &&
+    left.every((argument, index) => argument.value === right[index]?.value)
+  )
+}
+
+export function sameStepPayload(left: StepPayloadDraft, right: StepPayloadDraft): boolean {
+  if (left.module !== right.module) return false
+  switch (left.module) {
+    case 'package':
+      return right.module === 'package' && left.name === right.name && left.state === right.state
+    case 'directory':
+      return (
+        right.module === 'directory' &&
+        left.path === right.path &&
+        left.state === right.state &&
+        left.mode === right.mode &&
+        left.owner === right.owner
+      )
+    case 'command':
+      return right.module === 'command' && sameArgv(left.argv, right.argv)
+    case 'raw_shell':
+      return right.module === 'raw_shell' && left.script === right.script
+  }
+}
+
+function sameContext(left: StepContextJson | null, right: StepContextJson | null): boolean {
+  if (left === null || right === null) return left === right
+  const leftKeys = Object.keys(left)
+  const rightKeys = Object.keys(right)
+  return (
+    leftKeys.length === rightKeys.length &&
+    leftKeys.every(
+      (key) =>
+        JSON.stringify(left[key as keyof StepContextJson]) ===
+        JSON.stringify(right[key as keyof StepContextJson]),
+    )
+  )
+}
+
+export function sameSteps(left: readonly StepDraft[], right: readonly StepDraft[]): boolean {
+  return (
+    left.length === right.length &&
+    left.every((step, index) => {
+      const other = right[index]
+      return (
+        other !== undefined &&
+        step.hashId === other.hashId &&
+        sameStepPayload(step.payload, other.payload) &&
+        sameContext(step.context, other.context)
+      )
+    })
+  )
+}

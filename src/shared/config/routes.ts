@@ -13,8 +13,11 @@ const withQuery = (path: string, params: Record<string, string | undefined>): Hr
   return href(query.length > 0 ? `${path}?${query}` : path)
 }
 
+const pageParam = (page: number | undefined): string | undefined =>
+  page !== undefined && page > 1 ? String(page) : undefined
+
 export const routes: {
-  home(): Href
+  home(q?: { page?: number }): Href
   login(q?: { next?: string; notice?: LoginNotice }): Href
   signup(): Href
   forgotPassword(): Href
@@ -24,8 +27,12 @@ export const routes: {
   profile(username: string): Href
   settings(): Href
   settingsSecurity(): Href
+  newPlaybook(): Href
+  playbook(id: string): Href
+  playbookVersions(id: string, q?: { page?: number }): Href
+  version(id: string): Href
 } = {
-  home: () => href('/'),
+  home: (q) => withQuery('/', { page: pageParam(q?.page) }),
   login: (q) => withQuery('/login', { next: q?.next, notice: q?.notice }),
   signup: () => href('/signup'),
   forgotPassword: () => href('/forgot-password'),
@@ -35,4 +42,9 @@ export const routes: {
   profile: (username) => href(`/u/${encodeURIComponent(username)}`),
   settings: () => href('/settings'),
   settingsSecurity: () => href('/settings/security'),
+  newPlaybook: () => href('/playbooks/new'),
+  playbook: (id) => href(`/playbooks/${encodeURIComponent(id)}`),
+  playbookVersions: (id, q) =>
+    withQuery(`/playbooks/${encodeURIComponent(id)}/versions`, { page: pageParam(q?.page) }),
+  version: (id) => href(`/versions/${encodeURIComponent(id)}`),
 }

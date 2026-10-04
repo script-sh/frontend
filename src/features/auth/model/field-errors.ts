@@ -1,17 +1,9 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
+import { domainFieldMessageKey } from '@/shared/lib/errors/field-errors'
 import type { ApiError, FieldIssue } from '@/shared/lib/http/api-error'
 
-const DOMAIN_FIELD_KEYS: Readonly<Record<string, string>> = {
-  invalid_email: 'errors.invalid_email',
-  invalid_username: 'errors.invalid_username',
-  weak_password: 'errors.weak_password',
-  email_already_taken: 'errors.email_already_taken',
-  username_already_taken: 'errors.username_already_taken',
-  username_retired: 'errors.username_retired',
-}
-
 function resolveFieldMessageKey(issue: FieldIssue): string {
-  const domainKey = DOMAIN_FIELD_KEYS[issue.code]
+  const domainKey = domainFieldMessageKey(issue)
   if (domainKey) return domainKey
   if (issue.field === 'email') return 'errors.invalid_email'
   if (issue.field === 'password' && issue.code === 'string_too_short') {

@@ -1,17 +1,28 @@
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Copy,
   Eye,
   EyeOff,
   Globe,
+  GripVertical,
   Laptop,
   LogOut,
   type LucideIcon,
   Monitor,
   Moon,
+  MoreHorizontal,
+  Plus,
   Settings,
   Sun,
+  Trash2,
   User,
 } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
@@ -39,6 +50,17 @@ export const IconCheck = createIcon(Check)
 export const IconAlert = createIcon(AlertTriangle)
 export const IconDevice = createIcon(Laptop)
 export const IconChevronDown = createIcon(ChevronDown)
+export const IconChevronLeft = createIcon(ChevronLeft)
+export const IconChevronRight = createIcon(ChevronRight)
+export const IconChevronsLeft = createIcon(ChevronsLeft)
+export const IconChevronsRight = createIcon(ChevronsRight)
+export const IconPlus = createIcon(Plus)
+export const IconGrip = createIcon(GripVertical)
+export const IconKebab = createIcon(MoreHorizontal)
+export const IconTrash = createIcon(Trash2)
+export const IconCopy = createIcon(Copy)
+export const IconArrowUp = createIcon(ArrowUp)
+export const IconArrowDown = createIcon(ArrowDown)
 export const IconSignOut = createIcon(LogOut)
 export const IconGear = createIcon(Settings)
 export const IconPerson = createIcon(User)

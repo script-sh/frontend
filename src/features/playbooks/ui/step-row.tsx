@@ -1,0 +1,127 @@
+'use client'
+
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
+import { translateKey } from '@/shared/i18n/translate-key'
+import { cn } from '@/shared/lib/cn'
+import { useReducedMotion } from '@/shared/lib/use-reduced-motion'
+import { Badge } from '@/shared/ui/badge'
+import { IconGrip } from '@/shared/ui/icon'
+import { describeStep, truncateSummary } from '../model/describe-step'
+import { type StepIssueView, stepIssueKey } from '../model/playbook-error'
+import type { StepDraft, StepPayloadDraft } from '../model/step-draft'
+import type { EditorAction } from '../model/use-playbook-draft'
+import { CommandFields } from './fields/command-fields'
+import { DirectoryFields } from './fields/directory-fields'
+import { PackageFields } from './fields/package-fields'
+import { RawShellFields } from './fields/raw-shell-fields'
+import { StepActions } from './step-actions'
+
+export function stepDomId(index: number): string {
+  return `playbook-step-${index}`
+}
+
+export type StepRowProps = {
+  step: StepDraft
+  index: number
+  total: number
+  issues: ReadonlyMap<string, StepIssueView>
+  dispatch(action: EditorAction): void
+  onMove(key: string, to: number): void
+}
+
+export function StepRow({ step, index, total, issues, dispatch, onMove }: StepRowProps): ReactNode {
+  const t = useTranslations()
+  const editor = useTranslations('playbooks.editor')
+  const modules = useTranslations('playbooks.modules')
+  const reducedMotion = useReducedMotion()
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: step.key })
+
+  const errorFor = (field: string, argvIndex?: number): string | undefined => {
+    const issue = issues.get(stepIssueKey(index, field, argvIndex ?? null))
+    if (issue === undefined) return undefined
+    if (issue.messageKey !== null) return translateKey(t, issue.messageKey)
+    return issue.message ?? undefined
+  }
+
+  const hasError = [...issues.values()].some((issue) => issue.path.stepIndex === index)
+  const summary = describeStep(step)
+  const onPatch = (patch: Partial<StepPayloadDraft>): void =>
+    dispatch({ type: 'patchPayload', key: step.key, patch })
+
+  return (
+    <li
+      id={stepDomId(index)}
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition: reducedMotion ? undefined : transition,
+      }}
+      className={cn(
+        'rounded-medium border bg-default',
+        hasError ? 'border-[var(--borderColor-danger-emphasis)]' : 'border-border-default',
+        isDragging ? 'relative z-10 shadow-[var(--shadow-floating-small)]' : null,
+      )}
+    >
+      <div className="flex items-center gap-2 border-border-muted border-b px-3 py-2">
+        <button
+          type="button"
+          ref={setActivatorNodeRef}
+          aria-label={editor('dragHandle')}
+          className="cursor-grab rounded-small p-1 text-fg-muted hover:bg-hover"
+          {...attributes}
+          {...listeners}
+        >
+          <IconGrip />
+        </button>
+        <span className="text-body-small text-fg-muted tabular-nums">{index + 1}</span>
+        <Badge tone="neutral">{modules(step.payload.module)}</Badge>
+        <span className="truncate text-body-small text-fg-muted" title={summary}>
+          {truncateSummary(summary)}
+        </span>
+        <div className="ml-auto">
+          <StepActions
+            position={index + 1}
+            total={total}
+            onDuplicate={() => dispatch({ type: 'duplicateStep', key: step.key })}
+            onRemove={() => dispatch({ type: 'removeStep', key: step.key })}
+            onMoveUp={() => onMove(step.key, index - 1)}
+            onMoveDown={() => onMove(step.key, index + 1)}
+          />
+        </div>
+      </div>
+      <div className="px-3 py-3">
+        {step.payload.module === 'package' ? (
+          <PackageFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />
+        ) : null}
+        {step.payload.module === 'directory' ? (
+          <DirectoryFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />
+        ) : null}
+        {step.payload.module === 'raw_shell' ? (
+          <RawShellFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />
+        ) : null}
+        {step.payload.module === 'command' ? (
+          <CommandFields
+            payload={step.payload}
+            errorFor={errorFor}
+            onArgvValue={(argvKey, value) =>
+              dispatch({ type: 'setArgvValue', key: step.key, argvKey, value })
+            }
+            onAddArgv={() => dispatch({ type: 'addArgv', key: step.key })}
+            onRemoveArgv={(argvKey) => dispatch({ type: 'removeArgv', key: step.key, argvKey })}
+          />
+        ) : null}
+      </div>
+    </li>
+  )
+}

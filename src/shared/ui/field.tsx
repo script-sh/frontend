@@ -5,10 +5,10 @@ import { cloneElement, isValidElement, useId } from 'react'
 
 export type FieldProps = {
   label: string
-  htmlFor?: string
-  description?: string
-  error?: string
-  required?: boolean
+  htmlFor?: string | undefined
+  description?: string | undefined
+  error?: string | undefined
+  required?: boolean | undefined
   children: ReactNode
 }
 

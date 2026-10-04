@@ -29,6 +29,13 @@ const CODE_KEYS: Readonly<Record<string, string>> = {
   internal_error: 'errors.unknown',
   bad_request: 'errors.unknown',
   malformed_response: 'errors.unknown',
+  username_reserved: 'errors.username_reserved',
+  playbook_not_found: 'errors.not_found',
+  version_not_found: 'errors.not_found',
+  invalid_os_target: 'playbooks.errors.invalidOsTarget',
+  invalid_playbook_title: 'playbooks.errors.invalidPlaybookTitle',
+  confirmation_mismatch: 'playbooks.errors.confirmationMismatch',
+  step_payload_too_large: 'playbooks.errors.stepPayloadTooLarge',
 }
 
 export function errorCopyKey(error: ApiError, context: ErrorContext): string {

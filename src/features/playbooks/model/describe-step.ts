@@ -1,0 +1,30 @@
+import type { StepResponse } from '../api/types'
+import type { StepDraft } from './step-draft'
+
+export const STEP_SUMMARY_LIMIT = 60
+
+function firstNonEmptyLine(script: string): string {
+  return script.split('\n').find((line) => line.trim() !== '') ?? ''
+}
+
+export function describeStep(step: StepDraft | StepResponse): string {
+  const payload = step.payload
+  switch (payload.module) {
+    case 'package':
+      return payload.name
+    case 'directory':
+      return payload.path
+    case 'command':
+      return (
+        payload.argv.map((argument) =>
+          typeof argument === 'string' ? argument : argument.value,
+        )[0] ?? ''
+      )
+    case 'raw_shell':
+      return firstNonEmptyLine(payload.script)
+  }
+}
+
+export function truncateSummary(summary: string): string {
+  return summary.length > STEP_SUMMARY_LIMIT ? `${summary.slice(0, STEP_SUMMARY_LIMIT)}…` : summary
+}
