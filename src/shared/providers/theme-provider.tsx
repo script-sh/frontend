@@ -2,8 +2,12 @@
 
 import type { ReactNode } from 'react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import type { ThemePreference } from './theme-init'
+import { DEFAULT_THEME, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from './theme-init'
 
-export type ThemePreference = 'system' | 'light' | 'dark'
+export type { ThemePreference }
+export { DEFAULT_THEME, THEME_INIT_SCRIPT }
+
 export type ResolvedTheme = 'light' | 'dark'
 
 export type ThemeContextValue = {
@@ -12,14 +16,12 @@ export type ThemeContextValue = {
   setTheme(theme: ThemePreference): void
 }
 
-const THEME_STORAGE_KEY = 'sh:theme'
-
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 function readStoredTheme(): ThemePreference {
-  if (typeof window === 'undefined') return 'system'
+  if (typeof window === 'undefined') return DEFAULT_THEME
   const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-  return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system'
+  return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : DEFAULT_THEME
 }
 
 function prefersDark(): boolean {
@@ -32,7 +34,7 @@ function applyResolvedTheme(resolved: ResolvedTheme): void {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }): ReactNode {
-  const [theme, setThemeState] = useState<ThemePreference>('system')
+  const [theme, setThemeState] = useState<ThemePreference>(DEFAULT_THEME)
   const [systemPrefersDark, setSystemPrefersDark] = useState(false)
 
   useEffect(() => {

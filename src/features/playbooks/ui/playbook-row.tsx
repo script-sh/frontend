@@ -5,21 +5,18 @@ import type { ReactNode } from 'react'
 import { routes } from '@/shared/config/routes'
 import { formatAbsolute, formatRelative } from '@/shared/lib/format/date'
 import { Link } from '@/shared/ui/link'
+import { PanelRow } from '@/shared/ui/panel'
 import type { PlaybookSummaryResponse } from '../api/types'
 import { osTargetLabel } from '../model/os-target'
 
-export function PlaybookCard({ playbook }: { playbook: PlaybookSummaryResponse }): ReactNode {
+export function PlaybookRow({ playbook }: { playbook: PlaybookSummaryResponse }): ReactNode {
   const t = useTranslations('playbooks')
   const locale = useLocale()
   const version = playbook.current_version
 
   return (
-    <li>
-      <Link
-        href={routes.playbook(playbook.id)}
-        variant="plain"
-        className="block rounded-medium border border-border-default px-4 py-3 transition-colors duration-[var(--duration-fast)] ease-[var(--easing)] hover:bg-hover"
-      >
+    <PanelRow align="start" className="border-border-muted border-b last:border-b-0">
+      <Link href={routes.playbook(playbook.id)} variant="plain" className="block min-w-0 flex-1">
         <span className="block text-title-small text-fg-accent">{playbook.title}</span>
         <span className="mt-1 block text-body-small text-fg-muted">
           {t('versions.version', { number: version.version_number })}
@@ -33,6 +30,6 @@ export function PlaybookCard({ playbook }: { playbook: PlaybookSummaryResponse }
           </time>
         </span>
       </Link>
-    </li>
+    </PanelRow>
   )
 }

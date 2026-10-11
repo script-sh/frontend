@@ -164,8 +164,6 @@
       "revoked": "This version was revoked on {date}.",
       "hashId": "Content hash",
       "context": "Context",
-      "backToHistory": "Back to the version history",
-      "backToEditor": "Back to the playbook",
       "osTarget": "Operating system",
       "empty": "No versions yet."
     },
@@ -202,8 +200,6 @@
       "quickAddNotHere": "command and raw_shell are added with Add step, so their fields can be shown.",
       "quickAddNeedsValue": "Add a value after the keyword.",
       "rawShellNotice": "This script is not checked. Nothing on the platform reads it or validates it before it is stored.",
-      "renameIsSeparate": "Renaming is saved on its own and does not publish a version.",
-      "rename": "Rename",
       "dragHandle": "Reorder step",
       "moved": "Moved to position {position} of {total}",
       "removed": "Step removed: {summary}",
@@ -211,8 +207,6 @@
       "unknownOsTarget": "This playbook targets {os}, which this editor does not know. Choose one of the three before publishing.",
       "storageUnavailable": "Changes cannot be kept on this device. Nothing is saved until you publish.",
       "storageRefused": "This device is out of storage. An earlier copy of this document may be kept; the next load restores what was saved, not what is on screen.",
-      "history": "Version history",
-      "titleLabel": "Title",
       "osTargetLabel": "Operating system",
       "stepActions": "Step actions",
       "duplicate": "Duplicate",
@@ -220,8 +214,7 @@
       "moveUp": "Move up",
       "moveDown": "Move down",
       "step": "Step {position}",
-      "newTitle": "New playbook",
-      "moreActions": "More actions"
+      "newTitle": "New playbook"
     },
     "modules": {
       "package": "Package",
@@ -230,6 +223,7 @@
       "raw_shell": "Shell script"
     },
     "fields": {
+      "title": "Title",
       "name": "Package name",
       "state": "State",
       "statePresent": "Present",
@@ -263,7 +257,14 @@
       },
       "keptAfterPublish": "The version was published. Your set-aside changes are still here.",
       "serverMoved": "Nothing was published: the playbook moved to version {current} while you were editing. The editor is now based on it.",
-      "restored": "Set-aside changes restored."
+      "restored": "Set-aside changes restored.",
+      "pending": {
+        "active": "You have unsaved changes on this device, saved {time}.",
+        "activeStale": "You have unsaved changes made against version {base}. This playbook is now on version {current}.",
+        "setAsideOnly": "You have changes set aside on this device, made against version {base}.",
+        "setAsideAlso": "There are also changes set aside, made against version {base}.",
+        "continue": "Continue editing"
+      }
     },
     "publish": {
       "published": "Version {number} published.",
@@ -287,6 +288,32 @@
       "argvRequired": "A program is required.",
       "scriptRequired": "A script cannot be empty or only whitespace.",
       "bodyTooLarge": "This playbook is too large to send. Remove or shorten a step."
+    },
+    "nav": {
+      "label": "Playbook sections",
+      "breadcrumb": "Playbook",
+      "steps": "Steps",
+      "versions": "Versions",
+      "settings": "Settings",
+      "edit": "Edit"
+    },
+    "about": {
+      "title": "About this playbook",
+      "osTarget": "Operating system",
+      "currentVersion": "Current version",
+      "steps": "Steps",
+      "created": "Created",
+      "updated": "Updated"
+    },
+    "settings": {
+      "rename": "Rename",
+      "renameIsSeparate": "Renaming is saved on its own and does not publish a version.",
+      "renameSection": "Playbook name",
+      "dangerSection": "Danger zone"
+    },
+    "sidebar": {
+      "title": "Your playbooks",
+      "empty": "Nothing here yet."
     }
   }
 }

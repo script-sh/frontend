@@ -1,5 +1,6 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { routes } from '@/shared/config/routes'
@@ -13,28 +14,32 @@ import { Flash } from '@/shared/ui/flash'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { osTargetLabel } from '../model/os-target'
+import { playbookQueryOptions } from '../model/queries'
 import { useVersion } from '../model/use-version'
 import { ReadOnlyStep } from './read-only-step'
 
 export function VersionDetailSkeleton(): ReactNode {
   return (
-    <div className="mx-auto flex max-w-[var(--container-md)] flex-col gap-4 px-4 py-8">
+    <div className="flex flex-col gap-4">
       <Skeleton height={32} radius="medium" />
       <Skeleton height={160} radius="medium" />
     </div>
   )
 }
 
-export function VersionDetail({ versionId }: { versionId: string }): ReactNode {
+export type VersionDetailProps = { playbookId: string; versionId: string }
+
+export function VersionDetail({ playbookId, versionId }: VersionDetailProps): ReactNode {
   const t = useTranslations('playbooks.versions')
   const root = useTranslations()
   const locale = useLocale()
   const detail = useVersion(versionId)
+  const playbook = useQuery(playbookQueryOptions(playbookId))
 
   if (detail.error !== null) {
     if (detail.error.status === 404) notFound()
     return (
-      <div className="mx-auto max-w-[var(--container-md)] px-4 py-16">
+      <div className="py-8">
         <Flash tone="danger">
           <div className="flex flex-col items-start gap-3">
             <span>
@@ -59,15 +64,13 @@ export function VersionDetail({ versionId }: { versionId: string }): ReactNode {
 
   const version = detail.version
   if (detail.pending || version === undefined) return <VersionDetailSkeleton />
+  if (playbook.data !== undefined && version.playbook_id !== playbook.data.id) notFound()
 
   const context = Object.entries(version.context)
 
   return (
-    <div className="mx-auto flex max-w-[var(--container-md)] flex-col gap-6 px-4 py-8">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <Link href={routes.playbookVersions(version.playbook_id)} variant="muted">
-          {t('backToHistory')}
-        </Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-title-medium">{t('version', { number: version.version_number })}</h1>
           <Button loading={detail.busy} onClick={detail.useAsBase}>
@@ -102,7 +105,7 @@ export function VersionDetail({ versionId }: { versionId: string }): ReactNode {
 
       <ol className="flex list-none flex-col gap-3">
         {version.steps.map((step) => (
-          <ReadOnlyStep key={step.hash_id + String(step.index)} step={step} />
+          <ReadOnlyStep key={step.hash_id + String(step.index)} step={step} disclosure="expanded" />
         ))}
       </ol>
 

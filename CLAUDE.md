@@ -7,7 +7,10 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 
 | Document | What it holds |
 |---|---|
-| [`docs/planning/PLAYBOOKS_STATE.md`](./docs/planning/PLAYBOOKS_STATE.md) | where the work stands and what to do next — **start here** |
+| [`docs/planning/REDESIGN_STATE.md`](./docs/planning/REDESIGN_STATE.md) | where **this branch** stands and what to do next — **start here** |
+| [`docs/UI/DECISIONS.md`](./docs/UI/DECISIONS.md) | the fourteen settled customer decisions R1–R14 this branch implements, and the three screenshots beside them |
+| [`docs/planning/REDESIGN_SPEC.md`](./docs/planning/REDESIGN_SPEC.md) | the restructure spec, v3, approved on the third adversarial round. **This branch is built from it** |
+| [`docs/planning/PLAYBOOKS_STATE.md`](./docs/planning/PLAYBOOKS_STATE.md) | how stage ③ was built: three checkpoints, every review round, the live run, the visual pass |
 | [`docs/planning/PLAYBOOKS_SPEC.md`](./docs/planning/PLAYBOOKS_SPEC.md) | the approved playbooks spec, six rounds of adversarial review. What stage ③ is built from |
 | [`docs/planning/SPEC.md`](./docs/planning/SPEC.md) | the approved spec for stages ① and ②, four rounds of review. **§10.1 is superseded by D2** |
 | [`docs/planning/PLANNING.md`](./docs/planning/PLANNING.md) | every settled product decision, and the verified facts behind them |
@@ -17,13 +20,38 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 | [`../monolith/docs/FRONTEND_INTEGRATION.md`](../monolith/docs/FRONTEND_INTEGRATION.md) | the backend contract |
 
 **State:** stages ① (foundation) and ② (auth) are shipped on `main`. Stage ③ — playbooks — is on
-`feature/playbooks`. `docs/planning/STATE.md` describes the world before any code was written and is
-kept only for the reasoning behind stages ① and ②; it is not a current status.
+`feature/playbooks`, committed but unmerged. **This branch, `feature/github-shell`, sits on top of it**
+and restructures the UI: five routes become seven, the playbook page becomes read-first, the palette
+becomes real GitHub Primer. The spec is approved; the build runs through §14's four checkpoints.
+`docs/planning/STATE.md` describes the world before any code was written and is kept only for the
+reasoning behind stages ① and ②; it is not a current status.
 
 `docs/ARCHITECTURE.md` predates the spec and is only partly valid — `PLANNING.md`
 §1.1 lists what is stale in it. `docs/DESIGN_SYSTEM.md` and `docs/COMPONENTS.md`
-describe a Notion-styled design that was replaced by GitHub Primer; `SPEC.md` §4
-and §5 supersede them. `docs/ROADMAP.md` describes an abandoned plan.
+describe a Notion-styled design; `SPEC.md` §4 and §5 supersede them.
+`docs/ROADMAP.md` describes an abandoned plan.
+
+**The Primer claim is true for the first time.** Until this branch, `tokens.css` held
+Notion's palette under Primer-style token names — the name had been replaced, the
+values had not. `REDESIGN_SPEC.md` §3.2 replaces every value in both themes with
+GitHub Primer's own, with one deliberate deviation (dark `--fgColor-subtle`, for a
+contrast reason recorded in `docs/planning/TESTS.md`).
+
+### The seven routes
+
+| Route | Component | Chrome |
+|---|---|---|
+| `/` | `AppSidebar` + `PlaybookList` | — |
+| `/playbooks/new` | `PlaybookEditor mode="create"` | — |
+| `/playbooks/[id]` | `PlaybookView` — **read-first** | breadcrumb + tabs, Steps |
+| `/playbooks/[id]/edit` | `PlaybookEditor mode="edit"` | breadcrumb only |
+| `/playbooks/[id]/settings` | `PlaybookSettings` — rename + danger zone | breadcrumb + tabs, Settings |
+| `/playbooks/[id]/versions` | `VersionHistory` | breadcrumb + tabs, Versions |
+| `/playbooks/[id]/versions/[versionId]` | `VersionDetail` | breadcrumb + tabs, Versions |
+
+`(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and
+**renders one element tree in every query state** — see CP-9. Widgets:
+`src/widgets/app-topbar/` and `src/widgets/app-sidebar/` (the sidebar is on `/` only).
 
 ---
 

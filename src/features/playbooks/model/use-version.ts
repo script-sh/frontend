@@ -51,7 +51,7 @@ export function useVersion(versionId: string): VersionView {
     async (version: VersionResponse) => {
       const playbook = await queryClient.ensureQueryData(playbookQueryOptions(version.playbook_id))
       writeDraft(envelopeFromVersion(version, playbook.current_version.version_number), 'active')
-      router.push(routes.playbook(version.playbook_id))
+      router.push(routes.playbookEdit(version.playbook_id))
     },
     [queryClient, router],
   )

@@ -10,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function NewPlaybookPage() {
-  return <PlaybookEditor mode="create" />
+  return (
+    <div className="mx-auto max-w-[var(--container-md)] px-4 py-8">
+      <PlaybookEditor mode="create" />
+    </div>
+  )
 }

@@ -8,14 +8,10 @@ function toolbar(overrides: { dirty?: boolean; publishing?: boolean; onPublish?:
   renderWithProviders(
     <EditorToolbar
       mode="edit"
-      playbookId="pb-1"
-      loadedTitle="Nginx on a fresh box"
       dirty={overrides.dirty ?? false}
       canDiscard={overrides.dirty ?? false}
       publishing={overrides.publishing ?? false}
-      renaming={false}
       onPublish={overrides.onPublish ?? (() => undefined)}
-      onRename={() => undefined}
       onDiscard={() => undefined}
     />,
   )

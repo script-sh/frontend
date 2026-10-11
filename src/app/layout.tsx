@@ -5,15 +5,7 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 import { SessionBoundary } from '@/features/session'
 import { Providers } from '@/shared/providers/providers'
-
-const THEME_INIT_SCRIPT = `
-  try {
-    var s = localStorage.getItem('sh:theme') || 'system'
-    var d = s === 'dark' || (s === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-    document.documentElement.classList.toggle('dark', d)
-    document.documentElement.style.colorScheme = d ? 'dark' : 'light'
-  } catch (e) {}
-`
+import { THEME_INIT_SCRIPT } from '@/shared/providers/theme-init'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('common')
@@ -36,7 +28,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
-        {}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>

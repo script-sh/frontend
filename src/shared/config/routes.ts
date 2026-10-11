@@ -29,8 +29,10 @@ export const routes: {
   settingsSecurity(): Href
   newPlaybook(): Href
   playbook(id: string): Href
+  playbookEdit(id: string): Href
+  playbookSettings(id: string): Href
   playbookVersions(id: string, q?: { page?: number }): Href
-  version(id: string): Href
+  playbookVersion(playbookId: string, versionId: string): Href
 } = {
   home: (q) => withQuery('/', { page: pageParam(q?.page) }),
   login: (q) => withQuery('/login', { next: q?.next, notice: q?.notice }),
@@ -44,7 +46,10 @@ export const routes: {
   settingsSecurity: () => href('/settings/security'),
   newPlaybook: () => href('/playbooks/new'),
   playbook: (id) => href(`/playbooks/${encodeURIComponent(id)}`),
+  playbookEdit: (id) => href(`/playbooks/${encodeURIComponent(id)}/edit`),
+  playbookSettings: (id) => href(`/playbooks/${encodeURIComponent(id)}/settings`),
   playbookVersions: (id, q) =>
     withQuery(`/playbooks/${encodeURIComponent(id)}/versions`, { page: pageParam(q?.page) }),
-  version: (id) => href(`/versions/${encodeURIComponent(id)}`),
+  playbookVersion: (playbookId, versionId) =>
+    href(`/playbooks/${encodeURIComponent(playbookId)}/versions/${encodeURIComponent(versionId)}`),
 }

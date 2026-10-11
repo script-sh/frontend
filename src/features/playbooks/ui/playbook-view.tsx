@@ -1,0 +1,107 @@
+'use client'
+
+import { useQuery } from '@tanstack/react-query'
+import { useTranslations } from 'next-intl'
+import { type ReactNode, useEffect, useState } from 'react'
+import { routes } from '@/shared/config/routes'
+import { notFound } from '@/shared/i18n/navigation'
+import { translateKey } from '@/shared/i18n/translate-key'
+import { Button } from '@/shared/ui/button'
+import { Flash } from '@/shared/ui/flash'
+import { Link } from '@/shared/ui/link'
+import { Skeleton } from '@/shared/ui/skeleton'
+import { playbookQueryOptions } from '../model/queries'
+import { readStoredDrafts, type StoredDrafts } from '../model/stored-drafts'
+import { DraftPendingBanner } from './draft-pending-banner'
+import { PlaybookAbout } from './playbook-about'
+import { ReadOnlyStep } from './read-only-step'
+
+const GRID = 'grid gap-6 md:grid-cols-[minmax(0,1fr)_var(--rail-width)]'
+
+export function PlaybookViewSkeleton(): ReactNode {
+  return (
+    <div className={GRID}>
+      <div className="flex flex-col gap-3">
+        <Skeleton height={32} radius="medium" />
+        <Skeleton height={44} radius="medium" />
+        <Skeleton height={44} radius="medium" />
+        <Skeleton height={44} radius="medium" />
+      </div>
+    </div>
+  )
+}
+
+export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode {
+  const t = useTranslations('playbooks')
+  const root = useTranslations()
+  const query = useQuery(playbookQueryOptions(playbookId))
+  const [drafts, setDrafts] = useState<StoredDrafts | null>(null)
+
+  const currentVersionNumber = query.data?.current_version.version_number ?? null
+
+  useEffect(() => {
+    if (currentVersionNumber === null) return
+    setDrafts(readStoredDrafts(playbookId, currentVersionNumber))
+  }, [playbookId, currentVersionNumber])
+
+  if (query.data === undefined) {
+    const loadError = query.error
+    if (loadError === null) return <PlaybookViewSkeleton />
+    if (loadError.status === 404) notFound()
+    return (
+      <Flash tone="danger">
+        <div className="flex flex-col items-start gap-3">
+          <span>
+            {translateKey(
+              root,
+              loadError.status === 403 ? 'playbooks.errors.notYours' : 'errors.unknown',
+            )}
+          </span>
+          <div className="flex gap-2">
+            {loadError.status === 403 ? null : (
+              <Button onClick={() => void query.refetch()}>{root('errors.tryAgain')}</Button>
+            )}
+            <Link href={routes.home()}>{root('errors.goHome')}</Link>
+          </div>
+        </div>
+      </Flash>
+    )
+  }
+
+  const playbook = query.data
+  const version = playbook.current_version
+
+  return (
+    <div className={GRID}>
+      <div className="flex flex-col gap-4">
+        {drafts === null || drafts.cell === 'L1' ? null : (
+          <DraftPendingBanner
+            playbookId={playbookId}
+            drafts={drafts}
+            currentVersionNumber={version.version_number}
+          />
+        )}
+        <header className="flex items-center gap-3">
+          <h1 className="m-0 text-title-small text-fg-muted">
+            {t('versions.version', { number: version.version_number })}
+            {' · '}
+            {t('list.steps', { count: version.steps.length })}
+          </h1>
+          <Link href={routes.playbookEdit(playbookId)} className="ml-auto">
+            {t('nav.edit')}
+          </Link>
+        </header>
+        <ol className="m-0 flex list-none flex-col gap-2 p-0">
+          {version.steps.map((step) => (
+            <ReadOnlyStep
+              key={step.hash_id + String(step.index)}
+              step={step}
+              disclosure="collapsible"
+            />
+          ))}
+        </ol>
+      </div>
+      <PlaybookAbout playbook={playbook} />
+    </div>
+  )
+}

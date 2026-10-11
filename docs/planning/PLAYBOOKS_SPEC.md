@@ -316,6 +316,10 @@ elements client-generated keys (§7.4).
 
 ## 5. Routes
 
+> **Заменён ветвью `feature/github-shell`.** См. §5 (семь маршрутов, обвязка плейбука) в `REDESIGN_SPEC.md`. Документ не
+> переписывается: этот раздел читать как историю того, что было построено, а не как действующий
+> контракт.
+
 ### 5.1 `SPEC.md` §10.1 is superseded
 
 > **SUPERSEDED.** `SPEC.md` §10.1 declares `/` "deliberately, literally empty (R3-2)", with "no data
@@ -433,6 +437,10 @@ Server Component:
 `app/(app)/not-found.tsx` renders the root 404's message inside this layout (`SPEC.md` §3.2).
 
 ### 6.2 `widgets/app-topbar`
+
+> **Заменён ветвью `feature/github-shell`.** См. §4.2 (топбар полноэкранный) и §4.3 (сайдбар) в `REDESIGN_SPEC.md`. Документ не
+> переписывается: этот раздел читать как историю того, что было построено, а не как действующий
+> контракт.
 
 `'use client'` — `usePathname()` for `aria-current`, plus two Radix menus.
 
@@ -716,7 +724,9 @@ snapshot, a title that is part of the create request, and `POST /playbooks` on p
 
 ```
 <PlaybookEditor>
-  <EditorToolbar>           title/rename · Publish version · unsaved badge · Discard · overflow
+  <EditorToolbar>           Publish version · unsaved badge · Discard
+                            (пара title/rename и меню переполнения уехали: `REDESIGN_SPEC.md`
+                             §7.1 — переименование на `/settings`, история в вкладке «Версии»)
   <Flash> …                 set-aside banner · publish result · storage warning · removal undo
   <OsTargetField>           Select, three options (D11)
   <QuickAddLine>            Input + hint (D7, D21)
@@ -787,7 +797,10 @@ description` it is in `aria-describedby` and is read with the field.
 - The module `Badge tone="neutral"` names the module, so module is never carried by layout alone.
 - The summary is `describeStep(step)`: `name` · `path` · `argv[0].value` · the first non-empty line of
   the script, truncated to 60 characters with the full value in `title`.
-- Steps are **never collapsed**: a collapsed step hides an error. Virtualisation is out of scope.
+- Steps are **never collapsed** *в редакторе*: свёрнутый шаг прячет ошибку. Запрет **ограничен
+  редактором** — читающая страница `/playbooks/[id]` не рисует ни одного поля и ни одной ошибки,
+  поэтому там строки раскрываются на месте (`REDESIGN_SPEC.md` §6.2, R11). Virtualisation is out of
+  scope.
 - A step with a server field error gets `--borderColor-danger-emphasis`, the message on the exact
   field, and — for the first such step — `scrollIntoView({block:'center'})` plus focus.
 
@@ -1178,6 +1191,10 @@ The client compares `input.trim() === title`, the same comparison the server mak
 
 ## 15. The list (`/`) — D19, D25
 
+> **Заменён ветвью `feature/github-shell`.** См. §8.1 (строки в одной рамке) и §4.3 в `REDESIGN_SPEC.md`. Документ не
+> переписывается: этот раздел читать как историю того, что было построено, а не как действующий
+> контракт.
+
 ### 15.1 Layout
 
 Cards in one column, 20 per page, numbered pagination. Header: "Playbooks" and the total count.
@@ -1231,6 +1248,10 @@ the noun phrasing is the more accurate copy anyway.
 
 ## 16. Versions
 
+> **Заменён ветвью `feature/github-shell`.** См. §8.2 и §8.3 (пара версий под плейбуком) в `REDESIGN_SPEC.md`. Документ не
+> переписывается: этот раздел читать как историю того, что было построено, а не как действующий
+> контракт.
+
 ### 16.1 `/playbooks/[id]/versions` — history (D6)
 
 A separate route, never a dropdown. Back link to the editor, then rows newest first, 20 per page.
@@ -1252,7 +1273,7 @@ Knowing which row is current needs the playbook, so this page also reads `queryK
 Read-only. Header: "Version {n}", `created_at` absolute, `os_target`, `step_count`. Then the version
 `context` if non-empty, as a read-only key/value list. Then the steps through `ReadOnlyStep`: index,
 module badge, payload fields as labelled text (monospace for paths, argv and scripts), per-step context
-if non-empty, and the `hash_id` — **the only place `hash_id` appears in the product** (D24) — first 12
+if non-empty, and the `hash_id` — до ветви `feature/github-shell` **единственное место, где `hash_id` показан** (D24); R6 добавляет второе, читающую страницу (`REDESIGN_SPEC.md` §6.2) — first 12
 characters in monospace, full value in `title`.
 
 Actions: **Use as a base** (§16.3) and a link back to the history.

@@ -12,10 +12,10 @@ export type TitleFieldProps = {
 }
 
 export function TitleField({ value, error, onChange }: TitleFieldProps): ReactNode {
-  const t = useTranslations('playbooks.editor')
+  const fieldCopy = useTranslations('playbooks.fields')
 
   return (
-    <Field label={t('titleLabel')} required error={error}>
+    <Field label={fieldCopy('title')} required error={error}>
       <Input
         value={value}
         size="large"

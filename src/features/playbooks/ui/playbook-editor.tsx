@@ -16,7 +16,6 @@ import { playbookQueryOptions } from '../model/queries'
 import { usePlaybookDraft } from '../model/use-playbook-draft'
 import { usePlaybookEditor } from '../model/use-playbook-editor'
 import { AddStepMenu } from './add-step-menu'
-import { DangerZone } from './danger-zone'
 import { EditorToolbar } from './editor-toolbar'
 import { OsTargetField } from './os-target-field'
 import { QuickAddLine } from './quick-add-line'
@@ -30,7 +29,7 @@ const SKELETON_BLOCKS = [1, 2, 3]
 
 export function PlaybookEditorSkeleton(): ReactNode {
   return (
-    <div className="mx-auto flex max-w-[var(--container-md)] flex-col gap-4 px-4 py-8">
+    <div className="flex flex-col gap-4">
       <Skeleton height={40} radius="medium" />
       {SKELETON_BLOCKS.map((block) => (
         <Skeleton key={block} height={140} radius="medium" />
@@ -76,18 +75,16 @@ export function PlaybookEditor({ mode, playbookId }: PlaybookEditorProps): React
     node?.querySelector<HTMLElement>('input, textarea, select')?.focus()
   }, [erroredStep])
 
-  if (mode === 'edit') {
-    if (query.isPending) return <PlaybookEditorSkeleton />
+  if (mode === 'edit' && query.data === undefined) {
     const loadError = query.error
-    if (loadError !== null) {
-      if (loadError.status === 404) notFound()
-      return (
-        <ErrorPanel
-          messageKey={loadError.status === 403 ? 'playbooks.errors.notYours' : 'errors.unknown'}
-          onRetry={loadError.status === 403 ? null : () => void query.refetch()}
-        />
-      )
-    }
+    if (loadError === null) return <PlaybookEditorSkeleton />
+    if (loadError.status === 404) notFound()
+    return (
+      <ErrorPanel
+        messageKey={loadError.status === 403 ? 'playbooks.errors.notYours' : 'errors.unknown'}
+        onRetry={loadError.status === 403 ? null : () => void query.refetch()}
+      />
+    )
   }
 
   if (editor.errors.panel !== null) {
@@ -106,18 +103,13 @@ export function PlaybookEditor({ mode, playbookId }: PlaybookEditorProps): React
   const lastRemoved = draft.lastRemoved
 
   return (
-    <div className="mx-auto max-w-[var(--container-md)] px-4 pb-20">
+    <div className="pb-20">
       <EditorToolbar
         mode={mode}
-        playbookId={playbookId ?? null}
-        loadedTitle={mode === 'edit' ? draft.snapshotTitle : ''}
         dirty={draft.dirty}
         canDiscard={draft.phase === 'dirty'}
         publishing={editor.publishing}
-        renaming={editor.renaming}
-        titleError={fieldMessage(t, editor.errors.fields.title)}
         onPublish={editor.publish}
-        onRename={editor.rename}
         onDiscard={draft.discardChanges}
       />
 
@@ -153,7 +145,6 @@ export function PlaybookEditor({ mode, playbookId }: PlaybookEditorProps): React
               {editor.notice.kind === 'serverMoved' && draft.setAside === null
                 ? draftCopy('serverMoved', { current: draft.baseVersionNumber ?? '—' })
                 : null}
-              {editor.notice.kind === 'renamed' ? editorCopy('renameIsSeparate') : null}
               {editor.notice.kind === 'published' && draft.setAside !== null ? (
                 <p className="mt-1">{draftCopy('keptAfterPublish')}</p>
               ) : null}
@@ -203,15 +194,6 @@ export function PlaybookEditor({ mode, playbookId }: PlaybookEditorProps): React
             }}
           />
         </div>
-
-        {mode === 'edit' && playbookId !== undefined ? (
-          <DangerZone
-            title={draft.snapshotTitle}
-            deleting={editor.deleting}
-            error={fieldMessage(t, editor.deleteError)}
-            onDelete={editor.remove}
-          />
-        ) : null}
       </div>
 
       {draft.phase === 'stalePrompt' ? (
@@ -245,7 +227,7 @@ function ErrorPanel({
   const t = useTranslations()
 
   return (
-    <div className="mx-auto max-w-[var(--container-md)] px-4 py-16">
+    <div className="py-8">
       <Flash tone="danger">
         <div className="flex flex-col items-start gap-3">
           <span>{translateKey(t, messageKey)}</span>

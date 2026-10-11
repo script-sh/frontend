@@ -1,11 +1,12 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { type ReactNode, useId, useState } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { Badge } from '@/shared/ui/badge'
 import { VisuallyHidden } from '@/shared/ui/visually-hidden'
 import type { StepResponse } from '../api/types'
+import { describeStep, truncateSummary } from '../model/describe-step'
 
 const HASH_PREFIX_LENGTH = 12
 
@@ -66,30 +67,61 @@ function PayloadEntries({ payload }: { payload: StepResponse['payload'] }): Reac
   }
 }
 
-export function ReadOnlyStep({ step }: { step: StepResponse }): ReactNode {
+export type ReadOnlyStepProps = {
+  step: StepResponse
+  disclosure: 'expanded' | 'collapsible'
+}
+
+export function ReadOnlyStep({ step, disclosure }: ReadOnlyStepProps): ReactNode {
   const t = useTranslations('playbooks')
   const context = Object.entries(step.context)
+  const [expanded, setExpanded] = useState(false)
+  const bodyId = useId()
+  const open = disclosure === 'expanded' || expanded
+
+  const heading = (
+    <>
+      <span className="text-body-small text-fg-muted tabular-nums">{step.index + 1}</span>
+      <Badge tone="neutral">{t(`modules.${step.payload.module}`)}</Badge>
+    </>
+  )
 
   return (
     <li className="rounded-medium border border-border-default">
       <div className="flex items-center gap-2 border-border-muted border-b px-4 py-2">
-        <span className="text-body-small text-fg-muted tabular-nums">{step.index + 1}</span>
-        <Badge tone="neutral">{t(`modules.${step.payload.module}`)}</Badge>
+        {disclosure === 'collapsible' ? (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={bodyId}
+            onClick={() => setExpanded((previous) => !previous)}
+            className="-mx-2 -my-1 flex min-w-0 items-center gap-2 rounded-medium px-2 py-1 text-left hover:bg-hover"
+          >
+            {heading}
+            <span className="min-w-0 truncate text-body-medium text-fg-muted">
+              {truncateSummary(describeStep(step))}
+            </span>
+          </button>
+        ) : (
+          heading
+        )}
         <span className="ml-auto font-mono text-body-small text-fg-subtle" title={step.hash_id}>
           <VisuallyHidden>{t('versions.hashId')}</VisuallyHidden>
           {step.hash_id.slice(0, HASH_PREFIX_LENGTH)}
         </span>
       </div>
-      <dl className="m-0 flex flex-col gap-3 px-4 py-3">
-        <PayloadEntries payload={step.payload} />
-        {context.length === 0 ? null : (
-          <Entry
-            label={t('versions.context')}
-            monospace
-            value={context.map(([key, value]) => `${key}=${JSON.stringify(value)}`).join('  ')}
-          />
-        )}
-      </dl>
+      {open ? (
+        <dl id={bodyId} className="m-0 flex flex-col gap-3 px-4 py-3">
+          <PayloadEntries payload={step.payload} />
+          {context.length === 0 ? null : (
+            <Entry
+              label={t('versions.context')}
+              monospace
+              value={context.map(([key, value]) => `${key}=${JSON.stringify(value)}`).join('  ')}
+            />
+          )}
+        </dl>
+      ) : null}
     </li>
   )
 }
