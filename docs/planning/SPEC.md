@@ -1177,13 +1177,23 @@ export type SessionStatus = 'unknown' | 'anonymous' | 'authenticated'
 export type SessionState =
   | { status: 'unknown';       user: null }
   | { status: 'anonymous';     user: null }
-  | { status: 'authenticated'; user: UserResponse }
+  | { status: 'authenticated'; user: UserResponse | null }
 export function useSession(): SessionState
 ```
 
 `unknown` is the state before `GET /auth/session` has answered. Treating it as `anonymous` now
 bounces **every** route to `/login` on every cold load, not merely `/settings` — S-3 made this
 hazard worse. Every consumer handles all three. `CLAUDE.md` hazard #2.
+
+> **Why `user` is nullable on the authenticated branch (F-5, 2026-10-12).** This line said
+> `user: UserResponse` until C-3 was settled the other way. `SessionStatusResponse.user` is
+> `UserResponse | null` and **not required** (`openapi.json`, `auth_schemas.py:59-63`), while the
+> endpoint never actually answers `authenticated: true` without a user (`routers/auth.py:344-346`).
+> The correlation the server honours is one the schema does not express, so C-3 decided the client
+> treats a live session with no user as a **data defect and still renders what needs no handle**,
+> rather than collapsing it to `anonymous` and throwing a signed-in person at `/login`. A
+> non-nullable type here would force that collapse back. Consumers therefore handle three statuses
+> **and** a null user on the third.
 
 ### 7.3 Bootstrap
 

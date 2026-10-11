@@ -27,7 +27,7 @@ const passwordSchema = z.string().superRefine((value, ctx) => {
 
 const usernameSchema = z
   .string()
-  .transform((value) => value.trim())
+  .transform((value) => value.trim().toLowerCase())
   .superRefine((value, ctx) => {
     if (value.length < 3 || value.length > 50) {
       ctx.addIssue({ code: 'custom', message: 'errors.invalid_username' })
