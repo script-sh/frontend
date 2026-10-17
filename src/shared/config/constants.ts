@@ -85,3 +85,19 @@ export const ROTATION_GRACE_MS = 10_000
 export const REFRESH_TIMEOUT_MS = 5_000
 
 export const REFRESH_RETRY_WINDOW_MS = ROTATION_GRACE_MS - REFRESH_TIMEOUT_MS
+
+export const MAX_REQUEST_BYTES = 1_048_576
+
+export const MAX_STEPS_PER_VERSION = 256
+
+export const MAX_TITLE_LENGTH = 200
+
+export const PLAYBOOK_PAGE_SIZE = 20
+
+export const DRAFT_KEY_PREFIX = 'sh:draft:'
+
+export const DRAFT_DEFERRED_SUFFIX = ':deferred'
+
+export const DRAFT_DEBOUNCE_MS = 400
+
+export const DRAFT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1_000

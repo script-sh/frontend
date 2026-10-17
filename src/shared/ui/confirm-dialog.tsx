@@ -15,6 +15,7 @@ export type ConfirmDialogProps = {
   cancelLabel: string
   tone?: 'danger' | 'default'
   busy?: boolean
+  confirmDisabled?: boolean
   error?: ReactNode
   children?: ReactNode
   onConfirm(): void
@@ -29,6 +30,7 @@ export function ConfirmDialog({
   cancelLabel,
   tone = 'danger',
   busy = false,
+  confirmDisabled = false,
   error,
   children,
   onConfirm,
@@ -75,6 +77,7 @@ export function ConfirmDialog({
             <Button
               variant={tone === 'danger' ? 'danger' : 'primary'}
               loading={busy}
+              disabled={confirmDisabled}
               onClick={onConfirm}
             >
               {confirmLabel}

@@ -4,6 +4,7 @@ import { cn } from '@/shared/lib/cn'
 export type InputProps = Omit<ComponentProps<'input'>, 'size'> & {
   size?: 'medium' | 'large'
   invalid?: boolean
+  monospace?: boolean
   leadingVisual?: ReactNode
   trailingAction?: ReactNode
 }
@@ -16,6 +17,7 @@ const SIZE_CLASSES: Record<NonNullable<InputProps['size']>, string> = {
 export function Input({
   size = 'large',
   invalid = false,
+  monospace = false,
   leadingVisual,
   trailingAction,
   className,
@@ -39,6 +41,7 @@ export function Input({
           SIZE_CLASSES[size],
           leadingVisual ? 'pl-9' : 'pl-3',
           trailingAction ? 'pr-9' : 'pr-3',
+          monospace ? 'font-mono' : null,
           invalid ? 'border-[var(--borderColor-danger-emphasis)]' : null,
           className,
         )}

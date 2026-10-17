@@ -1,6 +1,6 @@
 import type { useTranslations } from 'next-intl'
 import type { FieldError } from 'react-hook-form'
-import { translateKey } from './translate-key'
+import { translateKey } from '@/shared/i18n/translate-key'
 
 export function fieldErrorProps(
   t: ReturnType<typeof useTranslations>,

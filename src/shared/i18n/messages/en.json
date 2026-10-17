@@ -3,7 +3,13 @@
     "appName": "script.sh",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "playbooks": "Playbooks",
+    "newPlaybook": "New playbook",
+    "signedInAs": "Signed in as @{username}",
+    "accountMenu": "Account menu",
+    "signOut": "Sign out",
+    "cancel": "Cancel"
   },
   "preferences": {
     "theme": {
@@ -120,6 +126,167 @@
     "forbidden": "You do not have access to that.",
     "unknown": "Something went wrong. Try again.",
     "network": "Can't reach the server. Check your connection and try again.",
-    "timeout": "The server took too long to respond. Try again."
+    "timeout": "The server took too long to respond. Try again.",
+    "username_reserved": "This username is reserved."
+  },
+  "playbooks": {
+    "list": {
+      "title": "Playbooks",
+      "count": "{count, plural, =0 {no playbooks} one {# playbook} other {# playbooks}}",
+      "steps": "{count, plural, one {# step} other {# steps}}",
+      "osDefault": "{os} (default)",
+      "updated": "updated {time}",
+      "beyondLastPage": "There is nothing on that page.",
+      "firstPage": "Go to the first page",
+      "empty": {
+        "title": "No playbooks yet.",
+        "body": "A playbook is an ordered list of typed steps describing how a server should be set up: packages, directories, commands and shell snippets. Every time you publish, the list is stored as an immutable version you can come back to.",
+        "cta": "New playbook"
+      }
+    },
+    "pagination": {
+      "label": "Pagination",
+      "first": "First page",
+      "previous": "Previous page",
+      "next": "Next page",
+      "last": "Last page",
+      "page": "Page {number}"
+    },
+    "versions": {
+      "version": "Version {number}",
+      "history": "Version history",
+      "current": "current",
+      "steps": "{count, plural, one {# step} other {# steps}}",
+      "created": "created {time}",
+      "open": "Open",
+      "useAsBase": "Use as a base",
+      "useAsBaseConfirm": "You have unsaved changes for this playbook. Replace them with version {number}?",
+      "revoked": "This version was revoked on {date}.",
+      "hashId": "Content hash",
+      "context": "Context",
+      "backToHistory": "Back to the version history",
+      "backToEditor": "Back to the playbook",
+      "osTarget": "Operating system",
+      "empty": "No versions yet."
+    },
+    "errors": {
+      "invalidOsTarget": "That operating system is not supported.",
+      "invalidPlaybookTitle": "That title is not allowed. Use 1 to 200 characters.",
+      "confirmationMismatch": "That does not match the title.",
+      "stepPayloadTooLarge": "One step is larger than 64 KiB once stored. The server does not say which one.",
+      "unknownModule": "This step uses a module this editor does not know.",
+      "notYours": "This playbook belongs to someone else.",
+      "gone": "This playbook no longer exists."
+    },
+    "editor": {
+      "publish": "Publish version",
+      "publishing": "Publishing",
+      "unsaved": "Unsaved changes",
+      "discard": "Discard changes",
+      "discardConfirm": {
+        "title": "Discard your changes?",
+        "body": "The editor goes back to the published version. This cannot be undone.",
+        "confirm": "Discard",
+        "cancel": "Keep editing"
+      },
+      "addStep": "Add step",
+      "addStepMenu": {
+        "package": "Package",
+        "directory": "Directory",
+        "command": "Command",
+        "raw_shell": "Shell script"
+      },
+      "quickAddLabel": "Quick add",
+      "quickAddHelp": "Type package nginx or directory /etc/app and press Enter.",
+      "quickAddUnknown": "Start with package or directory, or use Add step.",
+      "quickAddNotHere": "command and raw_shell are added with Add step, so their fields can be shown.",
+      "quickAddNeedsValue": "Add a value after the keyword.",
+      "rawShellNotice": "This script is not checked. Nothing on the platform reads it or validates it before it is stored.",
+      "renameIsSeparate": "Renaming is saved on its own and does not publish a version.",
+      "rename": "Rename",
+      "dragHandle": "Reorder step",
+      "moved": "Moved to position {position} of {total}",
+      "removed": "Step removed: {summary}",
+      "undo": "Undo",
+      "unknownOsTarget": "This playbook targets {os}, which this editor does not know. Choose one of the three before publishing.",
+      "storageUnavailable": "Changes cannot be kept on this device. Nothing is saved until you publish.",
+      "storageRefused": "This device is out of storage. An earlier copy of this document may be kept; the next load restores what was saved, not what is on screen.",
+      "history": "Version history",
+      "titleLabel": "Title",
+      "osTargetLabel": "Operating system",
+      "stepActions": "Step actions",
+      "duplicate": "Duplicate",
+      "remove": "Remove step",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "step": "Step {position}",
+      "newTitle": "New playbook",
+      "moreActions": "More actions"
+    },
+    "modules": {
+      "package": "Package",
+      "directory": "Directory",
+      "command": "Command",
+      "raw_shell": "Shell script"
+    },
+    "fields": {
+      "name": "Package name",
+      "state": "State",
+      "statePresent": "Present",
+      "stateAbsent": "Absent",
+      "path": "Path",
+      "mode": "Mode",
+      "modeHelp": "Leave empty for 0755.",
+      "owner": "Owner",
+      "ownerHelp": "Leave empty to keep the default owner.",
+      "program": "Program",
+      "argument": "Argument {position}",
+      "addArgument": "Add argument",
+      "removeArgument": "Remove argument {position}",
+      "emptyArgumentHelp": "An empty argument is sent as an empty argument.",
+      "script": "Script"
+    },
+    "draft": {
+      "stale": {
+        "title": "This playbook has a newer version",
+        "body": "Your unsaved changes were made against version {base}. The playbook is now on version {current}.",
+        "restore": "Restore my changes",
+        "keep": "Keep version {current}"
+      },
+      "setAside": {
+        "title": "Set-aside changes",
+        "body": "Changes you set aside, made against version {base}.",
+        "restore": "Restore set-aside changes",
+        "discard": "Discard set-aside changes",
+        "replaceConfirm": "Restoring replaces what is in the editor now. Continue?",
+        "memoryOnly": "This device is out of storage, so the newer work is being kept in memory and will be lost if you leave the page."
+      },
+      "keptAfterPublish": "The version was published. Your set-aside changes are still here.",
+      "serverMoved": "Nothing was published: the playbook moved to version {current} while you were editing. The editor is now based on it.",
+      "restored": "Set-aside changes restored."
+    },
+    "publish": {
+      "published": "Version {number} published.",
+      "unchanged": "No changes to publish — this is the same as version {current}.",
+      "tooLarge": "This playbook is too large to send. Remove or shorten a step.",
+      "timeout": "We did not get an answer. Reload to see whether the version was published before trying again."
+    },
+    "delete": {
+      "action": "Delete this playbook",
+      "title": "Delete this playbook?",
+      "body": "Every version of this playbook is revoked, permanently. There is no undo.",
+      "confirm": "Delete",
+      "typeTitle": "Type the title exactly to confirm",
+      "deleted": "Playbook deleted.",
+      "zone": "Danger zone"
+    },
+    "validation": {
+      "titleTooLong": "At most 200 characters.",
+      "stepsRequired": "A playbook needs at least one step.",
+      "stepsTooMany": "At most 256 steps.",
+      "argvRequired": "A program is required.",
+      "scriptRequired": "A script cannot be empty or only whitespace.",
+      "bodyTooLarge": "This playbook is too large to send. Remove or shorten a step."
+    }
   }
 }

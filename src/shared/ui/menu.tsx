@@ -3,6 +3,7 @@
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
+import { IconCheck } from './icon'
 
 export const Menu = DropdownMenuPrimitive.Root
 export const MenuTrigger = DropdownMenuPrimitive.Trigger
@@ -70,16 +71,22 @@ export function MenuLabel({
 
 export function MenuRadioItem({
   className,
+  children,
   ...props
 }: ComponentProps<typeof DropdownMenuPrimitive.RadioItem>): ReactNode {
   return (
     <DropdownMenuPrimitive.RadioItem
       className={cn(
-        'flex cursor-pointer items-center gap-2 rounded-small px-2 py-1.5 text-fg-default outline-none',
-        'data-[highlighted]:bg-neutral-muted',
+        'flex cursor-pointer items-center gap-2 rounded-small py-1.5 pr-2 pl-7 text-fg-default outline-none',
+        'relative data-[highlighted]:bg-neutral-muted data-[state=checked]:text-weight-medium',
         className,
       )}
       {...props}
-    />
+    >
+      <DropdownMenuPrimitive.ItemIndicator className="absolute left-2 inline-flex items-center text-fg-accent">
+        <IconCheck />
+      </DropdownMenuPrimitive.ItemIndicator>
+      {children}
+    </DropdownMenuPrimitive.RadioItem>
   )
 }

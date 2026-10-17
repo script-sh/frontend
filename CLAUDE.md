@@ -7,12 +7,18 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 
 | Document | What it holds |
 |---|---|
-| [`docs/planning/STATE.md`](./docs/planning/STATE.md) | where the work stands and what to do next — **start here** |
-| [`docs/planning/SPEC.md`](./docs/planning/SPEC.md) | the approved implementation spec (v5), four rounds of adversarial review |
+| [`docs/planning/PLAYBOOKS_STATE.md`](./docs/planning/PLAYBOOKS_STATE.md) | where the work stands and what to do next — **start here** |
+| [`docs/planning/PLAYBOOKS_SPEC.md`](./docs/planning/PLAYBOOKS_SPEC.md) | the approved playbooks spec, six rounds of adversarial review. What stage ③ is built from |
+| [`docs/planning/SPEC.md`](./docs/planning/SPEC.md) | the approved spec for stages ① and ②, four rounds of review. **§10.1 is superseded by D2** |
 | [`docs/planning/PLANNING.md`](./docs/planning/PLANNING.md) | every settled product decision, and the verified facts behind them |
 | [`docs/planning/CONTRACT_PROBES.md`](./docs/planning/CONTRACT_PROBES.md) | live HTTP evidence against the running backend — outranks the source when they disagree |
-| [`docs/planning/FIXES.md`](./docs/planning/FIXES.md) | the open fix queue |
+| [`docs/planning/FIXES.md`](./docs/planning/FIXES.md) | the fix queue. The stage-① queue closed 2026-09-10; two entries filed since are open |
+| [`docs/planning/TESTS.md`](./docs/planning/TESTS.md) | what is tested, with the mutation each test is pinned by, and what is deliberately untested |
 | [`../monolith/docs/FRONTEND_INTEGRATION.md`](../monolith/docs/FRONTEND_INTEGRATION.md) | the backend contract |
+
+**State:** stages ① (foundation) and ② (auth) are shipped on `main`. Stage ③ — playbooks — is on
+`feature/playbooks`. `docs/planning/STATE.md` describes the world before any code was written and is
+kept only for the reasoning behind stages ① and ②; it is not a current status.
 
 `docs/ARCHITECTURE.md` predates the spec and is only partly valid — `PLANNING.md`
 §1.1 lists what is stale in it. `docs/DESIGN_SYSTEM.md` and `docs/COMPONENTS.md`

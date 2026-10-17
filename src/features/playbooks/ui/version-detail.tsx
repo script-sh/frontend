@@ -1,0 +1,123 @@
+'use client'
+
+import { useLocale, useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
+import { routes } from '@/shared/config/routes'
+import { notFound } from '@/shared/i18n/navigation'
+import { translateKey } from '@/shared/i18n/translate-key'
+import { errorCopyKey } from '@/shared/lib/errors/error-copy'
+import { formatAbsolute } from '@/shared/lib/format/date'
+import { Button } from '@/shared/ui/button'
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
+import { Flash } from '@/shared/ui/flash'
+import { Link } from '@/shared/ui/link'
+import { Skeleton } from '@/shared/ui/skeleton'
+import { osTargetLabel } from '../model/os-target'
+import { useVersion } from '../model/use-version'
+import { ReadOnlyStep } from './read-only-step'
+
+export function VersionDetailSkeleton(): ReactNode {
+  return (
+    <div className="mx-auto flex max-w-[var(--container-md)] flex-col gap-4 px-4 py-8">
+      <Skeleton height={32} radius="medium" />
+      <Skeleton height={160} radius="medium" />
+    </div>
+  )
+}
+
+export function VersionDetail({ versionId }: { versionId: string }): ReactNode {
+  const t = useTranslations('playbooks.versions')
+  const root = useTranslations()
+  const locale = useLocale()
+  const detail = useVersion(versionId)
+
+  if (detail.error !== null) {
+    if (detail.error.status === 404) notFound()
+    return (
+      <div className="mx-auto max-w-[var(--container-md)] px-4 py-16">
+        <Flash tone="danger">
+          <div className="flex flex-col items-start gap-3">
+            <span>
+              {translateKey(
+                root,
+                detail.error.status === 403
+                  ? 'playbooks.errors.notYours'
+                  : errorCopyKey(detail.error, 'generic'),
+              )}
+            </span>
+            <div className="flex gap-2">
+              {detail.error.status === 403 ? null : (
+                <Button onClick={detail.retry}>{root('errors.tryAgain')}</Button>
+              )}
+              <Link href={routes.home()}>{root('errors.goHome')}</Link>
+            </div>
+          </div>
+        </Flash>
+      </div>
+    )
+  }
+
+  const version = detail.version
+  if (detail.pending || version === undefined) return <VersionDetailSkeleton />
+
+  const context = Object.entries(version.context)
+
+  return (
+    <div className="mx-auto flex max-w-[var(--container-md)] flex-col gap-6 px-4 py-8">
+      <div className="flex flex-col gap-2">
+        <Link href={routes.playbookVersions(version.playbook_id)} variant="muted">
+          {t('backToHistory')}
+        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-title-medium">{t('version', { number: version.version_number })}</h1>
+          <Button loading={detail.busy} onClick={detail.useAsBase}>
+            {t('useAsBase')}
+          </Button>
+        </div>
+        <p className="text-body-small text-fg-muted">
+          {t('steps', { count: version.steps.length })}
+          {' · '}
+          {osTargetLabel(version.os_target)}
+          {' · '}
+          {t('created', { time: formatAbsolute(version.created_at, locale) })}
+        </p>
+      </div>
+
+      {version.revoked_at === null ? null : (
+        <Flash tone="warning">
+          {t('revoked', { date: formatAbsolute(version.revoked_at, locale) })}
+        </Flash>
+      )}
+
+      {context.length === 0 ? null : (
+        <dl className="m-0 grid gap-1 rounded-medium border border-border-default px-4 py-3">
+          {context.map(([key, value]) => (
+            <div key={key} className="grid gap-0.5 sm:grid-cols-[160px_1fr] sm:gap-4">
+              <dt className="text-body-small text-fg-muted">{key}</dt>
+              <dd className="m-0 font-mono text-body-medium">{JSON.stringify(value)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <ol className="flex list-none flex-col gap-3">
+        {version.steps.map((step) => (
+          <ReadOnlyStep key={step.hash_id + String(step.index)} step={step} />
+        ))}
+      </ol>
+
+      <ConfirmDialog
+        open={detail.replacing !== null}
+        onOpenChange={(open) => {
+          if (!open) detail.cancelUseAsBase()
+        }}
+        title={t('useAsBase')}
+        description={t('useAsBaseConfirm', { number: version.version_number })}
+        confirmLabel={t('useAsBase')}
+        cancelLabel={root('common.cancel')}
+        tone="default"
+        onConfirm={detail.confirmUseAsBase}
+      />
+    </div>
+  )
+}

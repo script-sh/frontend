@@ -1,0 +1,260 @@
+'use client'
+
+import { useQuery } from '@tanstack/react-query'
+import { useTranslations } from 'next-intl'
+import { type ReactNode, useEffect, useState } from 'react'
+import { routes } from '@/shared/config/routes'
+import { notFound } from '@/shared/i18n/navigation'
+import { translateKey } from '@/shared/i18n/translate-key'
+import { Button } from '@/shared/ui/button'
+import { Flash } from '@/shared/ui/flash'
+import { Link } from '@/shared/ui/link'
+import { Skeleton } from '@/shared/ui/skeleton'
+import { describeStep } from '../model/describe-step'
+import { firstErroredStepIndex, indexStepIssues } from '../model/playbook-error'
+import { playbookQueryOptions } from '../model/queries'
+import { usePlaybookDraft } from '../model/use-playbook-draft'
+import { usePlaybookEditor } from '../model/use-playbook-editor'
+import { AddStepMenu } from './add-step-menu'
+import { DangerZone } from './danger-zone'
+import { EditorToolbar } from './editor-toolbar'
+import { OsTargetField } from './os-target-field'
+import { QuickAddLine } from './quick-add-line'
+import { SetAsideBanner } from './set-aside-banner'
+import { StaleDraftDialog } from './stale-draft-dialog'
+import { StepList } from './step-list'
+import { stepDomId } from './step-row'
+import { TitleField } from './title-field'
+
+const SKELETON_BLOCKS = [1, 2, 3]
+
+export function PlaybookEditorSkeleton(): ReactNode {
+  return (
+    <div className="mx-auto flex max-w-[var(--container-md)] flex-col gap-4 px-4 py-8">
+      <Skeleton height={40} radius="medium" />
+      {SKELETON_BLOCKS.map((block) => (
+        <Skeleton key={block} height={140} radius="medium" />
+      ))}
+    </div>
+  )
+}
+
+export type PlaybookEditorProps = { mode: 'create' | 'edit'; playbookId?: string }
+
+export function PlaybookEditor({ mode, playbookId }: PlaybookEditorProps): ReactNode {
+  const t = useTranslations()
+  const editorCopy = useTranslations('playbooks.editor')
+  const draftCopy = useTranslations('playbooks.draft')
+  const publishCopy = useTranslations('playbooks.publish')
+
+  const query = useQuery({
+    ...playbookQueryOptions(playbookId ?? ''),
+    enabled: mode === 'edit' && playbookId !== undefined,
+  })
+
+  const server = mode === 'edit' ? (query.data ?? null) : null
+  const draft = usePlaybookDraft({ mode, playbookId: playbookId ?? null, server })
+  const editor = usePlaybookEditor({ mode, playbookId: playbookId ?? null, draft })
+
+  const [stepsAdded, setStepsAdded] = useState(0)
+  const stepCount = draft.state.steps.length
+  const issues = indexStepIssues(editor.errors.steps)
+  const erroredStep = firstErroredStepIndex(editor.errors.steps)
+
+  useEffect(() => {
+    if (stepsAdded === 0) return
+    queueMicrotask(() => {
+      const row = document.getElementById(stepDomId(stepCount - 1))
+      row?.querySelector<HTMLElement>('input, textarea, select')?.focus()
+    })
+  }, [stepsAdded, stepCount])
+
+  useEffect(() => {
+    if (erroredStep === null) return
+    const node = document.getElementById(stepDomId(erroredStep))
+    node?.scrollIntoView({ block: 'center' })
+    node?.querySelector<HTMLElement>('input, textarea, select')?.focus()
+  }, [erroredStep])
+
+  if (mode === 'edit') {
+    if (query.isPending) return <PlaybookEditorSkeleton />
+    const loadError = query.error
+    if (loadError !== null) {
+      if (loadError.status === 404) notFound()
+      return (
+        <ErrorPanel
+          messageKey={loadError.status === 403 ? 'playbooks.errors.notYours' : 'errors.unknown'}
+          onRetry={loadError.status === 403 ? null : () => void query.refetch()}
+        />
+      )
+    }
+  }
+
+  if (editor.errors.panel !== null) {
+    return (
+      <ErrorPanel
+        messageKey={
+          editor.errors.panel === 'forbidden'
+            ? 'playbooks.errors.notYours'
+            : 'playbooks.errors.gone'
+        }
+        onRetry={null}
+      />
+    )
+  }
+
+  const lastRemoved = draft.lastRemoved
+
+  return (
+    <div className="mx-auto max-w-[var(--container-md)] px-4 pb-20">
+      <EditorToolbar
+        mode={mode}
+        playbookId={playbookId ?? null}
+        loadedTitle={mode === 'edit' ? draft.snapshotTitle : ''}
+        dirty={draft.dirty}
+        canDiscard={draft.phase === 'dirty'}
+        publishing={editor.publishing}
+        renaming={editor.renaming}
+        titleError={fieldMessage(t, editor.errors.fields.title)}
+        onPublish={editor.publish}
+        onRename={editor.rename}
+        onDiscard={draft.discardChanges}
+      />
+
+      <div className="flex flex-col gap-6 pt-6">
+        {draft.storageAvailable ? null : (
+          <Flash tone="warning">{editorCopy('storageUnavailable')}</Flash>
+        )}
+        {draft.storageRefusedWrite ? (
+          <Flash tone="warning">{editorCopy('storageRefused')}</Flash>
+        ) : null}
+
+        {draft.setAside === null ? null : (
+          <SetAsideBanner
+            baseVersionNumber={draft.setAside.baseVersionNumber}
+            currentVersionNumber={draft.baseVersionNumber}
+            serverMoved={draft.serverMovedWhileDeferred}
+            memoryOnly={draft.setAsideSlot === 'active'}
+            confirmBeforeRestore={draft.dirty}
+            onRestore={draft.restoreSetAside}
+            onDiscard={draft.discardSetAside}
+          />
+        )}
+
+        {editor.notice === null ? null : (
+          <div aria-live="polite">
+            <Flash tone={editor.notice.kind === 'published' ? 'success' : 'info'}>
+              {editor.notice.kind === 'published'
+                ? publishCopy('published', { number: editor.notice.versionNumber })
+                : null}
+              {editor.notice.kind === 'unchanged'
+                ? publishCopy('unchanged', { current: draft.baseVersionNumber ?? '—' })
+                : null}
+              {editor.notice.kind === 'serverMoved' && draft.setAside === null
+                ? draftCopy('serverMoved', { current: draft.baseVersionNumber ?? '—' })
+                : null}
+              {editor.notice.kind === 'renamed' ? editorCopy('renameIsSeparate') : null}
+              {editor.notice.kind === 'published' && draft.setAside !== null ? (
+                <p className="mt-1">{draftCopy('keptAfterPublish')}</p>
+              ) : null}
+            </Flash>
+          </div>
+        )}
+
+        {editor.errors.formKey === null ? null : (
+          <Flash tone="danger">{translateKey(t, editor.errors.formKey)}</Flash>
+        )}
+
+        {mode === 'create' ? (
+          <TitleField
+            value={draft.state.title}
+            error={fieldMessage(t, editor.errors.fields.title)}
+            onChange={(value) => draft.dispatch({ type: 'setTitle', value })}
+          />
+        ) : null}
+
+        <OsTargetField
+          value={draft.state.osTarget}
+          serverValue={server?.current_version.os_target ?? ''}
+          error={fieldMessage(t, editor.errors.fields.os_target)}
+          onChange={(value) => draft.dispatch({ type: 'setOsTarget', value })}
+        />
+
+        <QuickAddLine onAdd={(step) => draft.dispatch({ type: 'quickAdd', step })} />
+
+        {lastRemoved === null ? null : (
+          <Flash tone="info">
+            <div className="flex flex-wrap items-center gap-3">
+              <span>{editorCopy('removed', { summary: describeStep(lastRemoved.step) })}</span>
+              <Button size="small" onClick={() => draft.dispatch({ type: 'undoRemove' })}>
+                {editorCopy('undo')}
+              </Button>
+            </div>
+          </Flash>
+        )}
+
+        <StepList steps={draft.state.steps} issues={issues} dispatch={draft.dispatch} />
+
+        <div>
+          <AddStepMenu
+            onAdd={(module) => {
+              draft.dispatch({ type: 'addStep', module })
+              setStepsAdded((count) => count + 1)
+            }}
+          />
+        </div>
+
+        {mode === 'edit' && playbookId !== undefined ? (
+          <DangerZone
+            title={draft.snapshotTitle}
+            deleting={editor.deleting}
+            error={fieldMessage(t, editor.deleteError)}
+            onDelete={editor.remove}
+          />
+        ) : null}
+      </div>
+
+      {draft.phase === 'stalePrompt' ? (
+        <StaleDraftDialog
+          baseVersionNumber={draft.staleBaseVersionNumber}
+          currentVersionNumber={draft.baseVersionNumber}
+          onRestore={draft.restoreStaleDraft}
+          onKeep={draft.deferStaleDraft}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+function fieldMessage(
+  t: ReturnType<typeof useTranslations>,
+  message: { messageKey: string | null; message: string | null } | null | undefined,
+): string | undefined {
+  if (message === null || message === undefined) return undefined
+  if (message.messageKey !== null) return translateKey(t, message.messageKey)
+  return message.message ?? undefined
+}
+
+function ErrorPanel({
+  messageKey,
+  onRetry,
+}: {
+  messageKey: string
+  onRetry: (() => void) | null
+}): ReactNode {
+  const t = useTranslations()
+
+  return (
+    <div className="mx-auto max-w-[var(--container-md)] px-4 py-16">
+      <Flash tone="danger">
+        <div className="flex flex-col items-start gap-3">
+          <span>{translateKey(t, messageKey)}</span>
+          <div className="flex gap-2">
+            {onRetry === null ? null : <Button onClick={onRetry}>{t('errors.tryAgain')}</Button>}
+            <Link href={routes.home()}>{t('errors.goHome')}</Link>
+          </div>
+        </div>
+      </Flash>
+    </div>
+  )
+}
