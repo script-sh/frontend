@@ -31,6 +31,7 @@ import {
   withFreshKeys,
 } from './step-draft'
 import { fromStepResponse } from './step-serialise'
+import { classifyStoredDrafts } from './stored-drafts'
 
 export const NEW_PLAYBOOK_DRAFT_ID = 'new'
 
@@ -130,7 +131,6 @@ type ModelAction =
       staleActive: DraftEnvelope | null
     }
   | { type: 'deleted' }
-  | { type: 'renamed'; title: string }
   | { type: 'edit'; action: ResolvedEditorAction }
 
 const EMPTY_EDITOR: EditorState = { title: '', osTarget: OS_TARGETS[0], steps: [] }
@@ -219,82 +219,84 @@ function resolveLoad(
 
   const snapshot = editorFromServer(server)
   const baseVersionNumber = server.current_version.version_number
-  const active = readDraft(draftId, 'active')
-  const deferred = readDraft(draftId, 'deferred')
+  const { cell, active, deferred } = classifyStoredDrafts({
+    active: readDraft(draftId, 'active'),
+    deferred: readDraft(draftId, 'deferred'),
+    currentVersionNumber: baseVersionNumber,
+  })
+  const fromActive = active === null ? snapshot : editorFromEnvelope(active, server.title)
 
-  if (active === null) {
-    return deferred === null
-      ? {
-          ...editOutcome,
-          cell: 'L1',
-          phase: 'clean',
-          editor: snapshot,
-          snapshot,
-          baseVersionNumber,
-        }
-      : {
-          mode: 'edit',
-          cell: 'L2',
-          phase: 'staleDeferred',
-          editor: snapshot,
-          snapshot,
-          baseVersionNumber,
-          staleActive: null,
-          setAside: deferred,
-          setAsideSlot: 'deferred',
-          serverMoved: false,
-        }
-  }
-
-  const current = active.baseVersionNumber === baseVersionNumber
-  const fromActive = editorFromEnvelope(active, server.title)
-
-  if (current && deferred === null) {
-    const phase = documentsDiffer(fromActive, snapshot, 'edit') ? 'dirty' : 'clean'
-    return { ...editOutcome, cell: 'L3', phase, editor: fromActive, snapshot, baseVersionNumber }
-  }
-
-  if (current) {
-    return {
-      mode: 'edit',
-      cell: 'L4',
-      phase: 'staleDeferred',
-      editor: fromActive,
-      snapshot,
-      baseVersionNumber,
-      staleActive: null,
-      setAside: deferred,
-      setAsideSlot: 'deferred',
-      serverMoved: false,
-    }
-  }
-
-  if (deferred === null) {
-    return {
-      mode: 'edit',
-      cell: 'L5',
-      phase: 'stalePrompt',
-      editor: snapshot,
-      snapshot,
-      baseVersionNumber,
-      staleActive: active,
-      setAside: null,
-      setAsideSlot: null,
-      serverMoved: false,
-    }
-  }
-
-  return {
-    mode: 'edit',
-    cell: 'L6',
-    phase: 'staleDeferred',
-    editor: fromActive,
-    snapshot,
-    baseVersionNumber,
-    staleActive: null,
-    setAside: deferred,
-    setAsideSlot: 'deferred',
-    serverMoved: true,
+  switch (cell) {
+    case 'L1':
+      return {
+        ...editOutcome,
+        cell: 'L1',
+        phase: 'clean',
+        editor: snapshot,
+        snapshot,
+        baseVersionNumber,
+      }
+    case 'L2':
+      return {
+        mode: 'edit',
+        cell: 'L2',
+        phase: 'staleDeferred',
+        editor: snapshot,
+        snapshot,
+        baseVersionNumber,
+        staleActive: null,
+        setAside: deferred,
+        setAsideSlot: 'deferred',
+        serverMoved: false,
+      }
+    case 'L3':
+      return {
+        ...editOutcome,
+        cell: 'L3',
+        phase: documentsDiffer(fromActive, snapshot, 'edit') ? 'dirty' : 'clean',
+        editor: fromActive,
+        snapshot,
+        baseVersionNumber,
+      }
+    case 'L4':
+      return {
+        mode: 'edit',
+        cell: 'L4',
+        phase: 'staleDeferred',
+        editor: fromActive,
+        snapshot,
+        baseVersionNumber,
+        staleActive: null,
+        setAside: deferred,
+        setAsideSlot: 'deferred',
+        serverMoved: false,
+      }
+    case 'L5':
+      return {
+        mode: 'edit',
+        cell: 'L5',
+        phase: 'stalePrompt',
+        editor: snapshot,
+        snapshot,
+        baseVersionNumber,
+        staleActive: active,
+        setAside: null,
+        setAsideSlot: null,
+        serverMoved: false,
+      }
+    case 'L6':
+      return {
+        mode: 'edit',
+        cell: 'L6',
+        phase: 'staleDeferred',
+        editor: fromActive,
+        snapshot,
+        baseVersionNumber,
+        staleActive: null,
+        setAside: deferred,
+        setAsideSlot: 'deferred',
+        serverMoved: true,
+      }
   }
 }
 
@@ -565,13 +567,6 @@ function modelReducer(model: Model, action: ModelAction): Model {
     case 'deleted':
       return { ...model, phase: 'deleted', setAside: null, setAsideSlot: null, persist: null }
 
-    case 'renamed':
-      return {
-        ...model,
-        snapshot: model.snapshot === null ? null : { ...model.snapshot, title: action.title },
-        editor: { ...model.editor, title: action.title },
-      }
-
     case 'edit':
       return model.phase === 'loading' ||
         model.phase === 'publishing' ||
@@ -603,7 +598,6 @@ export type PlaybookDraft = {
   loadedAs: LoadCell | null
   state: EditorState
   dirty: boolean
-  snapshotTitle: string
   baseVersionNumber: number | null
   staleBaseVersionNumber: number | null
   setAside: DraftEnvelope | null
@@ -622,7 +616,6 @@ export type PlaybookDraft = {
   onPublishFailed(): void
   onPublished(next: { steps: StepResponse[]; osTarget: string; versionNumber: number }): void
   onServerMoved(next: PlaybookResponse): void
-  onRenamed(title: string): void
   onDeleted(): void
 }
 
@@ -788,10 +781,6 @@ export function usePlaybookDraft(args: {
     [draftId],
   )
 
-  const onRenamed = useCallback((title: string) => {
-    dispatchModel({ type: 'renamed', title })
-  }, [])
-
   const onDeleted = useCallback(() => {
     clearDraft(draftId, 'active')
     clearDraft(draftId, 'deferred')
@@ -803,7 +792,6 @@ export function usePlaybookDraft(args: {
     loadedAs: model.loadedAs,
     state: model.editor,
     dirty,
-    snapshotTitle: model.snapshot?.title ?? '',
     baseVersionNumber: model.baseVersionNumber,
     staleBaseVersionNumber: model.staleActive?.baseVersionNumber ?? null,
     setAside: model.setAside,
@@ -822,7 +810,6 @@ export function usePlaybookDraft(args: {
     onPublishFailed,
     onPublished,
     onServerMoved,
-    onRenamed,
     onDeleted,
   }
 }

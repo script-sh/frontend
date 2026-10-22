@@ -7,7 +7,6 @@ import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
-import { Link } from '@/shared/ui/link'
 import { Panel } from '@/shared/ui/panel'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useVersionHistory } from '../model/use-version-history'
@@ -18,7 +17,7 @@ const SKELETON_ROWS = [1, 2, 3, 4, 5]
 
 export function VersionHistorySkeleton(): ReactNode {
   return (
-    <div className="mx-auto flex max-w-[var(--container-md)] flex-col gap-2 px-4 py-8">
+    <div className="flex flex-col gap-2">
       {SKELETON_ROWS.map((row) => (
         <Skeleton key={row} height={56} radius="medium" />
       ))}
@@ -27,19 +26,11 @@ export function VersionHistorySkeleton(): ReactNode {
 }
 
 export function VersionHistory({ playbookId }: { playbookId: string }): ReactNode {
-  const t = useTranslations('playbooks.versions')
   const root = useTranslations()
   const history = useVersionHistory(playbookId)
 
   return (
-    <div className="mx-auto flex max-w-[var(--container-md)] flex-col gap-6 px-4 py-8">
-      <div className="flex flex-col gap-2">
-        <Link href={routes.playbook(playbookId)} variant="muted">
-          {t('backToEditor')}
-        </Link>
-        <h1 className="text-title-medium">{t('history')}</h1>
-      </div>
-
+    <div className="flex flex-col gap-6">
       {history.error !== null ? (
         <Flash tone="danger">
           <div className="flex flex-col items-start gap-3">
@@ -62,6 +53,7 @@ export function VersionHistory({ playbookId }: { playbookId: string }): ReactNod
             {history.versions.items.map((version) => (
               <VersionRow
                 key={version.id}
+                playbookId={playbookId}
                 version={version}
                 current={version.id === history.playbook?.current_version.id}
               />

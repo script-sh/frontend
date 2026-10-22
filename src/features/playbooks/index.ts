@@ -1,4 +1,8 @@
+export { PlaybookChrome } from './ui/playbook-chrome'
 export { PlaybookEditor, PlaybookEditorSkeleton } from './ui/playbook-editor'
 export { PlaybookList, PlaybookListSkeleton } from './ui/playbook-list'
+export { PlaybookNavList } from './ui/playbook-nav-list'
+export { PlaybookSettings, PlaybookSettingsSkeleton } from './ui/playbook-settings'
+export { PlaybookView, PlaybookViewSkeleton } from './ui/playbook-view'
 export { VersionDetail, VersionDetailSkeleton } from './ui/version-detail'
 export { VersionHistory, VersionHistorySkeleton } from './ui/version-history'

@@ -17,7 +17,7 @@ export function AppTopbar(): ReactNode {
 
   return (
     <header className="border-border-muted border-b">
-      <div className="mx-auto flex h-[var(--header-height)] max-w-[var(--container-md)] items-center gap-4 px-4">
+      <div className="flex h-[var(--header-height)] items-center gap-4 px-4">
         <Link href={routes.home()} variant="plain" aria-label={t('appName')}>
           <Logo size={28} alt="" />
         </Link>

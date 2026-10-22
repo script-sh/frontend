@@ -2,10 +2,8 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/shared/lib/http/api-error'
-import { postPlaybookDelete } from '../api/delete-playbook'
 import { getPlaybook } from '../api/get-playbook'
 import { postVersion } from '../api/mint-version'
-import { patchPlaybook } from '../api/rename-playbook'
 import { envelopeJson, playbookResponse } from '../model/draft-fixtures'
 import { __resetDraftStorageForTests } from '../model/draft-storage'
 import { PlaybookEditor } from './playbook-editor'
@@ -13,8 +11,6 @@ import { renderWithProviders } from './test-harness'
 
 vi.mock('../api/get-playbook', () => ({ getPlaybook: vi.fn() }))
 vi.mock('../api/mint-version', () => ({ postVersion: vi.fn() }))
-vi.mock('../api/rename-playbook', () => ({ patchPlaybook: vi.fn() }))
-vi.mock('../api/delete-playbook', () => ({ postPlaybookDelete: vi.fn() }))
 vi.mock('@/shared/i18n/navigation', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useRouter: () => ({ replace: () => undefined, push: () => undefined, refresh: () => undefined }),
@@ -31,7 +27,6 @@ beforeEach(() => {
   localStorage.clear()
   __resetDraftStorageForTests()
   vi.mocked(getPlaybook).mockResolvedValue(playbookResponse(1))
-  vi.mocked(postPlaybookDelete).mockResolvedValue(undefined)
 })
 
 afterEach(() => {
@@ -87,40 +82,6 @@ describe('T-16b feedback', () => {
     const region = screen.getByText(/the playbook moved to version 2/i).closest('[aria-live]')
     expect(region).toHaveAttribute('aria-live', 'polite')
     await waitFor(() => expect(region).toBe(document.activeElement))
-  })
-})
-
-describe('the loaded title', () => {
-  it('opens with the playbook title and offers no rename until it is edited', async () => {
-    await openEditor()
-
-    expect(screen.getByLabelText('Title')).toHaveValue('Nginx on a fresh box')
-    expect(screen.queryByRole('button', { name: 'Rename' })).toBeNull()
-  })
-
-  it('gates delete on the new title once a rename succeeds', async () => {
-    vi.mocked(patchPlaybook).mockImplementation((_id, body) => {
-      const { current_version, default_context, ...summary } = playbookResponse(1)
-      return Promise.resolve({
-        ...summary,
-        title: body.title,
-        current_version: { ...current_version, step_count: current_version.steps.length },
-      })
-    })
-    await openEditor()
-
-    await userEvent.clear(screen.getByLabelText('Title'))
-    await userEvent.type(screen.getByLabelText('Title'), 'Renamed box')
-    await userEvent.click(screen.getByRole('button', { name: 'Rename' }))
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Rename' })).toBeNull())
-
-    await userEvent.click(screen.getByRole('button', { name: 'Delete this playbook' }))
-    await userEvent.type(screen.getByLabelText('Type the title exactly to confirm'), 'Renamed box')
-
-    const confirm = screen.getByRole('button', { name: 'Delete' })
-    expect(confirm).not.toHaveAttribute('aria-disabled')
-    await userEvent.click(confirm)
-    expect(postPlaybookDelete).toHaveBeenCalledWith('pb-1', { confirm_title: 'Renamed box' })
   })
 })
 

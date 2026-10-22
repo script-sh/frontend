@@ -8,12 +8,13 @@ import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
 import { Link } from '@/shared/ui/link'
+import { Panel } from '@/shared/ui/panel'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { pruneExpiredDrafts } from '../model/draft-storage'
 import { type PlaybookListView, usePlaybookList } from '../model/use-playbook-list'
 import { ListEmptyState } from './list-empty-state'
 import { Pagination } from './pagination'
-import { PlaybookCard } from './playbook-card'
+import { PlaybookRow } from './playbook-row'
 
 const SKELETON_CARDS = [1, 2, 3]
 
@@ -62,11 +63,14 @@ function ListBody({ list }: { list: PlaybookListView }): ReactNode {
 
   return (
     <>
-      <ul aria-busy={list.stale || undefined} className="flex list-none flex-col gap-3">
+      <Panel
+        aria-busy={list.stale || undefined}
+        className="overflow-hidden border border-border-default"
+      >
         {list.data.items.map((playbook) => (
-          <PlaybookCard key={playbook.id} playbook={playbook} />
+          <PlaybookRow key={playbook.id} playbook={playbook} />
         ))}
-      </ul>
+      </Panel>
       <Pagination
         page={list.page}
         totalPages={list.totalPages}
@@ -87,7 +91,7 @@ export function PlaybookList(): ReactNode {
   }, [])
 
   return (
-    <div className="mx-auto flex max-w-[var(--container-md)] flex-col gap-6 px-4 py-8">
+    <div className="flex flex-col gap-6">
       <div className="flex items-baseline gap-3">
         <h1 className="text-title-medium">{t('title')}</h1>
         {list.data ? (

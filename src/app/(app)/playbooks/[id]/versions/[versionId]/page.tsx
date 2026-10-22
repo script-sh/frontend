@@ -9,7 +9,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t('playbooks.versions.history')} · ${t('common.appName')}` }
 }
 
-export default async function VersionPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  return <VersionDetail versionId={id} />
+export default async function VersionPage({
+  params,
+}: {
+  params: Promise<{ id: string; versionId: string }>
+}) {
+  const { id, versionId } = await params
+  return <VersionDetail playbookId={id} versionId={versionId} />
 }

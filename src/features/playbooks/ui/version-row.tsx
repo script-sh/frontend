@@ -10,9 +10,13 @@ import { PanelRow } from '@/shared/ui/panel'
 import type { VersionSummaryResponse } from '../api/types'
 import { osTargetLabel } from '../model/os-target'
 
-export type VersionRowProps = { version: VersionSummaryResponse; current: boolean }
+export type VersionRowProps = {
+  playbookId: string
+  version: VersionSummaryResponse
+  current: boolean
+}
 
-export function VersionRow({ version, current }: VersionRowProps): ReactNode {
+export function VersionRow({ playbookId, version, current }: VersionRowProps): ReactNode {
   const t = useTranslations('playbooks.versions')
   const locale = useLocale()
 
@@ -35,7 +39,7 @@ export function VersionRow({ version, current }: VersionRowProps): ReactNode {
           </time>
         </span>
       </div>
-      <Link href={routes.version(version.id)}>{t('open')}</Link>
+      <Link href={routes.playbookVersion(playbookId, version.id)}>{t('open')}</Link>
     </PanelRow>
   )
 }
