@@ -99,6 +99,7 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
           revokedAt={version.revoked_at}
           visibility={playbook.visibility}
           latestLinkEnabled={playbook.latest_link_enabled}
+          osTarget={version.os_target}
         />
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
           {version.steps.map((step) => (

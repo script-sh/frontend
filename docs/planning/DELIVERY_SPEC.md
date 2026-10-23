@@ -66,6 +66,8 @@ included.
 | **D11** | Copy feedback is a transient label swap on the button itself for 2 s, with no toast. There is no toast system, and adding one for this is scope |
 | **D12** | `navigator.clipboard` can **reject** (permission denied) and can be **absent entirely** (`undefined` on an insecure origin, and in jsdom). Both are no-ops: the command stays on screen and selectable, and there is no error flash. The absence case was missed in the first draft of this spec and crashed the click handler — it is written out here because the two failures look alike and only one of them is a rejected promise |
 
+| **D13** | For an **Alpine** version the panel prints `apk add bash curl` above the command. Added after the scripts were first *executed*: a fresh Alpine has neither, busybox `ash` being its shell by design, and every compiled script is bash. Without the line the first thing an Alpine user sees is `bash: not found`. The precondition is a separate `<code>` rather than a prefix on the command — `PIPELINE_SPEC.md` §9 lists that as the alternative, and it is the customer's choice |
+
 ### Deliberately out of scope
 
 - Any **re-read of gate findings**. `PIPELINE_SPEC.md` §11 question 2 is open; nothing stores
@@ -193,6 +195,8 @@ alone.
 | 5 | The copy guard still fires on a forbidden word outside the two exempt namespaces | exempt all of `playbooks` instead of the two subtrees |
 | 6 | The switch is absent when `latestLinkEnabled` is false, and absent on `VersionDetail` even when the playbook has it on | render the switch whenever the playbook allows it |
 | 7 | The pull URL is built from `env.apiUrl`, not from the app origin | compose it from `window.location.origin` |
+| 8 | An Alpine version shows `apk add bash curl`, and the command is still the command | never render the precondition |
+| 9 | A Debian-family version shows no precondition | render it for every target |
 
 Rows 2 and 3 are deliberately a pair: they are the two halves of D4/D6 and a single test of
 "renders something" would pass on either mistake.

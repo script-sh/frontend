@@ -100,6 +100,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
         revokedAt={version.revoked_at}
         visibility={playbook.data?.visibility ?? 'public'}
         latestLinkEnabled={false}
+        osTarget={version.os_target}
       />
 
       {context.length === 0 ? null : (

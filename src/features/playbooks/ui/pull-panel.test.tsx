@@ -11,6 +11,7 @@ const BASE: PullPanelProps = {
   revokedAt: null,
   visibility: 'public',
   latestLinkEnabled: false,
+  osTarget: 'ubuntu',
 }
 
 function show(overrides: Partial<PullPanelProps> = {}): void {
@@ -18,8 +19,8 @@ function show(overrides: Partial<PullPanelProps> = {}): void {
 }
 
 function commandText(): string {
-  const code = document.querySelector('code')
-  return code?.textContent ?? ''
+  const codes = Array.from(document.querySelectorAll('code'))
+  return codes.find((code) => code.textContent?.startsWith('curl '))?.textContent ?? ''
 }
 
 describe('what the panel refuses to offer', () => {
@@ -76,5 +77,18 @@ describe('the pinned/latest switch', () => {
 
     expect(commandText()).toContain('/pull/pb-1')
     expect(commandText()).not.toContain('/pull/v-9')
+  })
+})
+
+describe('the Alpine precondition', () => {
+  it('names the two packages a fresh Alpine lacks, above a command that is still the command', () => {
+    show({ osTarget: 'alpine' })
+    expect(screen.getByText('apk add bash curl')).toBeInTheDocument()
+    expect(commandText()).toContain('/pull/v-9')
+  })
+
+  it('is absent for a target that ships bash', () => {
+    show({ osTarget: 'debian' })
+    expect(screen.queryByText('apk add bash curl')).not.toBeInTheDocument()
   })
 })

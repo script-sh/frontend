@@ -10,6 +10,8 @@ import type { VisibilityValue } from '../api/types'
 import { type PullTarget, pullCommand } from '../model/pull-url'
 import { useCopy } from '../model/use-copy'
 
+const ALPINE_PRECONDITION = 'apk add bash curl'
+
 export type PullPanelProps = {
   playbookId: string
   versionId: string
@@ -17,6 +19,7 @@ export type PullPanelProps = {
   revokedAt: string | null
   visibility: VisibilityValue
   latestLinkEnabled: boolean
+  osTarget: string
 }
 
 function Notice({ title, body }: { title: string; body: string }): ReactNode {
@@ -35,6 +38,7 @@ export function PullPanel({
   revokedAt,
   visibility,
   latestLinkEnabled,
+  osTarget,
 }: PullPanelProps): ReactNode {
   const t = useTranslations('playbooks.delivery')
   const [kind, setKind] = useState<PullTarget['kind']>('pinned')
@@ -98,6 +102,14 @@ export function PullPanel({
               ))}
             </div>
             <p className="m-0 text-body-small text-fg-muted">{t(`form.${kind}Hint`)}</p>
+          </div>
+        ) : null}
+        {osTarget === 'alpine' ? (
+          <div className="flex flex-col gap-1">
+            <p className="m-0 text-body-small text-fg-muted">{t('alpine.precondition')}</p>
+            <code className="w-fit rounded-medium border border-border-default bg-default px-3 py-2 text-body-small">
+              {ALPINE_PRECONDITION}
+            </code>
           </div>
         ) : null}
         <div className="flex items-center gap-2">

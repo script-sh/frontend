@@ -347,6 +347,9 @@
       "unchecked": {
         "title": "Nothing to serve yet",
         "body": "This version was minted before the safety gate existed, so no script was ever compiled and stored for it. Publish it again from the editor to get a link."
+      },
+      "alpine": {
+        "precondition": "Alpine ships without bash and curl, and this script needs both. Install them first:"
       }
     }
   }
