@@ -124,7 +124,7 @@ describe('the read page writes nothing', () => {
     const before = draftKeys()
 
     const { unmount } = await view()
-    await userEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+    await userEvent.click(screen.getAllByRole('button', { expanded: false })[0] as HTMLElement)
     unmount()
 
     expect(draftKeys()).toEqual(before)

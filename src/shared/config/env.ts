@@ -11,7 +11,12 @@ const parsed = envSchema.parse({
   NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
 })
 
-export const env: { readonly apiUrl: string; readonly apiBase: string } = {
+export const env: {
+  readonly apiUrl: string
+  readonly apiBase: string
+  readonly pullBase: string
+} = {
   apiUrl: parsed.NEXT_PUBLIC_API_URL,
   apiBase: `${parsed.NEXT_PUBLIC_API_URL}/api/v1`,
+  pullBase: `${parsed.NEXT_PUBLIC_API_URL}/pull`,
 }

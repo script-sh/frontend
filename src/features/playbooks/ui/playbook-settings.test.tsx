@@ -8,6 +8,7 @@ import { queryKeys } from '@/shared/lib/query/query-keys'
 import { postPlaybookDelete } from '../api/delete-playbook'
 import { getPlaybook } from '../api/get-playbook'
 import { patchPlaybook } from '../api/rename-playbook'
+import { patchPlaybookAccess } from '../api/set-access'
 import type { PlaybookResponse, PlaybookSummaryResponse } from '../api/types'
 import { playbookResponse } from '../model/draft-fixtures'
 import { PlaybookSettings } from './playbook-settings'
@@ -16,6 +17,7 @@ import { renderWithProviders } from './test-harness'
 vi.mock('../api/get-playbook', () => ({ getPlaybook: vi.fn() }))
 vi.mock('../api/rename-playbook', () => ({ patchPlaybook: vi.fn() }))
 vi.mock('../api/delete-playbook', () => ({ postPlaybookDelete: vi.fn() }))
+vi.mock('../api/set-access', () => ({ patchPlaybookAccess: vi.fn() }))
 vi.mock('@/shared/i18n/navigation', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useRouter: () => ({ replace: () => undefined, push: () => undefined, refresh: () => undefined }),
@@ -33,6 +35,8 @@ function renameAnswers(title: string): Promise<PlaybookSummaryResponse> {
     id: summary.id,
     title,
     default_os_target: summary.default_os_target,
+    visibility: summary.visibility,
+    latest_link_enabled: summary.latest_link_enabled,
     created_at: summary.created_at,
     updated_at: '2026-02-02T00:00:00Z',
     current_version: { ...version, step_count: steps.length },
@@ -43,6 +47,7 @@ beforeEach(() => {
   vi.mocked(getPlaybook).mockResolvedValue(playbookResponse(1))
   vi.mocked(postPlaybookDelete).mockResolvedValue(undefined)
   vi.mocked(patchPlaybook).mockImplementation((_id, body) => renameAnswers(body.title))
+  vi.mocked(patchPlaybookAccess).mockImplementation(() => renameAnswers('Nginx on a fresh box'))
 })
 
 afterEach(() => {
@@ -145,5 +150,27 @@ describe('the rename field', () => {
 
     await waitFor(() => expect(screen.queryByLabelText('Title')).toBeNull())
     expect(getPlaybook).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the access section', () => {
+  it('sends only the field that changed, so two independent switches cannot overwrite each other', async () => {
+    await openSettings()
+
+    await userEvent.click(screen.getByRole('checkbox'))
+
+    await waitFor(() => expect(patchPlaybookAccess).toHaveBeenCalledTimes(1))
+    expect(patchPlaybookAccess).toHaveBeenCalledWith('pb-1', { latest_link_enabled: true })
+  })
+
+  it('hides the moving-link control for a private playbook, which cannot serve one', async () => {
+    vi.mocked(getPlaybook).mockResolvedValue({
+      ...playbookResponse(1),
+      visibility: 'private',
+      latest_link_enabled: true,
+    })
+    await openSettings()
+
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 })

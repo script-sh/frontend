@@ -14,6 +14,7 @@ import { playbookQueryOptions } from '../model/queries'
 import { readStoredDrafts, type StoredDrafts } from '../model/stored-drafts'
 import { DraftPendingBanner } from './draft-pending-banner'
 import { PlaybookAbout } from './playbook-about'
+import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
 
 const GRID = 'grid gap-6 md:grid-cols-[minmax(0,1fr)_var(--rail-width)]'
@@ -91,6 +92,14 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
             {t('nav.edit')}
           </Link>
         </header>
+        <PullPanel
+          playbookId={playbookId}
+          versionId={version.id}
+          pullable={version.pullable}
+          revokedAt={version.revoked_at}
+          visibility={playbook.visibility}
+          latestLinkEnabled={playbook.latest_link_enabled}
+        />
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
           {version.steps.map((step) => (
             <ReadOnlyStep

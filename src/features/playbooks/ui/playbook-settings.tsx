@@ -13,6 +13,7 @@ import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import type { FieldMessage } from '../model/editor-errors'
 import { usePlaybookSettings } from '../model/use-playbook-settings'
+import { AccessSection } from './access-section'
 import { DangerZone } from './danger-zone'
 
 const COLUMN = 'flex max-w-[var(--container-md)] flex-col gap-8'
@@ -103,6 +104,14 @@ export function PlaybookSettings({ playbookId }: { playbookId: string }): ReactN
         renaming={view.renaming}
         error={messageOf(root, view.renameError)}
         onRename={view.rename}
+      />
+      <AccessSection
+        visibility={view.visibility}
+        latestLinkEnabled={view.latestLinkEnabled}
+        saving={view.savingAccess}
+        error={messageOf(root, view.accessError)}
+        onVisibilityChange={(visibility) => view.setAccess({ visibility })}
+        onLatestLinkChange={(enabled) => view.setAccess({ latest_link_enabled: enabled })}
       />
       <DangerZone
         title={view.title}

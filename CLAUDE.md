@@ -7,9 +7,10 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 
 | Document | What it holds |
 |---|---|
-| [`docs/planning/REDESIGN_STATE.md`](./docs/planning/REDESIGN_STATE.md) | where **this branch** stands and what to do next — **start here** |
-| [`docs/UI/DECISIONS.md`](./docs/UI/DECISIONS.md) | the fourteen settled customer decisions R1–R14 this branch implements, and the three screenshots beside them |
-| [`docs/planning/REDESIGN_SPEC.md`](./docs/planning/REDESIGN_SPEC.md) | the restructure spec, v3, approved on the third adversarial round. **This branch is built from it** |
+| [`docs/planning/DELIVERY_SPEC.md`](./docs/planning/DELIVERY_SPEC.md) | the delivery surface — the pull command, `pullable`, visibility and the moving link. **This branch is built from it** |
+| [`docs/planning/REDESIGN_STATE.md`](./docs/planning/REDESIGN_STATE.md) | how the GitHub restructure was built, round by round |
+| [`docs/UI/DECISIONS.md`](./docs/UI/DECISIONS.md) | the fourteen settled customer decisions R1–R14 behind the restructure, and the three screenshots beside them |
+| [`docs/planning/REDESIGN_SPEC.md`](./docs/planning/REDESIGN_SPEC.md) | the restructure spec, v3, approved on the third adversarial round. §7.2 is amended by `DELIVERY_SPEC.md` |
 | [`docs/planning/PLAYBOOKS_STATE.md`](./docs/planning/PLAYBOOKS_STATE.md) | how stage ③ was built: three checkpoints, every review round, the live run, the visual pass |
 | [`docs/planning/PLAYBOOKS_SPEC.md`](./docs/planning/PLAYBOOKS_SPEC.md) | the approved playbooks spec, six rounds of adversarial review. What stage ③ is built from |
 | [`docs/planning/SPEC.md`](./docs/planning/SPEC.md) | the approved spec for stages ① and ②, four rounds of review. **§10.1 is superseded by D2** |
@@ -19,10 +20,14 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 | [`docs/planning/TESTS.md`](./docs/planning/TESTS.md) | what is tested, with the mutation each test is pinned by, and what is deliberately untested |
 | [`../monolith/docs/FRONTEND_INTEGRATION.md`](../monolith/docs/FRONTEND_INTEGRATION.md) | the backend contract |
 
-**State:** stages ① (foundation) and ② (auth) are shipped on `main`. Stage ③ — playbooks — is on
-`feature/playbooks`, committed but unmerged. **This branch, `feature/github-shell`, sits on top of it**
-and restructures the UI: five routes become seven, the playbook page becomes read-first, the palette
-becomes real GitHub Primer. The spec is approved; the build runs through §14's four checkpoints.
+**State:** stages ① (foundation), ② (auth) and ③ (playbooks) are shipped on `main`, as is the
+GitHub restructure — seven routes, read-first playbook page, real Primer values.
+
+**This branch, `feature/pull-delivery`,** adds the surface the product is named for: the
+`curl … | bash` command, the `pullable` state, visibility and the opt-in moving link. Until it
+lands, this client never mentions `/pull` — and one of its tests forbids mentioning it, which is
+why `playbook-copy.test.ts` is narrowed here rather than deleted (`DELIVERY_SPEC.md` §7).
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -120,7 +125,7 @@ mutation-checked: break the code deliberately and confirm exactly one test fails
 
 ---
 
-## The three things most likely to be got wrong
+## The four things most likely to be got wrong
 
 1. **Concurrent refresh.** The monolith revokes every session for a user when it
    sees a rotated refresh token again — but only past a **10-second grace**
@@ -140,7 +145,14 @@ mutation-checked: break the code deliberately and confirm exactly one test fails
    disabled inputs, no "coming soon" rows, no links to dead pages. What the API
    can actually do today is in `../monolith/docs/FRONTEND_INTEGRATION.md`; what it
    cannot is §8 of the same file. `PATCH /users/me` and
-   `POST /users/me/username` do not exist and are not planned.
+   `POST /users/me/username` do not exist and are not planned. `run_as` is in
+   `types.ts` and `schemas.ts` because the server returns it, but the **gate refuses
+   it** — do not add a field that writes it.
+
+4. **Spacing numbers are Primer pixels, not quarter-rems.** `globals.css` redefines
+   `--spacing-4` … `--spacing-48` to literal pixel sizes, so `size-4` is **4px** and
+   `size-16` is 16px. jsdom will not catch getting this wrong; it cost one checkbox
+   rendered as a 4-pixel sliver before a browser pass found it.
 
 ---
 

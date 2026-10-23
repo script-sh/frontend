@@ -28,6 +28,7 @@ export function VersionRow({ playbookId, version, current }: VersionRowProps): R
             {t('version', { number: version.version_number })}
           </span>
           {current ? <Badge tone="accent">{t('current')}</Badge> : null}
+          {version.pullable ? null : <Badge tone="attention">{t('notServable')}</Badge>}
         </div>
         <span className="text-body-small text-fg-muted">
           {t('steps', { count: version.step_count })}

@@ -16,6 +16,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { osTargetLabel } from '../model/os-target'
 import { playbookQueryOptions } from '../model/queries'
 import { useVersion } from '../model/use-version'
+import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
 
 export function VersionDetailSkeleton(): ReactNode {
@@ -91,6 +92,15 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
           {t('revoked', { date: formatAbsolute(version.revoked_at, locale) })}
         </Flash>
       )}
+
+      <PullPanel
+        playbookId={playbookId}
+        versionId={version.id}
+        pullable={version.pullable}
+        revokedAt={version.revoked_at}
+        visibility={playbook.data?.visibility ?? 'public'}
+        latestLinkEnabled={false}
+      />
 
       {context.length === 0 ? null : (
         <dl className="m-0 grid gap-1 rounded-medium border border-border-default px-4 py-3">

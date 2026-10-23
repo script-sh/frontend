@@ -1,4 +1,5 @@
 export type OsTargetValue = 'ubuntu' | 'debian' | 'alpine'
+export type VisibilityValue = 'public' | 'private'
 
 export type StepContextJson = {
   cwd?: string
@@ -38,6 +39,7 @@ export type VersionResponse = {
   context: StepContextJson
   revoked_at: string | null
   created_at: string
+  pullable: boolean
   steps: StepResponse[]
 }
 
@@ -48,12 +50,15 @@ export type VersionSummaryResponse = {
   step_count: number
   revoked_at: string | null
   created_at: string
+  pullable: boolean
 }
 
 export type PlaybookSummaryResponse = {
   id: string
   title: string
   default_os_target: string
+  visibility: VisibilityValue
+  latest_link_enabled: boolean
   current_version: VersionSummaryResponse
   created_at: string
   updated_at: string
@@ -73,3 +78,4 @@ export type NewPlaybookRequest = { title: string; os_target: OsTargetValue; step
 export type NewVersionRequest = { steps: StepRequest[]; os_target: OsTargetValue }
 export type RenamePlaybookRequest = { title: string }
 export type DeletePlaybookRequest = { confirm_title: string }
+export type AccessRequest = { visibility?: VisibilityValue; latest_link_enabled?: boolean }
