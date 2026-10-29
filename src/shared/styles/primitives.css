@@ -10,7 +10,11 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--bgColor-default);
+  background-color: var(--bgColor-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv11", "ss01";
   color: var(--fgColor-default);
   font-family: var(--fontStack-sans);
   font-size: var(--text-body-medium-fontSize);
@@ -24,7 +28,21 @@ body {
 
 :focus-visible {
   outline: 2px solid var(--focus-outlineColor);
-  outline-offset: -2px;
+  outline-offset: 2px;
+  border-radius: var(--borderRadius-small);
+}
+
+::selection {
+  background-color: var(--bgColor-accent-muted);
+  color: var(--fgColor-default);
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--fontStack-mono);
+  font-feature-settings: "liga" 0;
 }
 
 input:focus-visible,

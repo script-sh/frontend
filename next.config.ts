@@ -5,6 +5,7 @@ const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts')
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  devIndicators: { position: 'bottom-right' },
 
   agentRules: false,
 }

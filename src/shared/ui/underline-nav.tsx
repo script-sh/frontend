@@ -14,8 +14,8 @@ export type UnderlineNavItemProps = {
 
 export function UnderlineNav({ 'aria-label': ariaLabel, children }: UnderlineNavProps): ReactNode {
   return (
-    <nav aria-label={ariaLabel} className="border-b border-border-default">
-      <ul className="flex gap-4">{children}</ul>
+    <nav aria-label={ariaLabel} className="border-border-default border-b">
+      <ul className="m-0 flex list-none gap-1 p-0">{children}</ul>
     </nav>
   )
 }
@@ -33,7 +33,8 @@ export function UnderlineNavItem({
         variant="plain"
         aria-current={selected ? 'page' : undefined}
         className={cn(
-          'flex items-center gap-2 border-b-2 px-1 py-3 text-body-medium',
+          'relative -mb-px flex items-center gap-2 border-b-2 px-3 py-3 text-body-medium text-weight-medium',
+          'transition-colors duration-[var(--duration-fast)] ease-[var(--easing)]',
           selected
             ? 'border-[var(--underlineNav-borderColor-active)] text-fg-default'
             : 'border-transparent text-fg-muted hover:text-fg-default',

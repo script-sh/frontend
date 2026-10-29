@@ -18,7 +18,6 @@ import { PasswordInput } from '@/shared/ui/password-input'
 import { fieldErrorProps } from '../model/translate-field-error'
 import { useLogin } from '../model/use-login'
 import { AuthCard } from './auth-card'
-import { OAuthPlaceholder } from './oauth-placeholder'
 
 const NOTICE_TONE: Record<LoginNotice, 'success' | 'info' | 'warning'> = {
   'password-changed': 'success',
@@ -58,12 +57,12 @@ export function LoginForm(): ReactNode {
   }, [session.status, next, router])
 
   return (
-    <AuthCard title={t('auth.tagline')} subtitle={t('auth.loginSubtitle')}>
+    <AuthCard title={t('auth.login.heading')} subtitle={t('auth.login.lead')}>
       {notice && session.status === 'anonymous' ? (
         <Flash tone={NOTICE_TONE[notice]}>{translateKey(t, NOTICE_KEY[notice])}</Flash>
       ) : null}
 
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2">
         <Field
           label={t('auth.login.emailLabel')}
           {...fieldErrorProps(t, form.formState.errors.email)}
@@ -104,8 +103,6 @@ export function LoginForm(): ReactNode {
           {t('common.signIn')}
         </Button>
       </form>
-
-      <OAuthPlaceholder />
 
       <div className="mt-6 flex flex-col items-center gap-2 text-body-small">
         <Link href={routes.loginCode(next ? { next } : undefined)} variant="accent">

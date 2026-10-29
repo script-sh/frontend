@@ -26,7 +26,7 @@ export function AccessSection({
   const t = useTranslations('playbooks.settings.access')
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-4 rounded-large border border-border-default bg-default p-5 shadow-[var(--shadow-resting-medium)] sm:p-6">
       <h2 className="m-0 text-title-small">{t('section')}</h2>
       <Field label={t('visibility')} description={t(`visibilityHint.${visibility}`)} error={error}>
         <Select
@@ -46,7 +46,7 @@ export function AccessSection({
             checked={latestLinkEnabled}
             disabled={saving}
             onChange={(event) => onLatestLinkChange(event.target.checked)}
-            className="mt-4 size-16 shrink-0 accent-[var(--fgColor-accent)]"
+            className="mt-1 size-4 shrink-0 accent-[var(--fgColor-accent)]"
           />
           <span className="flex flex-col gap-0.5">
             <span className="text-body-medium">{t('latestLink')}</span>

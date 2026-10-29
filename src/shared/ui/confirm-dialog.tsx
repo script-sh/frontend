@@ -41,9 +41,9 @@ export function ConfirmDialog({
   return (
     <AlertDialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialogPrimitive.Portal>
-        <AlertDialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[var(--overlay-backdrop-bgColor)]" />
+        <AlertDialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[var(--overlay-backdrop-bgColor)] backdrop-blur-sm" />
         <AlertDialogPrimitive.Content
-          className="fixed top-1/2 left-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-large border border-border-default bg-overlay p-6 shadow-[var(--shadow-floating-small)]"
+          className="fixed top-1/2 left-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xlarge border border-border-default bg-overlay p-6 shadow-[var(--shadow-floating-small)]"
           onOpenAutoFocus={(event) => {
             event.preventDefault()
             const firstField = extraFieldsRef.current?.querySelector<HTMLElement>(

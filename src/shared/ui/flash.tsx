@@ -20,7 +20,7 @@ export function Flash({ tone = 'info', icon, title, children }: FlashProps): Rea
     <div
       role={tone === 'danger' ? 'alert' : undefined}
       className={cn(
-        'flex gap-3 rounded-medium border px-4 py-3 text-body-medium',
+        'flex gap-3 rounded-large border px-4 py-3 text-body-medium',
         TONE_CLASSES[tone],
       )}
     >

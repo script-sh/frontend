@@ -19,6 +19,13 @@ import { useVersion } from '../model/use-version'
 import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
 
+function contextLines(value: unknown): string[] {
+  if (value !== null && typeof value === 'object') {
+    return Object.entries(value).map(([name, entry]) => `${name}=${String(entry)}`)
+  }
+  return [String(value)]
+}
+
 export function VersionDetailSkeleton(): ReactNode {
   return (
     <div className="flex flex-col gap-4">
@@ -104,17 +111,26 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
       />
 
       {context.length === 0 ? null : (
-        <dl className="m-0 grid gap-1 rounded-medium border border-border-default px-4 py-3">
-          {context.map(([key, value]) => (
-            <div key={key} className="grid gap-0.5 sm:grid-cols-[160px_1fr] sm:gap-4">
-              <dt className="text-body-small text-fg-muted">{key}</dt>
-              <dd className="m-0 font-mono text-body-medium">{JSON.stringify(value)}</dd>
-            </div>
-          ))}
-        </dl>
+        <section className="flex flex-col gap-3">
+          <h2 className="m-0 text-title-small">{t('context')}</h2>
+          <dl className="m-0 grid gap-3 rounded-large border border-border-default bg-default px-5 py-4 shadow-[var(--shadow-resting-small)]">
+            {context.map(([key, value]) => (
+              <div key={key} className="grid gap-1 sm:grid-cols-[120px_1fr] sm:gap-4">
+                <dt className="text-body-medium text-fg-muted">{key}</dt>
+                <dd className="m-0 flex flex-col gap-1 font-mono text-body-medium">
+                  {contextLines(value).map((line) => (
+                    <span key={line} className="break-all">
+                      {line}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
 
-      <ol className="flex list-none flex-col gap-3">
+      <ol className="m-0 flex list-none flex-col gap-2 p-0">
         {version.steps.map((step) => (
           <ReadOnlyStep key={step.hash_id + String(step.index)} step={step} disclosure="expanded" />
         ))}

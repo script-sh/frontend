@@ -8,6 +8,7 @@ import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
+import { IconPencil } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { playbookQueryOptions } from '../model/queries'
@@ -17,7 +18,7 @@ import { PlaybookAbout } from './playbook-about'
 import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
 
-const GRID = 'grid gap-6 md:grid-cols-[minmax(0,1fr)_var(--rail-width)]'
+const GRID = 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_var(--rail-width)]'
 
 export function PlaybookViewSkeleton(): ReactNode {
   return (
@@ -82,16 +83,6 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
             currentVersionNumber={version.version_number}
           />
         )}
-        <header className="flex items-center gap-3">
-          <h1 className="m-0 text-title-small text-fg-muted">
-            {t('versions.version', { number: version.version_number })}
-            {' · '}
-            {t('list.steps', { count: version.steps.length })}
-          </h1>
-          <Link href={routes.playbookEdit(playbookId)} className="ml-auto">
-            {t('nav.edit')}
-          </Link>
-        </header>
         <PullPanel
           playbookId={playbookId}
           versionId={version.id}
@@ -101,6 +92,20 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
           latestLinkEnabled={playbook.latest_link_enabled}
           osTarget={version.os_target}
         />
+        <header className="mt-2 flex items-center gap-3">
+          <h2 className="m-0 text-title-small">
+            {t('list.steps', { count: version.steps.length })}
+            <span className="ml-2 text-body-medium text-fg-subtle text-weight-medium">
+              {t('versions.version', { number: version.version_number })}
+            </span>
+          </h2>
+          <Link href={routes.playbookEdit(playbookId)} variant="plain" className="ml-auto">
+            <span className="inline-flex h-[var(--control-small-size)] items-center gap-1.5 rounded-control border border-border-default bg-[var(--button-default-bgColor-rest)] px-3 text-body-small text-fg-default text-weight-medium shadow-[var(--shadow-resting-small)] transition-colors duration-[var(--duration-fast)] hover:border-border-neutral-emphasis hover:bg-[var(--button-default-bgColor-hover)]">
+              <IconPencil />
+              {t('nav.edit')}
+            </span>
+          </Link>
+        </header>
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
           {version.steps.map((step) => (
             <ReadOnlyStep

@@ -27,12 +27,10 @@ export function EditorToolbar({
   const [confirmingDiscard, setConfirmingDiscard] = useState(false)
 
   return (
-    <div className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-border-muted border-b bg-default py-3">
-      {mode === 'create' ? (
-        <span className="flex-1 text-title-medium">{t('newTitle')}</span>
-      ) : (
-        <span className="flex-1" />
-      )}
+    <div className="sticky top-[var(--header-height)] z-20 -mx-4 flex flex-wrap items-center gap-3 border-border-muted border-b bg-canvas/80 px-4 py-3 backdrop-blur-xl md:top-0 md:-mx-6 md:px-6">
+      <span className="flex-1 text-title-medium">
+        {mode === 'create' ? t('newTitle') : t('editTitle')}
+      </span>
 
       {dirty ? <Badge tone="attention">{t('unsaved')}</Badge> : null}
 

@@ -20,7 +20,7 @@ export function MenuContent({
         sideOffset={sideOffset}
         collisionPadding={8}
         className={cn(
-          'z-50 min-w-48 rounded-medium border border-border-default bg-overlay p-1 text-body-medium shadow-[var(--shadow-floating-small)]',
+          'z-50 min-w-56 rounded-large border border-border-default bg-overlay p-1.5 text-body-medium shadow-[var(--shadow-floating-small)] backdrop-blur-xl',
           className,
         )}
         {...props}
@@ -36,8 +36,8 @@ export function MenuItem({
   return (
     <DropdownMenuPrimitive.Item
       className={cn(
-        'flex cursor-pointer items-center gap-2 rounded-small px-2 py-1.5 text-fg-default outline-none',
-        'data-[highlighted]:bg-neutral-muted',
+        'flex cursor-pointer items-center gap-2 rounded-medium px-2.5 py-2 text-fg-default outline-none',
+        'data-[highlighted]:bg-hover',
         className,
       )}
       {...props}
@@ -63,7 +63,7 @@ export function MenuLabel({
 }: ComponentProps<typeof DropdownMenuPrimitive.Label>): ReactNode {
   return (
     <DropdownMenuPrimitive.Label
-      className={cn('px-2 py-1.5 text-body-small text-fg-muted', className)}
+      className={cn('px-2.5 pt-2 pb-1 text-body-small text-fg-subtle', className)}
       {...props}
     />
   )
@@ -77,13 +77,13 @@ export function MenuRadioItem({
   return (
     <DropdownMenuPrimitive.RadioItem
       className={cn(
-        'flex cursor-pointer items-center gap-2 rounded-small py-1.5 pr-2 pl-7 text-fg-default outline-none',
-        'relative data-[highlighted]:bg-neutral-muted data-[state=checked]:text-weight-medium',
+        'flex cursor-pointer items-center gap-2 rounded-medium py-2 pr-2.5 pl-8 text-fg-default outline-none',
+        'relative data-[highlighted]:bg-hover data-[state=checked]:text-weight-medium',
         className,
       )}
       {...props}
     >
-      <DropdownMenuPrimitive.ItemIndicator className="absolute left-2 inline-flex items-center text-fg-accent">
+      <DropdownMenuPrimitive.ItemIndicator className="absolute left-2.5 inline-flex items-center text-fg-accent">
         <IconCheck />
       </DropdownMenuPrimitive.ItemIndicator>
       {children}

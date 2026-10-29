@@ -7,9 +7,10 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 
 | Document | What it holds |
 |---|---|
+| [`docs/planning/VISUAL_SPEC.md`](./docs/planning/VISUAL_SPEC.md) | the visual identity: tokens, type, the app shell, every surface. **Supersedes R2 and the visual half of R7** |
 | [`docs/planning/DELIVERY_SPEC.md`](./docs/planning/DELIVERY_SPEC.md) | the delivery surface — the pull command, `pullable`, visibility and the moving link. Shipped |
 | [`docs/planning/REDESIGN_STATE.md`](./docs/planning/REDESIGN_STATE.md) | how the GitHub restructure was built, round by round |
-| [`docs/UI/DECISIONS.md`](./docs/UI/DECISIONS.md) | the fourteen settled customer decisions R1–R14 behind the restructure, and the three screenshots beside them |
+| [`docs/UI/DECISIONS.md`](./docs/UI/DECISIONS.md) | the fourteen customer decisions R1–R14 behind the restructure. **R2 (Primer values) and R7's GitHub sidebar are superseded** by `VISUAL_SPEC.md`; the routes and the read-first page stand |
 | [`docs/planning/REDESIGN_SPEC.md`](./docs/planning/REDESIGN_SPEC.md) | the restructure spec, v3, approved on the third adversarial round. §7.2 is amended by `DELIVERY_SPEC.md` |
 | [`docs/planning/PLAYBOOKS_STATE.md`](./docs/planning/PLAYBOOKS_STATE.md) | how stage ③ was built: three checkpoints, every review round, the live run, the visual pass |
 | [`docs/planning/PLAYBOOKS_SPEC.md`](./docs/planning/PLAYBOOKS_SPEC.md) | the approved playbooks spec, six rounds of adversarial review. What stage ③ is built from |
@@ -21,15 +22,18 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 | [`../monolith/docs/FRONTEND_INTEGRATION.md`](../monolith/docs/FRONTEND_INTEGRATION.md) | the backend contract |
 
 **State:** stages ① (foundation), ② (auth) and ③ (playbooks) are shipped on `main`, as is the
-GitHub restructure — seven routes, read-first playbook page, real Primer values.
+restructure into seven routes with a read-first playbook page.
 
 The delivery surface is shipped too (`DELIVERY_SPEC.md`): the `curl … | bash` command, the
 `pullable` state, visibility and the opt-in moving link. `playbook-copy.test.ts` still forbids
 `curl` and `/pull` everywhere outside its two exempt namespaces (`DELIVERY_SPEC.md` §7).
 
-**This branch, `feature/login-code`,** adds `/login/code`: sign-in with a six-digit code emailed
-to an existing account, over `POST /auth/otp/request` and `/auth/otp/verify`. The rules the screen
+`/login/code` signs in with a six-digit code emailed to an existing account; the rules the screen
 owns are in `../monolith/docs/FRONTEND_INTEGRATION.md` under "Signing in with an emailed code".
+
+**This branch, `feature/visual-redesign`,** gives the product its own face (`VISUAL_SPEC.md`): Geist
+and Geist Mono, zinc neutrals with a violet-to-teal brand gradient, an inverted-neutral primary,
+an app-wide sidebar, a split sign-in screen, playbook cards, and the run command as a terminal.
 
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
@@ -39,27 +43,29 @@ reasoning behind stages ① and ②; it is not a current status.
 describe a Notion-styled design; `SPEC.md` §4 and §5 supersede them.
 `docs/ROADMAP.md` describes an abandoned plan.
 
-**The Primer claim is true for the first time.** Until this branch, `tokens.css` held
-Notion's palette under Primer-style token names — the name had been replaced, the
-values had not. `REDESIGN_SPEC.md` §3.2 replaces every value in both themes with
-GitHub Primer's own, with one deliberate deviation (dark `--fgColor-subtle`, for a
-contrast reason recorded in `docs/planning/TESTS.md`).
+**The token names are Primer-shaped; the values are not Primer.** `tokens.css` keeps the
+semantic names (`--bgColor-default`, `--fgColor-muted`, …) every component already uses, and
+gives them this product's own values in both themes. Every text pair is at least 4.5:1 —
+`docs/planning/TESTS.md` records the arithmetic. A new colour goes into `tokens.css` as a token
+and is used as `var(--…)`, never as a literal.
 
 ### The seven routes
 
 | Route | Component | Chrome |
 |---|---|---|
-| `/` | `AppSidebar` + `PlaybookList` | — |
+| `/` | `PlaybookList` — cards | — |
 | `/playbooks/new` | `PlaybookEditor mode="create"` | — |
 | `/playbooks/[id]` | `PlaybookView` — **read-first** | breadcrumb + tabs, Steps |
 | `/playbooks/[id]/edit` | `PlaybookEditor mode="edit"` | breadcrumb only |
-| `/playbooks/[id]/settings` | `PlaybookSettings` — rename + danger zone | breadcrumb + tabs, Settings |
+| `/playbooks/[id]/settings` | `PlaybookSettings` — rename, access, danger zone | breadcrumb + tabs, Settings |
 | `/playbooks/[id]/versions` | `VersionHistory` | breadcrumb + tabs, Versions |
 | `/playbooks/[id]/versions/[versionId]` | `VersionDetail` | breadcrumb + tabs, Versions |
 
 `(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and
-**renders one element tree in every query state** — see CP-9. Widgets:
-`src/widgets/app-topbar/` and `src/widgets/app-sidebar/` (the sidebar is on `/` only).
+**renders one element tree in every query state** — see CP-9: its header (breadcrumb, title,
+tabs) is one slot that is `null` until data arrives, so the page never changes position in the
+tree. Widgets: `src/widgets/app-shell/` (the sidebar on every signed-in route, a top bar on
+phones) and `src/widgets/auth-showcase/` (the brand half of the sign-in screens).
 
 ---
 
@@ -152,10 +158,12 @@ mutation-checked: break the code deliberately and confirm exactly one test fails
    `types.ts` and `schemas.ts` because the server returns it, but the **gate refuses
    it** — do not add a field that writes it.
 
-4. **Spacing numbers are Primer pixels, not quarter-rems.** `globals.css` redefines
-   `--spacing-4` … `--spacing-48` to literal pixel sizes, so `size-4` is **4px** and
-   `size-16` is 16px. jsdom will not catch getting this wrong; it cost one checkbox
-   rendered as a 4-pixel sliver before a browser pass found it.
+4. **Spacing is Tailwind's default scale — `4` means 16px.** Until `feature/visual-redesign`,
+   `globals.css` redefined the keys 4/8/12/16/24/32/40/48 as pixels while every other key
+   kept the default, so `px-4` was 4px beside `px-3` at 12px and text sat against panel edges
+   app-wide. The override is gone; do not bring it back. jsdom cannot see spacing, so check a
+   layout change in a browser, at phone width too: a grid with no explicit column sizes its
+   implicit one to the widest unbreakable child and scrolls the whole page sideways.
 
 ---
 

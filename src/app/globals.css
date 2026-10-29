@@ -6,6 +6,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
+  --color-canvas: var(--bgColor-canvas);
   --color-default: var(--bgColor-default);
   --color-muted: var(--bgColor-muted);
   --color-inset: var(--bgColor-inset);
@@ -39,16 +40,9 @@
   --radius-small: var(--borderRadius-small);
   --radius-medium: var(--borderRadius-medium);
   --radius-large: var(--borderRadius-large);
+  --radius-xlarge: var(--borderRadius-xlarge);
   --radius-control: var(--borderRadius-control);
   --radius-full: var(--borderRadius-full);
-  --spacing-4: var(--base-size-4);
-  --spacing-8: var(--base-size-8);
-  --spacing-12: var(--base-size-12);
-  --spacing-16: var(--base-size-16);
-  --spacing-24: var(--base-size-24);
-  --spacing-32: var(--base-size-32);
-  --spacing-40: var(--base-size-40);
-  --spacing-48: var(--base-size-48);
   --font-sans: var(--fontStack-sans);
   --font-mono: var(--fontStack-mono);
 }

@@ -62,7 +62,7 @@ export function ForgotPasswordForm(): ReactNode {
 
   return (
     <AuthCard title={t('auth.forgot.title')}>
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2">
         <Field
           label={t('auth.forgot.emailLabel')}
           {...fieldErrorProps(t, form.formState.errors.email)}

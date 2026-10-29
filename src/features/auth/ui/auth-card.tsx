@@ -11,9 +11,9 @@ export function AuthCard({
 }): ReactNode {
   return (
     <div className="flex w-full flex-col">
-      <div className="mb-6 text-center">
-        <h1 className="text-title-page text-fg-default">{title}</h1>
-        {subtitle ? <p className="text-title-page text-fg-subtle">{subtitle}</p> : null}
+      <div className="mb-8 flex flex-col gap-2">
+        <h1 className="m-0 text-title-page text-fg-default">{title}</h1>
+        {subtitle ? <p className="m-0 text-body-large text-fg-muted">{subtitle}</p> : null}
       </div>
       {children}
     </div>
