@@ -7,7 +7,7 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 
 | Document | What it holds |
 |---|---|
-| [`docs/planning/DELIVERY_SPEC.md`](./docs/planning/DELIVERY_SPEC.md) | the delivery surface — the pull command, `pullable`, visibility and the moving link. **This branch is built from it** |
+| [`docs/planning/DELIVERY_SPEC.md`](./docs/planning/DELIVERY_SPEC.md) | the delivery surface — the pull command, `pullable`, visibility and the moving link. Shipped |
 | [`docs/planning/REDESIGN_STATE.md`](./docs/planning/REDESIGN_STATE.md) | how the GitHub restructure was built, round by round |
 | [`docs/UI/DECISIONS.md`](./docs/UI/DECISIONS.md) | the fourteen settled customer decisions R1–R14 behind the restructure, and the three screenshots beside them |
 | [`docs/planning/REDESIGN_SPEC.md`](./docs/planning/REDESIGN_SPEC.md) | the restructure spec, v3, approved on the third adversarial round. §7.2 is amended by `DELIVERY_SPEC.md` |
@@ -23,10 +23,13 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 **State:** stages ① (foundation), ② (auth) and ③ (playbooks) are shipped on `main`, as is the
 GitHub restructure — seven routes, read-first playbook page, real Primer values.
 
-**This branch, `feature/pull-delivery`,** adds the surface the product is named for: the
-`curl … | bash` command, the `pullable` state, visibility and the opt-in moving link. Until it
-lands, this client never mentions `/pull` — and one of its tests forbids mentioning it, which is
-why `playbook-copy.test.ts` is narrowed here rather than deleted (`DELIVERY_SPEC.md` §7).
+The delivery surface is shipped too (`DELIVERY_SPEC.md`): the `curl … | bash` command, the
+`pullable` state, visibility and the opt-in moving link. `playbook-copy.test.ts` still forbids
+`curl` and `/pull` everywhere outside its two exempt namespaces (`DELIVERY_SPEC.md` §7).
+
+**This branch, `feature/login-code`,** adds `/login/code`: sign-in with a six-digit code emailed
+to an existing account, over `POST /auth/otp/request` and `/auth/otp/verify`. The rules the screen
+owns are in `../monolith/docs/FRONTEND_INTEGRATION.md` under "Signing in with an emailed code".
 
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
