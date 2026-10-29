@@ -1,6 +1,6 @@
 import type { ApiError } from '@/shared/lib/http/api-error'
 
-export type ErrorContext = 'credentials' | 'password-confirmation' | 'generic'
+export type ErrorContext = 'credentials' | 'password-confirmation' | 'login-code' | 'generic'
 
 const CODE_KEYS: Readonly<Record<string, string>> = {
   invalid_refresh_token: 'errors.session_ended',
@@ -40,9 +40,9 @@ const CODE_KEYS: Readonly<Record<string, string>> = {
 
 export function errorCopyKey(error: ApiError, context: ErrorContext): string {
   if (error.code === 'invalid_credentials') {
-    return context === 'password-confirmation'
-      ? 'errors.wrong_password'
-      : 'errors.invalid_credentials'
+    if (context === 'password-confirmation') return 'errors.wrong_password'
+    if (context === 'login-code') return 'errors.invalid_login_code'
+    return 'errors.invalid_credentials'
   }
   if (error.code === 'too_many_requests') {
     return error.retryAfterSeconds !== null

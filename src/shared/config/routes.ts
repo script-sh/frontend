@@ -19,6 +19,7 @@ const pageParam = (page: number | undefined): string | undefined =>
 export const routes: {
   home(q?: { page?: number }): Href
   login(q?: { next?: string; notice?: LoginNotice }): Href
+  loginCode(q?: { next?: string }): Href
   signup(): Href
   forgotPassword(): Href
   resetPassword(q: { token: string }): Href
@@ -36,6 +37,7 @@ export const routes: {
 } = {
   home: (q) => withQuery('/', { page: pageParam(q?.page) }),
   login: (q) => withQuery('/login', { next: q?.next, notice: q?.notice }),
+  loginCode: (q) => withQuery('/login/code', { next: q?.next }),
   signup: () => href('/signup'),
   forgotPassword: () => href('/forgot-password'),
   resetPassword: (q) => withQuery('/reset-password', { token: q.token }),

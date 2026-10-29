@@ -1,4 +1,5 @@
 export { ForgotPasswordForm } from './ui/forgot-password-form'
+export { LoginCodeForm } from './ui/login-code-form'
 export { LoginForm } from './ui/login-form'
 export { ReactivateForm } from './ui/reactivate-form'
 export { ResetPasswordForm } from './ui/reset-password-form'

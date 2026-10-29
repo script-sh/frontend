@@ -29,7 +29,8 @@
       "passwordLabel": "Password",
       "forgotPassword": "Forgot password?",
       "noAccount": "New user?",
-      "signUpLink": "Sign up"
+      "signUpLink": "Sign up",
+      "useCode": "Email me a sign-in code instead"
     },
     "signup": {
       "title": "Create your account",
@@ -87,7 +88,20 @@
     "loginSubtitle": "Log in to your account",
     "signupSubtitle": "Create your account",
     "emailHint": "You will need access to this address to verify it.",
-    "tagline": "Infrastructure as a URL."
+    "tagline": "Infrastructure as a URL.",
+    "code": {
+      "title": "Sign in with a code",
+      "subtitle": "We will email you a six-digit code. No password needed.",
+      "send": "Email me a code",
+      "enterTitle": "Enter your code",
+      "sentTo": "If {email} has an account, a code is on its way. It works once and expires in 10 minutes.",
+      "codeLabel": "Six-digit code",
+      "codeHint": "Paste it whole — spaces and dashes are ignored.",
+      "resend": "Send a new code",
+      "resendIn": "Send a new code in {seconds, plural, one {# second} other {# seconds}}",
+      "changeEmail": "Use a different email",
+      "usePassword": "Sign in with a password instead"
+    }
   },
   "validation": {
     "required": "This field is required.",
@@ -127,7 +141,8 @@
     "unknown": "Something went wrong. Try again.",
     "network": "Can't reach the server. Check your connection and try again.",
     "timeout": "The server took too long to respond. Try again.",
-    "username_reserved": "This username is reserved."
+    "username_reserved": "This username is reserved.",
+    "invalid_login_code": "That code is wrong, expired or already used. After five wrong tries it stops working — send a new one."
   },
   "playbooks": {
     "list": {

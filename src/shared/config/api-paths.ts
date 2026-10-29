@@ -10,6 +10,8 @@ export const apiPaths: {
   session: ApiPath
   register: ApiPath
   login: ApiPath
+  loginCodeRequest: ApiPath
+  loginCodeVerify: ApiPath
   refresh: ApiPath
   logout: ApiPath
   logoutAll: ApiPath
@@ -36,6 +38,8 @@ export const apiPaths: {
   session: path('/auth/session'),
   register: path('/auth/register'),
   login: path('/auth/login'),
+  loginCodeRequest: path('/auth/otp/request'),
+  loginCodeVerify: path('/auth/otp/verify'),
   refresh: path('/auth/refresh'),
   logout: path('/auth/logout'),
   logoutAll: path('/auth/logout-all'),

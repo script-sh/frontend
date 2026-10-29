@@ -70,6 +70,10 @@ export const forgotPasswordSchema = z.object({
   email: looseEmailSchema,
 })
 
+export const loginCodeEmailSchema = z.object({
+  email: looseEmailSchema,
+})
+
 export const resetPasswordSchema = z.object({
   newPassword: passwordSchema,
 })
@@ -78,6 +82,7 @@ export type LoginSchema = z.infer<typeof loginSchema>
 export type SignupSchema = z.infer<typeof signupSchema>
 export type ForgotPasswordSchema = z.infer<typeof forgotPasswordSchema>
 export type ResetPasswordSchema = z.infer<typeof resetPasswordSchema>
+export type LoginCodeEmailSchema = z.infer<typeof loginCodeEmailSchema>
 
 export function looseEmailForCheck(raw: string): string | null {
   const result = looseEmailSchema.safeParse(raw)

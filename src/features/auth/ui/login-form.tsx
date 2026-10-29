@@ -108,6 +108,9 @@ export function LoginForm(): ReactNode {
       <OAuthPlaceholder />
 
       <div className="mt-6 flex flex-col items-center gap-2 text-body-small">
+        <Link href={routes.loginCode(next ? { next } : undefined)} variant="accent">
+          {t('auth.login.useCode')}
+        </Link>
         <Link href={routes.forgotPassword()} variant="muted">
           {t('auth.login.forgotPassword')}
         </Link>
