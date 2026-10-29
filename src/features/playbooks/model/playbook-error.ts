@@ -3,7 +3,7 @@ import { domainFieldMessageKey } from '@/shared/lib/errors/field-errors'
 import type { ApiError, FieldIssue } from '@/shared/lib/http/api-error'
 import { parseStepFieldPath, type StepFieldPath } from './step-field-path'
 
-export type PlaybookFieldTarget = 'title' | 'os_target' | 'confirm_title'
+export type PlaybookFieldTarget = 'title' | 'os_target' | 'confirm_title' | 'visibility'
 
 export type StepIssueView = {
   path: StepFieldPath
@@ -36,6 +36,8 @@ const FIELD_TARGETS: Readonly<Record<string, PlaybookFieldTarget>> = {
   title: 'title',
   os_target: 'os_target',
   confirm_title: 'confirm_title',
+  visibility: 'visibility',
+  latest_link_enabled: 'visibility',
 }
 
 export function serverFieldMessage(issue: FieldIssue): string {

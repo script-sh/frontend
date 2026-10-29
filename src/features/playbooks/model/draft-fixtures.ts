@@ -13,6 +13,8 @@ export function playbookResponse(
     title: 'Nginx on a fresh box',
     default_os_target: 'ubuntu',
     default_context: {},
+    visibility: 'public',
+    latest_link_enabled: false,
     created_at: '2026-01-01T00:00:00Z',
     updated_at: '2026-01-01T00:00:00Z',
     current_version: {
@@ -23,6 +25,7 @@ export function playbookResponse(
       context: {},
       revoked_at: null,
       created_at: '2026-01-01T00:00:00Z',
+      pullable: true,
       steps,
     },
   }

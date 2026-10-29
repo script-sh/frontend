@@ -165,7 +165,8 @@
       "hashId": "Content hash",
       "context": "Context",
       "osTarget": "Operating system",
-      "empty": "No versions yet."
+      "empty": "No versions yet.",
+      "notServable": "Not servable"
     },
     "errors": {
       "invalidOsTarget": "That operating system is not supported.",
@@ -309,11 +310,47 @@
       "rename": "Rename",
       "renameIsSeparate": "Renaming is saved on its own and does not publish a version.",
       "renameSection": "Playbook name",
-      "dangerSection": "Danger zone"
+      "dangerSection": "Danger zone",
+      "access": {
+        "section": "Access",
+        "visibility": "Visibility",
+        "public": "Public",
+        "private": "Private",
+        "visibilityHint": {
+          "public": "Anyone holding a link can fetch the script. They cannot see this playbook in any list.",
+          "private": "Every link answers 404 immediately, for everyone. Existing links are frozen, not destroyed — making it public again revives them."
+        },
+        "latestLink": "Allow the always-latest link",
+        "latestLinkHint": "Adds a second URL that follows the playbook instead of one version. Off by default, because it turns a rerun into something whose result can change without the runner knowing."
+      }
     },
     "sidebar": {
       "title": "Your playbooks",
       "empty": "Nothing here yet."
+    },
+    "delivery": {
+      "title": "Run this playbook",
+      "copy": "Copy",
+      "copied": "Copied",
+      "private": "This playbook is private, so the link answers 404 for everyone, including you. Make it public in Settings to hand it out.",
+      "form": {
+        "label": "Link form",
+        "pinned": "This version",
+        "latest": "Always latest",
+        "pinnedHint": "Frozen to this version. Rerunning it installs exactly what you see below, whatever you publish later.",
+        "latestHint": "Follows the playbook. Rerunning it installs whatever version is current at that moment."
+      },
+      "revoked": {
+        "title": "This link is dead",
+        "body": "The version was revoked, so the URL answers 410 permanently. Publishing a new version mints a new link; this one never comes back."
+      },
+      "unchecked": {
+        "title": "Nothing to serve yet",
+        "body": "This version was minted before the safety gate existed, so no script was ever compiled and stored for it. Publish it again from the editor to get a link."
+      },
+      "alpine": {
+        "precondition": "Alpine ships without bash and curl, and this script needs both. Install them first:"
+      }
     }
   }
 }

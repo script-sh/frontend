@@ -27,6 +27,7 @@ export const apiPaths: {
   playbookList(q: { limit: number; offset: number }): ApiPath
   playbook(id: string): ApiPath
   playbookDelete(id: string): ApiPath
+  playbookAccess(id: string): ApiPath
   playbookVersions(id: string): ApiPath
   playbookVersionList(id: string, q: { limit: number; offset: number }): ApiPath
   version(id: string): ApiPath
@@ -52,6 +53,7 @@ export const apiPaths: {
   playbookList: (q) => path(`/playbooks${pageQuery(q)}`),
   playbook: (id) => path(`/playbooks/${encodeURIComponent(id)}`),
   playbookDelete: (id) => path(`/playbooks/${encodeURIComponent(id)}/delete`),
+  playbookAccess: (id) => path(`/playbooks/${encodeURIComponent(id)}/access`),
   playbookVersions: (id) => path(`/playbooks/${encodeURIComponent(id)}/versions`),
   playbookVersionList: (id, q) =>
     path(`/playbooks/${encodeURIComponent(id)}/versions${pageQuery(q)}`),
