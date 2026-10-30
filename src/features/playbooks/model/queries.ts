@@ -7,6 +7,7 @@ import { getVersionScript } from '../api/get-script'
 import { getVersion } from '../api/get-version'
 import { getIpRules } from '../api/ip-rules'
 import { getPlaybooks } from '../api/list-playbooks'
+import { getRuns } from '../api/list-runs'
 import { getVersions } from '../api/list-versions'
 import { getTags } from '../api/tags'
 import type {
@@ -14,6 +15,7 @@ import type {
   PlaybookFilter,
   PlaybookPageResponse,
   PlaybookResponse,
+  RunListResponse,
   ScriptResponse,
   TagListResponse,
   VersionPageResponse,
@@ -78,5 +80,13 @@ export function versionQueryOptions(id: string) {
     queryKey: queryKeys.version(id),
     queryFn: () => getVersion(id),
     staleTime: Number.POSITIVE_INFINITY,
+  })
+}
+
+export function runsQueryOptions(playbookId: string) {
+  return queryOptions<RunListResponse, ApiError>({
+    queryKey: queryKeys.runs(playbookId),
+    queryFn: () => getRuns(playbookId),
+    refetchInterval: 30_000,
   })
 }

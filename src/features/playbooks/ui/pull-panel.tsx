@@ -10,6 +10,7 @@ import { Panel, PanelHeader } from '@/shared/ui/panel'
 import type { VisibilityValue } from '../api/types'
 import { type PullTarget, pullCommand, pullCommandWithToken } from '../model/pull-url'
 import { useCopy } from '../model/use-copy'
+import { useReportRuns } from '../model/use-report-runs'
 
 const ALPINE_PRECONDITION = 'apk add bash curl'
 
@@ -80,6 +81,8 @@ export function PullPanel({
   const [kind, setKind] = useState<PullTarget['kind']>('pinned')
   const groupName = useId()
   const { copied, copy } = useCopy()
+  const [report, setReport] = useReportRuns()
+  const reportId = useId()
 
   if (revokedAt !== null) {
     return (
@@ -102,7 +105,7 @@ export function PullPanel({
   const switchable = latestLinkEnabled && visibility === 'public'
   const target: PullTarget =
     kind === 'latest' && switchable ? { kind: 'latest', playbookId } : { kind: 'pinned', versionId }
-  const command = pullCommand(target)
+  const command = pullCommand(target, { report })
 
   return (
     <Panel as="div" className="overflow-hidden">
@@ -206,6 +209,24 @@ export function PullPanel({
             </button>
           </div>
         </Terminal>
+        <div className="flex items-start gap-2.5">
+          <input
+            id={reportId}
+            type="checkbox"
+            checked={report}
+            onChange={(event) => setReport(event.target.checked)}
+            aria-describedby={`${reportId}-hint`}
+            className="mt-1 size-4 shrink-0 accent-[var(--fgColor-accent)]"
+          />
+          <div className="flex flex-col gap-0.5">
+            <label htmlFor={reportId} className="text-body-small text-weight-medium">
+              {t('report.label')}
+            </label>
+            <span id={`${reportId}-hint`} className="text-body-small text-fg-muted">
+              {t('report.hint')}
+            </span>
+          </div>
+        </div>
         {visibility === 'private' ? (
           <div className="flex flex-col gap-2">
             <p className="m-0 inline-flex items-start gap-2 text-body-small text-fg-attention">
@@ -220,7 +241,7 @@ export function PullPanel({
                   $
                 </span>
                 <code className="min-w-0 overflow-x-auto whitespace-nowrap">
-                  {pullCommandWithToken(target)}
+                  {pullCommandWithToken(target, { report })}
                 </code>
               </div>
             </Terminal>

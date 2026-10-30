@@ -50,6 +50,7 @@ export const apiPaths: {
   playbookGenerate: ApiPath
   generation: ApiPath
   playbookTags(id: string): ApiPath
+  playbookRuns(id: string, limit: number): ApiPath
   playbookIpRules(id: string): ApiPath
   playbookIpRule(id: string, ruleId: number): ApiPath
   version(id: string): ApiPath
@@ -90,6 +91,7 @@ export const apiPaths: {
   playbookGenerate: path('/playbooks/generate'),
   generation: path('/generation'),
   playbookTags: (id) => path(`/playbooks/${encodeURIComponent(id)}/tags`),
+  playbookRuns: (id, limit) => path(`/playbooks/${encodeURIComponent(id)}/runs?limit=${limit}`),
   playbookIpRules: (id) => path(`/playbooks/${encodeURIComponent(id)}/ip-rules`),
   playbookIpRule: (id, ruleId) =>
     path(`/playbooks/${encodeURIComponent(id)}/ip-rules/${encodeURIComponent(String(ruleId))}`),

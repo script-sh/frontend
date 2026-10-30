@@ -62,11 +62,17 @@ the token form of the run command for private playbooks, and a line about the ru
 Edits sent while the draft is `loading` are dropped by design — seed the editor only after it
 leaves that phase.
 
-**This branch, `feature/ai-generation`,** puts generation in the editor (`POST /playbooks/generate`
+**`feature/ai-generation`** puts generation in the editor (`POST /playbooks/generate`
 from `script-sh/monolith#20`): a "describe it" panel on New playbook and, once there are steps, a
 "revise" form that sends the current draft along. The answer replaces the draft — never publishes —
 with an undo back to the draft from before; findings and the generator's notes show in the panel.
 The panel renders only when `GET /generation` says a provider is configured.
+
+**This branch, `feature/run-history`,** closes the loop after the pull (`script-sh/monolith#22`): a
+"Report runs back here" switch beside the run command — off by default, remembered per browser —
+puts `SCRIPTSH_REPORT=<api origin>` on the **bash** side of the pipe (and forwards `SCRIPTSH_TOKEN`
+for a private playbook), and the playbook page lists **Recent runs**. A run is a claim the script
+made about itself; the copy says so. **Desktop only for now** — no phone-width work.
 
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.

@@ -19,6 +19,7 @@ import { DraftPendingBanner } from './draft-pending-banner'
 import { PlaybookAbout } from './playbook-about'
 import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
+import { RecentRuns } from './recent-runs'
 
 const GRID = 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_var(--rail-width)]'
 
@@ -96,6 +97,7 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
           osTarget={version.os_target}
           requiredVariables={version.required_variables}
         />
+        <RecentRuns playbookId={playbookId} />
         <header className="mt-2 flex items-center gap-3">
           <h2 className="m-0 text-title-small">
             {t('list.steps', { count: version.steps.length })}
