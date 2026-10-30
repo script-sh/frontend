@@ -664,6 +664,18 @@
       "failed": "No usable steps came out of that description. Name concrete packages, users, files or services.",
       "quota": "Today's generations are used up. Try again tomorrow.",
       "unavailable": "Generation is unavailable right now. Try again in a moment."
+    },
+    "explain": {
+      "request": "Explain this version in plain words",
+      "working": "Reading the steps…",
+      "cost": "Uses one of today's generations. Asking again later is free.",
+      "title": "What this version does",
+      "cautions": "Worth a second look",
+      "disclaimer": "Written by a model from the steps below. The steps are what actually happens; read them if anything here surprises you.",
+      "stepLabel": "Explanation: ",
+      "refused": "The explainer declined: {reason}",
+      "quota": "Today's generations are used up. Try again tomorrow.",
+      "unavailable": "The explanation is unavailable right now. Try again in a moment."
     }
   },
   "account": {

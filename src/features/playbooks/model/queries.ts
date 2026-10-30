@@ -2,6 +2,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { PLAYBOOK_PAGE_SIZE } from '@/shared/config/constants'
 import type { ApiError } from '@/shared/lib/http/api-error'
 import { queryKeys } from '@/shared/lib/query/query-keys'
+import { getGenerationStatus } from '../api/generate'
 import { getPlaybook } from '../api/get-playbook'
 import { getVersionScript } from '../api/get-script'
 import { getVersion } from '../api/get-version'
@@ -11,6 +12,7 @@ import { getRuns } from '../api/list-runs'
 import { getVersions } from '../api/list-versions'
 import { getTags } from '../api/tags'
 import type {
+  GenerationStatus,
   IpRuleListResponse,
   PlaybookFilter,
   PlaybookPageResponse,
@@ -88,5 +90,13 @@ export function runsQueryOptions(playbookId: string) {
     queryKey: queryKeys.runs(playbookId),
     queryFn: () => getRuns(playbookId),
     refetchInterval: 30_000,
+  })
+}
+
+export function generationStatusQueryOptions() {
+  return queryOptions<GenerationStatus, ApiError>({
+    queryKey: queryKeys.generation,
+    queryFn: getGenerationStatus,
+    staleTime: 60_000,
   })
 }

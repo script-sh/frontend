@@ -225,3 +225,11 @@ export type RunResponse = {
   reported_at: string
 }
 export type RunListResponse = { items: RunResponse[] }
+
+export type ExplanationResponse = {
+  summary: string
+  steps: { index: number; text: string }[]
+  cautions: string[]
+  cached: boolean
+  remaining: number | null
+}
