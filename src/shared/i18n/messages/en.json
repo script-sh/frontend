@@ -695,6 +695,33 @@
       "refused": "The explainer declined: {reason}",
       "quota": "Today's generations are used up. Try again tomorrow.",
       "unavailable": "The explanation is unavailable right now. Try again in a moment."
+    },
+    "analysis": {
+      "title": "Safety review",
+      "start": "Review this version",
+      "retry": "Review again",
+      "score": "risk {score} / 100",
+      "status": {
+        "pending": "Reviewing what this version means to do…",
+        "failed": "The review could not be finished. The version is unaffected.",
+        "skipped": "Today's review allowance is used up. The version is unaffected.",
+        "none": "This version was published before reviews existed."
+      },
+      "verdict": {
+        "info": "No concerns",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "disclaimer": "Advisory, by {analyzer}. It never blocks publishing or fetching; the steps are what actually happens.",
+      "severity": {
+        "info": "Note",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      }
     }
   },
   "account": {
