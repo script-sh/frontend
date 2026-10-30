@@ -87,7 +87,7 @@ picked, cached for the session (a version never changes). An unavailable target 
 that block it and offers nothing to copy — never a partial document. `code-panel.tsx` is the one
 terminal-style code block with copy and download.
 
-**This branch, `feature/version-analysis`,** shows the advisory **Safety review**
+**`feature/version-analysis`** shows the advisory **Safety review**
 (`script-sh/monolith#25`) on the playbook page and on a version's page: verdict, risk score, summary
 and findings per step. It polls while the review is `pending`, offers "Review again" for a
 `failed`/`skipped` one and "Review this version" for one published before reviews existed, and
