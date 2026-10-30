@@ -28,7 +28,7 @@ export const routes: {
   profile(username: string): Href
   settings(): Href
   settingsSecurity(): Href
-  newPlaybook(): Href
+  newPlaybook(q?: { from?: string }): Href
   playbook(id: string): Href
   playbookEdit(id: string): Href
   playbookSettings(id: string): Href
@@ -48,7 +48,7 @@ export const routes: {
   profile: (username) => href(`/u/${encodeURIComponent(username)}`),
   settings: () => href('/settings'),
   settingsSecurity: () => href('/settings/security'),
-  newPlaybook: () => href('/playbooks/new'),
+  newPlaybook: (q) => withQuery('/playbooks/new', { from: q?.from }),
   playbook: (id) => href(`/playbooks/${encodeURIComponent(id)}`),
   playbookEdit: (id) => href(`/playbooks/${encodeURIComponent(id)}/edit`),
   playbookSettings: (id) => href(`/playbooks/${encodeURIComponent(id)}/settings`),

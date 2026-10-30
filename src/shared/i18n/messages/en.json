@@ -500,7 +500,6 @@
       "title": "Run this playbook",
       "copy": "Copy",
       "copied": "Copied",
-      "private": "This playbook is private, so the link answers 404 for everyone, including you. Make it public in Settings to hand it out.",
       "form": {
         "label": "Link form",
         "pinned": "This version",
@@ -561,7 +560,10 @@
       "variables": {
         "title": "Set these first",
         "body": "The script reads them from the environment and stops at the first one that is unset."
-      }
+      },
+      "privateToken": "Private: servers on the allow list can fetch it, and so can any request that carries one of your access tokens.",
+      "tokenHint": "Create a token in Settings and export it as SCRIPTSH_TOKEN first.",
+      "runReport": "While it runs, the script prints one [2/5]-style line per step on stderr, and names the step it stopped at if one fails."
     },
     "tags": {
       "label": "Tags",
@@ -608,6 +610,49 @@
       "hideScript": "Hide the compiled script",
       "variables": "Needs from the target: {names}",
       "unavailable": "The checks could not finish. Try again in a moment."
+    },
+    "share": {
+      "duplicate": "Duplicate",
+      "export": "Export JSON",
+      "import": "Import JSON",
+      "importNotJson": "That file is not JSON.",
+      "importNotAPlaybook": "That file is not a script.sh playbook export.",
+      "copyTitle": "{title} (copy)"
+    },
+    "overview": {
+      "playbooks": "Playbooks",
+      "fetches": "Fetches",
+      "lastFetch": "Last fetch",
+      "never": "Never",
+      "private": "Private",
+      "mostFetched": "Most fetched",
+      "fetchCount": "{count, plural, one {# fetch} other {# fetches}}"
+    }
+  },
+  "account": {
+    "title": "Settings",
+    "subtitle": "Your account and how servers reach your private playbooks.",
+    "nav": "Settings",
+    "tokens": {
+      "section": "Access tokens",
+      "intro": "A token lets a server fetch your private playbooks without being on their network allow list. It is sent as a header, and a deny rule still wins over it.",
+      "name": "Token name",
+      "namePlaceholder": "ci-runner, laptop…",
+      "create": "Create token",
+      "empty": "No tokens yet.",
+      "revealTitle": "Copy your new token now",
+      "revealBody": "It is shown only this once: only its hash is stored. If you lose it, revoke it and create another.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "done": "Done",
+      "created": "Created {time}",
+      "lastUsed": "Last used {time}",
+      "neverUsed": "Never used",
+      "revoked": "Revoked",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke {name}?",
+      "revokeBody": "Every server using this token loses access to your private playbooks on its next fetch. There is no undo.",
+      "limit": "You have 20 active tokens, the most an account can hold. Revoke one first."
     }
   }
 }

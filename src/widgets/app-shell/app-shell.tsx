@@ -8,7 +8,7 @@ import { usePathname } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
 import { BrandMark } from '@/shared/ui/brand-mark'
 import { Button } from '@/shared/ui/button'
-import { IconLayers, IconPlus } from '@/shared/ui/icon'
+import { IconGear, IconLayers, IconPlus } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { AccountMenu } from './account-menu'
 
@@ -55,6 +55,8 @@ function Sidebar(): ReactNode {
   const t = useTranslations('common')
   const pathname = usePathname()
   const onHome = pathname === '/'
+  const onSettings = pathname === routes.settings()
+  const account = useTranslations('account')
 
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-border-muted border-r bg-default/70 px-4 py-5 backdrop-blur-xl md:flex">
@@ -76,6 +78,20 @@ function Sidebar(): ReactNode {
         >
           <IconLayers />
           {t('playbooks')}
+        </Link>
+        <Link
+          href={routes.settings()}
+          variant="plain"
+          aria-current={onSettings ? 'page' : undefined}
+          className={cn(
+            'flex items-center gap-2.5 rounded-medium px-2.5 py-2 text-body-medium text-weight-medium transition-colors duration-[var(--duration-fast)]',
+            onSettings
+              ? 'bg-selected text-fg-default'
+              : 'text-fg-muted hover:bg-hover hover:text-fg-default',
+          )}
+        >
+          <IconGear />
+          {account('nav')}
         </Link>
       </nav>
       <div className="min-h-0 flex-1 overflow-y-auto">

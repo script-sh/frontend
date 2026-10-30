@@ -9,10 +9,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t('playbooks.editor.newTitle')} · ${t('common.appName')}` }
 }
 
-export default function NewPlaybookPage() {
+export default async function NewPlaybookPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const { from } = await searchParams
   return (
     <div className="mx-auto max-w-[var(--container-md)] px-4 py-8">
-      <PlaybookEditor mode="create" />
+      <PlaybookEditor mode="create" seedFrom={typeof from === 'string' ? from : undefined} />
     </div>
   )
 }

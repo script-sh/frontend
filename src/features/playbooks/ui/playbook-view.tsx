@@ -8,10 +8,12 @@ import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
-import { IconPencil } from '@/shared/ui/icon'
+import { IconCopy, IconDownload, IconPencil } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { exportFileName, exportPlaybook } from '../model/playbook-export'
 import { playbookQueryOptions } from '../model/queries'
+import { saveJson } from '../model/save-json'
 import { readStoredDrafts, type StoredDrafts } from '../model/stored-drafts'
 import { DraftPendingBanner } from './draft-pending-banner'
 import { PlaybookAbout } from './playbook-about'
@@ -35,6 +37,7 @@ export function PlaybookViewSkeleton(): ReactNode {
 
 export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode {
   const t = useTranslations('playbooks')
+  const share = useTranslations('playbooks.share')
   const root = useTranslations()
   const query = useQuery(playbookQueryOptions(playbookId))
   const [drafts, setDrafts] = useState<StoredDrafts | null>(null)
@@ -100,12 +103,26 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
               {t('versions.version', { number: version.version_number })}
             </span>
           </h2>
-          <Link href={routes.playbookEdit(playbookId)} variant="plain" className="ml-auto">
-            <span className="inline-flex h-[var(--control-small-size)] items-center gap-1.5 rounded-control border border-border-default bg-[var(--button-default-bgColor-rest)] px-3 text-body-small text-fg-default text-weight-medium shadow-[var(--shadow-resting-small)] transition-colors duration-[var(--duration-fast)] hover:border-border-neutral-emphasis hover:bg-[var(--button-default-bgColor-hover)]">
-              <IconPencil />
-              {t('nav.edit')}
-            </span>
-          </Link>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Button
+              size="small"
+              leadingIcon={<IconDownload />}
+              onClick={() => saveJson(exportFileName(playbook.title), exportPlaybook(playbook))}
+            >
+              {share('export')}
+            </Button>
+            <Link href={routes.newPlaybook({ from: playbookId })} variant="plain" tabIndex={-1}>
+              <Button size="small" leadingIcon={<IconCopy />}>
+                {share('duplicate')}
+              </Button>
+            </Link>
+            <Link href={routes.playbookEdit(playbookId)} variant="plain">
+              <span className="inline-flex h-[var(--control-small-size)] items-center gap-1.5 rounded-control border border-border-default bg-[var(--button-default-bgColor-rest)] px-3 text-body-small text-fg-default text-weight-medium shadow-[var(--shadow-resting-small)] transition-colors duration-[var(--duration-fast)] hover:border-border-neutral-emphasis hover:bg-[var(--button-default-bgColor-hover)]">
+                <IconPencil />
+                {t('nav.edit')}
+              </span>
+            </Link>
+          </div>
         </header>
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
           {version.steps.map((step) => (

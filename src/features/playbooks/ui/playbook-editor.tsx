@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { routes } from '@/shared/config/routes'
 import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
@@ -12,6 +12,7 @@ import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { describeStep } from '../model/describe-step'
 import { firstErroredStepIndex, indexStepIssues } from '../model/playbook-error'
+import { duplicateOf } from '../model/playbook-export'
 import { playbookQueryOptions } from '../model/queries'
 import { isEmptyDraft, templateEditorState } from '../model/templates'
 import { usePlaybookDraft } from '../model/use-playbook-draft'
@@ -41,9 +42,13 @@ export function PlaybookEditorSkeleton(): ReactNode {
   )
 }
 
-export type PlaybookEditorProps = { mode: 'create' | 'edit'; playbookId?: string }
+export type PlaybookEditorProps = {
+  mode: 'create' | 'edit'
+  playbookId?: string
+  seedFrom?: string | undefined
+}
 
-export function PlaybookEditor({ mode, playbookId }: PlaybookEditorProps): ReactNode {
+export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorProps): ReactNode {
   const t = useTranslations()
   const editorCopy = useTranslations('playbooks.editor')
   const draftCopy = useTranslations('playbooks.draft')
@@ -57,6 +62,23 @@ export function PlaybookEditor({ mode, playbookId }: PlaybookEditorProps): React
   const server = mode === 'edit' ? (query.data ?? null) : null
   const draft = usePlaybookDraft({ mode, playbookId: playbookId ?? null, server })
   const editor = usePlaybookEditor({ mode, playbookId: playbookId ?? null, draft })
+  const shareCopy = useTranslations('playbooks.share')
+
+  const source = useQuery({
+    ...playbookQueryOptions(seedFrom ?? ''),
+    enabled: mode === 'create' && seedFrom !== undefined,
+  })
+  const seeded = useRef(false)
+  const sourcePlaybook = source.data
+  const { dispatch, state: draftState } = draft
+  useEffect(() => {
+    if (seeded.current || sourcePlaybook === undefined || !isEmptyDraft(draftState)) return
+    seeded.current = true
+    dispatch({
+      type: 'replaceAll',
+      state: duplicateOf(sourcePlaybook, shareCopy('copyTitle', { title: sourcePlaybook.title })),
+    })
+  }, [sourcePlaybook, draftState, dispatch, shareCopy])
 
   const [stepsAdded, setStepsAdded] = useState(0)
   const stepCount = draft.state.steps.length
@@ -168,6 +190,7 @@ export function PlaybookEditor({ mode, playbookId }: PlaybookEditorProps): React
             onPick={(template, title) =>
               draft.dispatch({ type: 'replaceAll', state: templateEditorState(template, title) })
             }
+            onImport={(state) => draft.dispatch({ type: 'replaceAll', state })}
           />
         ) : null}
 

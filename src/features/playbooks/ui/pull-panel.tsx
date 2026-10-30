@@ -2,11 +2,13 @@
 
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useId, useState } from 'react'
+import { routes } from '@/shared/config/routes'
 import { cn } from '@/shared/lib/cn'
 import { IconAlert, IconCheck, IconCopy, IconLock, IconTerminal } from '@/shared/ui/icon'
+import { Link } from '@/shared/ui/link'
 import { Panel, PanelHeader } from '@/shared/ui/panel'
 import type { VisibilityValue } from '../api/types'
-import { type PullTarget, pullCommand } from '../model/pull-url'
+import { type PullTarget, pullCommand, pullCommandWithToken } from '../model/pull-url'
 import { useCopy } from '../model/use-copy'
 
 const ALPINE_PRECONDITION = 'apk add bash curl'
@@ -205,13 +207,29 @@ export function PullPanel({
           </div>
         </Terminal>
         {visibility === 'private' ? (
-          <p className="m-0 inline-flex items-start gap-2 text-body-small text-fg-attention">
-            <span className="mt-0.5 inline-flex">
-              <IconLock />
-            </span>
-            {t('private')}
-          </p>
+          <div className="flex flex-col gap-2">
+            <p className="m-0 inline-flex items-start gap-2 text-body-small text-fg-attention">
+              <span className="mt-0.5 inline-flex">
+                <IconLock />
+              </span>
+              {t('privateToken')}
+            </p>
+            <Terminal>
+              <div className="flex gap-3 px-4 py-3">
+                <span aria-hidden="true" style={{ color: 'var(--terminal-mutedColor)' }}>
+                  $
+                </span>
+                <code className="min-w-0 overflow-x-auto whitespace-nowrap">
+                  {pullCommandWithToken(target)}
+                </code>
+              </div>
+            </Terminal>
+            <p className="m-0 text-body-small text-fg-muted">
+              <Link href={routes.settings()}>{t('tokenHint')}</Link>
+            </p>
+          </div>
         ) : null}
+        <p className="m-0 text-body-small text-fg-subtle">{t('runReport')}</p>
       </div>
     </Panel>
   )

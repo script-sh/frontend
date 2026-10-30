@@ -53,6 +53,9 @@ export const apiPaths: {
   version(id: string): ApiPath
   versionScript(id: string): ApiPath
   tags: ApiPath
+  overview: ApiPath
+  accessTokens: ApiPath
+  accessToken(id: number): ApiPath
 } = {
   checkEmail: path('/auth/check-email'),
   session: path('/auth/session'),
@@ -89,4 +92,7 @@ export const apiPaths: {
   version: (id) => path(`/versions/${encodeURIComponent(id)}`),
   versionScript: (id) => path(`/versions/${encodeURIComponent(id)}/script`),
   tags: path('/tags'),
+  overview: path('/overview'),
+  accessTokens: path('/users/me/tokens'),
+  accessToken: (id) => path(`/users/me/tokens/${encodeURIComponent(String(id))}`),
 }

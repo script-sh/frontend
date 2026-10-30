@@ -4,9 +4,11 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { LocaleRadioGroup, ThemeRadioGroup } from '@/features/preferences'
 import { signOut, useSession } from '@/features/session'
+import { routes } from '@/shared/config/routes'
+import { useRouter } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
 import { Avatar } from '@/shared/ui/avatar'
-import { IconChevronsUpDown, IconSignOut } from '@/shared/ui/icon'
+import { IconChevronsUpDown, IconGear, IconSignOut } from '@/shared/ui/icon'
 import {
   Menu,
   MenuContent,
@@ -19,6 +21,8 @@ import {
 export function AccountMenu({ variant }: { variant: 'card' | 'avatar' }): ReactNode {
   const t = useTranslations('common')
   const preferences = useTranslations('preferences')
+  const account = useTranslations('account')
+  const router = useRouter()
   const session = useSession()
   const user = session.status === 'authenticated' ? session.user : null
   const seed = user?.username ?? user?.email ?? ''
@@ -65,6 +69,10 @@ export function AccountMenu({ variant }: { variant: 'card' | 'avatar' }): ReactN
         <MenuLabel>{preferences('language.label')}</MenuLabel>
         <LocaleRadioGroup as="menu" />
         <MenuSeparator />
+        <MenuItem onSelect={() => router.push(routes.settings())}>
+          <IconGear />
+          {account('nav')}
+        </MenuItem>
         <MenuItem onSelect={() => void signOut()}>
           <IconSignOut />
           {t('signOut')}

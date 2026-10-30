@@ -59,7 +59,7 @@ const STORED: StepPayloadJson[] = [
   {
     module: 'template',
     path: '/etc/app/.env',
-    content: 'DB=${DB_PASSWORD}\nhost=$host\n',
+    content: `DB=\${DB_PASSWORD}\nhost=$host\n`,
     mode: '0600',
     owner: 'app',
   },
