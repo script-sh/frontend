@@ -137,6 +137,7 @@ export type VersionSummaryResponse = {
 
 export type PlaybookSummaryResponse = {
   id: string
+  workspace_id: string
   title: string
   default_os_target: string
   visibility: VisibilityValue
@@ -158,7 +159,12 @@ export type PlaybookPageResponse = PageResponse<PlaybookSummaryResponse>
 export type VersionPageResponse = PageResponse<VersionSummaryResponse>
 
 export type StepRequest = { payload: StepPayloadJson; context?: StepContextJson }
-export type NewPlaybookRequest = { title: string; os_target: OsTargetValue; steps: StepRequest[] }
+export type NewPlaybookRequest = {
+  title: string
+  os_target: OsTargetValue
+  steps: StepRequest[]
+  workspace_id?: string
+}
 export type NewVersionRequest = { steps: StepRequest[]; os_target: OsTargetValue }
 export type RenamePlaybookRequest = { title: string }
 export type DeletePlaybookRequest = { confirm_title: string }

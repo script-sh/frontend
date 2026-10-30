@@ -36,6 +36,8 @@ export const routes: {
   playbookVersion(playbookId: string, versionId: string): Href
   playbookScript(id: string): Href
   playbookCompare(id: string, q?: { base: string; head: string }): Href
+  workspace(id: string): Href
+  invite(q: { token: string }): Href
 } = {
   home: (q) => withQuery('/', { q: q?.q, tag: q?.tag, page: pageParam(q?.page) }),
   login: (q) => withQuery('/login', { next: q?.next, notice: q?.notice }),
@@ -59,4 +61,6 @@ export const routes: {
   playbookScript: (id) => href(`/playbooks/${encodeURIComponent(id)}/script`),
   playbookCompare: (id, q) =>
     withQuery(`/playbooks/${encodeURIComponent(id)}/compare`, { base: q?.base, head: q?.head }),
+  workspace: (id) => href(`/workspaces/${encodeURIComponent(id)}`),
+  invite: (q) => withQuery('/invite', { token: q.token }),
 }

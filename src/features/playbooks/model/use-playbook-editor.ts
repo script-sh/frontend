@@ -2,6 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
+import { useWorkspaceScope } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { useRouter } from '@/shared/i18n/navigation'
 import { ApiError } from '@/shared/lib/http/api-error'
@@ -54,6 +55,7 @@ export function usePlaybookEditor(args: {
 }): PlaybookEditor {
   const { mode, playbookId, draft } = args
   const queryClient = useQueryClient()
+  const scope = useWorkspaceScope()
   const router = useRouter()
 
   const [errors, setErrors] = useState<EditorErrors>(NO_ERRORS)
@@ -152,7 +154,10 @@ export function usePlaybookEditor(args: {
         }
 
         if (mode === 'create') {
-          const created = await postPlaybook(body as NewPlaybookRequest)
+          const request = body as NewPlaybookRequest
+          const created = await postPlaybook(
+            scope === null ? request : { ...request, workspace_id: scope },
+          )
           queryClient.setQueryData(queryKeys.playbook(created.id), created)
           void queryClient.invalidateQueries({ queryKey: ['playbooks'] })
           draft.onPublished({
@@ -185,7 +190,7 @@ export function usePlaybookEditor(args: {
         setPublishing(false)
       }
     })()
-  }, [draft, mode, playbookId, publishing, queryClient, router])
+  }, [draft, mode, playbookId, publishing, queryClient, router, scope])
 
   return {
     errors,

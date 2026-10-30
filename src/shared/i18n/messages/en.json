@@ -749,5 +749,98 @@
       "revokeBody": "Every server using this token loses access to your private playbooks on its next fetch. There is no undo.",
       "limit": "You have 20 active tokens, the most an account can hold. Revoke one first."
     }
+  },
+  "workspaces": {
+    "switcher": "Switch workspace",
+    "switcherLabel": "Workspaces",
+    "personal": "Personal",
+    "settingsLink": "Organisation settings",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Viewer"
+    },
+    "create": {
+      "open": "New organisation",
+      "title": "New organisation",
+      "body": "Playbooks in an organisation are shared with its members. You become its owner.",
+      "name": "Name",
+      "placeholder": "Acme Infra",
+      "confirm": "Create"
+    },
+    "settings": {
+      "title": "Organisation",
+      "subtitle": "{count, plural, one {# member} other {# members}}",
+      "renameSection": "Name",
+      "name": "Organisation name",
+      "rename": "Rename",
+      "notMember": "You are not a member of this organisation, or it no longer exists."
+    },
+    "members": {
+      "section": "Members",
+      "intro": "Members can open the organisation's private playbooks with their own access token. Removing someone closes them at once.",
+      "you": "You",
+      "joined": "joined {time}",
+      "roleFor": "Role of {name}",
+      "remove": "Remove",
+      "leave": "Leave",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "They lose access to every playbook in this organisation immediately, including through their access tokens.",
+      "leaveTitle": "Leave this organisation?",
+      "leaveBody": "You lose access to its playbooks. Someone will have to invite you again."
+    },
+    "invitations": {
+      "section": "Invitations",
+      "intro": "An invitation is emailed and stays valid for seven days. Only the account with that verified address can accept it.",
+      "email": "Email address",
+      "role": "Role",
+      "send": "Invite",
+      "none": "No pending invitations.",
+      "expires": "expires {time}",
+      "revoke": "Revoke"
+    },
+    "danger": {
+      "section": "Delete organisation",
+      "body": "Every link to its playbooks stops working at once. An owner can restore it for 30 days; after that it is gone for good.",
+      "delete": "Delete organisation",
+      "confirmTitle": "Delete {name}?",
+      "confirmBody": "Its playbooks stop being served immediately.",
+      "typeName": "Type {name} to confirm",
+      "removed": "{name} is deleted. Its links answer as revoked until you restore it.",
+      "restore": "Restore",
+      "goHome": "Go to playbooks"
+    },
+    "invite": {
+      "title": "Invitation",
+      "summary": "{inviter} invited you to {workspace} as {role}.",
+      "someone": "Someone",
+      "details": "Sent to {email} · expires {time}",
+      "mismatch": "This invitation was sent to {email}. Sign in with that address and confirm it to accept.",
+      "accept": "Join organisation",
+      "decline": "Not now",
+      "missing": "This page needs the link from the invitation email."
+    },
+    "move": {
+      "section": "Workspace",
+      "intro": "Moving keeps every link and version. Its access rules and tags move with it.",
+      "target": "Move to",
+      "submit": "Move",
+      "none": "You have no other workspace you can publish to.",
+      "moved": "Moved to {name}."
+    },
+    "errors": {
+      "last_owner": "An organisation must keep at least one owner. Make someone else an owner first.",
+      "sole_owner": "You are the only owner of an organisation with other members.",
+      "already_member": "That address already belongs to a member.",
+      "invitation_limit": "This organisation has reached its limit of members or pending invitations.",
+      "workspace_limit": "You already own the maximum of ten organisations.",
+      "personal_workspace": "A personal workspace cannot be shared, renamed or deleted.",
+      "invitation_mismatch": "This invitation was sent to a different address.",
+      "invitation_not_found": "This invitation is no longer valid. Ask for a new one.",
+      "invalid_workspace_name": "Use 1 to 64 characters.",
+      "invalid_email": "Enter a valid email address.",
+      "forbidden": "Your role in this organisation does not allow that."
+    }
   }
 }

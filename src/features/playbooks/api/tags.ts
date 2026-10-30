@@ -11,6 +11,6 @@ export function putPlaybookTags(id: string, body: TagsRequest): Promise<Playbook
   })
 }
 
-export function getTags(): Promise<TagListResponse> {
-  return apiJson<TagListResponse>({ path: apiPaths.tags, auth: 'required' })
+export function getTags(workspace: string | null): Promise<TagListResponse> {
+  return apiJson<TagListResponse>({ path: apiPaths.tags(workspace), auth: 'required' })
 }

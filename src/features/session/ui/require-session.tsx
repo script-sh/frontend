@@ -15,7 +15,7 @@ export function RequireSession(props: { children: ReactNode }): ReactNode {
 
   useEffect(() => {
     if (session.status === 'anonymous') {
-      const next = safeNext(pathname)
+      const next = safeNext(`${pathname}${window.location.search}`)
       router.replace(routes.login(next ? { next } : undefined))
     }
   }, [session.status, pathname, router])

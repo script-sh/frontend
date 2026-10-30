@@ -10,9 +10,15 @@ import type { PlaybookResponse } from '../api/types'
 import { playbookResponse } from '../model/draft-fixtures'
 import { PlaybookChrome } from './playbook-chrome'
 
-const { pathname, getPlaybook } = vi.hoisted(() => ({
+const { pathname, getPlaybook, role } = vi.hoisted(() => ({
   pathname: { value: '/playbooks/pb-1' },
   getPlaybook: vi.fn(),
+  role: { value: 'owner' as string | null },
+}))
+
+vi.mock('@/features/workspaces', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useWorkspaceRole: () => role.value,
 }))
 
 vi.mock('@/shared/i18n/navigation', async (importOriginal) => ({
@@ -43,6 +49,7 @@ function Child(): ReactNode {
 
 beforeEach(() => {
   pathname.value = routes.playbook('pb-1')
+  role.value = 'owner'
   getPlaybook.mockReset()
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   delete document.body.dataset.mounts
@@ -96,6 +103,20 @@ describe('PlaybookChrome slots', () => {
     const currentTabs = tabs.filter((tab) => tab.querySelector('[aria-current="page"]') !== null)
     expect(currentTabs).toHaveLength(1)
     expect(currentTabs[0]).toHaveTextContent(expected)
+  })
+
+  it.each([
+    ['viewer', 3],
+    [null, 3],
+    ['editor', 4],
+  ])('offers the settings tab only to a role that may edit (%s)', async (held, count) => {
+    getPlaybook.mockResolvedValue(playbookResponse(2))
+    role.value = held
+
+    mount(<Child />)
+
+    const strip = await screen.findByRole('navigation', { name: 'Playbook sections' })
+    expect(within(strip).getAllByRole('listitem')).toHaveLength(count)
   })
 
   it('shows the breadcrumb but no tab strip on the editor route', async () => {

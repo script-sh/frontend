@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { useWorkspaceScope } from '@/features/workspaces'
 import { PLAYBOOK_PAGE_SIZE } from '@/shared/config/constants'
 import { routes } from '@/shared/config/routes'
 import { useRouter, useSearchParams } from '@/shared/i18n/navigation'
@@ -40,7 +41,7 @@ export function usePlaybookList(): PlaybookListView {
     if (!canonical) router.replace(routes.home({ q, tag }))
   }, [canonical, router, q, tag])
 
-  const query = useQuery(playbooksQueryOptions(page, filter))
+  const query = useQuery(playbooksQueryOptions(useWorkspaceScope(), page, filter))
   const data = query.data
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PLAYBOOK_PAGE_SIZE)) : 1
 

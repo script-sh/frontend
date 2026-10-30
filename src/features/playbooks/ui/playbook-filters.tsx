@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useWorkspaceScope } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { useRouter } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
@@ -19,7 +20,7 @@ const CHIP =
 export function PlaybookFilters({ filter }: { filter: PlaybookFilter }): ReactNode {
   const t = useTranslations('playbooks.list.search')
   const router = useRouter()
-  const tags = useQuery(tagsQueryOptions())
+  const tags = useQuery(tagsQueryOptions(useWorkspaceScope()))
   const [typed, setTyped] = useState(filter.q ?? '')
   const pushed = useRef(filter.q)
   const { q, tag } = filter

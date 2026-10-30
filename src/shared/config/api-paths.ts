@@ -7,12 +7,17 @@ const pageQuery = (q: {
   offset: number
   q?: string | undefined
   tag?: string | undefined
+  workspace?: string | null | undefined
 }): string => {
   const search = new URLSearchParams({ limit: String(q.limit), offset: String(q.offset) })
   if (q.q !== undefined) search.set('q', q.q)
   if (q.tag !== undefined) search.set('tag', q.tag)
+  if (q.workspace !== undefined && q.workspace !== null) search.set('workspace', q.workspace)
   return `?${search.toString()}`
 }
+
+const scoped = (base: string, workspace: string | null): string =>
+  workspace === null ? base : `${base}?${new URLSearchParams({ workspace }).toString()}`
 
 export const apiPaths: {
   checkEmail: ApiPath
@@ -40,8 +45,10 @@ export const apiPaths: {
     offset: number
     q?: string | undefined
     tag?: string | undefined
+    workspace?: string | null | undefined
   }): ApiPath
   playbook(id: string): ApiPath
+  playbookMove(id: string): ApiPath
   playbookDelete(id: string): ApiPath
   playbookAccess(id: string): ApiPath
   playbookVersions(id: string): ApiPath
@@ -58,10 +65,19 @@ export const apiPaths: {
   versionAnalysis(id: string): ApiPath
   versionTarget(id: string, target: string): ApiPath
   versionExplain(id: string): ApiPath
-  tags: ApiPath
-  overview: ApiPath
+  tags(workspace: string | null): ApiPath
+  overview(workspace: string | null): ApiPath
   accessTokens: ApiPath
   accessToken(id: number): ApiPath
+  workspaces: ApiPath
+  workspace(id: string): ApiPath
+  workspaceRestore(id: string): ApiPath
+  workspaceMembers(id: string): ApiPath
+  workspaceMember(id: string, userId: number): ApiPath
+  workspaceInvitations(id: string): ApiPath
+  workspaceInvitation(id: string, invitationId: number): ApiPath
+  invitationInspect: ApiPath
+  invitationAccept: ApiPath
 } = {
   checkEmail: path('/auth/check-email'),
   session: path('/auth/session'),
@@ -85,6 +101,7 @@ export const apiPaths: {
   playbooks: path('/playbooks'),
   playbookList: (q) => path(`/playbooks${pageQuery(q)}`),
   playbook: (id) => path(`/playbooks/${encodeURIComponent(id)}`),
+  playbookMove: (id) => path(`/playbooks/${encodeURIComponent(id)}/move`),
   playbookDelete: (id) => path(`/playbooks/${encodeURIComponent(id)}/delete`),
   playbookAccess: (id) => path(`/playbooks/${encodeURIComponent(id)}/access`),
   playbookVersions: (id) => path(`/playbooks/${encodeURIComponent(id)}/versions`),
@@ -104,8 +121,21 @@ export const apiPaths: {
   versionTarget: (id, target) =>
     path(`/versions/${encodeURIComponent(id)}/targets/${encodeURIComponent(target)}`),
   versionExplain: (id) => path(`/versions/${encodeURIComponent(id)}/explain`),
-  tags: path('/tags'),
-  overview: path('/overview'),
+  tags: (workspace) => path(scoped('/tags', workspace)),
+  overview: (workspace) => path(scoped('/overview', workspace)),
   accessTokens: path('/users/me/tokens'),
   accessToken: (id) => path(`/users/me/tokens/${encodeURIComponent(String(id))}`),
+  workspaces: path('/workspaces'),
+  workspace: (id) => path(`/workspaces/${encodeURIComponent(id)}`),
+  workspaceRestore: (id) => path(`/workspaces/${encodeURIComponent(id)}/restore`),
+  workspaceMembers: (id) => path(`/workspaces/${encodeURIComponent(id)}/members`),
+  workspaceMember: (id, userId) =>
+    path(`/workspaces/${encodeURIComponent(id)}/members/${encodeURIComponent(String(userId))}`),
+  workspaceInvitations: (id) => path(`/workspaces/${encodeURIComponent(id)}/invitations`),
+  workspaceInvitation: (id, invitationId) =>
+    path(
+      `/workspaces/${encodeURIComponent(id)}/invitations/${encodeURIComponent(String(invitationId))}`,
+    ),
+  invitationInspect: path('/invitations/inspect'),
+  invitationAccept: path('/invitations/accept'),
 }

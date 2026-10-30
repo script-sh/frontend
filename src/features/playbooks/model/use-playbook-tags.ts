@@ -21,7 +21,7 @@ export function usePlaybookTags(playbookId: string): PlaybookTagsMutation {
         previous === undefined ? previous : { ...previous, tags: updated.tags },
       )
       void queryClient.invalidateQueries({ queryKey: ['playbooks'] })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.tags })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.allTags })
     },
   })
 

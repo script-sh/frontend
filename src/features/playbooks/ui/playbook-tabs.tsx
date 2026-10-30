@@ -7,9 +7,13 @@ import { UnderlineNav, UnderlineNavItem } from '@/shared/ui/underline-nav'
 
 export type PlaybookTab = 'steps' | 'script' | 'versions' | 'settings'
 
-export type PlaybookTabsProps = { playbookId: string; selected: PlaybookTab }
+export type PlaybookTabsProps = {
+  playbookId: string
+  selected: PlaybookTab
+  showSettings: boolean
+}
 
-export function PlaybookTabs({ playbookId, selected }: PlaybookTabsProps): ReactNode {
+export function PlaybookTabs({ playbookId, selected, showSettings }: PlaybookTabsProps): ReactNode {
   const t = useTranslations('playbooks.nav')
 
   return (
@@ -26,12 +30,14 @@ export function PlaybookTabs({ playbookId, selected }: PlaybookTabsProps): React
       >
         {t('versions')}
       </UnderlineNavItem>
-      <UnderlineNavItem
-        href={routes.playbookSettings(playbookId)}
-        selected={selected === 'settings'}
-      >
-        {t('settings')}
-      </UnderlineNavItem>
+      {showSettings ? (
+        <UnderlineNavItem
+          href={routes.playbookSettings(playbookId)}
+          selected={selected === 'settings'}
+        >
+          {t('settings')}
+        </UnderlineNavItem>
+      ) : null}
     </UnderlineNav>
   )
 }
