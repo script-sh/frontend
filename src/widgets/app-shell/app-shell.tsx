@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { PlaybookNavList } from '@/features/playbooks'
+import { WorkspaceSwitcher } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { usePathname } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
@@ -63,6 +64,7 @@ function Sidebar(): ReactNode {
       <div className="px-1">
         <Wordmark />
       </div>
+      <WorkspaceSwitcher />
       <NewPlaybookButton compact={false} />
       <nav aria-label={t('primaryNav')} className="flex flex-col gap-0.5">
         <Link

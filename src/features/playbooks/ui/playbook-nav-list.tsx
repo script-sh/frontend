@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { useWorkspaceScope } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { usePathname } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
@@ -16,7 +17,7 @@ const SKELETON_ROWS = [1, 2, 3]
 export function PlaybookNavList(): ReactNode {
   const t = useTranslations('playbooks.sidebar')
   const pathname = usePathname()
-  const query = useQuery(playbooksQueryOptions(1))
+  const query = useQuery(playbooksQueryOptions(useWorkspaceScope(), 1))
 
   if (query.error !== null) return null
 

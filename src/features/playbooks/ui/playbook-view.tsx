@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useState } from 'react'
+import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
@@ -48,6 +49,7 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
 
   const currentVersionNumber = query.data?.current_version.version_number ?? null
   const explanation = useExplanation(query.data?.current_version.id ?? '')
+  const editable = allows(useWorkspaceRole(query.data?.workspace_id), 'edit')
 
   useEffect(() => {
     if (currentVersionNumber === null) return
@@ -123,12 +125,14 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
                 {share('duplicate')}
               </Button>
             </Link>
-            <Link href={routes.playbookEdit(playbookId)} variant="plain">
-              <span className="inline-flex h-[var(--control-small-size)] items-center gap-1.5 rounded-control border border-border-default bg-[var(--button-default-bgColor-rest)] px-3 text-body-small text-fg-default text-weight-medium shadow-[var(--shadow-resting-small)] transition-colors duration-[var(--duration-fast)] hover:border-border-neutral-emphasis hover:bg-[var(--button-default-bgColor-hover)]">
-                <IconPencil />
-                {t('nav.edit')}
-              </span>
-            </Link>
+            {editable ? (
+              <Link href={routes.playbookEdit(playbookId)} variant="plain">
+                <span className="inline-flex h-[var(--control-small-size)] items-center gap-1.5 rounded-control border border-border-default bg-[var(--button-default-bgColor-rest)] px-3 text-body-small text-fg-default text-weight-medium shadow-[var(--shadow-resting-small)] transition-colors duration-[var(--duration-fast)] hover:border-border-neutral-emphasis hover:bg-[var(--button-default-bgColor-hover)]">
+                  <IconPencil />
+                  {t('nav.edit')}
+                </span>
+              </Link>
+            ) : null}
           </div>
         </header>
         <ExplainPanel explanation={explanation} />

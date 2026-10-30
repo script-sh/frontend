@@ -27,23 +27,28 @@ import type {
   VersionResponse,
 } from '../api/types'
 
-export function playbooksQueryOptions(page: number, filter: PlaybookFilter = {}) {
+export function playbooksQueryOptions(
+  workspace: string | null,
+  page: number,
+  filter: PlaybookFilter = {},
+) {
   return queryOptions<PlaybookPageResponse, ApiError>({
-    queryKey: queryKeys.playbooks(page, filter.q, filter.tag),
+    queryKey: queryKeys.playbooks(workspace, page, filter.q, filter.tag),
     queryFn: () =>
       getPlaybooks({
         limit: PLAYBOOK_PAGE_SIZE,
         offset: (page - 1) * PLAYBOOK_PAGE_SIZE,
+        workspace,
         ...filter,
       }),
     placeholderData: keepPreviousData,
   })
 }
 
-export function tagsQueryOptions() {
+export function tagsQueryOptions(workspace: string | null) {
   return queryOptions<TagListResponse, ApiError>({
-    queryKey: queryKeys.tags,
-    queryFn: getTags,
+    queryKey: queryKeys.tags(workspace),
+    queryFn: () => getTags(workspace),
   })
 }
 

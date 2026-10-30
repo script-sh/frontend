@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { useWorkspaceScope } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { formatAbsolute, formatRelative } from '@/shared/lib/format/date'
 import { queryKeys } from '@/shared/lib/query/query-keys'
@@ -21,7 +22,11 @@ function Tile({ label, value }: { label: string; value: ReactNode }): ReactNode 
 export function AccountOverview(): ReactNode {
   const t = useTranslations('playbooks.overview')
   const locale = useLocale()
-  const query = useQuery({ queryKey: queryKeys.overview, queryFn: getOverview })
+  const scope = useWorkspaceScope()
+  const query = useQuery({
+    queryKey: queryKeys.overview(scope),
+    queryFn: () => getOverview(scope),
+  })
   const data = query.data
 
   if (data === undefined || data.playbooks === 0) return null

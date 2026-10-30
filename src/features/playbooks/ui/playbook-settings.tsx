@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { type KeyboardEvent, type ReactNode, useState } from 'react'
+import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
@@ -16,6 +17,7 @@ import { usePlaybookSettings } from '../model/use-playbook-settings'
 import { AccessSection } from './access-section'
 import { DangerZone } from './danger-zone'
 import { IpRulesSection } from './ip-rules-section'
+import { MoveSection } from './move-section'
 import { TagsSection } from './tags-section'
 
 const COLUMN = 'flex max-w-[var(--container-md)] flex-col gap-6'
@@ -74,6 +76,8 @@ function RenameSection({
 export function PlaybookSettings({ playbookId }: { playbookId: string }): ReactNode {
   const root = useTranslations()
   const view = usePlaybookSettings(playbookId)
+  const role = useWorkspaceRole(view.workspaceId)
+  const manages = allows(role, 'manage')
 
   if (view.pending) return <PlaybookSettingsSkeleton />
 
@@ -107,22 +111,29 @@ export function PlaybookSettings({ playbookId }: { playbookId: string }): ReactN
         error={messageOf(root, view.renameError)}
         onRename={view.rename}
       />
-      <AccessSection
-        visibility={view.visibility}
-        latestLinkEnabled={view.latestLinkEnabled}
-        saving={view.savingAccess}
-        error={messageOf(root, view.accessError)}
-        onVisibilityChange={(visibility) => view.setAccess({ visibility })}
-        onLatestLinkChange={(enabled) => view.setAccess({ latest_link_enabled: enabled })}
-      />
-      <IpRulesSection playbookId={playbookId} visibility={view.visibility} />
+      {manages ? (
+        <AccessSection
+          visibility={view.visibility}
+          latestLinkEnabled={view.latestLinkEnabled}
+          saving={view.savingAccess}
+          error={messageOf(root, view.accessError)}
+          onVisibilityChange={(visibility) => view.setAccess({ visibility })}
+          onLatestLinkChange={(enabled) => view.setAccess({ latest_link_enabled: enabled })}
+        />
+      ) : null}
+      {manages ? <IpRulesSection playbookId={playbookId} visibility={view.visibility} /> : null}
       <TagsSection key={view.tags.join(',')} playbookId={playbookId} savedTags={view.tags} />
-      <DangerZone
-        title={view.title}
-        deleting={view.deleting}
-        error={messageOf(root, view.deleteError)}
-        onDelete={view.remove}
-      />
+      {manages && view.workspaceId !== undefined ? (
+        <MoveSection playbookId={playbookId} workspaceId={view.workspaceId} />
+      ) : null}
+      {manages ? (
+        <DangerZone
+          title={view.title}
+          deleting={view.deleting}
+          error={messageOf(root, view.deleteError)}
+          onDelete={view.remove}
+        />
+      ) : null}
     </div>
   )
 }

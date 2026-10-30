@@ -93,6 +93,16 @@ and findings per step. It polls while the review is `pending`, offers "Review ag
 `failed`/`skipped` one and "Review this version" for one published before reviews existed, and
 renders nothing when the server has no analyzer. Labelled advisory; never blocks anything.
 
+**`feature/workspaces`** brings organisations (`script-sh/monolith#27`, `WORKSPACES_SPEC.md`):
+a switcher at the top of the sidebar picks the **current workspace**, remembered per user in
+`localStorage` (`sh:workspace:<user id>`), and the playbook list, tags, overview and New playbook
+follow it (`?workspace=`, `workspace_id`). `/workspaces/[id]` manages the organisation: rename,
+members and their roles, email invitations, delete with a restore while the page is open.
+`/invite?token=` accepts an invitation. What a role cannot do is not rendered: a viewer gets no Edit
+and no Settings tab, an editor gets only the name and tags in Settings, and an admin also gets
+access, IP rules, **moving the playbook to another workspace** and deletion.
+`features/workspaces/model/roles.ts` mirrors the server's rank rule.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -122,6 +132,8 @@ and is used as `var(--…)`, never as a literal.
 | `/playbooks/[id]/compare?base=&head=` | `VersionCompare` | breadcrumb + tabs, Versions |
 | `/playbooks/new?from=<id>` | `PlaybookEditor mode="create" seedFrom` — duplicate | — |
 | `/settings` | `AccountSettings` — access tokens | — |
+| `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, deletion | — |
+| `/invite?token=` | `InvitationAccept` | — |
 
 `(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and
 **renders one element tree in every query state** — see CP-9: its header (breadcrumb, title,

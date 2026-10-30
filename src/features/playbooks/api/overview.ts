@@ -12,6 +12,6 @@ export type OverviewResponse = {
   recently_updated: { id: string; title: string; updated_at: string }[]
 }
 
-export function getOverview(): Promise<OverviewResponse> {
-  return apiJson<OverviewResponse>({ path: apiPaths.overview, auth: 'required' })
+export function getOverview(workspace: string | null): Promise<OverviewResponse> {
+  return apiJson<OverviewResponse>({ path: apiPaths.overview(workspace), auth: 'required' })
 }

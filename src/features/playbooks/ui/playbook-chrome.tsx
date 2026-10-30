@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { usePathname } from '@/shared/i18n/navigation'
 import { IconLock } from '@/shared/ui/icon'
@@ -53,6 +54,7 @@ export function PlaybookChrome({ playbookId, children }: PlaybookChromeProps): R
   const route = routeFor(pathname, playbookId)
   const { data } = useQuery(playbookQueryOptions(playbookId))
   const t = useTranslations('playbooks')
+  const role = useWorkspaceRole(data?.workspace_id)
 
   const headerSlot =
     data === undefined ? null : (
@@ -72,7 +74,13 @@ export function PlaybookChrome({ playbookId, children }: PlaybookChromeProps): R
             </span>
           ) : null}
         </div>
-        {route.tab === null ? null : <PlaybookTabs playbookId={playbookId} selected={route.tab} />}
+        {route.tab === null ? null : (
+          <PlaybookTabs
+            playbookId={playbookId}
+            selected={route.tab}
+            showSettings={allows(role, 'edit')}
+          />
+        )}
       </header>
     )
 

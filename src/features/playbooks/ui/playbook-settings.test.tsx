@@ -23,6 +23,18 @@ vi.mock('../api/ip-rules', () => ({
   postIpRule: vi.fn(),
   deleteIpRule: vi.fn(),
 }))
+const { role } = vi.hoisted(() => ({ role: { value: 'owner' as string | null } }))
+
+vi.mock('@/features/workspaces', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useWorkspaceRole: () => role.value,
+  useCurrentWorkspace: () => ({
+    workspaces: [],
+    current: undefined,
+    scope: null,
+    select: () => undefined,
+  }),
+}))
 vi.mock('@/shared/i18n/navigation', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useRouter: () => ({ replace: () => undefined, push: () => undefined, refresh: () => undefined }),
@@ -38,6 +50,7 @@ function renameAnswers(title: string): Promise<PlaybookSummaryResponse> {
   const { steps, playbook_id, context, ...version } = current_version
   return Promise.resolve({
     id: summary.id,
+    workspace_id: summary.workspace_id,
     title,
     default_os_target: summary.default_os_target,
     visibility: summary.visibility,
@@ -51,6 +64,7 @@ function renameAnswers(title: string): Promise<PlaybookSummaryResponse> {
 }
 
 beforeEach(() => {
+  role.value = 'owner'
   vi.mocked(getPlaybook).mockResolvedValue(playbookResponse(1))
   vi.mocked(postPlaybookDelete).mockResolvedValue(undefined)
   vi.mocked(patchPlaybook).mockImplementation((_id, body) => renameAnswers(body.title))
@@ -179,5 +193,25 @@ describe('the access section', () => {
     await openSettings()
 
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+})
+
+describe('what a role is offered', () => {
+  it('gives an editor the name and the tags but not access, deletion or moving', async () => {
+    role.value = 'editor'
+    await openSettings()
+
+    expect(screen.getByLabelText('Title')).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /delete/i })).not.toBeInTheDocument()
+    expect(screen.queryByText(messages.workspaces.move.section)).not.toBeInTheDocument()
+  })
+
+  it('gives an admin access, deletion and moving', async () => {
+    role.value = 'admin'
+    await openSettings()
+
+    expect(screen.getByRole('checkbox')).toBeInTheDocument()
+    expect(screen.getByText(messages.workspaces.move.section)).toBeInTheDocument()
   })
 })

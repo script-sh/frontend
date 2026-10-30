@@ -17,6 +17,7 @@ import { playbookQueryOptions } from './queries'
 
 export type PlaybookSettingsView = {
   title: string
+  workspaceId: string | undefined
   visibility: VisibilityValue
   latestLinkEnabled: boolean
   tags: string[]
@@ -103,6 +104,7 @@ export function usePlaybookSettings(playbookId: string): PlaybookSettingsView {
 
   return {
     title: query.data?.title ?? '',
+    workspaceId: query.data?.workspace_id,
     visibility: query.data?.visibility ?? 'public',
     latestLinkEnabled: query.data?.latest_link_enabled ?? false,
     tags: query.data?.tags ?? [],

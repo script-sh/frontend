@@ -10,6 +10,7 @@ export function playbookResponse(
 ): PlaybookResponse {
   return {
     id: 'pb-1',
+    workspace_id: 'ws-personal',
     title: 'Nginx on a fresh box',
     default_os_target: 'ubuntu',
     default_context: {},
