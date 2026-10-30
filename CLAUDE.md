@@ -274,6 +274,14 @@ Start the backend with `cd ../monolith && make up`. With `EMAIL_BACKEND=console`
 emailed links are printed to the API log:
 `docker compose logs -f api | grep -A6 'Email to'`.
 
+**Image.** `Dockerfile` builds Next's `standalone` output into a non-root runtime. Everything the
+build reads is a build argument, because Next inlines `NEXT_PUBLIC_API_URL` into the bundle and
+collects the logo route's page data at build time: `NEXT_PUBLIC_API_URL` and the three `GCS_LOGO_*`.
+The image is therefore per environment. `.github/workflows/release.yml` publishes it to GHCR from
+`main` using the repository variables of the same names (`API_ORIGIN` for the URL) and deploys
+over SSH only when `DEPLOY_ENABLED` is `true` — the stack and the runbook are
+`../monolith/docs/DEPLOY_SPEC.md`. `ci.yml` runs lint, typecheck, test and build on every PR.
+
 **Deployment constraint:** the frontend and API must share a registrable domain in
 every environment (`app.script.sh` + `api.script.sh`). The refresh cookie is
 `SameSite=Strict`, so a preview URL pointed at the production API will never
