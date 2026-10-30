@@ -1,6 +1,7 @@
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { domainFieldMessageKey } from '@/shared/lib/errors/field-errors'
 import type { ApiError, FieldIssue } from '@/shared/lib/http/api-error'
+import { gateStepIssues } from './gate-findings'
 import { parseStepFieldPath, type StepFieldPath } from './step-field-path'
 
 export type PlaybookFieldTarget = 'title' | 'os_target' | 'confirm_title' | 'visibility'
@@ -122,6 +123,12 @@ export function toPlaybookErrorView(
     }
   }
   if (error.code === 'validation_error') return validationView(error)
+  if (error.code === 'gate_failed') {
+    const issues = gateStepIssues(error.fields)
+    return issues.length > 0
+      ? { kind: 'steps', issues }
+      : { kind: 'form', messageKey: 'playbooks.publish.gateFailed' }
+  }
   if (error.code === 'timeout' && context === 'publish') {
     return { kind: 'form', messageKey: 'playbooks.publish.timeout' }
   }

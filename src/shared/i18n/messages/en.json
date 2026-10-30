@@ -273,7 +273,9 @@
       "moveDown": "Move down",
       "step": "Step {position}",
       "newTitle": "New playbook",
-      "editTitle": "Edit steps"
+      "editTitle": "Edit steps",
+      "check": "Check",
+      "checking": "Checking…"
     },
     "modules": {
       "package": "Package",
@@ -363,7 +365,8 @@
       "published": "Version {number} published.",
       "unchanged": "No changes to publish — this is the same as version {current}.",
       "tooLarge": "This playbook is too large to send. Remove or shorten a step.",
-      "timeout": "We did not get an answer. Reload to see whether the version was published before trying again."
+      "timeout": "We did not get an answer. Reload to see whether the version was published before trying again.",
+      "gateFailed": "The safety checks refused this version. Use Check to see why."
     },
     "delete": {
       "action": "Delete this playbook",
@@ -524,7 +527,11 @@
         "never": "Never",
         "hint": "Successful GETs of the link, cached revalidations included. No addresses are kept."
       },
-      "downloadNeedsFetcher": "Ubuntu and Debian images often lack curl and wget. Add a package step for curl before this one."
+      "downloadNeedsFetcher": "Ubuntu and Debian images often lack curl and wget. Add a package step for curl before this one.",
+      "variables": {
+        "title": "Set these first",
+        "body": "The script reads them from the environment and stops at the first one that is unset."
+      }
     },
     "tags": {
       "label": "Tags",
@@ -561,6 +568,16 @@
           "description": "The lightweight variant: nginx under OpenRC on Alpine Linux."
         }
       }
+    },
+    "check": {
+      "passed": "Every check passed. This is the script a publish would store.",
+      "failed": "{count, plural, one {# problem} other {# problems}} found by the safety checks.",
+      "step": "Step {number}",
+      "whole": "Whole script",
+      "showScript": "Show the compiled script",
+      "hideScript": "Hide the compiled script",
+      "variables": "Needs from the target: {names}",
+      "unavailable": "The checks could not finish. Try again in a moment."
     }
   }
 }

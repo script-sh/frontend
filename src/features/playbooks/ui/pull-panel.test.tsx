@@ -12,6 +12,7 @@ const BASE: PullPanelProps = {
   visibility: 'public',
   latestLinkEnabled: false,
   osTarget: 'ubuntu',
+  requiredVariables: [],
 }
 
 function show(overrides: Partial<PullPanelProps> = {}): void {
@@ -90,5 +91,18 @@ describe('the Alpine precondition', () => {
   it('is absent for a target that ships bash', () => {
     show({ osTarget: 'debian' })
     expect(screen.queryByText('apk add bash curl')).not.toBeInTheDocument()
+  })
+})
+
+describe('required variables', () => {
+  it('lists each one to export first and leaves the copied command a plain fetch into bash', async () => {
+    const user = userEvent.setup()
+    show({ requiredVariables: ['API_TOKEN', 'DB_PASSWORD'] })
+
+    expect(screen.getByText(/export API_TOKEN=/)).toBeInTheDocument()
+    expect(screen.getByText(/export DB_PASSWORD=/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Copy' }))
+
+    expect(await navigator.clipboard.readText()).toMatch(/^curl -fsSL \S+ \| bash$/)
   })
 })

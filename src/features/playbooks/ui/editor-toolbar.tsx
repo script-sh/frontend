@@ -11,7 +11,9 @@ export type EditorToolbarProps = {
   dirty: boolean
   canDiscard: boolean
   publishing: boolean
+  checking: boolean
   onPublish(): void
+  onCheck(): void
   onDiscard(): void
 }
 
@@ -20,7 +22,9 @@ export function EditorToolbar({
   dirty,
   canDiscard,
   publishing,
+  checking,
   onPublish,
+  onCheck,
   onDiscard,
 }: EditorToolbarProps): ReactNode {
   const t = useTranslations('playbooks.editor')
@@ -39,6 +43,10 @@ export function EditorToolbar({
           {t('discard')}
         </Button>
       ) : null}
+
+      <Button loading={checking} onClick={onCheck}>
+        {checking ? t('checking') : t('check')}
+      </Button>
 
       <Button variant="primary" loading={publishing} onClick={onPublish}>
         {publishing ? t('publishing') : t('publish')}

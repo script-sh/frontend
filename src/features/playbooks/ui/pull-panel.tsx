@@ -19,6 +19,7 @@ export type PullPanelProps = {
   visibility: VisibilityValue
   latestLinkEnabled: boolean
   osTarget: string
+  requiredVariables: readonly string[]
 }
 
 function Notice({
@@ -71,6 +72,7 @@ export function PullPanel({
   visibility,
   latestLinkEnabled,
   osTarget,
+  requiredVariables,
 }: PullPanelProps): ReactNode {
   const t = useTranslations('playbooks.delivery')
   const [kind, setKind] = useState<PullTarget['kind']>('pinned')
@@ -158,6 +160,29 @@ export function PullPanel({
             </Terminal>
           </div>
         ) : null}
+        {requiredVariables.length === 0 ? null : (
+          <div className="flex flex-col gap-2">
+            <p className="m-0 text-body-small text-fg-muted">
+              <span className="text-weight-medium text-fg-default">{t('variables.title')}</span>
+              {' · '}
+              {t('variables.body')}
+            </p>
+            <Terminal>
+              <ul className="m-0 flex list-none flex-col gap-1 px-4 py-3">
+                {requiredVariables.map((name) => (
+                  <li key={name} className="flex gap-3">
+                    <span aria-hidden="true" style={{ color: 'var(--terminal-mutedColor)' }}>
+                      $
+                    </span>
+                    <code>
+                      export {name}=<span style={{ color: 'var(--terminal-mutedColor)' }}>…</span>
+                    </code>
+                  </li>
+                ))}
+              </ul>
+            </Terminal>
+          </div>
+        )}
         <Terminal>
           <div className="flex items-center gap-3 py-2 pr-2 pl-4">
             <span aria-hidden="true" style={{ color: 'var(--terminal-promptColor)' }}>

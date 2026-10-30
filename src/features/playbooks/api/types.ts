@@ -87,6 +87,7 @@ export type VersionResponse = {
   created_at: string
   pullable: boolean
   pulls: PullsResponse
+  required_variables: string[]
   steps: StepResponse[]
 }
 
@@ -148,3 +149,14 @@ export type IpRuleListResponse = { items: IpRule[] }
 export type IpRuleRequest = { mode: IpRuleMode; cidr: string }
 
 export type PlaybookFilter = { q?: string | undefined; tag?: string | undefined }
+export type ValidateRequest = {
+  os_target: OsTargetValue
+  context?: StepContextJson
+  steps: StepRequest[]
+}
+export type ValidateResponse = {
+  ok: boolean
+  findings: { field: string; code: string; message: string }[]
+  script: string | null
+  required_variables: string[]
+}
