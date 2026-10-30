@@ -38,6 +38,31 @@ const STORED: StepPayloadJson[] = [
     mode: '0644',
   },
   { module: 'sysctl', key: 'net.ipv4.ip_forward', value: '1' },
+  { module: 'group', name: 'deploy', state: 'present', system: true },
+  {
+    module: 'assert',
+    arch: ['aarch64', 'x86_64'],
+    commands: ['curl'],
+    min_free_mb: 1024,
+    path: '/var',
+    min_memory_mb: 512,
+  },
+  { module: 'assert', path: '/', min_memory_mb: 256 },
+  {
+    module: 'cron',
+    name: 'backup',
+    schedule: '0 3 * * *',
+    command: 'tar czf /b/$(date +%F).tgz /srv',
+    user: 'root',
+    state: 'present',
+  },
+  {
+    module: 'template',
+    path: '/etc/app/.env',
+    content: 'DB=${DB_PASSWORD}\nhost=$host\n',
+    mode: '0600',
+    owner: 'app',
+  },
 ]
 
 function step(payload: StepPayloadDraft): StepDraft {
@@ -138,5 +163,38 @@ describe('library modules', () => {
 
     expect(sameStepPayload(left, right)).toBe(true)
     expect(sameStepPayload(left, { ...left, value: '2' })).toBe(false)
+  })
+
+  it('refuses preconditions that check nothing, and a disk size that is not a whole number', () => {
+    const issues = validateEditorState(
+      {
+        title: 't',
+        osTarget: 'ubuntu',
+        steps: [
+          step({
+            module: 'assert',
+            arch: '',
+            commands: '',
+            minFreeMb: '',
+            path: '/',
+            minMemoryMb: '',
+          }),
+          step({
+            module: 'assert',
+            arch: '',
+            commands: '',
+            minFreeMb: '1.5',
+            path: '/',
+            minMemoryMb: '',
+          }),
+        ],
+      },
+      'edit',
+    )
+
+    expect(issues.map((issue) => issue.messageKey).sort()).toEqual([
+      'playbooks.validation.assertNeedsCheck',
+      'playbooks.validation.positiveNumber',
+    ])
   })
 })

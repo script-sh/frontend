@@ -132,6 +132,52 @@ function PayloadEntries({ payload }: { payload: StepResponse['payload'] }): Reac
       )
     case 'sysctl':
       return <Entry label={t('key')} value={`${payload.key} = ${payload.value}`} monospace />
+    case 'template':
+      return (
+        <>
+          <Entry label={t('path')} value={payload.path} monospace />
+          <Entry
+            label={t('content')}
+            value={
+              <pre className="m-0 overflow-x-auto whitespace-pre font-mono">{payload.content}</pre>
+            }
+          />
+          <Entry label={t('mode')} value={payload.mode} monospace />
+        </>
+      )
+    case 'group':
+      return (
+        <>
+          <Entry label={t('groupName')} value={payload.name} monospace />
+          <Entry label={t('state')} value={payload.state} />
+        </>
+      )
+    case 'assert':
+      return (
+        <>
+          {payload.arch == null ? null : (
+            <Entry label={t('arch')} value={payload.arch.join(', ')} monospace />
+          )}
+          {payload.commands == null ? null : (
+            <Entry label={t('commands')} value={payload.commands.join(', ')} monospace />
+          )}
+          {payload.min_free_mb == null ? null : (
+            <Entry label={t('minFreeMb')} value={`${payload.min_free_mb} (${payload.path})`} />
+          )}
+          {payload.min_memory_mb == null ? null : (
+            <Entry label={t('minMemoryMb')} value={payload.min_memory_mb} />
+          )}
+        </>
+      )
+    case 'cron':
+      return (
+        <>
+          <Entry label={t('cronName')} value={payload.name} monospace />
+          <Entry label={t('schedule')} value={payload.schedule} monospace />
+          <Entry label={t('cronCommand')} value={payload.command} monospace />
+          <Entry label={t('cronUser')} value={payload.user} monospace />
+        </>
+      )
   }
 }
 

@@ -49,7 +49,7 @@ both ways, `describe-step.ts`, a field component, `step-row.tsx`, `read-only-ste
 `module-mark.tsx` with a `--module-*` token, and the copy. A field wrapper must forward the props
 `Field` injects, or the input loses its label.
 
-**This branch, `feature/check-and-variables`,** adds **Check** to the editor (`POST
+**`feature/check-and-variables`** adds **Check** to the editor (`POST
 /playbooks/validate` from `script-sh/monolith#15`: the whole gate, nothing stored; findings land on
 the step fields, a pass shows the script and the variables it needs) and the **required variables**
 above the run command. A gate refusal on publish now lands on the step field too

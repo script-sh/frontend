@@ -25,10 +25,16 @@ export function describeStep(step: StepDraft | StepResponse): string {
     case 'file':
     case 'line_in_file':
     case 'download':
+    case 'template':
       return payload.path
     case 'service':
     case 'user':
+    case 'group':
       return payload.name
+    case 'cron':
+      return `${payload.schedule} ${payload.name}`
+    case 'assert':
+      return 'preconditions'
     case 'sysctl':
       return payload.value === '' ? payload.key : `${payload.key} = ${payload.value}`
   }

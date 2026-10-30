@@ -11,6 +11,10 @@ export type StepModule =
   | 'user'
   | 'download'
   | 'sysctl'
+  | 'group'
+  | 'assert'
+  | 'cron'
+  | 'template'
 
 export type ArgvDraft = { key: string; value: string }
 
@@ -64,6 +68,35 @@ export type DownloadDraft = {
   owner: string
 }
 export type SysctlDraft = { module: 'sysctl'; key: string; value: string }
+export type GroupDraft = {
+  module: 'group'
+  name: string
+  state: 'present' | 'absent'
+  system: boolean
+}
+export type AssertDraft = {
+  module: 'assert'
+  arch: string
+  commands: string
+  minFreeMb: string
+  path: string
+  minMemoryMb: string
+}
+export type CronDraft = {
+  module: 'cron'
+  name: string
+  schedule: string
+  command: string
+  user: string
+  state: 'present' | 'absent'
+}
+export type TemplateDraft = {
+  module: 'template'
+  path: string
+  content: string
+  mode: string
+  owner: string
+}
 export type StepPayloadDraft =
   | PackageDraft
   | DirectoryDraft
@@ -75,6 +108,10 @@ export type StepPayloadDraft =
   | UserDraft
   | DownloadDraft
   | SysctlDraft
+  | GroupDraft
+  | AssertDraft
+  | CronDraft
+  | TemplateDraft
 
 export type StepDraft = {
   key: string
@@ -84,12 +121,16 @@ export type StepDraft = {
 }
 
 export const STEP_MODULES: readonly StepModule[] = [
+  'assert',
   'package',
   'directory',
   'file',
+  'template',
   'line_in_file',
   'service',
   'user',
+  'group',
+  'cron',
   'download',
   'sysctl',
   'command',
@@ -134,6 +175,21 @@ export function emptyPayload(module: StepModule): StepPayloadDraft {
       return { module: 'download', url: '', path: '', sha256: '', mode: '0644', owner: '' }
     case 'sysctl':
       return { module: 'sysctl', key: '', value: '' }
+    case 'group':
+      return { module: 'group', name: '', state: 'present', system: false }
+    case 'assert':
+      return { module: 'assert', arch: '', commands: '', minFreeMb: '', path: '/', minMemoryMb: '' }
+    case 'cron':
+      return {
+        module: 'cron',
+        name: '',
+        schedule: '@daily',
+        command: '',
+        user: 'root',
+        state: 'present',
+      }
+    case 'template':
+      return { module: 'template', path: '', content: '', mode: '0644', owner: '' }
   }
 }
 

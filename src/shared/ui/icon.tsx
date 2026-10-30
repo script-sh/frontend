@@ -19,6 +19,7 @@ import {
   Eye,
   EyeOff,
   FileCode,
+  FileCog,
   FileText,
   Folder,
   GitCompare,
@@ -40,6 +41,7 @@ import {
   Search,
   Server,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
@@ -51,6 +53,7 @@ import {
   Trash2,
   User,
   UserRound,
+  UsersRound,
   X,
   Zap,
 } from 'lucide-react'
@@ -128,3 +131,6 @@ export const IconPower = createIcon(Power)
 export const IconUserRound = createIcon(UserRound)
 export const IconCloudDownload = createIcon(CloudDownload)
 export const IconSliders = createIcon(SlidersHorizontal)
+export const IconTemplate = createIcon(FileCog)
+export const IconGroup = createIcon(UsersRound)
+export const IconAssert = createIcon(ShieldAlert)
