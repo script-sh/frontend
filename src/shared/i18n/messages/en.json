@@ -547,7 +547,26 @@
         "notCompiled": "This version predates the safety checks, so no script was compiled for it. Publish it again from the editor.",
         "show": "Show compiled script",
         "hide": "Hide compiled script",
-        "checked": "Passed the safety gate"
+        "checked": "Passed the safety gate",
+        "targets": {
+          "label": "Target",
+          "notCompiled": "This version predates the safety checks, so nothing was compiled for it. Republish it from the editor.",
+          "bash": {
+            "name": "Bash",
+            "hint": "The exact script the run command fetches and pipes into bash."
+          },
+          "dockerfile": {
+            "name": "Dockerfile",
+            "hint": "The same steps as an image: one RUN per step, each running that step's own checked fragment. Build it with docker buildx; variables become --build-arg.",
+            "unavailable": "This version can't be a Dockerfile. Nothing runs while an image is built, so these steps have no meaning there:"
+          },
+          "cloud-init": {
+            "name": "cloud-init",
+            "hint": "Paste as user-data when creating a server: it writes the Bash script above, byte for byte, and runs it at first boot.",
+            "unavailable": "This version can't be cloud-init user-data:"
+          },
+          "derived": "Derived from version {number} on request and never stored: the version cannot change, so neither can this."
+        }
       },
       "pulls": {
         "label": "Fetches",

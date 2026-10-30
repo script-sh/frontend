@@ -80,6 +80,13 @@ a summary and cautions above the steps, one sentence inside each step it covers.
 a click — it spends the generation allowance unless the server has it cached — and kept for the
 session per version. Labelled as written by a model; the steps stay the truth.
 
+**This branch, `feature/compile-targets`,** puts the IR claim on screen (`script-sh/monolith#23`):
+the Script tab switches between **Bash**, **Dockerfile** and **cloud-init** of the current version.
+Bash is the stored script; the other two come from `GET /versions/{id}/targets/{target}` only when
+picked, cached for the session (a version never changes). An unavailable target lists the steps
+that block it and offers nothing to copy — never a partial document. `code-panel.tsx` is the one
+terminal-style code block with copy and download.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 

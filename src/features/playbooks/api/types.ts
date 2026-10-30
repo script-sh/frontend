@@ -233,3 +233,12 @@ export type ExplanationResponse = {
   cached: boolean
   remaining: number | null
 }
+export type CompileTargetValue = 'bash' | 'dockerfile' | 'cloud-init'
+export type TargetResponse = {
+  target: CompileTargetValue
+  ok: boolean
+  content: string | null
+  filename: string
+  media_type: string
+  findings: GateFindingJson[]
+}
