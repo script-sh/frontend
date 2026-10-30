@@ -6,7 +6,7 @@ import { routes } from '@/shared/config/routes'
 import { cn } from '@/shared/lib/cn'
 import { formatAbsolute, formatRelative } from '@/shared/lib/format/date'
 import { Badge } from '@/shared/ui/badge'
-import { IconArrowRight } from '@/shared/ui/icon'
+import { IconArrowRight, IconCompare } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { PanelRow } from '@/shared/ui/panel'
 import type { VersionSummaryResponse } from '../api/types'
@@ -16,10 +16,17 @@ export type VersionRowProps = {
   playbookId: string
   version: VersionSummaryResponse
   current: boolean
+  previousId: string | null
 }
 
-export function VersionRow({ playbookId, version, current }: VersionRowProps): ReactNode {
+export function VersionRow({
+  playbookId,
+  version,
+  current,
+  previousId,
+}: VersionRowProps): ReactNode {
   const t = useTranslations('playbooks.versions')
+  const delivery = useTranslations('playbooks.delivery')
   const locale = useLocale()
 
   return (
@@ -52,16 +59,31 @@ export function VersionRow({ playbookId, version, current }: VersionRowProps): R
             <time dateTime={version.created_at} title={formatAbsolute(version.created_at, locale)}>
               {t('created', { time: formatRelative(version.created_at, locale) })}
             </time>
+            {' · '}
+            <span title={delivery('pulls.hint')}>
+              {delivery('pulls.count', { count: version.pulls.count })}
+            </span>
           </span>
         </div>
       </div>
-      <Link
-        href={routes.playbookVersion(playbookId, version.id)}
-        className="inline-flex shrink-0 items-center gap-1 text-body-medium text-weight-medium"
-      >
-        {t('open')}
-        <IconArrowRight />
-      </Link>
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-1">
+        {previousId === null ? null : (
+          <Link
+            href={routes.playbookCompare(playbookId, { base: previousId, head: version.id })}
+            className="inline-flex items-center gap-1 text-body-small text-fg-muted"
+          >
+            <IconCompare />
+            {t('compare.action')}
+          </Link>
+        )}
+        <Link
+          href={routes.playbookVersion(playbookId, version.id)}
+          className="inline-flex items-center gap-1 text-body-medium text-weight-medium"
+        >
+          {t('open')}
+          <IconArrowRight />
+        </Link>
+      </div>
     </PanelRow>
   )
 }

@@ -67,12 +67,25 @@ function PayloadEntries({ payload }: { payload: StepResponse['payload'] }): Reac
   }
 }
 
+export type StepChangeTone = 'added' | 'removed'
+
 export type ReadOnlyStepProps = {
   step: StepResponse
   disclosure: 'expanded' | 'collapsible'
+  change?: StepChangeTone | undefined
 }
 
-export function ReadOnlyStep({ step, disclosure }: ReadOnlyStepProps): ReactNode {
+const CHANGE_CLASSES: Record<StepChangeTone, string> = {
+  added: 'border-[var(--borderColor-success-muted)] bg-success-muted',
+  removed: 'border-[var(--borderColor-danger-muted)] bg-danger-muted',
+}
+
+const CHANGE_MARK: Record<StepChangeTone, { sign: string; className: string }> = {
+  added: { sign: '+', className: 'text-fg-success' },
+  removed: { sign: '−', className: 'text-fg-danger' },
+}
+
+export function ReadOnlyStep({ step, disclosure, change }: ReadOnlyStepProps): ReactNode {
   const t = useTranslations('playbooks')
   const context = Object.entries(step.context)
   const [expanded, setExpanded] = useState(false)
@@ -81,6 +94,14 @@ export function ReadOnlyStep({ step, disclosure }: ReadOnlyStepProps): ReactNode
 
   const heading = (
     <>
+      {change === undefined ? null : (
+        <span
+          aria-hidden="true"
+          className={cn('w-3 shrink-0 font-mono text-title-small', CHANGE_MARK[change].className)}
+        >
+          {CHANGE_MARK[change].sign}
+        </span>
+      )}
       <ModuleMark module={step.payload.module} />
       <span className="flex min-w-0 flex-col">
         <span className="text-body-small text-fg-subtle tabular-nums">
@@ -91,7 +112,12 @@ export function ReadOnlyStep({ step, disclosure }: ReadOnlyStepProps): ReactNode
   )
 
   return (
-    <li className="overflow-hidden rounded-large border border-border-default bg-default shadow-[var(--shadow-resting-small)]">
+    <li
+      className={cn(
+        'overflow-hidden rounded-large border shadow-[var(--shadow-resting-small)]',
+        change === undefined ? 'border-border-default bg-default' : CHANGE_CLASSES[change],
+      )}
+    >
       <div
         className={cn('flex items-center gap-3 px-4 py-3', open && 'border-border-muted border-b')}
       >

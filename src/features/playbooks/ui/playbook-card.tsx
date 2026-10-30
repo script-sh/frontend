@@ -9,6 +9,7 @@ import { IconArrowRight, IconLock } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import type { PlaybookSummaryResponse } from '../api/types'
 import { OsMark } from './os-mark'
+import { TagList } from './tag-list'
 
 type Readiness = 'ready' | 'unchecked' | 'revoked'
 
@@ -55,8 +56,14 @@ export function PlaybookCard({ playbook }: { playbook: PlaybookSummaryResponse }
           {t('versions.version', { number: version.version_number })}
           {' · '}
           {t('list.steps', { count: version.step_count })}
+          {' · '}
+          {t('delivery.pulls.count', { count: playbook.pulls.count })}
         </p>
       </div>
+
+      {playbook.tags.length === 0 ? null : (
+        <TagList tags={playbook.tags} limit={3} linked={false} />
+      )}
 
       <div className="mt-auto flex items-center justify-between gap-3 border-border-muted border-t pt-4">
         <span className="inline-flex items-center gap-2 text-body-small text-fg-muted">

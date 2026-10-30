@@ -3,22 +3,56 @@ import { PLAYBOOK_PAGE_SIZE } from '@/shared/config/constants'
 import type { ApiError } from '@/shared/lib/http/api-error'
 import { queryKeys } from '@/shared/lib/query/query-keys'
 import { getPlaybook } from '../api/get-playbook'
+import { getVersionScript } from '../api/get-script'
 import { getVersion } from '../api/get-version'
+import { getIpRules } from '../api/ip-rules'
 import { getPlaybooks } from '../api/list-playbooks'
 import { getVersions } from '../api/list-versions'
+import { getTags } from '../api/tags'
 import type {
+  IpRuleListResponse,
+  PlaybookFilter,
   PlaybookPageResponse,
   PlaybookResponse,
+  ScriptResponse,
+  TagListResponse,
   VersionPageResponse,
   VersionResponse,
 } from '../api/types'
 
-export function playbooksQueryOptions(page: number) {
+export function playbooksQueryOptions(page: number, filter: PlaybookFilter = {}) {
   return queryOptions<PlaybookPageResponse, ApiError>({
-    queryKey: queryKeys.playbooks(page),
+    queryKey: queryKeys.playbooks(page, filter.q, filter.tag),
     queryFn: () =>
-      getPlaybooks({ limit: PLAYBOOK_PAGE_SIZE, offset: (page - 1) * PLAYBOOK_PAGE_SIZE }),
+      getPlaybooks({
+        limit: PLAYBOOK_PAGE_SIZE,
+        offset: (page - 1) * PLAYBOOK_PAGE_SIZE,
+        ...filter,
+      }),
     placeholderData: keepPreviousData,
+  })
+}
+
+export function tagsQueryOptions() {
+  return queryOptions<TagListResponse, ApiError>({
+    queryKey: queryKeys.tags,
+    queryFn: getTags,
+  })
+}
+
+export function versionScriptQueryOptions(versionId: string) {
+  return queryOptions<ScriptResponse, ApiError>({
+    queryKey: queryKeys.versionScript(versionId),
+    queryFn: () => getVersionScript(versionId),
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: false,
+  })
+}
+
+export function ipRulesQueryOptions(playbookId: string) {
+  return queryOptions<IpRuleListResponse, ApiError>({
+    queryKey: queryKeys.playbookIpRules(playbookId),
+    queryFn: () => getIpRules(playbookId),
   })
 }
 

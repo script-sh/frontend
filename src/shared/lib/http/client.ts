@@ -10,7 +10,7 @@ export type AuthMode = 'none' | 'optional' | 'required'
 
 export type ApiRequest = {
   path: ApiPath
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   auth?: AuthMode
   signal?: AbortSignal

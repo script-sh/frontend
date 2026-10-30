@@ -168,7 +168,16 @@
         "body": "A playbook is an ordered list of typed steps describing how a server should be set up: packages, directories, commands and shell snippets. Every time you publish, the list is stored as an immutable version you can come back to.",
         "cta": "New playbook"
       },
-      "subtitle": "Each one is a versioned recipe for a server."
+      "subtitle": "Each one is a versioned recipe for a server.",
+      "search": {
+        "label": "Search playbooks",
+        "placeholder": "Search by title…",
+        "clear": "Clear filters",
+        "noMatches": "Nothing matches.",
+        "noMatchesHint": "Try another word or tag, or clear the filters.",
+        "tagsLabel": "Filter by tag",
+        "allTags": "All"
+      }
     },
     "pagination": {
       "label": "Pagination",
@@ -192,7 +201,23 @@
       "context": "Context",
       "osTarget": "Operating system",
       "empty": "No versions yet.",
-      "notServable": "Not servable"
+      "notServable": "Not servable",
+      "compare": {
+        "action": "Compare with previous",
+        "title": "v{base} → v{head}",
+        "added": "{count, plural, one {# step added} other {# steps added}}",
+        "removed": "{count, plural, one {# step removed} other {# steps removed}}",
+        "identicalSteps": "The steps are identical.",
+        "osChanged": "Target changed from {before} to {after}",
+        "context": "Playbook context",
+        "backToVersions": "Back to versions",
+        "missing": "Pick two versions of this playbook to compare.",
+        "legend": {
+          "added": "Added",
+          "removed": "Removed",
+          "kept": "Unchanged"
+        }
+      }
     },
     "errors": {
       "invalidOsTarget": "That operating system is not supported.",
@@ -323,7 +348,8 @@
       "steps": "Steps",
       "versions": "Versions",
       "settings": "Settings",
-      "edit": "Edit"
+      "edit": "Edit",
+      "script": "Script"
     },
     "about": {
       "title": "About this playbook",
@@ -348,7 +374,42 @@
           "private": "Every link answers 404 immediately, for everyone. Existing links are frozen, not destroyed — making it public again revives them."
         },
         "latestLink": "Allow the always-latest link",
-        "latestLinkHint": "Adds a second URL that follows the playbook instead of one version. Off by default, because it turns a rerun into something whose result can change without the runner knowing."
+        "latestLinkHint": "Adds a second URL that follows the playbook instead of one version. Off by default, because it turns a rerun into something whose result can change without the runner knowing.",
+        "ipRules": {
+          "section": "Network rules",
+          "intro": "Allow or deny the networks that may fetch this playbook. A rule takes effect on the next request to every existing link.",
+          "mode": "Rule",
+          "allow": "Allow",
+          "deny": "Deny",
+          "cidr": "Address or network",
+          "cidrPlaceholder": "203.0.113.0/24 or 2001:db8::/32",
+          "add": "Add rule",
+          "remove": "Remove rule {cidr}",
+          "empty": "No rules. Public playbooks are open to every network.",
+          "effect": {
+            "blocks": "Blocks",
+            "opens": "Allows",
+            "inactive": "Inactive while public"
+          },
+          "denyWins": "Deny applies in both visibilities and wins over allow.",
+          "allowOnPublic": "Allow rules only matter on a private playbook. They are kept, and start working if you make it private.",
+          "refusedToEveryone": "This playbook is private and has no allow rule, so every network is refused — you included. Add an allow rule for the networks that should get it.",
+          "notIdentity": "An address is not a person: anyone behind an allowed office network or VPN can fetch the script.",
+          "exists": "This playbook already has that rule.",
+          "limit": "A playbook can have at most 50 network rules."
+        }
+      },
+      "tags": {
+        "section": "Tags",
+        "hint": "Labels for finding this playbook on the home page. Lowercase letters, digits and hyphens; up to 10.",
+        "placeholder": "web, staging, db…",
+        "add": "Add",
+        "save": "Save tags",
+        "remove": "Remove {tag}",
+        "invalid": "“{tag}” is not a tag: use lowercase letters, digits and hyphens, starting with a letter or digit, up to 32 characters.",
+        "tooMany": "A playbook can have at most 10 tags.",
+        "empty": "No tags yet.",
+        "field": "Add tags"
       }
     },
     "sidebar": {
@@ -395,6 +456,61 @@
         "run": {
           "title": "Run",
           "body": "Copy one line and run it on any box. Run it again — nothing changes."
+        }
+      },
+      "script": {
+        "title": "Compiled script",
+        "intro": "Exactly the bytes the link serves for version {number}. Read it before you hand the command out.",
+        "lines": "{count, plural, one {# line} other {# lines}}",
+        "copy": "Copy script",
+        "copied": "Copied",
+        "download": "Download .sh",
+        "notCompiled": "This version predates the safety checks, so no script was compiled for it. Publish it again from the editor.",
+        "show": "Show compiled script",
+        "hide": "Hide compiled script",
+        "checked": "Passed the safety gate"
+      },
+      "pulls": {
+        "label": "Fetches",
+        "count": "{count, plural, =0 {never fetched} one {# fetch} other {# fetches}}",
+        "last": "Last fetched",
+        "never": "Never",
+        "hint": "Successful GETs of the link, cached revalidations included. No addresses are kept."
+      }
+    },
+    "tags": {
+      "label": "Tags",
+      "none": "No tags"
+    },
+    "templates": {
+      "title": "Start from a template",
+      "subtitle": "Fill the editor with a working starting point, then change anything before you publish.",
+      "use": "Use template",
+      "blank": "or start from a blank playbook below",
+      "items": {
+        "nginx": {
+          "title": "Nginx web server",
+          "description": "Installs nginx, creates a site directory and enables the service at boot."
+        },
+        "docker": {
+          "title": "Docker host",
+          "description": "Docker Engine with the compose plugin, enabled at boot."
+        },
+        "postgres": {
+          "title": "PostgreSQL",
+          "description": "Installs PostgreSQL from Debian and enables the server at boot."
+        },
+        "toolbox": {
+          "title": "Admin toolbox",
+          "description": "git, htop, unzip, a downloader and CA certificates on a fresh box."
+        },
+        "firewall": {
+          "title": "Basic firewall",
+          "description": "Installs ufw, keeps SSH open and switches the firewall on."
+        },
+        "alpineNginx": {
+          "title": "Nginx on Alpine",
+          "description": "The lightweight variant: nginx under OpenRC on Alpine Linux."
         }
       }
     }

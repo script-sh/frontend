@@ -6,11 +6,13 @@ import { PLAYBOOK_PAGE_SIZE } from '@/shared/config/constants'
 import { routes } from '@/shared/config/routes'
 import { useRouter, useSearchParams } from '@/shared/i18n/navigation'
 import type { ApiError } from '@/shared/lib/http/api-error'
-import type { PlaybookPageResponse } from '../api/types'
+import type { PlaybookFilter, PlaybookPageResponse } from '../api/types'
+import { readListFilter } from './list-filter'
 import { playbooksQueryOptions } from './queries'
 
 export type PlaybookListView = {
   page: number
+  filter: PlaybookFilter
   data: PlaybookPageResponse | undefined
   pending: boolean
   stale: boolean
@@ -31,17 +33,20 @@ export function usePlaybookList(): PlaybookListView {
   const searchParams = useSearchParams()
   const router = useRouter()
   const { page, canonical } = parsePageParam(searchParams.get('page'))
+  const filter = readListFilter(searchParams)
+  const { q, tag } = filter
 
   useEffect(() => {
-    if (!canonical) router.replace(routes.home())
-  }, [canonical, router])
+    if (!canonical) router.replace(routes.home({ q, tag }))
+  }, [canonical, router, q, tag])
 
-  const query = useQuery(playbooksQueryOptions(page))
+  const query = useQuery(playbooksQueryOptions(page, filter))
   const data = query.data
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PLAYBOOK_PAGE_SIZE)) : 1
 
   return {
     page,
+    filter,
     data,
     pending: query.isPending,
     stale: query.isPlaceholderData,

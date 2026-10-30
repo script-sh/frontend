@@ -14,10 +14,12 @@ import {
   CircleCheck,
   Clock,
   Copy,
+  Download,
   Eye,
   EyeOff,
   FileCode,
   Folder,
+  GitCompare,
   Globe,
   GripVertical,
   History,
@@ -32,15 +34,18 @@ import {
   Package,
   Pencil,
   Plus,
+  Search,
   Server,
   Settings,
   ShieldCheck,
   Sparkles,
   SquareTerminal,
   Sun,
+  Tag,
   Terminal,
   Trash2,
   User,
+  X,
   Zap,
 } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
@@ -106,3 +111,8 @@ export const IconSquareTerminal = createIcon(SquareTerminal)
 export const IconTerminal = createIcon(Terminal)
 export const IconZap = createIcon(Zap)
 export const IconPencil = createIcon(Pencil)
+export const IconDownload = createIcon(Download)
+export const IconCompare = createIcon(GitCompare)
+export const IconSearch = createIcon(Search)
+export const IconTag = createIcon(Tag)
+export const IconClose = createIcon(X)

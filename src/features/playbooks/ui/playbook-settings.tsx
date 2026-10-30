@@ -15,6 +15,8 @@ import type { FieldMessage } from '../model/editor-errors'
 import { usePlaybookSettings } from '../model/use-playbook-settings'
 import { AccessSection } from './access-section'
 import { DangerZone } from './danger-zone'
+import { IpRulesSection } from './ip-rules-section'
+import { TagsSection } from './tags-section'
 
 const COLUMN = 'flex max-w-[var(--container-md)] flex-col gap-6'
 
@@ -113,6 +115,8 @@ export function PlaybookSettings({ playbookId }: { playbookId: string }): ReactN
         onVisibilityChange={(visibility) => view.setAccess({ visibility })}
         onLatestLinkChange={(enabled) => view.setAccess({ latest_link_enabled: enabled })}
       />
+      <IpRulesSection playbookId={playbookId} visibility={view.visibility} />
+      <TagsSection key={view.tags.join(',')} playbookId={playbookId} savedTags={view.tags} />
       <DangerZone
         title={view.title}
         deleting={view.deleting}

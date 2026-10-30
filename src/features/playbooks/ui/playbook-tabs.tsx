@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { routes } from '@/shared/config/routes'
 import { UnderlineNav, UnderlineNavItem } from '@/shared/ui/underline-nav'
 
-export type PlaybookTab = 'steps' | 'versions' | 'settings'
+export type PlaybookTab = 'steps' | 'script' | 'versions' | 'settings'
 
 export type PlaybookTabsProps = { playbookId: string; selected: PlaybookTab }
 
@@ -16,6 +16,9 @@ export function PlaybookTabs({ playbookId, selected }: PlaybookTabsProps): React
     <UnderlineNav aria-label={t('label')}>
       <UnderlineNavItem href={routes.playbook(playbookId)} selected={selected === 'steps'}>
         {t('steps')}
+      </UnderlineNavItem>
+      <UnderlineNavItem href={routes.playbookScript(playbookId)} selected={selected === 'script'}>
+        {t('script')}
       </UnderlineNavItem>
       <UnderlineNavItem
         href={routes.playbookVersions(playbookId)}

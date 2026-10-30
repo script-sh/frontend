@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { routes } from '@/shared/config/routes'
 import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
@@ -18,6 +18,7 @@ import { playbookQueryOptions } from '../model/queries'
 import { useVersion } from '../model/use-version'
 import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
+import { ScriptViewer } from './script-viewer'
 
 function contextLines(value: unknown): string[] {
   if (value !== null && typeof value === 'object') {
@@ -43,6 +44,8 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
   const locale = useLocale()
   const detail = useVersion(versionId)
   const playbook = useQuery(playbookQueryOptions(playbookId))
+  const delivery = useTranslations('playbooks.delivery')
+  const [scriptOpen, setScriptOpen] = useState(false)
 
   if (detail.error !== null) {
     if (detail.error.status === 404) notFound()
@@ -91,6 +94,8 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
           {osTargetLabel(version.os_target)}
           {' · '}
           {t('created', { time: formatAbsolute(version.created_at, locale) })}
+          {' · '}
+          {delivery('pulls.count', { count: version.pulls.count })}
         </p>
       </div>
 
@@ -135,6 +140,23 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
           <ReadOnlyStep key={step.hash_id + String(step.index)} step={step} disclosure="expanded" />
         ))}
       </ol>
+
+      {version.pullable ? (
+        <section className="flex flex-col gap-3">
+          <div>
+            <Button aria-expanded={scriptOpen} onClick={() => setScriptOpen((open) => !open)}>
+              {delivery(scriptOpen ? 'script.hide' : 'script.show')}
+            </Button>
+          </div>
+          {scriptOpen ? (
+            <ScriptViewer
+              versionId={version.id}
+              title={playbook.data?.title ?? ''}
+              versionNumber={version.version_number}
+            />
+          ) : null}
+        </section>
+      ) : null}
 
       <ConfirmDialog
         open={detail.replacing !== null}

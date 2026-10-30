@@ -7,6 +7,7 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 
 | Document | What it holds |
 |---|---|
+| [`docs/planning/INSIGHTS_UI_SPEC.md`](./docs/planning/INSIGHTS_UI_SPEC.md) | script view, compare, tags and search, IP rules, templates — this branch |
 | [`docs/planning/VISUAL_SPEC.md`](./docs/planning/VISUAL_SPEC.md) | the visual identity: tokens, type, the app shell, every surface. **Supersedes R2 and the visual half of R7** |
 | [`docs/planning/DELIVERY_SPEC.md`](./docs/planning/DELIVERY_SPEC.md) | the delivery surface — the pull command, `pullable`, visibility and the moving link. Shipped |
 | [`docs/planning/REDESIGN_STATE.md`](./docs/planning/REDESIGN_STATE.md) | how the GitHub restructure was built, round by round |
@@ -31,9 +32,14 @@ The delivery surface is shipped too (`DELIVERY_SPEC.md`): the `curl … | bash` 
 `/login/code` signs in with a six-digit code emailed to an existing account; the rules the screen
 owns are in `../monolith/docs/FRONTEND_INTEGRATION.md` under "Signing in with an emailed code".
 
-**This branch, `feature/visual-redesign`,** gives the product its own face (`VISUAL_SPEC.md`): Geist
+**`feature/visual-redesign`** gives the product its own face (`VISUAL_SPEC.md`): Geist
 and Geist Mono, zinc neutrals with a violet-to-teal brand gradient, an inverted-neutral primary,
 an app-wide sidebar, a split sign-in screen, playbook cards, and the run command as a terminal.
+
+**This branch, `feature/insights-ui`,** fills the interface (`INSIGHTS_UI_SPEC.md`): search and tag
+filters on the home list, tags and fetch counts on cards, a Script tab with the compiled Bash, a
+compare view between versions, tags and IP rules in settings, and templates on an empty New
+playbook. It needs the backend of `script-sh/monolith#13`.
 
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
@@ -49,17 +55,19 @@ gives them this product's own values in both themes. Every text pair is at least
 `docs/planning/TESTS.md` records the arithmetic. A new colour goes into `tokens.css` as a token
 and is used as `var(--…)`, never as a literal.
 
-### The seven routes
+### The routes
 
 | Route | Component | Chrome |
 |---|---|---|
-| `/` | `PlaybookList` — cards | — |
+| `/?q=&tag=&page=` | `PlaybookList` — search, tag filter, cards | — |
 | `/playbooks/new` | `PlaybookEditor mode="create"` | — |
 | `/playbooks/[id]` | `PlaybookView` — **read-first** | breadcrumb + tabs, Steps |
 | `/playbooks/[id]/edit` | `PlaybookEditor mode="edit"` | breadcrumb only |
-| `/playbooks/[id]/settings` | `PlaybookSettings` — rename, access, danger zone | breadcrumb + tabs, Settings |
+| `/playbooks/[id]/script` | `PlaybookScript` — the current version's compiled Bash | breadcrumb + tabs, Script |
+| `/playbooks/[id]/settings` | `PlaybookSettings` — rename, access, IP rules, tags, danger zone | breadcrumb + tabs, Settings |
 | `/playbooks/[id]/versions` | `VersionHistory` | breadcrumb + tabs, Versions |
 | `/playbooks/[id]/versions/[versionId]` | `VersionDetail` | breadcrumb + tabs, Versions |
+| `/playbooks/[id]/compare?base=&head=` | `VersionCompare` | breadcrumb + tabs, Versions |
 
 `(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and
 **renders one element tree in every query state** — see CP-9: its header (breadcrumb, title,

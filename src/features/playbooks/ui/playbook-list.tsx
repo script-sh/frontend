@@ -11,10 +11,12 @@ import { IconPlus } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { pruneExpiredDrafts } from '../model/draft-storage'
+import { isFiltered } from '../model/list-filter'
 import { type PlaybookListView, usePlaybookList } from '../model/use-playbook-list'
 import { ListEmptyState } from './list-empty-state'
 import { Pagination } from './pagination'
 import { PlaybookCard } from './playbook-card'
+import { PlaybookFilters } from './playbook-filters'
 
 const SKELETON_CARDS = [1, 2, 3]
 
@@ -55,10 +57,22 @@ function BeyondLastPage(): ReactNode {
   )
 }
 
+function NoMatches(): ReactNode {
+  const t = useTranslations('playbooks.list.search')
+
+  return (
+    <div className="flex flex-col items-start gap-2 rounded-large border border-border-default border-dashed px-6 py-10">
+      <p className="m-0 text-title-small">{t('noMatches')}</p>
+      <p className="m-0 text-body-medium text-fg-muted">{t('noMatchesHint')}</p>
+      <Link href={routes.home()}>{t('clear')}</Link>
+    </div>
+  )
+}
+
 function ListBody({ list }: { list: PlaybookListView }): ReactNode {
   if (list.error !== null) return <ListError list={list} />
   if (list.pending || list.data === undefined) return <PlaybookListSkeleton />
-  if (list.data.total === 0) return <ListEmptyState />
+  if (list.data.total === 0) return isFiltered(list.filter) ? <NoMatches /> : <ListEmptyState />
   if (list.beyondLastPage) return <BeyondLastPage />
 
   return (
@@ -76,7 +90,7 @@ function ListBody({ list }: { list: PlaybookListView }): ReactNode {
       <Pagination
         page={list.page}
         totalPages={list.totalPages}
-        hrefFor={(page) => routes.home({ page })}
+        hrefFor={(page) => routes.home({ page, ...list.filter })}
       />
     </>
   )
@@ -108,6 +122,9 @@ export function PlaybookList(): ReactNode {
           </Button>
         </Link>
       </header>
+      {list.data?.total === 0 && !isFiltered(list.filter) ? null : (
+        <PlaybookFilters filter={list.filter} />
+      )}
       <ListBody list={list} />
     </div>
   )

@@ -24,6 +24,8 @@ export type StepPayloadJson =
   | CommandPayloadJson
   | RawShellPayloadJson
 
+export type PullsResponse = { count: number; last_pulled_at: string | null }
+
 export type StepResponse = {
   index: number
   hash_id: string
@@ -40,6 +42,7 @@ export type VersionResponse = {
   revoked_at: string | null
   created_at: string
   pullable: boolean
+  pulls: PullsResponse
   steps: StepResponse[]
 }
 
@@ -51,6 +54,7 @@ export type VersionSummaryResponse = {
   revoked_at: string | null
   created_at: string
   pullable: boolean
+  pulls: PullsResponse
 }
 
 export type PlaybookSummaryResponse = {
@@ -59,6 +63,8 @@ export type PlaybookSummaryResponse = {
   default_os_target: string
   visibility: VisibilityValue
   latest_link_enabled: boolean
+  tags: string[]
+  pulls: PullsResponse
   current_version: VersionSummaryResponse
   created_at: string
   updated_at: string
@@ -79,3 +85,22 @@ export type NewVersionRequest = { steps: StepRequest[]; os_target: OsTargetValue
 export type RenamePlaybookRequest = { title: string }
 export type DeletePlaybookRequest = { confirm_title: string }
 export type AccessRequest = { visibility?: VisibilityValue; latest_link_enabled?: boolean }
+export type TagsRequest = { tags: string[] }
+export type TagCount = { tag: string; count: number }
+export type TagListResponse = { items: TagCount[] }
+
+export type ScriptResponse = {
+  script: string
+  content_hash: string
+  byte_size: number
+  compiler_version: number
+  gate_version: string
+  created_at: string
+}
+
+export type IpRuleMode = 'allow' | 'deny'
+export type IpRule = { id: number; mode: IpRuleMode; cidr: string; created_at: string }
+export type IpRuleListResponse = { items: IpRule[] }
+export type IpRuleRequest = { mode: IpRuleMode; cidr: string }
+
+export type PlaybookFilter = { q?: string | undefined; tag?: string | undefined }
