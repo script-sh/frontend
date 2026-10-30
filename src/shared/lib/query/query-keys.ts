@@ -7,6 +7,7 @@ export const queryKeys = {
   tags: ['tags'] as const,
   overview: ['playbooks', 'overview'] as const,
   generation: ['generation'] as const,
+  analysis: (versionId: string) => ['version-analysis', versionId] as const,
   target: (versionId: string, target: string) => ['version-target', versionId, target] as const,
   runs: (playbookId: string) => ['playbook-runs', playbookId] as const,
   explanation: (versionId: string) => ['explanation', versionId] as const,
