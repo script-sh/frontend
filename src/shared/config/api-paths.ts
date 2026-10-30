@@ -47,6 +47,8 @@ export const apiPaths: {
   playbookVersions(id: string): ApiPath
   playbookVersionList(id: string, q: { limit: number; offset: number }): ApiPath
   playbookValidate: ApiPath
+  playbookGenerate: ApiPath
+  generation: ApiPath
   playbookTags(id: string): ApiPath
   playbookIpRules(id: string): ApiPath
   playbookIpRule(id: string, ruleId: number): ApiPath
@@ -85,6 +87,8 @@ export const apiPaths: {
   playbookVersionList: (id, q) =>
     path(`/playbooks/${encodeURIComponent(id)}/versions${pageQuery(q)}`),
   playbookValidate: path('/playbooks/validate'),
+  playbookGenerate: path('/playbooks/generate'),
+  generation: path('/generation'),
   playbookTags: (id) => path(`/playbooks/${encodeURIComponent(id)}/tags`),
   playbookIpRules: (id) => path(`/playbooks/${encodeURIComponent(id)}/ip-rules`),
   playbookIpRule: (id, ruleId) =>

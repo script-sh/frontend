@@ -193,3 +193,20 @@ export type ValidateResponse = {
   script: string | null
   required_variables: string[]
 }
+export type GateFindingJson = { field: string; code: string; message: string }
+export type GenerationStatus = { available: boolean; daily_limit: number; used: number }
+export type GenerateRequest = {
+  description: string
+  os_target: OsTargetValue
+  steps?: StepRequest[]
+}
+export type GenerateResponse = {
+  ok: boolean
+  title: string
+  steps: { payload: StepPayloadJson; context: StepContextJson | null }[]
+  notes: string[]
+  findings: GateFindingJson[]
+  required_variables: string[]
+  attempts: number
+  remaining: number
+}

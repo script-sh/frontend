@@ -6,6 +6,7 @@ export const queryKeys = {
     ['playbooks', page, q ?? null, tag ?? null] as const,
   tags: ['tags'] as const,
   overview: ['playbooks', 'overview'] as const,
+  generation: ['generation'] as const,
   accessTokens: ['access-tokens'] as const,
   playbookIpRules: (id: string) => ['playbook-ip-rules', id] as const,
   versionScript: (id: string) => ['version-script', id] as const,

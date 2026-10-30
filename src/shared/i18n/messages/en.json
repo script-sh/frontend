@@ -627,6 +627,29 @@
       "private": "Private",
       "mostFetched": "Most fetched",
       "fetchCount": "{count, plural, one {# fetch} other {# fetches}}"
+    },
+    "generate": {
+      "title": "Describe the server you want",
+      "subtitle": "Say what the machine should end up with. A draft lands in the editor below for you to review; nothing is published until you do.",
+      "reviseTitle": "Revise with a description",
+      "reviseSubtitle": "Say what to change. The current steps go along and come back revised; you can restore them afterwards.",
+      "label": "Description",
+      "placeholder": "nginx with a deploy user and the directory /srv/app",
+      "revisePlaceholder": "also install redis and keep only ports 22 and 443 open",
+      "submit": "Write a draft",
+      "revise": "Revise the draft",
+      "working": "Writing a draft and checking it…",
+      "remaining": "{remaining} of {limit} left today",
+      "noTarget": "Pick a target OS first: package names depend on it.",
+      "draftInvalid": "Some steps are incomplete. Finish or remove them, then describe the change.",
+      "done": "Draft ready: {count, plural, one {# step} other {# steps}}, and every check passed. Read it before you publish.",
+      "doneWithFindings": "Draft ready, with {count, plural, one {# problem} other {# problems}} left for you to fix:",
+      "notes": "Notes from the generator",
+      "undo": "Restore the previous draft",
+      "refused": "The generator declined: {reason}",
+      "failed": "No usable steps came out of that description. Name concrete packages, users, files or services.",
+      "quota": "Today's generations are used up. Try again tomorrow.",
+      "unavailable": "Generation is unavailable right now. Try again in a moment."
     }
   },
   "account": {
