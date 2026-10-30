@@ -91,6 +91,7 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
           visibility={playbook.visibility}
           latestLinkEnabled={playbook.latest_link_enabled}
           osTarget={version.os_target}
+          requiredVariables={version.required_variables}
         />
         <header className="mt-2 flex items-center gap-3">
           <h2 className="m-0 text-title-small">

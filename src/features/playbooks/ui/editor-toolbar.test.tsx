@@ -11,7 +11,9 @@ function toolbar(overrides: { dirty?: boolean; publishing?: boolean; onPublish?:
       dirty={overrides.dirty ?? false}
       canDiscard={overrides.dirty ?? false}
       publishing={overrides.publishing ?? false}
+      checking={false}
       onPublish={overrides.onPublish ?? (() => undefined)}
+      onCheck={() => undefined}
       onDiscard={() => undefined}
     />,
   )

@@ -17,6 +17,7 @@ import { isEmptyDraft, templateEditorState } from '../model/templates'
 import { usePlaybookDraft } from '../model/use-playbook-draft'
 import { usePlaybookEditor } from '../model/use-playbook-editor'
 import { AddStepMenu } from './add-step-menu'
+import { CheckPanel } from './check-panel'
 import { EditorToolbar } from './editor-toolbar'
 import { OsTargetField } from './os-target-field'
 import { QuickAddLine } from './quick-add-line'
@@ -111,7 +112,9 @@ export function PlaybookEditor({ mode, playbookId }: PlaybookEditorProps): React
         dirty={draft.dirty}
         canDiscard={draft.phase === 'dirty'}
         publishing={editor.publishing}
+        checking={editor.checkState.status === 'checking'}
         onPublish={editor.publish}
+        onCheck={editor.check}
         onDiscard={draft.discardChanges}
       />
 
@@ -153,6 +156,8 @@ export function PlaybookEditor({ mode, playbookId }: PlaybookEditorProps): React
             </Flash>
           </div>
         )}
+
+        <CheckPanel state={editor.checkState} />
 
         {editor.errors.formKey === null ? null : (
           <Flash tone="danger">{translateKey(t, editor.errors.formKey)}</Flash>

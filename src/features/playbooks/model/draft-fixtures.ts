@@ -29,6 +29,7 @@ export function playbookResponse(
       created_at: '2026-01-01T00:00:00Z',
       pullable: true,
       pulls: { count: 0, last_pulled_at: null },
+      required_variables: [],
       steps,
     },
   }

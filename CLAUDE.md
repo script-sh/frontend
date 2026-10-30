@@ -41,13 +41,19 @@ filters on the home list, tags and fetch counts on cards, a Script tab with the 
 compare view between versions, tags and IP rules in settings, and templates on an empty New
 playbook. It needs the backend of `script-sh/monolith#13`.
 
-**This branch, `feature/module-editor`,** brings the six library modules of `script-sh/monolith#14`
+**`feature/module-editor`** brings the six library modules of `script-sh/monolith#14`
 into the editor and the read views: `file`, `line_in_file`, `service`, `user`, `download`,
 `sysctl`. A new module touches ten places — `types.ts`, `step-draft.ts` (type, empty draft,
 `STEP_MODULES`), `schemas.ts` (validation **and** the stored-draft envelope), `step-serialise.ts`
 both ways, `describe-step.ts`, a field component, `step-row.tsx`, `read-only-step.tsx`,
 `module-mark.tsx` with a `--module-*` token, and the copy. A field wrapper must forward the props
 `Field` injects, or the input loses its label.
+
+**This branch, `feature/check-and-variables`,** adds **Check** to the editor (`POST
+/playbooks/validate` from `script-sh/monolith#15`: the whole gate, nothing stored; findings land on
+the step fields, a pass shows the script and the variables it needs) and the **required variables**
+above the run command. A gate refusal on publish now lands on the step field too
+(`gate-findings.ts`), where it used to be one generic sentence.
 
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.

@@ -113,6 +113,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
         visibility={playbook.data?.visibility ?? 'public'}
         latestLinkEnabled={false}
         osTarget={version.os_target}
+        requiredVariables={version.required_variables}
       />
 
       {context.length === 0 ? null : (
