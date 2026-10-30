@@ -15,7 +15,9 @@ import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { osTargetLabel } from '../model/os-target'
 import { playbookQueryOptions } from '../model/queries'
+import { useExplanation } from '../model/use-explanation'
 import { useVersion } from '../model/use-version'
+import { ExplainPanel } from './explain-panel'
 import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
 import { ScriptViewer } from './script-viewer'
@@ -46,6 +48,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
   const playbook = useQuery(playbookQueryOptions(playbookId))
   const delivery = useTranslations('playbooks.delivery')
   const [scriptOpen, setScriptOpen] = useState(false)
+  const explanation = useExplanation(versionId)
 
   if (detail.error !== null) {
     if (detail.error.status === 404) notFound()
@@ -136,9 +139,16 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
         </section>
       )}
 
+      <ExplainPanel explanation={explanation} />
+
       <ol className="m-0 flex list-none flex-col gap-2 p-0">
         {version.steps.map((step) => (
-          <ReadOnlyStep key={step.hash_id + String(step.index)} step={step} disclosure="expanded" />
+          <ReadOnlyStep
+            key={step.hash_id + String(step.index)}
+            step={step}
+            disclosure="expanded"
+            explanation={explanation.stepText.get(step.index)}
+          />
         ))}
       </ol>
 

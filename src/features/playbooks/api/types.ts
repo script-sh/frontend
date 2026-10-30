@@ -210,3 +210,10 @@ export type GenerateResponse = {
   attempts: number
   remaining: number
 }
+export type ExplanationResponse = {
+  summary: string
+  steps: { index: number; text: string }[]
+  cautions: string[]
+  cached: boolean
+  remaining: number | null
+}
