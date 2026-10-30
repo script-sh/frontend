@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useId, useState } from 'react'
 import { cn } from '@/shared/lib/cn'
+import { IconSparkles } from '@/shared/ui/icon'
 import { VisuallyHidden } from '@/shared/ui/visually-hidden'
 import type { StepResponse } from '../api/types'
 import { describeStep, truncateSummary } from '../model/describe-step'
@@ -187,6 +188,7 @@ export type ReadOnlyStepProps = {
   step: StepResponse
   disclosure: 'expanded' | 'collapsible'
   change?: StepChangeTone | undefined
+  explanation?: string | undefined
 }
 
 const CHANGE_CLASSES: Record<StepChangeTone, string> = {
@@ -199,7 +201,12 @@ const CHANGE_MARK: Record<StepChangeTone, { sign: string; className: string }> =
   removed: { sign: '−', className: 'text-fg-danger' },
 }
 
-export function ReadOnlyStep({ step, disclosure, change }: ReadOnlyStepProps): ReactNode {
+export function ReadOnlyStep({
+  step,
+  disclosure,
+  change,
+  explanation,
+}: ReadOnlyStepProps): ReactNode {
   const t = useTranslations('playbooks')
   const context = Object.entries(step.context)
   const [expanded, setExpanded] = useState(false)
@@ -233,7 +240,10 @@ export function ReadOnlyStep({ step, disclosure, change }: ReadOnlyStepProps): R
       )}
     >
       <div
-        className={cn('flex items-center gap-3 px-4 py-3', open && 'border-border-muted border-b')}
+        className={cn(
+          'flex items-center gap-3 px-4 py-3',
+          (open || explanation !== undefined) && 'border-border-muted border-b',
+        )}
       >
         {disclosure === 'collapsible' ? (
           <button
@@ -259,6 +269,22 @@ export function ReadOnlyStep({ step, disclosure, change }: ReadOnlyStepProps): R
           {step.hash_id.slice(0, HASH_PREFIX_LENGTH)}
         </span>
       </div>
+      {explanation === undefined ? null : (
+        <p
+          className={cn(
+            'm-0 flex items-start gap-2 px-4 py-2.5 text-body-small text-fg-muted',
+            open && 'border-border-muted border-b',
+          )}
+        >
+          <span aria-hidden="true" className="mt-0.5 shrink-0 text-fg-accent">
+            <IconSparkles />
+          </span>
+          <span>
+            <VisuallyHidden>{t('explain.stepLabel')}</VisuallyHidden>
+            {explanation}
+          </span>
+        </p>
+      )}
       {open ? (
         <dl id={bodyId} className="m-0 flex flex-col gap-3 bg-muted px-4 py-4">
           <PayloadEntries payload={step.payload} />

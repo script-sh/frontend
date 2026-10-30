@@ -15,7 +15,9 @@ import { exportFileName, exportPlaybook } from '../model/playbook-export'
 import { playbookQueryOptions } from '../model/queries'
 import { saveJson } from '../model/save-json'
 import { readStoredDrafts, type StoredDrafts } from '../model/stored-drafts'
+import { useExplanation } from '../model/use-explanation'
 import { DraftPendingBanner } from './draft-pending-banner'
+import { ExplainPanel } from './explain-panel'
 import { PlaybookAbout } from './playbook-about'
 import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
@@ -43,6 +45,7 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
   const [drafts, setDrafts] = useState<StoredDrafts | null>(null)
 
   const currentVersionNumber = query.data?.current_version.version_number ?? null
+  const explanation = useExplanation(query.data?.current_version.id ?? '')
 
   useEffect(() => {
     if (currentVersionNumber === null) return
@@ -124,12 +127,14 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
             </Link>
           </div>
         </header>
+        <ExplainPanel explanation={explanation} />
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
           {version.steps.map((step) => (
             <ReadOnlyStep
               key={step.hash_id + String(step.index)}
               step={step}
               disclosure="collapsible"
+              explanation={explanation.stepText.get(step.index)}
             />
           ))}
         </ol>

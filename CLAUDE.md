@@ -62,11 +62,17 @@ the token form of the run command for private playbooks, and a line about the ru
 Edits sent while the draft is `loading` are dropped by design — seed the editor only after it
 leaves that phase.
 
-**This branch, `feature/ai-generation`,** puts generation in the editor (`POST /playbooks/generate`
+**`feature/ai-generation`** puts generation in the editor (`POST /playbooks/generate`
 from `script-sh/monolith#20`): a "describe it" panel on New playbook and, once there are steps, a
 "revise" form that sends the current draft along. The answer replaces the draft — never publishes —
 with an undo back to the draft from before; findings and the generator's notes show in the panel.
 The panel renders only when `GET /generation` says a provider is configured.
+
+**This branch, `feature/explain-version`,** explains a version in plain words (`POST
+/versions/{id}/explain` from `script-sh/monolith#21`) on the playbook page and on a version's page:
+a summary and cautions above the steps, one sentence inside each step it covers. Asked for only on
+a click — it spends the generation allowance unless the server has it cached — and kept for the
+session per version. Labelled as written by a model; the steps stay the truth.
 
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.

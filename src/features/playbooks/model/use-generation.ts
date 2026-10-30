@@ -3,9 +3,10 @@ import { useCallback, useState } from 'react'
 import { ApiError } from '@/shared/lib/http/api-error'
 import { normalizeThrown } from '@/shared/lib/http/normalize-error'
 import { queryKeys } from '@/shared/lib/query/query-keys'
-import { getGenerationStatus, postGenerate } from '../api/generate'
+import { postGenerate } from '../api/generate'
 import type { GateFindingJson, GenerationStatus } from '../api/types'
 import { generatedState } from './generated-draft'
+import { generationStatusQueryOptions } from './queries'
 import { validateEditorState } from './schemas'
 import type { EditorState } from './step-draft'
 import { toNewVersionRequest } from './step-serialise'
@@ -35,11 +36,7 @@ export function useGeneration(args: { mode: DraftMode; draft: PlaybookDraft }): 
   const { mode, draft } = args
   const queryClient = useQueryClient()
   const [state, setState] = useState<GenerationState>({ status: 'idle' })
-  const status = useQuery<GenerationStatus, ApiError>({
-    queryKey: queryKeys.generation,
-    queryFn: getGenerationStatus,
-    staleTime: 60_000,
-  }).data
+  const status = useQuery(generationStatusQueryOptions()).data
 
   const generate = useCallback(
     (description: string) => {
