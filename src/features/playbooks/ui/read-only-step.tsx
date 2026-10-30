@@ -64,6 +64,74 @@ function PayloadEntries({ payload }: { payload: StepResponse['payload'] }): Reac
           }
         />
       )
+    case 'file':
+      return (
+        <>
+          <Entry label={t('path')} value={payload.path} monospace />
+          <Entry label={t('state')} value={payload.state} />
+          {payload.state === 'present' ? (
+            <>
+              <Entry
+                label={t('content')}
+                value={
+                  <pre className="m-0 overflow-x-auto whitespace-pre font-mono">
+                    {payload.content}
+                  </pre>
+                }
+              />
+              <Entry label={t('mode')} value={payload.mode} monospace />
+            </>
+          ) : null}
+          {payload.owner === undefined ? null : <Entry label={t('owner')} value={payload.owner} />}
+        </>
+      )
+    case 'line_in_file':
+      return (
+        <>
+          <Entry label={t('path')} value={payload.path} monospace />
+          <Entry label={t('line')} value={payload.line} monospace />
+          <Entry label={t('state')} value={payload.state} />
+        </>
+      )
+    case 'service':
+      return (
+        <>
+          <Entry label={t('serviceName')} value={payload.name} monospace />
+          {payload.state == null ? null : <Entry label={t('serviceState')} value={payload.state} />}
+          {payload.enabled == null ? null : (
+            <Entry
+              label={t('serviceEnabled')}
+              value={payload.enabled ? t('serviceEnable') : t('serviceDisable')}
+            />
+          )}
+        </>
+      )
+    case 'user':
+      return (
+        <>
+          <Entry label={t('userName')} value={payload.name} monospace />
+          <Entry label={t('state')} value={payload.state} />
+          {payload.system ? <Entry label={t('system')} value="✓" /> : null}
+          {payload.shell == null ? null : (
+            <Entry label={t('shell')} value={payload.shell} monospace />
+          )}
+          {payload.home == null ? null : <Entry label={t('home')} value={payload.home} monospace />}
+          {payload.groups == null ? null : (
+            <Entry label={t('groups')} value={payload.groups.join(', ')} monospace />
+          )}
+        </>
+      )
+    case 'download':
+      return (
+        <>
+          <Entry label={t('url')} value={payload.url} monospace />
+          <Entry label={t('path')} value={payload.path} monospace />
+          <Entry label={t('sha256')} value={payload.sha256} monospace />
+          <Entry label={t('mode')} value={payload.mode} monospace />
+        </>
+      )
+    case 'sysctl':
+      return <Entry label={t('key')} value={`${payload.key} = ${payload.value}`} monospace />
   }
 }
 

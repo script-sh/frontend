@@ -36,10 +36,18 @@ owns are in `../monolith/docs/FRONTEND_INTEGRATION.md` under "Signing in with an
 and Geist Mono, zinc neutrals with a violet-to-teal brand gradient, an inverted-neutral primary,
 an app-wide sidebar, a split sign-in screen, playbook cards, and the run command as a terminal.
 
-**This branch, `feature/insights-ui`,** fills the interface (`INSIGHTS_UI_SPEC.md`): search and tag
+**`feature/insights-ui`** fills the interface (`INSIGHTS_UI_SPEC.md`): search and tag
 filters on the home list, tags and fetch counts on cards, a Script tab with the compiled Bash, a
 compare view between versions, tags and IP rules in settings, and templates on an empty New
 playbook. It needs the backend of `script-sh/monolith#13`.
+
+**This branch, `feature/module-editor`,** brings the six library modules of `script-sh/monolith#14`
+into the editor and the read views: `file`, `line_in_file`, `service`, `user`, `download`,
+`sysctl`. A new module touches ten places — `types.ts`, `step-draft.ts` (type, empty draft,
+`STEP_MODULES`), `schemas.ts` (validation **and** the stored-draft envelope), `step-serialise.ts`
+both ways, `describe-step.ts`, a field component, `step-row.tsx`, `read-only-step.tsx`,
+`module-mark.tsx` with a `--module-*` token, and the copy. A field wrapper must forward the props
+`Field` injects, or the input loses its label.
 
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.

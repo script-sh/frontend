@@ -22,6 +22,15 @@ export function describeStep(step: StepDraft | StepResponse): string {
       )
     case 'raw_shell':
       return firstNonEmptyLine(payload.script)
+    case 'file':
+    case 'line_in_file':
+    case 'download':
+      return payload.path
+    case 'service':
+    case 'user':
+      return payload.name
+    case 'sysctl':
+      return payload.value === '' ? payload.key : `${payload.key} = ${payload.value}`
   }
 }
 
