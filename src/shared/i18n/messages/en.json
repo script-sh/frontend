@@ -391,7 +391,8 @@
       "unchanged": "No changes to publish — this is the same as version {current}.",
       "tooLarge": "This playbook is too large to send. Remove or shorten a step.",
       "timeout": "We did not get an answer. Reload to see whether the version was published before trying again.",
-      "gateFailed": "The safety checks refused this version. Use Check to see why."
+      "gateFailed": "The safety checks refused this version. Use Check to see why.",
+      "policyViolation": "This organisation's policy does not allow some of these steps."
     },
     "delete": {
       "action": "Delete this playbook",
@@ -751,6 +752,26 @@
       "cached": "from cache",
       "seconds": "{seconds, plural, one {# second} other {# seconds}}",
       "timelineEmpty": "No events in the last 90 days."
+    },
+    "link": {
+      "title": "Link",
+      "subtitle": "How long this version's link lives and how many times it can be fetched.",
+      "heldByPolicy": "This version is not served: the organisation's policy bans",
+      "rule": "step {step}: {kind} {value}",
+      "heldByReview": "This version is held: its safety review rated it {verdict}. It is not served until an admin releases it.",
+      "release": "Release this version",
+      "released": "Released by {name} on {date}.",
+      "withdraw": "Withdraw release",
+      "someone": "someone",
+      "expires": "Expires",
+      "never": "Never",
+      "uses": "Fetches",
+      "unlimited": "Unlimited",
+      "usesOf": "{used} of {max}",
+      "expiresAt": "Expire at",
+      "maxUses": "At most",
+      "tighten": "Apply",
+      "onlyTighten": "Limits only tighten: an earlier expiry or fewer fetches. One fetch makes a one-time link."
     }
   },
   "account": {
@@ -872,7 +893,9 @@
       "forbidden": "Your role in this organisation does not allow that.",
       "token_limit": "An organisation can have at most 50 active machine tokens. Revoke one first.",
       "invalid_token_scope": "Choose at least one playbook of this organisation.",
-      "invalid_token_name": "A token name is 1 to 60 characters."
+      "invalid_token_name": "A token name is 1 to 60 characters.",
+      "ip_rule_exists": "This rule already exists.",
+      "ip_rule_limit": "At most 50 organisation-wide rules."
     },
     "machineTokens": {
       "section": "Machine tokens",
@@ -905,6 +928,75 @@
       "revoke": "Revoke",
       "revokeTitle": "Revoke {name}?",
       "revokeBody": "Machines using it stop fetching private playbooks on their next run."
+    },
+    "policy": {
+      "section": "Policy",
+      "intro": "Rules every playbook in this organisation follows. A banned step is refused at publish, and a version published before the ban stops being served until the ban is lifted.",
+      "emptyDenylist": "Nothing is banned.",
+      "kind": "Ban",
+      "value": "Name",
+      "addRule": "Add",
+      "removeRule": "Remove {value}",
+      "kinds": {
+        "module": "Step type",
+        "package": "Package",
+        "command": "Program"
+      },
+      "placeholders": {
+        "module": "raw_shell",
+        "package": "telnetd",
+        "command": "curl"
+      },
+      "gate": "Hold versions the safety review rates",
+      "gateHint": "A held version is not served until an admin releases it. A review that is pending or failed holds nothing.",
+      "gates": {
+        "off": "Never",
+        "high": "High or critical",
+        "critical": "Critical"
+      },
+      "save": "Save policy"
+    },
+    "network": {
+      "section": "Network rules",
+      "intro": "Allow or deny networks for every playbook here, on top of each playbook's own rules.",
+      "empty": "No organisation-wide rules.",
+      "mode": "Rule",
+      "allow": "Allow",
+      "deny": "Deny",
+      "cidr": "Address or range",
+      "add": "Add rule",
+      "remove": "Remove {cidr}",
+      "denyWins": "A deny here or on a playbook wins over every allow and every token."
+    },
+    "activity": {
+      "section": "Activity",
+      "intro": "Changes to members, tokens and rules, kept for a year. Only admins see it.",
+      "empty": "Nothing recorded yet.",
+      "someone": "Someone",
+      "newer": "Newer",
+      "older": "Older",
+      "page": "Page {page} of {pages}",
+      "actions": {
+        "invitation_sent": "invited {email} as {role}",
+        "invitation_revoked": "revoked an invitation",
+        "member_joined": "joined as {role}",
+        "member_role_changed": "changed a member's role from {old} to {new}",
+        "member_removed": "removed a {role}",
+        "member_left": "left the organisation",
+        "workspace_renamed": "renamed the organisation to {name}",
+        "workspace_deleted": "deleted the organisation",
+        "workspace_restored": "restored the organisation",
+        "machine_token_created": "created the machine token {name}",
+        "machine_token_revoked": "revoked a machine token",
+        "ip_rule_added": "added a {mode} rule for {cidr}",
+        "ip_rule_removed": "removed a {mode} rule for {cidr}",
+        "policy_changed": "changed the policy:{rules} · review gate {analysis_gate}",
+        "version_released": "released a held version",
+        "version_release_withdrawn": "withdrew a release",
+        "link_limits_set": "limited a link (uses: {max_pulls})",
+        "playbook_moved_in": "moved {title} in",
+        "playbook_moved_out": "moved {title} out"
+      }
     }
   }
 }

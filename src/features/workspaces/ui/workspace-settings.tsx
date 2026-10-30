@@ -23,6 +23,7 @@ import { allows, grantableRoles, invitableRoles, outranks } from '../model/roles
 import { useWorkspaceAdmin, type WorkspaceAdmin } from '../model/use-workspace-admin'
 import { useCurrentWorkspace } from '../model/use-workspaces'
 import { MachineTokensSection } from './machine-tokens-section'
+import { ActivitySection, NetworkRulesSection, PolicySection } from './policy-sections'
 
 const SECTION =
   'flex flex-col gap-4 rounded-large border border-border-default bg-default p-5 shadow-[var(--shadow-resting-medium)] sm:p-6'
@@ -384,7 +385,12 @@ function Loaded({ workspace }: { workspace: Workspace }): ReactNode {
         <InvitationsSection workspace={workspace} admin={admin} />
       ) : null}
       {allows(workspace.role, 'manage') ? (
-        <MachineTokensSection workspaceId={workspace.id} />
+        <>
+          <MachineTokensSection workspaceId={workspace.id} />
+          <PolicySection workspaceId={workspace.id} />
+          <NetworkRulesSection workspaceId={workspace.id} />
+          <ActivitySection workspaceId={workspace.id} />
+        </>
       ) : null}
       {allows(workspace.role, 'own') ? <DangerSection workspace={workspace} admin={admin} /> : null}
     </>
