@@ -68,6 +68,10 @@
   --module-user: #d6338a;
   --module-download: #5a5ff0;
   --module-sysctl: #6f9a0e;
+  --module-template: #0a8f6a;
+  --module-group: #b5478f;
+  --module-assert: #b4530a;
+  --module-cron: #4f6bd6;
   --os-ubuntu: #e95420;
   --os-debian: #d70a53;
   --os-alpine: #0d597f;
@@ -176,6 +180,10 @@
   --module-user: #f77bbd;
   --module-download: #9a9dff;
   --module-sysctl: #a8d94a;
+  --module-template: #4fd8a9;
+  --module-group: #ea8cc8;
+  --module-assert: #f59e5b;
+  --module-cron: #93a8ff;
   --os-ubuntu: #ff7a45;
   --os-debian: #ff4f8b;
   --os-alpine: #4fb3e8;

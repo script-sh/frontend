@@ -41,12 +41,13 @@ describe('what the panel refuses to offer', () => {
 })
 
 describe('what it offers anyway', () => {
-  it('still prints the command for a private playbook, with the notice beside it', () => {
+  it('offers a private playbook with the access-token header beside the plain command', () => {
     show({ visibility: 'private' })
 
-    expect(commandText()).toContain('curl')
     expect(commandText()).toContain('/pull/v-9')
-    expect(screen.getByText(/answers 404 for everyone/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Authorization: Bearer \$SCRIPTSH_TOKEN.*\/pull\/v-9 \| bash/),
+    ).toBeInTheDocument()
   })
 
   it('builds the URL from the API origin, not from the page origin', () => {

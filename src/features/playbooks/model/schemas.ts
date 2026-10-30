@@ -115,6 +115,62 @@ const sysctlDraftSchema = z.object({
   value: required('playbooks.validation.valueRequired'),
 })
 
+const positiveOrEmpty = z
+  .string()
+  .refine(
+    (value) => value.trim() === '' || /^[1-9][0-9]*$/.test(value.trim()),
+    'playbooks.validation.positiveNumber',
+  )
+
+const groupDraftSchema = z.object({
+  module: z.literal('group'),
+  name: required('playbooks.validation.nameRequired'),
+  state: presence,
+  system: z.boolean(),
+})
+
+const assertDraftSchema = z
+  .object({
+    module: z.literal('assert'),
+    arch: z.string(),
+    commands: z.string(),
+    minFreeMb: positiveOrEmpty,
+    path: z.string(),
+    minMemoryMb: positiveOrEmpty,
+  })
+  .superRefine((draft, ctx) => {
+    const checks = [draft.arch, draft.commands, draft.minFreeMb, draft.minMemoryMb]
+    if (checks.every((value) => value.trim() === '')) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'playbooks.validation.assertNeedsCheck',
+        path: ['arch'],
+      })
+    }
+  })
+
+const cronDraftSchema = z.object({
+  module: z.literal('cron'),
+  name: z
+    .string()
+    .refine(
+      (name) => /^[a-z0-9][a-z0-9-]{0,63}$/.test(name.trim()),
+      'playbooks.validation.cronName',
+    ),
+  schedule: required('playbooks.validation.scheduleRequired'),
+  command: required('playbooks.validation.commandRequired'),
+  user: z.string(),
+  state: presence,
+})
+
+const templateDraftSchema = z.object({
+  module: z.literal('template'),
+  path: required('validation.required'),
+  content: z.string(),
+  mode: z.string(),
+  owner: z.string(),
+})
+
 export const stepPayloadDraftSchema = z.discriminatedUnion('module', [
   packageDraftSchema,
   directoryDraftSchema,
@@ -126,6 +182,10 @@ export const stepPayloadDraftSchema = z.discriminatedUnion('module', [
   userDraftSchema,
   downloadDraftSchema,
   sysctlDraftSchema,
+  groupDraftSchema,
+  assertDraftSchema,
+  cronDraftSchema,
+  templateDraftSchema,
 ])
 
 export const playbookTitleSchema = z.string().superRefine((title, ctx) => {
@@ -204,6 +264,35 @@ export const draftEnvelopeSchema = z.object({
           owner: z.string(),
         }),
         z.object({ module: z.literal('sysctl'), key: z.string(), value: z.string() }),
+        z.object({
+          module: z.literal('group'),
+          name: z.string(),
+          state: z.enum(['present', 'absent']),
+          system: z.boolean(),
+        }),
+        z.object({
+          module: z.literal('assert'),
+          arch: z.string(),
+          commands: z.string(),
+          minFreeMb: z.string(),
+          path: z.string(),
+          minMemoryMb: z.string(),
+        }),
+        z.object({
+          module: z.literal('cron'),
+          name: z.string(),
+          schedule: z.string(),
+          command: z.string(),
+          user: z.string(),
+          state: z.enum(['present', 'absent']),
+        }),
+        z.object({
+          module: z.literal('template'),
+          path: z.string(),
+          content: z.string(),
+          mode: z.string(),
+          owner: z.string(),
+        }),
       ]),
       context: stepContextSchema.nullable(),
       hashId: z.string().nullable(),

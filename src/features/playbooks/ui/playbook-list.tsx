@@ -13,6 +13,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { pruneExpiredDrafts } from '../model/draft-storage'
 import { isFiltered } from '../model/list-filter'
 import { type PlaybookListView, usePlaybookList } from '../model/use-playbook-list'
+import { AccountOverview } from './account-overview'
 import { ListEmptyState } from './list-empty-state'
 import { Pagination } from './pagination'
 import { PlaybookCard } from './playbook-card'
@@ -122,6 +123,7 @@ export function PlaybookList(): ReactNode {
           </Button>
         </Link>
       </header>
+      <AccountOverview />
       {list.data?.total === 0 && !isFiltered(list.filter) ? null : (
         <PlaybookFilters filter={list.filter} />
       )}

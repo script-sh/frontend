@@ -70,6 +70,43 @@ export function toPayloadJson(payload: StepPayloadDraft): StepPayloadJson {
       }
     case 'sysctl':
       return { module: 'sysctl', key: payload.key.trim(), value: payload.value.trim() }
+    case 'group':
+      return {
+        module: 'group',
+        name: payload.name.trim(),
+        state: payload.state,
+        system: payload.system,
+      }
+    case 'assert':
+      return {
+        module: 'assert',
+        ...(splitGroups(payload.arch).length === 0 ? {} : { arch: splitGroups(payload.arch) }),
+        ...(splitGroups(payload.commands).length === 0
+          ? {}
+          : { commands: splitGroups(payload.commands) }),
+        ...(payload.minFreeMb.trim() === '' ? {} : { min_free_mb: Number(payload.minFreeMb) }),
+        path: payload.path.trim() === '' ? '/' : payload.path.trim(),
+        ...(payload.minMemoryMb.trim() === ''
+          ? {}
+          : { min_memory_mb: Number(payload.minMemoryMb) }),
+      }
+    case 'cron':
+      return {
+        module: 'cron',
+        name: payload.name.trim(),
+        schedule: payload.schedule.trim(),
+        command: payload.command,
+        user: payload.user.trim() === '' ? 'root' : payload.user.trim(),
+        state: payload.state,
+      }
+    case 'template':
+      return {
+        module: 'template',
+        path: payload.path,
+        content: payload.content,
+        mode: payload.mode === '' ? '0644' : payload.mode,
+        ...(payload.owner === '' ? {} : { owner: payload.owner }),
+      }
   }
 }
 
@@ -151,6 +188,34 @@ export function fromPayloadJson(payload: StepPayloadJson): StepPayloadDraft {
       }
     case 'sysctl':
       return { module: 'sysctl', key: payload.key, value: payload.value }
+    case 'group':
+      return { module: 'group', name: payload.name, state: payload.state, system: payload.system }
+    case 'assert':
+      return {
+        module: 'assert',
+        arch: (payload.arch ?? []).join(', '),
+        commands: (payload.commands ?? []).join(', '),
+        minFreeMb: payload.min_free_mb == null ? '' : String(payload.min_free_mb),
+        path: payload.path,
+        minMemoryMb: payload.min_memory_mb == null ? '' : String(payload.min_memory_mb),
+      }
+    case 'cron':
+      return {
+        module: 'cron',
+        name: payload.name,
+        schedule: payload.schedule,
+        command: payload.command,
+        user: payload.user,
+        state: payload.state,
+      }
+    case 'template':
+      return {
+        module: 'template',
+        path: payload.path,
+        content: payload.content,
+        mode: payload.mode,
+        owner: payload.owner ?? '',
+      }
   }
 }
 

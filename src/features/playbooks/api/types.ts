@@ -56,6 +56,35 @@ export type DownloadPayloadJson = {
   owner?: string | null
 }
 export type SysctlPayloadJson = { module: 'sysctl'; key: string; value: string }
+export type GroupPayloadJson = {
+  module: 'group'
+  name: string
+  state: 'present' | 'absent'
+  system: boolean
+}
+export type AssertPayloadJson = {
+  module: 'assert'
+  arch?: string[] | null
+  commands?: string[] | null
+  min_free_mb?: number | null
+  path: string
+  min_memory_mb?: number | null
+}
+export type CronPayloadJson = {
+  module: 'cron'
+  name: string
+  schedule: string
+  command: string
+  user: string
+  state: 'present' | 'absent'
+}
+export type TemplatePayloadJson = {
+  module: 'template'
+  path: string
+  content: string
+  mode: string
+  owner?: string | null
+}
 export type StepPayloadJson =
   | PackagePayloadJson
   | DirectoryPayloadJson
@@ -67,6 +96,10 @@ export type StepPayloadJson =
   | UserPayloadJson
   | DownloadPayloadJson
   | SysctlPayloadJson
+  | GroupPayloadJson
+  | AssertPayloadJson
+  | CronPayloadJson
+  | TemplatePayloadJson
 
 export type PullsResponse = { count: number; last_pulled_at: string | null }
 

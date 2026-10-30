@@ -1,13 +1,17 @@
 import type { ReactNode } from 'react'
 import {
+  IconAssert,
+  IconClock,
   IconCloudDownload,
   IconFileText,
   IconFolder,
+  IconGroup,
   IconLineInFile,
   IconPackage,
   IconPower,
   IconSliders,
   IconSquareTerminal,
+  IconTemplate,
   IconTerminal,
   IconUserRound,
 } from '@/shared/ui/icon'
@@ -26,6 +30,10 @@ const MODULE_STYLE: Record<Module, { color: string; icon: ReactNode }> = {
   user: { color: 'var(--module-user)', icon: <IconUserRound /> },
   download: { color: 'var(--module-download)', icon: <IconCloudDownload /> },
   sysctl: { color: 'var(--module-sysctl)', icon: <IconSliders /> },
+  template: { color: 'var(--module-template)', icon: <IconTemplate /> },
+  group: { color: 'var(--module-group)', icon: <IconGroup /> },
+  assert: { color: 'var(--module-assert)', icon: <IconAssert /> },
+  cron: { color: 'var(--module-cron)', icon: <IconClock /> },
 }
 
 export function ModuleMark({ module }: { module: Module }): ReactNode {
