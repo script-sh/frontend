@@ -29,7 +29,7 @@ export function Skeleton({
     <span
       aria-hidden="true"
       style={style}
-      className={cn('block bg-skeleton', RADIUS_CLASSES[radius], className)}
+      className={cn('block animate-pulse bg-skeleton', RADIUS_CLASSES[radius], className)}
     />
   )
 }

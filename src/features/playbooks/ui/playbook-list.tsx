@@ -7,14 +7,14 @@ import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
+import { IconPlus } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
-import { Panel } from '@/shared/ui/panel'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { pruneExpiredDrafts } from '../model/draft-storage'
 import { type PlaybookListView, usePlaybookList } from '../model/use-playbook-list'
 import { ListEmptyState } from './list-empty-state'
 import { Pagination } from './pagination'
-import { PlaybookRow } from './playbook-row'
+import { PlaybookCard } from './playbook-card'
 
 const SKELETON_CARDS = [1, 2, 3]
 
@@ -22,9 +22,9 @@ let prunedThisDocument = false
 
 export function PlaybookListSkeleton(): ReactNode {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {SKELETON_CARDS.map((row) => (
-        <Skeleton key={row} height={64} radius="medium" />
+        <Skeleton key={row} height={168} radius="medium" />
       ))}
     </div>
   )
@@ -63,14 +63,16 @@ function ListBody({ list }: { list: PlaybookListView }): ReactNode {
 
   return (
     <>
-      <Panel
+      <ul
         aria-busy={list.stale || undefined}
-        className="overflow-hidden border border-border-default"
+        className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3"
       >
         {list.data.items.map((playbook) => (
-          <PlaybookRow key={playbook.id} playbook={playbook} />
+          <li key={playbook.id} className="flex">
+            <PlaybookCard playbook={playbook} />
+          </li>
         ))}
-      </Panel>
+      </ul>
       <Pagination
         page={list.page}
         totalPages={list.totalPages}
@@ -91,15 +93,21 @@ export function PlaybookList(): ReactNode {
   }, [])
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-baseline gap-3">
-        <h1 className="text-title-medium">{t('title')}</h1>
-        {list.data ? (
-          <span className="text-body-small text-fg-muted">
-            {t('count', { count: list.data.total })}
-          </span>
-        ) : null}
-      </div>
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="m-0 text-title-page">{t('title')}</h1>
+          <p className="m-0 text-body-medium text-fg-muted">
+            {list.data ? `${t('count', { count: list.data.total })} · ` : ''}
+            {t('subtitle')}
+          </p>
+        </div>
+        <Link href={routes.newPlaybook()} variant="plain" tabIndex={-1} className="hidden md:block">
+          <Button variant="default" leadingIcon={<IconPlus />}>
+            {t('empty.cta')}
+          </Button>
+        </Link>
+      </header>
       <ListBody list={list} />
     </div>
   )

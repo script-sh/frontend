@@ -9,7 +9,8 @@
     "signedInAs": "Signed in as @{username}",
     "accountMenu": "Account menu",
     "signOut": "Sign out",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "primaryNav": "Main navigation"
   },
   "preferences": {
     "theme": {
@@ -30,7 +31,9 @@
       "forgotPassword": "Forgot password?",
       "noAccount": "New user?",
       "signUpLink": "Sign up",
-      "useCode": "Email me a sign-in code instead"
+      "useCode": "Email me a sign-in code instead",
+      "heading": "Welcome back",
+      "lead": "Sign in to manage your playbooks and the links that run them."
     },
     "signup": {
       "title": "Create your account",
@@ -40,7 +43,8 @@
       "submit": "Create account",
       "emailExists": "An account with this email already exists.",
       "haveAccount": "Existing user?",
-      "signInLink": "Log in"
+      "signInLink": "Log in",
+      "lead": "Your first playbook is two minutes away."
     },
     "forgot": {
       "title": "Reset your password",
@@ -82,9 +86,6 @@
       "deactivated": "Your account has been deactivated.",
       "sessionEnded": "Your session has ended. Sign in again."
     },
-    "oauthDivider": "or continue with",
-    "oauthProviders": "Google · GitHub",
-    "oauthComingSoon": "coming soon",
     "loginSubtitle": "Log in to your account",
     "signupSubtitle": "Create your account",
     "emailHint": "You will need access to this address to verify it.",
@@ -101,6 +102,15 @@
       "resendIn": "Send a new code in {seconds, plural, one {# second} other {# seconds}}",
       "changeEmail": "Use a different email",
       "usePassword": "Sign in with a password instead"
+    },
+    "showcase": {
+      "eyebrow": "Infrastructure as a URL",
+      "headlineStart": "Describe a server once.",
+      "headlineAccent": "Run it anywhere.",
+      "lead": "Typed, versioned steps compiled into safe, idempotent Bash — checked before it ships, served from one immutable link.",
+      "pointOne": "One line on any box: no agent, no inventory",
+      "pointTwo": "Every version checked by a blocking safety gate",
+      "pointThree": "Run it twice — the second run changes nothing"
     }
   },
   "validation": {
@@ -157,7 +167,8 @@
         "title": "No playbooks yet.",
         "body": "A playbook is an ordered list of typed steps describing how a server should be set up: packages, directories, commands and shell snippets. Every time you publish, the list is stored as an immutable version you can come back to.",
         "cta": "New playbook"
-      }
+      },
+      "subtitle": "Each one is a versioned recipe for a server."
     },
     "pagination": {
       "label": "Pagination",
@@ -215,7 +226,7 @@
       "quickAddUnknown": "Start with package or directory, or use Add step.",
       "quickAddNotHere": "command and raw_shell are added with Add step, so their fields can be shown.",
       "quickAddNeedsValue": "Add a value after the keyword.",
-      "rawShellNotice": "This script is not checked. Nothing on the platform reads it or validates it before it is stored.",
+      "rawShellNotice": "Checked with shellcheck when you publish — a finding blocks the version. It goes into the script as written, in its own subshell.",
       "dragHandle": "Reorder step",
       "moved": "Moved to position {position} of {total}",
       "removed": "Step removed: {summary}",
@@ -230,7 +241,8 @@
       "moveUp": "Move up",
       "moveDown": "Move down",
       "step": "Step {position}",
-      "newTitle": "New playbook"
+      "newTitle": "New playbook",
+      "editTitle": "Edit steps"
     },
     "modules": {
       "package": "Package",
@@ -365,6 +377,25 @@
       },
       "alpine": {
         "precondition": "Alpine ships without bash and curl, and this script needs both. Install them first:"
+      },
+      "status": {
+        "ready": "Ready to run",
+        "unchecked": "Republish to run",
+        "revoked": "Link revoked"
+      },
+      "howItWorks": {
+        "describe": {
+          "title": "Describe",
+          "body": "Add packages, directories, commands and scripts as typed steps."
+        },
+        "publish": {
+          "title": "Publish",
+          "body": "Every version is compiled and checked before it can be served."
+        },
+        "run": {
+          "title": "Run",
+          "body": "Copy one line and run it on any box. Run it again — nothing changes."
+        }
       }
     }
   }

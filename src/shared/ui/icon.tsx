@@ -1,29 +1,47 @@
 import {
   AlertTriangle,
   ArrowDown,
+  ArrowRight,
   ArrowUp,
+  Box,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  ChevronsUpDown,
+  CircleCheck,
+  Clock,
   Copy,
   Eye,
   EyeOff,
+  FileCode,
+  Folder,
   Globe,
   GripVertical,
+  History,
   Laptop,
+  Layers,
+  Lock,
   LogOut,
   type LucideIcon,
   Monitor,
   Moon,
   MoreHorizontal,
+  Package,
+  Pencil,
   Plus,
+  Server,
   Settings,
+  ShieldCheck,
+  Sparkles,
+  SquareTerminal,
   Sun,
+  Terminal,
   Trash2,
   User,
+  Zap,
 } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 
@@ -70,3 +88,21 @@ export const IconSun = createIcon(Sun)
 export const IconMoon = createIcon(Moon)
 export const IconDeviceDesktop = createIcon(Monitor)
 export const IconGlobe = createIcon(Globe)
+export const IconArrowRight = createIcon(ArrowRight)
+export const IconBox = createIcon(Box)
+export const IconChevronsUpDown = createIcon(ChevronsUpDown)
+export const IconCircleCheck = createIcon(CircleCheck)
+export const IconClock = createIcon(Clock)
+export const IconFileCode = createIcon(FileCode)
+export const IconFolder = createIcon(Folder)
+export const IconHistory = createIcon(History)
+export const IconLayers = createIcon(Layers)
+export const IconLock = createIcon(Lock)
+export const IconPackage = createIcon(Package)
+export const IconServer = createIcon(Server)
+export const IconShieldCheck = createIcon(ShieldCheck)
+export const IconSparkles = createIcon(Sparkles)
+export const IconSquareTerminal = createIcon(SquareTerminal)
+export const IconTerminal = createIcon(Terminal)
+export const IconZap = createIcon(Zap)
+export const IconPencil = createIcon(Pencil)

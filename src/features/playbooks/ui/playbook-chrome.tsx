@@ -1,10 +1,13 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { routes } from '@/shared/config/routes'
 import { usePathname } from '@/shared/i18n/navigation'
+import { IconLock } from '@/shared/ui/icon'
 import { playbookQueryOptions } from '../model/queries'
+import { OsMark } from './os-mark'
 import { PlaybookBreadcrumb } from './playbook-breadcrumb'
 import { type PlaybookTab, PlaybookTabs } from './playbook-tabs'
 
@@ -35,33 +38,41 @@ function routeFor(pathname: string, playbookId: string): ChromeRoute {
 }
 
 const WIDTH_CLASS: Record<ChromeRoute['width'], string> = {
-  md: 'mx-auto flex max-w-[var(--container-md)] flex-col gap-4 px-4 py-8',
-  lg: 'mx-auto flex max-w-[var(--container-lg)] flex-col gap-4 px-4 py-8',
+  md: 'mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10',
+  lg: 'mx-auto flex w-full max-w-[var(--container-lg)] flex-col gap-6 px-4 py-8 md:px-10 md:py-10',
 }
 
 export function PlaybookChrome({ playbookId, children }: PlaybookChromeProps): ReactNode {
   const pathname = usePathname()
   const route = routeFor(pathname, playbookId)
   const { data } = useQuery(playbookQueryOptions(playbookId))
+  const t = useTranslations('playbooks')
 
-  const breadcrumbSlot =
+  const headerSlot =
     data === undefined ? null : (
-      <PlaybookBreadcrumb
-        playbookId={playbookId}
-        title={data.title}
-        isCurrent={route.titleIsCurrent}
-      />
-    )
-
-  const tabsSlot =
-    data === undefined || route.tab === null ? null : (
-      <PlaybookTabs playbookId={playbookId} selected={route.tab} />
+      <header className="flex flex-col gap-4">
+        <PlaybookBreadcrumb
+          playbookId={playbookId}
+          title={data.title}
+          isCurrent={route.titleIsCurrent}
+        />
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="m-0 min-w-0 truncate text-title-page">{data.title}</h1>
+          <OsMark os={data.current_version.os_target} />
+          {data.visibility === 'private' ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-border-default bg-neutral-muted px-2 py-px text-body-small text-fg-muted text-weight-medium">
+              <IconLock />
+              {t('settings.access.private')}
+            </span>
+          ) : null}
+        </div>
+        {route.tab === null ? null : <PlaybookTabs playbookId={playbookId} selected={route.tab} />}
+      </header>
     )
 
   return (
     <div className={WIDTH_CLASS[route.width]}>
-      {breadcrumbSlot}
-      {tabsSlot}
+      {headerSlot}
       {children}
     </div>
   )

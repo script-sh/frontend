@@ -54,7 +54,7 @@ export function LoginCodeForm(): ReactNode {
   if (view.step === 'email') {
     return (
       <AuthCard title={t('auth.code.title')} subtitle={t('auth.code.subtitle')}>
-        <form key="email" onSubmit={view.requestCode} noValidate className="flex flex-col gap-4">
+        <form key="email" onSubmit={view.requestCode} noValidate className="flex flex-col gap-2">
           <Field
             label={t('auth.login.emailLabel')}
             {...fieldErrorProps(t, view.form.formState.errors.email)}
@@ -91,7 +91,7 @@ export function LoginCodeForm(): ReactNode {
 
   return (
     <AuthCard title={t('auth.code.enterTitle')}>
-      <form key="code" onSubmit={onVerify} noValidate className="flex flex-col gap-4">
+      <form key="code" onSubmit={onVerify} noValidate className="flex flex-col gap-2">
         <p className="m-0 text-body-medium text-fg-muted">
           {t('auth.code.sentTo', { email: view.email })}
         </p>

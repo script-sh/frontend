@@ -27,7 +27,7 @@ export function DirectoryFields({
           onChange={(event) => onPatch({ path: event.target.value })}
         />
       </Field>
-      <div className="grid items-end gap-4 sm:grid-cols-3">
+      <div className="grid items-start gap-4 sm:grid-cols-3">
         <Field label={t('state')}>
           <Select
             size="large"
@@ -41,7 +41,12 @@ export function DirectoryFields({
             }
           />
         </Field>
-        <Field label={t('mode')} description={t('modeHelp')} error={errorFor('mode')}>
+        <Field
+          label={t('mode')}
+          description={t('modeHelp')}
+          descriptionBelow
+          error={errorFor('mode')}
+        >
           <Input
             value={payload.mode}
             inputMode="numeric"
@@ -50,7 +55,12 @@ export function DirectoryFields({
             onChange={(event) => onPatch({ mode: event.target.value })}
           />
         </Field>
-        <Field label={t('owner')} description={t('ownerHelp')} error={errorFor('owner')}>
+        <Field
+          label={t('owner')}
+          description={t('ownerHelp')}
+          descriptionBelow
+          error={errorFor('owner')}
+        >
           <Input
             value={payload.owner}
             autoComplete="off"

@@ -7,7 +7,6 @@ import type { ReactNode } from 'react'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { cn } from '@/shared/lib/cn'
 import { useReducedMotion } from '@/shared/lib/use-reduced-motion'
-import { Badge } from '@/shared/ui/badge'
 import { IconGrip } from '@/shared/ui/icon'
 import { describeStep, truncateSummary } from '../model/describe-step'
 import { type StepIssueView, stepIssueKey } from '../model/playbook-error'
@@ -17,6 +16,7 @@ import { CommandFields } from './fields/command-fields'
 import { DirectoryFields } from './fields/directory-fields'
 import { PackageFields } from './fields/package-fields'
 import { RawShellFields } from './fields/raw-shell-fields'
+import { ModuleMark } from './module-mark'
 import { StepActions } from './step-actions'
 
 export function stepDomId(index: number): string {
@@ -68,26 +68,30 @@ export function StepRow({ step, index, total, issues, dispatch, onMove }: StepRo
         transition: reducedMotion ? undefined : transition,
       }}
       className={cn(
-        'rounded-medium border bg-default',
+        'overflow-hidden rounded-large border bg-default shadow-[var(--shadow-resting-small)]',
         hasError ? 'border-[var(--borderColor-danger-emphasis)]' : 'border-border-default',
         isDragging ? 'relative z-10 shadow-[var(--shadow-floating-small)]' : null,
       )}
     >
-      <div className="flex items-center gap-2 border-border-muted border-b px-3 py-2">
+      <div className="flex items-center gap-3 border-border-muted border-b bg-muted px-3 py-2.5">
         <button
           type="button"
           ref={setActivatorNodeRef}
           aria-label={editor('dragHandle')}
-          className="cursor-grab rounded-small p-1 text-fg-muted hover:bg-hover"
+          className="cursor-grab rounded-small p-1 text-fg-subtle transition-colors hover:bg-hover hover:text-fg-default active:cursor-grabbing"
           {...attributes}
           {...listeners}
         >
           <IconGrip />
         </button>
-        <span className="text-body-small text-fg-muted tabular-nums">{index + 1}</span>
-        <Badge tone="neutral">{modules(step.payload.module)}</Badge>
-        <span className="truncate text-body-small text-fg-muted" title={summary}>
-          {truncateSummary(summary)}
+        <ModuleMark module={step.payload.module} />
+        <span className="flex min-w-0 flex-col">
+          <span className="text-body-small text-fg-subtle tabular-nums">
+            {index + 1} · {modules(step.payload.module)}
+          </span>
+          <span className="truncate font-mono text-body-small text-fg-default" title={summary}>
+            {truncateSummary(summary)}
+          </span>
         </span>
         <div className="ml-auto">
           <StepActions
@@ -100,7 +104,7 @@ export function StepRow({ step, index, total, issues, dispatch, onMove }: StepRo
           />
         </div>
       </div>
-      <div className="px-3 py-3">
+      <div className="px-4 pt-4 pb-1">
         {step.payload.module === 'package' ? (
           <PackageFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />
         ) : null}

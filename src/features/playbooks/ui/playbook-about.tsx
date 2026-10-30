@@ -9,9 +9,9 @@ import { osTargetLabel } from '../model/os-target'
 
 function AboutRow({ label, value }: { label: string; value: ReactNode }): ReactNode {
   return (
-    <div className="flex justify-between gap-4 px-4 py-2">
-      <dt className="text-body-small text-fg-muted">{label}</dt>
-      <dd className="m-0 text-right text-body-small">{value}</dd>
+    <div className="flex justify-between gap-4 px-5 py-2.5">
+      <dt className="text-body-medium text-fg-muted">{label}</dt>
+      <dd className="m-0 text-right text-body-medium text-fg-default">{value}</dd>
     </div>
   )
 }
@@ -22,7 +22,7 @@ export function PlaybookAbout({ playbook }: { playbook: PlaybookResponse }): Rea
   const version = playbook.current_version
 
   return (
-    <Panel as="div" className="overflow-hidden border border-border-default">
+    <Panel as="div" className="overflow-hidden md:sticky md:top-8 md:self-start">
       <PanelHeader title={t('about.title')} />
       <dl className="m-0 py-2">
         <AboutRow

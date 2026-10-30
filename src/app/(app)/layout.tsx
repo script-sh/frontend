@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react'
 import { RequireSession } from '@/features/session'
-import { AppTopbar } from '@/widgets/app-topbar'
+import { AppShell } from '@/widgets/app-shell'
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <RequireSession>
-      <AppTopbar />
-      <main id="content">{children}</main>
+      <AppShell>{children}</AppShell>
     </RequireSession>
   )
 }

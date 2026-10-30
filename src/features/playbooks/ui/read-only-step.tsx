@@ -3,10 +3,10 @@
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useId, useState } from 'react'
 import { cn } from '@/shared/lib/cn'
-import { Badge } from '@/shared/ui/badge'
 import { VisuallyHidden } from '@/shared/ui/visually-hidden'
 import type { StepResponse } from '../api/types'
 import { describeStep, truncateSummary } from '../model/describe-step'
+import { ModuleMark } from './module-mark'
 
 const HASH_PREFIX_LENGTH = 12
 
@@ -81,37 +81,46 @@ export function ReadOnlyStep({ step, disclosure }: ReadOnlyStepProps): ReactNode
 
   const heading = (
     <>
-      <span className="text-body-small text-fg-muted tabular-nums">{step.index + 1}</span>
-      <Badge tone="neutral">{t(`modules.${step.payload.module}`)}</Badge>
+      <ModuleMark module={step.payload.module} />
+      <span className="flex min-w-0 flex-col">
+        <span className="text-body-small text-fg-subtle tabular-nums">
+          {step.index + 1} · {t(`modules.${step.payload.module}`)}
+        </span>
+      </span>
     </>
   )
 
   return (
-    <li className="rounded-medium border border-border-default">
-      <div className="flex items-center gap-2 border-border-muted border-b px-4 py-2">
+    <li className="overflow-hidden rounded-large border border-border-default bg-default shadow-[var(--shadow-resting-small)]">
+      <div
+        className={cn('flex items-center gap-3 px-4 py-3', open && 'border-border-muted border-b')}
+      >
         {disclosure === 'collapsible' ? (
           <button
             type="button"
             aria-expanded={expanded}
             aria-controls={bodyId}
             onClick={() => setExpanded((previous) => !previous)}
-            className="-mx-2 -my-1 flex min-w-0 items-center gap-2 rounded-medium px-2 py-1 text-left hover:bg-hover"
+            className="-mx-2 -my-1.5 flex min-w-0 flex-1 items-center gap-3 rounded-medium px-2 py-1.5 text-left transition-colors duration-[var(--duration-fast)] hover:bg-hover"
           >
             {heading}
-            <span className="min-w-0 truncate text-body-medium text-fg-muted">
+            <span className="min-w-0 truncate font-mono text-body-medium text-fg-default">
               {truncateSummary(describeStep(step))}
             </span>
           </button>
         ) : (
           heading
         )}
-        <span className="ml-auto font-mono text-body-small text-fg-subtle" title={step.hash_id}>
+        <span
+          className="ml-auto hidden shrink-0 font-mono text-body-small text-fg-subtle sm:inline"
+          title={step.hash_id}
+        >
           <VisuallyHidden>{t('versions.hashId')}</VisuallyHidden>
           {step.hash_id.slice(0, HASH_PREFIX_LENGTH)}
         </span>
       </div>
       {open ? (
-        <dl id={bodyId} className="m-0 flex flex-col gap-3 px-4 py-3">
+        <dl id={bodyId} className="m-0 flex flex-col gap-3 bg-muted px-4 py-4">
           <PayloadEntries payload={step.payload} />
           {context.length === 0 ? null : (
             <Entry

@@ -9,6 +9,7 @@ export type FieldProps = {
   description?: string | undefined
   error?: string | undefined
   required?: boolean | undefined
+  descriptionBelow?: boolean | undefined
   children: ReactNode
 }
 
@@ -27,6 +28,7 @@ export function Field({
   description,
   error,
   required = false,
+  descriptionBelow = false,
   children,
 }: FieldProps): ReactNode {
   const generatedId = useId()
@@ -52,20 +54,25 @@ export function Field({
     <div>
       <label
         htmlFor={controlId}
-        className="mb-1.5 block text-body-small text-weight-medium text-fg-muted"
+        className="mb-1.5 block text-body-medium text-weight-medium text-fg-default"
       >
         {label}
       </label>
-      {description ? (
+      {description && !descriptionBelow ? (
         <p id={descriptionId} className="mb-1.5 text-body-small text-fg-subtle">
           {description}
         </p>
       ) : null}
       {control}
+      {description && descriptionBelow ? (
+        <p id={descriptionId} className="mt-1.5 text-body-small text-fg-subtle">
+          {description}
+        </p>
+      ) : null}
       <p
         id={errorId}
         role={error ? 'alert' : undefined}
-        className="mt-1.5 min-h-5 text-body-small text-fg-danger"
+        className="mt-1 min-h-5 text-body-small text-fg-danger"
       >
         {error ?? ''}
       </p>

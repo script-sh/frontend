@@ -33,8 +33,9 @@ export function Input({
       <input
         aria-invalid={invalid || undefined}
         className={cn(
-          'w-full rounded-medium border border-border-default bg-default text-fg-default placeholder:text-fg-subtle',
-          'transition-colors duration-[var(--duration-fast)] ease-[var(--easing)]',
+          'w-full rounded-control border border-border-default bg-[var(--control-bgColor-rest)] text-fg-default placeholder:text-fg-subtle',
+          'shadow-[var(--shadow-resting-small)]',
+          'transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--easing)]',
           'hover:border-border-neutral-emphasis',
           'focus:outline-none',
           'disabled:cursor-not-allowed disabled:bg-[var(--control-bgColor-disabled)] disabled:text-fg-disabled',

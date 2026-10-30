@@ -21,8 +21,10 @@ export function Panel({
   ...props
 }: PanelProps): ReactNode {
   const classes = cn(
-    'rounded-large bg-muted',
-    tone === 'danger' ? 'bg-[var(--bgColor-danger-muted)]' : null,
+    'rounded-large border border-border-default bg-default shadow-[var(--shadow-resting-medium)]',
+    tone === 'danger'
+      ? 'border-[var(--borderColor-danger-muted)] bg-[var(--bgColor-danger-muted)]'
+      : null,
     className,
   )
 
@@ -35,9 +37,9 @@ export function Panel({
 
 export function PanelHeader({ title, description, actions }: PanelHeaderProps): ReactNode {
   return (
-    <header className="flex items-start justify-between gap-4 border-b border-border-muted bg-muted px-4 py-3">
+    <header className="flex items-start justify-between gap-4 border-border-muted border-b px-5 py-4">
       <div>
-        <h2 className="text-title-small">{title}</h2>
+        <h2 className="m-0 text-title-small">{title}</h2>
         {description ? <p className="mt-1 text-body-small text-fg-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
@@ -49,7 +51,7 @@ export function PanelRow({ align = 'center', className, ...props }: PanelRowProp
   return (
     <div
       className={cn(
-        'flex justify-between gap-4 px-4 py-3',
+        'flex justify-between gap-4 px-5 py-4',
         align === 'start' ? 'items-start' : 'items-center',
         className,
       )}

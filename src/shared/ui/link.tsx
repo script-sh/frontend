@@ -12,9 +12,10 @@ export type LinkProps = Omit<ComponentProps<'a'>, 'href'> & {
 }
 
 const VARIANT_CLASSES: Record<NonNullable<LinkProps['variant']>, string> = {
-  accent: 'text-fg-accent hover:underline',
-  muted: 'text-fg-muted hover:underline',
-  plain: 'text-inherit no-underline hover:underline',
+  accent:
+    'text-fg-accent underline-offset-4 decoration-[var(--borderColor-accent-muted)] hover:underline',
+  muted: 'text-fg-muted underline-offset-4 hover:text-fg-default',
+  plain: 'text-inherit no-underline',
 }
 
 export function Link({

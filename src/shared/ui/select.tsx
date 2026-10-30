@@ -27,9 +27,9 @@ export function Select({
       <select
         aria-invalid={invalid || undefined}
         className={cn(
-          'w-full appearance-none rounded-medium border border-border-default pr-9 pl-3',
-          'bg-default text-fg-default',
-          'transition-colors duration-[var(--duration-fast)] ease-[var(--easing)]',
+          'w-full cursor-pointer appearance-none rounded-control border border-border-default pr-9 pl-3',
+          'bg-[var(--control-bgColor-rest)] text-fg-default shadow-[var(--shadow-resting-small)]',
+          'transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--easing)]',
           'hover:border-border-neutral-emphasis',
           'focus:outline-none',
           'disabled:cursor-not-allowed disabled:bg-[var(--control-bgColor-disabled)] disabled:text-fg-disabled',

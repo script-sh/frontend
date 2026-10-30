@@ -16,7 +16,7 @@ import { usePlaybookSettings } from '../model/use-playbook-settings'
 import { AccessSection } from './access-section'
 import { DangerZone } from './danger-zone'
 
-const COLUMN = 'flex max-w-[var(--container-md)] flex-col gap-8'
+const COLUMN = 'flex max-w-[var(--container-md)] flex-col gap-6'
 
 export function PlaybookSettingsSkeleton(): ReactNode {
   return (
@@ -47,7 +47,7 @@ function RenameSection({
   }
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-4 rounded-large border border-border-default bg-default p-5 shadow-[var(--shadow-resting-medium)] sm:p-6">
       <h2 className="m-0 text-title-small">{t('settings.renameSection')}</h2>
       <Field label={t('fields.title')} description={t('settings.renameIsSeparate')} error={error}>
         <Input

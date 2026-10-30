@@ -104,7 +104,7 @@ export function ResetPasswordForm(): ReactNode {
 
   return (
     <AuthCard title={t('auth.reset.title')}>
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2">
         <Field
           label={t('auth.reset.passwordLabel')}
           {...fieldErrorProps(t, form.formState.errors.newPassword)}

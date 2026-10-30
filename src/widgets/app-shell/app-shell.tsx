@@ -1,0 +1,118 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
+import { PlaybookNavList } from '@/features/playbooks'
+import { routes } from '@/shared/config/routes'
+import { usePathname } from '@/shared/i18n/navigation'
+import { cn } from '@/shared/lib/cn'
+import { BrandMark } from '@/shared/ui/brand-mark'
+import { Button } from '@/shared/ui/button'
+import { IconLayers, IconPlus } from '@/shared/ui/icon'
+import { Link } from '@/shared/ui/link'
+import { AccountMenu } from './account-menu'
+
+function Wordmark(): ReactNode {
+  const t = useTranslations('common')
+  return (
+    <Link
+      href={routes.home()}
+      variant="plain"
+      className="flex items-center gap-2.5 rounded-medium"
+      aria-label={t('appName')}
+    >
+      <BrandMark size={28} />
+      <span className="font-mono text-body-large text-fg-default text-weight-semibold tracking-tight">
+        {t('appName')}
+      </span>
+    </Link>
+  )
+}
+
+function NewPlaybookButton({ compact }: { compact: boolean }): ReactNode {
+  const t = useTranslations('common')
+  return (
+    <Link
+      href={routes.newPlaybook()}
+      variant="plain"
+      tabIndex={-1}
+      className={compact ? '' : 'block'}
+    >
+      <Button
+        variant="primary"
+        size={compact ? 'small' : 'medium'}
+        fullWidth={!compact}
+        leadingIcon={<IconPlus />}
+        aria-label={compact ? t('newPlaybook') : undefined}
+      >
+        {compact ? null : t('newPlaybook')}
+      </Button>
+    </Link>
+  )
+}
+
+function Sidebar(): ReactNode {
+  const t = useTranslations('common')
+  const pathname = usePathname()
+  const onHome = pathname === '/'
+
+  return (
+    <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-border-muted border-r bg-default/70 px-4 py-5 backdrop-blur-xl md:flex">
+      <div className="px-1">
+        <Wordmark />
+      </div>
+      <NewPlaybookButton compact={false} />
+      <nav aria-label={t('primaryNav')} className="flex flex-col gap-0.5">
+        <Link
+          href={routes.home()}
+          variant="plain"
+          aria-current={onHome ? 'page' : undefined}
+          className={cn(
+            'flex items-center gap-2.5 rounded-medium px-2.5 py-2 text-body-medium text-weight-medium transition-colors duration-[var(--duration-fast)]',
+            onHome
+              ? 'bg-selected text-fg-default'
+              : 'text-fg-muted hover:bg-hover hover:text-fg-default',
+          )}
+        >
+          <IconLayers />
+          {t('playbooks')}
+        </Link>
+      </nav>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <PlaybookNavList />
+      </div>
+      <AccountMenu variant="card" />
+    </aside>
+  )
+}
+
+function MobileBar(): ReactNode {
+  return (
+    <header className="sticky top-0 z-30 flex h-[var(--header-height)] items-center gap-3 border-border-muted border-b bg-default/80 px-4 backdrop-blur-xl md:hidden">
+      <Wordmark />
+      <div className="ml-auto flex items-center gap-3">
+        <NewPlaybookButton compact />
+        <AccountMenu variant="avatar" />
+      </div>
+    </header>
+  )
+}
+
+export function AppShell({ children }: { children: ReactNode }): ReactNode {
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
+      <Sidebar />
+      <div className="relative flex min-w-0 flex-col">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-80"
+          style={{ backgroundImage: 'var(--brand-glow)' }}
+        />
+        <MobileBar />
+        <main id="content" className="relative flex-1">
+          {children}
+        </main>
+      </div>
+    </div>
+  )
+}
