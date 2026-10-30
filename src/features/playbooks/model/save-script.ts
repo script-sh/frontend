@@ -10,7 +10,7 @@ export function scriptFileName(title: string, versionNumber: number): string {
 
 export function saveScript(fileName: string, script: string): void {
   if (typeof URL.createObjectURL !== 'function') return
-  const url = URL.createObjectURL(new Blob([script], { type: 'text/x-shellscript' }))
+  const url = URL.createObjectURL(new Blob([script], { type: 'application/octet-stream' }))
   const anchor = document.createElement('a')
   anchor.href = url
   anchor.download = fileName

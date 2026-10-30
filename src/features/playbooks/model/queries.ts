@@ -5,6 +5,7 @@ import { queryKeys } from '@/shared/lib/query/query-keys'
 import { getGenerationStatus } from '../api/generate'
 import { getPlaybook } from '../api/get-playbook'
 import { getVersionScript } from '../api/get-script'
+import { getTarget } from '../api/get-target'
 import { getVersion } from '../api/get-version'
 import { getIpRules } from '../api/ip-rules'
 import { getPlaybooks } from '../api/list-playbooks'
@@ -12,6 +13,7 @@ import { getRuns } from '../api/list-runs'
 import { getVersions } from '../api/list-versions'
 import { getTags } from '../api/tags'
 import type {
+  CompileTargetValue,
   GenerationStatus,
   IpRuleListResponse,
   PlaybookFilter,
@@ -20,6 +22,7 @@ import type {
   RunListResponse,
   ScriptResponse,
   TagListResponse,
+  TargetResponse,
   VersionPageResponse,
   VersionResponse,
 } from '../api/types'
@@ -98,5 +101,14 @@ export function generationStatusQueryOptions() {
     queryKey: queryKeys.generation,
     queryFn: getGenerationStatus,
     staleTime: 60_000,
+  })
+}
+
+export function targetQueryOptions(versionId: string, target: CompileTargetValue) {
+  return queryOptions<TargetResponse, ApiError>({
+    queryKey: queryKeys.target(versionId, target),
+    queryFn: () => getTarget(versionId, target),
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: false,
   })
 }
