@@ -17,6 +17,7 @@ import { osTargetLabel } from '../model/os-target'
 import { playbookQueryOptions } from '../model/queries'
 import { useExplanation } from '../model/use-explanation'
 import { useVersion } from '../model/use-version'
+import { AnalysisPanel } from './analysis-panel'
 import { ExplainPanel } from './explain-panel'
 import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
@@ -138,6 +139,8 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
           </dl>
         </section>
       )}
+
+      <AnalysisPanel versionId={versionId} />
 
       <ExplainPanel explanation={explanation} />
 

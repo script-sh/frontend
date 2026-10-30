@@ -55,6 +55,7 @@ export const apiPaths: {
   playbookIpRule(id: string, ruleId: number): ApiPath
   version(id: string): ApiPath
   versionScript(id: string): ApiPath
+  versionAnalysis(id: string): ApiPath
   versionTarget(id: string, target: string): ApiPath
   versionExplain(id: string): ApiPath
   tags: ApiPath
@@ -99,6 +100,7 @@ export const apiPaths: {
     path(`/playbooks/${encodeURIComponent(id)}/ip-rules/${encodeURIComponent(String(ruleId))}`),
   version: (id) => path(`/versions/${encodeURIComponent(id)}`),
   versionScript: (id) => path(`/versions/${encodeURIComponent(id)}/script`),
+  versionAnalysis: (id) => path(`/versions/${encodeURIComponent(id)}/analysis`),
   versionTarget: (id, target) =>
     path(`/versions/${encodeURIComponent(id)}/targets/${encodeURIComponent(target)}`),
   versionExplain: (id) => path(`/versions/${encodeURIComponent(id)}/explain`),

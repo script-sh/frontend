@@ -242,3 +242,24 @@ export type TargetResponse = {
   media_type: string
   findings: GateFindingJson[]
 }
+export type AnalysisStatusValue =
+  | 'pending'
+  | 'completed'
+  | 'failed'
+  | 'skipped'
+  | 'none'
+  | 'unavailable'
+export type SeverityValue = 'info' | 'low' | 'medium' | 'high' | 'critical'
+export type AnalysisResponse = {
+  status: AnalysisStatusValue
+  verdict: SeverityValue | null
+  risk_score: number | null
+  summary: string | null
+  findings: {
+    step_index: number | null
+    severity: SeverityValue
+    category: string
+    message: string
+  }[]
+  analyzer: string | null
+}

@@ -16,6 +16,7 @@ import { playbookQueryOptions } from '../model/queries'
 import { saveJson } from '../model/save-json'
 import { readStoredDrafts, type StoredDrafts } from '../model/stored-drafts'
 import { useExplanation } from '../model/use-explanation'
+import { AnalysisPanel } from './analysis-panel'
 import { DraftPendingBanner } from './draft-pending-banner'
 import { ExplainPanel } from './explain-panel'
 import { PlaybookAbout } from './playbook-about'
@@ -100,6 +101,7 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
           osTarget={version.os_target}
           requiredVariables={version.required_variables}
         />
+        <AnalysisPanel versionId={version.id} />
         <RecentRuns playbookId={playbookId} />
         <header className="mt-2 flex items-center gap-3">
           <h2 className="m-0 text-title-small">
