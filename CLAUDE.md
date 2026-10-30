@@ -68,7 +68,13 @@ from `script-sh/monolith#20`): a "describe it" panel on New playbook and, once t
 with an undo back to the draft from before; findings and the generator's notes show in the panel.
 The panel renders only when `GET /generation` says a provider is configured.
 
-**This branch, `feature/explain-version`,** explains a version in plain words (`POST
+**`feature/run-history`** closes the loop after the pull (`script-sh/monolith#22`): a
+"Report runs back here" switch beside the run command — off by default, remembered per browser —
+puts `SCRIPTSH_REPORT=<api origin>` on the **bash** side of the pipe (and forwards `SCRIPTSH_TOKEN`
+for a private playbook), and the playbook page lists **Recent runs**. A run is a claim the script
+made about itself; the copy says so. **Desktop only for now** — no phone-width work.
+
+**`feature/explain-version`** explains a version in plain words (`POST
 /versions/{id}/explain` from `script-sh/monolith#21`) on the playbook page and on a version's page:
 a summary and cautions above the steps, one sentence inside each step it covers. Asked for only on
 a click — it spends the generation allowance unless the server has it cached — and kept for the

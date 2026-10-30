@@ -210,6 +210,22 @@ export type GenerateResponse = {
   attempts: number
   remaining: number
 }
+export type RunStatusValue = 'ok' | 'failed'
+export type RunResponse = {
+  id: number
+  version_id: string
+  version_number: number
+  status: RunStatusValue
+  step: number
+  total: number
+  exit_code: number
+  seconds: number
+  os: string | null
+  client_ip: string | null
+  reported_at: string
+}
+export type RunListResponse = { items: RunResponse[] }
+
 export type ExplanationResponse = {
   summary: string
   steps: { index: number; text: string }[]

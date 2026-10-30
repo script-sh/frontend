@@ -563,7 +563,21 @@
       },
       "privateToken": "Private: servers on the allow list can fetch it, and so can any request that carries one of your access tokens.",
       "tokenHint": "Create a token in Settings and export it as SCRIPTSH_TOKEN first.",
-      "runReport": "While it runs, the script prints one [2/5]-style line per step on stderr, and names the step it stopped at if one fails."
+      "runReport": "While it runs, the script prints one [2/5]-style line per step on stderr, and names the step it stopped at if one fails.",
+      "report": {
+        "label": "Report runs back here",
+        "hint": "Adds SCRIPTSH_REPORT to the command, so the script tells this page whether it finished or the step it stopped at. Nothing else is sent. Versions published before this existed stay silent until republished."
+      },
+      "runs": {
+        "title": "Recent runs",
+        "subtitle": "What the script reported about itself when run with reporting on. Anyone who can fetch the script can send one, so treat it as a report, not proof.",
+        "empty": "No runs reported yet. Tick “Report runs back here” above and run the command.",
+        "ok": "Finished · {total, plural, one {# step} other {# steps}}",
+        "failed": "Stopped at step {step} of {total} · exit {code}",
+        "version": "Version {number}",
+        "seconds": "{seconds, plural, one {# second} other {# seconds}}",
+        "from": "from {address}"
+      }
     },
     "tags": {
       "label": "Tags",

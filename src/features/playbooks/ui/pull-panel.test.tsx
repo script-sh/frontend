@@ -107,3 +107,24 @@ describe('required variables', () => {
     expect(await navigator.clipboard.readText()).toMatch(/^curl -fsSL \S+ \| bash$/)
   })
 })
+
+describe('reporting runs back', () => {
+  it('is off until ticked, then sets the variable on the bash side of the pipe and remembers it', async () => {
+    localStorage.clear()
+    show({ visibility: 'private' })
+
+    expect(commandText()).toBe('curl -fsSL http://localhost:8000/pull/v-9 | bash')
+
+    await userEvent.click(screen.getByLabelText('Report runs back here'))
+
+    expect(commandText()).toBe(
+      'curl -fsSL http://localhost:8000/pull/v-9 | SCRIPTSH_REPORT=http://localhost:8000 bash',
+    )
+    expect(
+      screen.getByText(
+        /\| SCRIPTSH_REPORT=http:\/\/localhost:8000 SCRIPTSH_TOKEN="\$SCRIPTSH_TOKEN" bash$/,
+      ),
+    ).toBeInTheDocument()
+    expect(localStorage.getItem('sh:report-runs')).toBe('1')
+  })
+})
