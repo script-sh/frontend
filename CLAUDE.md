@@ -55,6 +55,13 @@ the step fields, a pass shows the script and the variables it needs) and the **r
 above the run command. A gate refusal on publish now lands on the step field too
 (`gate-findings.ts`), where it used to be one generic sentence.
 
+**This branch, `feature/pre-ai-features`,** adds the editor for `group`, `assert`, `cron`, `template`
+(monolith#16), duplicate / export / import of a playbook (client-only, `playbook-export.ts`), the
+account overview on the home page (#18), `/settings` with access tokens (#19, `features/account`),
+the token form of the run command for private playbooks, and a line about the run report (#17).
+Edits sent while the draft is `loading` are dropped by design — seed the editor only after it
+leaves that phase.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -82,6 +89,8 @@ and is used as `var(--…)`, never as a literal.
 | `/playbooks/[id]/versions` | `VersionHistory` | breadcrumb + tabs, Versions |
 | `/playbooks/[id]/versions/[versionId]` | `VersionDetail` | breadcrumb + tabs, Versions |
 | `/playbooks/[id]/compare?base=&head=` | `VersionCompare` | breadcrumb + tabs, Versions |
+| `/playbooks/new?from=<id>` | `PlaybookEditor mode="create" seedFrom` — duplicate | — |
+| `/settings` | `AccountSettings` — access tokens | — |
 
 `(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and
 **renders one element tree in every query state** — see CP-9: its header (breadcrumb, title,

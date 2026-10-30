@@ -70,15 +70,16 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
   })
   const seeded = useRef(false)
   const sourcePlaybook = source.data
-  const { dispatch, state: draftState } = draft
+  const { dispatch, state: draftState, phase: draftPhase } = draft
   useEffect(() => {
-    if (seeded.current || sourcePlaybook === undefined || !isEmptyDraft(draftState)) return
+    if (seeded.current || sourcePlaybook === undefined || draftPhase === 'loading') return
+    if (!isEmptyDraft(draftState)) return
     seeded.current = true
     dispatch({
       type: 'replaceAll',
       state: duplicateOf(sourcePlaybook, shareCopy('copyTitle', { title: sourcePlaybook.title })),
     })
-  }, [sourcePlaybook, draftState, dispatch, shareCopy])
+  }, [sourcePlaybook, draftState, draftPhase, dispatch, shareCopy])
 
   const [stepsAdded, setStepsAdded] = useState(0)
   const stepCount = draft.state.steps.length
