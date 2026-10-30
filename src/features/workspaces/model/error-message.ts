@@ -12,6 +12,9 @@ const OWN_CODES = new Set([
   'invitation_not_found',
   'invalid_workspace_name',
   'invalid_email',
+  'token_limit',
+  'invalid_token_scope',
+  'invalid_token_name',
 ])
 
 export function workspaceErrorKey(error: ApiError): string {

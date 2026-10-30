@@ -1,6 +1,7 @@
 export { PlaybookChrome } from './ui/playbook-chrome'
 export { PlaybookEditor, PlaybookEditorSkeleton } from './ui/playbook-editor'
 export { PlaybookList, PlaybookListSkeleton } from './ui/playbook-list'
+export { PlaybookMachines, PlaybookMachinesSkeleton } from './ui/playbook-machines'
 export { PlaybookNavList } from './ui/playbook-nav-list'
 export { PlaybookScript, PlaybookScriptSkeleton } from './ui/playbook-script'
 export { PlaybookSettings, PlaybookSettingsSkeleton } from './ui/playbook-settings'

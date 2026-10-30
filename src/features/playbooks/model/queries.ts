@@ -11,6 +11,7 @@ import { getIpRules } from '../api/ip-rules'
 import { getPlaybooks } from '../api/list-playbooks'
 import { getRuns } from '../api/list-runs'
 import { getVersions } from '../api/list-versions'
+import { getMachines, getMachineTimeline, type Machine, type TimelineEntry } from '../api/machines'
 import { getTags } from '../api/tags'
 import type {
   CompileTargetValue,
@@ -98,6 +99,21 @@ export function runsQueryOptions(playbookId: string) {
     queryKey: queryKeys.runs(playbookId),
     queryFn: () => getRuns(playbookId),
     refetchInterval: 30_000,
+  })
+}
+
+export function machinesQueryOptions(playbookId: string) {
+  return queryOptions<{ items: Machine[] }, ApiError>({
+    queryKey: queryKeys.machines(playbookId),
+    queryFn: () => getMachines(playbookId),
+    refetchInterval: 30_000,
+  })
+}
+
+export function machineTimelineQueryOptions(playbookId: string, identity: string) {
+  return queryOptions<{ items: TimelineEntry[] }, ApiError>({
+    queryKey: queryKeys.machineTimeline(playbookId, identity),
+    queryFn: () => getMachineTimeline(playbookId, identity),
   })
 }
 

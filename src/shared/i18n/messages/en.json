@@ -429,7 +429,8 @@
       "versions": "Versions",
       "settings": "Settings",
       "edit": "Edit",
-      "script": "Script"
+      "script": "Script",
+      "machines": "Machines"
     },
     "about": {
       "title": "About this playbook",
@@ -722,6 +723,34 @@
         "high": "High",
         "critical": "Critical"
       }
+    },
+    "machines": {
+      "title": "Machines",
+      "subtitle": "Every server, runner or address that fetched this playbook in the last 90 days, and what its latest report said. Click a row for its full history.",
+      "empty": "Nothing has fetched this playbook in the last 90 days.",
+      "loadFailed": "Could not load the machines.",
+      "columns": {
+        "identity": "Who",
+        "version": "Last fetched",
+        "run": "Last report",
+        "fetches": "Fetches",
+        "seen": "Last seen"
+      },
+      "machineToken": "machine token",
+      "deletedToken": "Deleted token",
+      "formerMember": "Former member",
+      "anonymous": "no token",
+      "anonymousNetwork": "no token · network only, the playbook is public",
+      "unknownAddress": "Unknown address",
+      "noFetch": "—",
+      "noRun": "No report",
+      "runOk": "Finished",
+      "runFailed": "Stopped at {step}/{total} · exit {code}",
+      "version": "Version {number}",
+      "fetched": "Fetched",
+      "cached": "from cache",
+      "seconds": "{seconds, plural, one {# second} other {# seconds}}",
+      "timelineEmpty": "No events in the last 90 days."
     }
   },
   "account": {
@@ -840,7 +869,42 @@
       "invitation_not_found": "This invitation is no longer valid. Ask for a new one.",
       "invalid_workspace_name": "Use 1 to 64 characters.",
       "invalid_email": "Enter a valid email address.",
-      "forbidden": "Your role in this organisation does not allow that."
+      "forbidden": "Your role in this organisation does not allow that.",
+      "token_limit": "An organisation can have at most 50 active machine tokens. Revoke one first.",
+      "invalid_token_scope": "Choose at least one playbook of this organisation.",
+      "invalid_token_name": "A token name is 1 to 60 characters."
+    },
+    "machineTokens": {
+      "section": "Machine tokens",
+      "intro": "A machine token belongs to the organisation, not to a person: give one to a server or a CI runner and it keeps working when people come and go. It opens private playbooks for fetching and run reports, and nothing else.",
+      "name": "Name",
+      "namePlaceholder": "prod-web-01",
+      "scope": "Playbooks",
+      "scopeAll": "All playbooks",
+      "scopeChosen": "Chosen playbooks",
+      "scopeNone": "No playbooks left",
+      "choose": "Playbooks this token opens",
+      "noPlaybooks": "This organisation has no playbooks yet.",
+      "expiry": "Expires",
+      "never": "Never",
+      "days": "{days, plural, one {In # day} other {In # days}}",
+      "create": "Create token",
+      "revealTitle": "Copy the token now",
+      "revealBody": "It is shown once. Use it like a personal access token, as SCRIPTSH_TOKEN on the machine.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "done": "Done",
+      "empty": "No machine tokens yet.",
+      "revoked": "Revoked",
+      "expired": "Expired",
+      "created": "created {time}",
+      "createdBy": "created by {name} {time}",
+      "neverUsed": "never used",
+      "lastUsed": "last used {time}",
+      "expires": "expires {time}",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke {name}?",
+      "revokeBody": "Machines using it stop fetching private playbooks on their next run."
     }
   }
 }

@@ -35,6 +35,7 @@ export const routes: {
   playbookVersions(id: string, q?: { page?: number }): Href
   playbookVersion(playbookId: string, versionId: string): Href
   playbookScript(id: string): Href
+  playbookMachines(id: string): Href
   playbookCompare(id: string, q?: { base: string; head: string }): Href
   workspace(id: string): Href
   invite(q: { token: string }): Href
@@ -59,6 +60,7 @@ export const routes: {
   playbookVersion: (playbookId, versionId) =>
     href(`/playbooks/${encodeURIComponent(playbookId)}/versions/${encodeURIComponent(versionId)}`),
   playbookScript: (id) => href(`/playbooks/${encodeURIComponent(id)}/script`),
+  playbookMachines: (id) => href(`/playbooks/${encodeURIComponent(id)}/machines`),
   playbookCompare: (id, q) =>
     withQuery(`/playbooks/${encodeURIComponent(id)}/compare`, { base: q?.base, head: q?.head }),
   workspace: (id) => href(`/workspaces/${encodeURIComponent(id)}`),

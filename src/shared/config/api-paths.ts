@@ -76,6 +76,10 @@ export const apiPaths: {
   workspaceMember(id: string, userId: number): ApiPath
   workspaceInvitations(id: string): ApiPath
   workspaceInvitation(id: string, invitationId: number): ApiPath
+  workspaceMachineTokens(id: string): ApiPath
+  workspaceMachineToken(id: string, tokenId: number): ApiPath
+  playbookMachines(id: string): ApiPath
+  playbookMachineTimeline(id: string, identity: string): ApiPath
   invitationInspect: ApiPath
   invitationAccept: ApiPath
 } = {
@@ -135,6 +139,16 @@ export const apiPaths: {
   workspaceInvitation: (id, invitationId) =>
     path(
       `/workspaces/${encodeURIComponent(id)}/invitations/${encodeURIComponent(String(invitationId))}`,
+    ),
+  workspaceMachineTokens: (id) => path(`/workspaces/${encodeURIComponent(id)}/machine-tokens`),
+  workspaceMachineToken: (id, tokenId) =>
+    path(
+      `/workspaces/${encodeURIComponent(id)}/machine-tokens/${encodeURIComponent(String(tokenId))}`,
+    ),
+  playbookMachines: (id) => path(`/playbooks/${encodeURIComponent(id)}/machines`),
+  playbookMachineTimeline: (id, identity) =>
+    path(
+      `/playbooks/${encodeURIComponent(id)}/machines/timeline?${new URLSearchParams({ identity }).toString()}`,
     ),
   invitationInspect: path('/invitations/inspect'),
   invitationAccept: path('/invitations/accept'),

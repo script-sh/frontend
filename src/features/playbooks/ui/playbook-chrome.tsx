@@ -35,6 +35,9 @@ function routeFor(pathname: string, playbookId: string): ChromeRoute {
   if (pathname === routes.playbookCompare(playbookId)) {
     return { tab: 'versions', width: 'lg', titleIsCurrent: false }
   }
+  if (pathname === routes.playbookMachines(playbookId)) {
+    return { tab: 'machines', width: 'lg', titleIsCurrent: false }
+  }
   if (pathname === routes.playbookSettings(playbookId)) {
     return { tab: 'settings', width: 'lg', titleIsCurrent: false }
   }
