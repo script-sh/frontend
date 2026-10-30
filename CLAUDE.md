@@ -55,12 +55,18 @@ the step fields, a pass shows the script and the variables it needs) and the **r
 above the run command. A gate refusal on publish now lands on the step field too
 (`gate-findings.ts`), where it used to be one generic sentence.
 
-**This branch, `feature/pre-ai-features`,** adds the editor for `group`, `assert`, `cron`, `template`
+**`feature/pre-ai-features`** adds the editor for `group`, `assert`, `cron`, `template`
 (monolith#16), duplicate / export / import of a playbook (client-only, `playbook-export.ts`), the
 account overview on the home page (#18), `/settings` with access tokens (#19, `features/account`),
 the token form of the run command for private playbooks, and a line about the run report (#17).
 Edits sent while the draft is `loading` are dropped by design — seed the editor only after it
 leaves that phase.
+
+**This branch, `feature/ai-generation`,** puts generation in the editor (`POST /playbooks/generate`
+from `script-sh/monolith#20`): a "describe it" panel on New playbook and, once there are steps, a
+"revise" form that sends the current draft along. The answer replaces the draft — never publishes —
+with an undo back to the draft from before; findings and the generator's notes show in the panel.
+The panel renders only when `GET /generation` says a provider is configured.
 
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.

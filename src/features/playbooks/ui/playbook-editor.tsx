@@ -15,11 +15,13 @@ import { firstErroredStepIndex, indexStepIssues } from '../model/playbook-error'
 import { duplicateOf } from '../model/playbook-export'
 import { playbookQueryOptions } from '../model/queries'
 import { isEmptyDraft, templateEditorState } from '../model/templates'
+import { useGeneration } from '../model/use-generation'
 import { usePlaybookDraft } from '../model/use-playbook-draft'
 import { usePlaybookEditor } from '../model/use-playbook-editor'
 import { AddStepMenu } from './add-step-menu'
 import { CheckPanel } from './check-panel'
 import { EditorToolbar } from './editor-toolbar'
+import { GeneratePanel } from './generate-panel'
 import { OsTargetField } from './os-target-field'
 import { QuickAddLine } from './quick-add-line'
 import { SetAsideBanner } from './set-aside-banner'
@@ -62,6 +64,7 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
   const server = mode === 'edit' ? (query.data ?? null) : null
   const draft = usePlaybookDraft({ mode, playbookId: playbookId ?? null, server })
   const editor = usePlaybookEditor({ mode, playbookId: playbookId ?? null, draft })
+  const generation = useGeneration({ mode, draft })
   const shareCopy = useTranslations('playbooks.share')
 
   const source = useQuery({
@@ -185,6 +188,8 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
         {editor.errors.formKey === null ? null : (
           <Flash tone="danger">{translateKey(t, editor.errors.formKey)}</Flash>
         )}
+
+        <GeneratePanel generation={generation} revising={draft.state.steps.length > 0} />
 
         {mode === 'create' && isEmptyDraft(draft.state) ? (
           <TemplateGallery

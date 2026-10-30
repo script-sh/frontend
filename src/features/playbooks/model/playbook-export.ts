@@ -66,7 +66,7 @@ export type ImportResult =
   | { ok: true; state: EditorState }
   | { ok: false; reason: 'notJson' | 'notAPlaybook' }
 
-function draftsOf(
+export function draftsOf(
   steps: readonly { payload: StepPayloadJson; context?: StepContextJson }[],
 ): StepDraft[] {
   return steps.map((step) => ({
