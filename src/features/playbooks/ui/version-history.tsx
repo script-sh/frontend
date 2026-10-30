@@ -50,12 +50,13 @@ export function VersionHistory({ playbookId }: { playbookId: string }): ReactNod
             aria-busy={history.stale || undefined}
             className="overflow-hidden border border-border-default"
           >
-            {history.versions.items.map((version) => (
+            {history.versions.items.map((version, index, items) => (
               <VersionRow
                 key={version.id}
                 playbookId={playbookId}
                 version={version}
                 current={version.id === history.playbook?.current_version.id}
+                previousId={items[index + 1]?.id ?? null}
               />
             ))}
           </Panel>

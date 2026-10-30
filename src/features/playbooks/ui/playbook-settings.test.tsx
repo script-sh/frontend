@@ -18,6 +18,11 @@ vi.mock('../api/get-playbook', () => ({ getPlaybook: vi.fn() }))
 vi.mock('../api/rename-playbook', () => ({ patchPlaybook: vi.fn() }))
 vi.mock('../api/delete-playbook', () => ({ postPlaybookDelete: vi.fn() }))
 vi.mock('../api/set-access', () => ({ patchPlaybookAccess: vi.fn() }))
+vi.mock('../api/ip-rules', () => ({
+  getIpRules: () => Promise.resolve({ items: [] }),
+  postIpRule: vi.fn(),
+  deleteIpRule: vi.fn(),
+}))
 vi.mock('@/shared/i18n/navigation', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useRouter: () => ({ replace: () => undefined, push: () => undefined, refresh: () => undefined }),
@@ -37,6 +42,8 @@ function renameAnswers(title: string): Promise<PlaybookSummaryResponse> {
     default_os_target: summary.default_os_target,
     visibility: summary.visibility,
     latest_link_enabled: summary.latest_link_enabled,
+    tags: summary.tags,
+    pulls: summary.pulls,
     created_at: summary.created_at,
     updated_at: '2026-02-02T00:00:00Z',
     current_version: { ...version, step_count: steps.length },

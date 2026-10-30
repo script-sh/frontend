@@ -19,6 +19,7 @@ export type PlaybookSettingsView = {
   title: string
   visibility: VisibilityValue
   latestLinkEnabled: boolean
+  tags: string[]
   pending: boolean
   error: ApiError | null
   renaming: boolean
@@ -104,6 +105,7 @@ export function usePlaybookSettings(playbookId: string): PlaybookSettingsView {
     title: query.data?.title ?? '',
     visibility: query.data?.visibility ?? 'public',
     latestLinkEnabled: query.data?.latest_link_enabled ?? false,
+    tags: query.data?.tags ?? [],
     pending: query.data === undefined && query.error === null,
     error: query.data === undefined ? query.error : null,
     renaming: renameMutation.isPending,

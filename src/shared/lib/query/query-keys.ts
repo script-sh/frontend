@@ -2,7 +2,11 @@ export const queryKeys = {
   session: ['session'] as const,
   deviceSessions: ['device-sessions'] as const,
   publicProfile: (username: string) => ['public-profile', username] as const,
-  playbooks: (page: number) => ['playbooks', page] as const,
+  playbooks: (page: number, q: string | undefined, tag: string | undefined) =>
+    ['playbooks', page, q ?? null, tag ?? null] as const,
+  tags: ['tags'] as const,
+  playbookIpRules: (id: string) => ['playbook-ip-rules', id] as const,
+  versionScript: (id: string) => ['version-script', id] as const,
   playbook: (id: string) => ['playbook', id] as const,
   playbookVersions: (id: string, page: number) => ['playbook-versions', id, page] as const,
   version: (id: string) => ['version', id] as const,

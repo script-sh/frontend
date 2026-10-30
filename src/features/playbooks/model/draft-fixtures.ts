@@ -15,6 +15,8 @@ export function playbookResponse(
     default_context: {},
     visibility: 'public',
     latest_link_enabled: false,
+    tags: [],
+    pulls: { count: 0, last_pulled_at: null },
     created_at: '2026-01-01T00:00:00Z',
     updated_at: '2026-01-01T00:00:00Z',
     current_version: {
@@ -26,6 +28,7 @@ export function playbookResponse(
       revoked_at: null,
       created_at: '2026-01-01T00:00:00Z',
       pullable: true,
+      pulls: { count: 0, last_pulled_at: null },
       steps,
     },
   }

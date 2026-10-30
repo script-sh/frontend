@@ -1,7 +1,9 @@
 import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson } from '@/shared/lib/http/client'
-import type { PlaybookPageResponse } from './types'
+import type { PlaybookFilter, PlaybookPageResponse } from './types'
 
-export function getPlaybooks(q: { limit: number; offset: number }): Promise<PlaybookPageResponse> {
+export function getPlaybooks(
+  q: { limit: number; offset: number } & PlaybookFilter,
+): Promise<PlaybookPageResponse> {
   return apiJson<PlaybookPageResponse>({ path: apiPaths.playbookList(q), auth: 'required' })
 }

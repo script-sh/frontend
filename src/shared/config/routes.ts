@@ -17,7 +17,7 @@ const pageParam = (page: number | undefined): string | undefined =>
   page !== undefined && page > 1 ? String(page) : undefined
 
 export const routes: {
-  home(q?: { page?: number }): Href
+  home(q?: { page?: number; q?: string | undefined; tag?: string | undefined }): Href
   login(q?: { next?: string; notice?: LoginNotice }): Href
   loginCode(q?: { next?: string }): Href
   signup(): Href
@@ -34,8 +34,10 @@ export const routes: {
   playbookSettings(id: string): Href
   playbookVersions(id: string, q?: { page?: number }): Href
   playbookVersion(playbookId: string, versionId: string): Href
+  playbookScript(id: string): Href
+  playbookCompare(id: string, q?: { base: string; head: string }): Href
 } = {
-  home: (q) => withQuery('/', { page: pageParam(q?.page) }),
+  home: (q) => withQuery('/', { q: q?.q, tag: q?.tag, page: pageParam(q?.page) }),
   login: (q) => withQuery('/login', { next: q?.next, notice: q?.notice }),
   loginCode: (q) => withQuery('/login/code', { next: q?.next }),
   signup: () => href('/signup'),
@@ -54,4 +56,7 @@ export const routes: {
     withQuery(`/playbooks/${encodeURIComponent(id)}/versions`, { page: pageParam(q?.page) }),
   playbookVersion: (playbookId, versionId) =>
     href(`/playbooks/${encodeURIComponent(playbookId)}/versions/${encodeURIComponent(versionId)}`),
+  playbookScript: (id) => href(`/playbooks/${encodeURIComponent(id)}/script`),
+  playbookCompare: (id, q) =>
+    withQuery(`/playbooks/${encodeURIComponent(id)}/compare`, { base: q?.base, head: q?.head }),
 }

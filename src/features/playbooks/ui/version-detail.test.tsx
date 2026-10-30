@@ -33,6 +33,7 @@ function versionResponse(playbookId: string): VersionResponse {
     context: {},
     revoked_at: null,
     pullable: true,
+    pulls: { count: 0, last_pulled_at: null },
     created_at: '2026-01-01T00:00:00Z',
     steps: [stepResponse(0, { module: 'package', name: 'nginx', state: 'present' })],
   }

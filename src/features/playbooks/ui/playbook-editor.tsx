@@ -13,6 +13,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { describeStep } from '../model/describe-step'
 import { firstErroredStepIndex, indexStepIssues } from '../model/playbook-error'
 import { playbookQueryOptions } from '../model/queries'
+import { isEmptyDraft, templateEditorState } from '../model/templates'
 import { usePlaybookDraft } from '../model/use-playbook-draft'
 import { usePlaybookEditor } from '../model/use-playbook-editor'
 import { AddStepMenu } from './add-step-menu'
@@ -23,6 +24,7 @@ import { SetAsideBanner } from './set-aside-banner'
 import { StaleDraftDialog } from './stale-draft-dialog'
 import { StepList } from './step-list'
 import { stepDomId } from './step-row'
+import { TemplateGallery } from './template-gallery'
 import { TitleField } from './title-field'
 
 const SKELETON_BLOCKS = [1, 2, 3]
@@ -155,6 +157,14 @@ export function PlaybookEditor({ mode, playbookId }: PlaybookEditorProps): React
         {editor.errors.formKey === null ? null : (
           <Flash tone="danger">{translateKey(t, editor.errors.formKey)}</Flash>
         )}
+
+        {mode === 'create' && isEmptyDraft(draft.state) ? (
+          <TemplateGallery
+            onPick={(template, title) =>
+              draft.dispatch({ type: 'replaceAll', state: templateEditorState(template, title) })
+            }
+          />
+        ) : null}
 
         {mode === 'create' ? (
           <TitleField

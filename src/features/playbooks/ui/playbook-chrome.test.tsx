@@ -80,18 +80,22 @@ describe('PlaybookChrome slots', () => {
     expect(child.parentElement?.className).not.toBe('')
   })
 
-  it('marks exactly one of the three tabs current, chosen from the pathname', async () => {
+  it.each([
+    [routes.playbookSettings('pb-1'), 'Settings'],
+    [routes.playbookScript('pb-1'), 'Script'],
+    [routes.playbookCompare('pb-1'), 'Versions'],
+  ])('marks exactly one of the four tabs current for %s', async (path, expected) => {
     getPlaybook.mockResolvedValue(playbookResponse(2))
-    pathname.value = routes.playbookSettings('pb-1')
+    pathname.value = path
 
     mount(<Child />)
 
     const strip = await screen.findByRole('navigation', { name: 'Playbook sections' })
     const tabs = within(strip).getAllByRole('listitem')
-    expect(tabs).toHaveLength(3)
+    expect(tabs).toHaveLength(4)
     const currentTabs = tabs.filter((tab) => tab.querySelector('[aria-current="page"]') !== null)
     expect(currentTabs).toHaveLength(1)
-    expect(currentTabs[0]).toHaveTextContent('Settings')
+    expect(currentTabs[0]).toHaveTextContent(expected)
   })
 
   it('shows the breadcrumb but no tab strip on the editor route', async () => {

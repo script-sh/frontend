@@ -2,8 +2,17 @@ export type ApiPath = string & { readonly __brand: 'ApiPath' }
 
 const path = (value: string): ApiPath => value as ApiPath
 
-const pageQuery = (q: { limit: number; offset: number }): string =>
-  `?${new URLSearchParams({ limit: String(q.limit), offset: String(q.offset) }).toString()}`
+const pageQuery = (q: {
+  limit: number
+  offset: number
+  q?: string | undefined
+  tag?: string | undefined
+}): string => {
+  const search = new URLSearchParams({ limit: String(q.limit), offset: String(q.offset) })
+  if (q.q !== undefined) search.set('q', q.q)
+  if (q.tag !== undefined) search.set('tag', q.tag)
+  return `?${search.toString()}`
+}
 
 export const apiPaths: {
   checkEmail: ApiPath
@@ -26,13 +35,23 @@ export const apiPaths: {
   deactivate: ApiPath
   publicProfile(username: string): ApiPath
   playbooks: ApiPath
-  playbookList(q: { limit: number; offset: number }): ApiPath
+  playbookList(q: {
+    limit: number
+    offset: number
+    q?: string | undefined
+    tag?: string | undefined
+  }): ApiPath
   playbook(id: string): ApiPath
   playbookDelete(id: string): ApiPath
   playbookAccess(id: string): ApiPath
   playbookVersions(id: string): ApiPath
   playbookVersionList(id: string, q: { limit: number; offset: number }): ApiPath
+  playbookTags(id: string): ApiPath
+  playbookIpRules(id: string): ApiPath
+  playbookIpRule(id: string, ruleId: number): ApiPath
   version(id: string): ApiPath
+  versionScript(id: string): ApiPath
+  tags: ApiPath
 } = {
   checkEmail: path('/auth/check-email'),
   session: path('/auth/session'),
@@ -61,5 +80,11 @@ export const apiPaths: {
   playbookVersions: (id) => path(`/playbooks/${encodeURIComponent(id)}/versions`),
   playbookVersionList: (id, q) =>
     path(`/playbooks/${encodeURIComponent(id)}/versions${pageQuery(q)}`),
+  playbookTags: (id) => path(`/playbooks/${encodeURIComponent(id)}/tags`),
+  playbookIpRules: (id) => path(`/playbooks/${encodeURIComponent(id)}/ip-rules`),
+  playbookIpRule: (id, ruleId) =>
+    path(`/playbooks/${encodeURIComponent(id)}/ip-rules/${encodeURIComponent(String(ruleId))}`),
   version: (id) => path(`/versions/${encodeURIComponent(id)}`),
+  versionScript: (id) => path(`/versions/${encodeURIComponent(id)}/script`),
+  tags: path('/tags'),
 }

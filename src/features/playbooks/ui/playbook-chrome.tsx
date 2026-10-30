@@ -28,6 +28,12 @@ function routeFor(pathname: string, playbookId: string): ChromeRoute {
   if (pathname === routes.playbookEdit(playbookId)) {
     return { tab: null, width: 'md', titleIsCurrent: false }
   }
+  if (pathname === routes.playbookScript(playbookId)) {
+    return { tab: 'script', width: 'lg', titleIsCurrent: false }
+  }
+  if (pathname === routes.playbookCompare(playbookId)) {
+    return { tab: 'versions', width: 'lg', titleIsCurrent: false }
+  }
   if (pathname === routes.playbookSettings(playbookId)) {
     return { tab: 'settings', width: 'lg', titleIsCurrent: false }
   }
