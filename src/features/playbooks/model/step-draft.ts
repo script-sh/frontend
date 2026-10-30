@@ -1,6 +1,16 @@
 import type { OsTargetValue, StepContextJson } from '../api/types'
 
-export type StepModule = 'package' | 'directory' | 'command' | 'raw_shell'
+export type StepModule =
+  | 'package'
+  | 'directory'
+  | 'command'
+  | 'raw_shell'
+  | 'file'
+  | 'line_in_file'
+  | 'service'
+  | 'user'
+  | 'download'
+  | 'sysctl'
 
 export type ArgvDraft = { key: string; value: string }
 
@@ -14,7 +24,57 @@ export type DirectoryDraft = {
 }
 export type CommandDraft = { module: 'command'; argv: ArgvDraft[] }
 export type RawShellDraft = { module: 'raw_shell'; script: string }
-export type StepPayloadDraft = PackageDraft | DirectoryDraft | CommandDraft | RawShellDraft
+export type FileDraft = {
+  module: 'file'
+  path: string
+  content: string
+  state: 'present' | 'absent'
+  mode: string
+  owner: string
+}
+export type LineInFileDraft = {
+  module: 'line_in_file'
+  path: string
+  line: string
+  state: 'present' | 'absent'
+}
+export type ServiceStateDraft = '' | 'started' | 'stopped'
+export type ServiceEnabledDraft = '' | 'enabled' | 'disabled'
+export type ServiceDraft = {
+  module: 'service'
+  name: string
+  state: ServiceStateDraft
+  enabled: ServiceEnabledDraft
+}
+export type UserDraft = {
+  module: 'user'
+  name: string
+  state: 'present' | 'absent'
+  system: boolean
+  shell: string
+  home: string
+  groups: string
+}
+export type DownloadDraft = {
+  module: 'download'
+  url: string
+  path: string
+  sha256: string
+  mode: string
+  owner: string
+}
+export type SysctlDraft = { module: 'sysctl'; key: string; value: string }
+export type StepPayloadDraft =
+  | PackageDraft
+  | DirectoryDraft
+  | CommandDraft
+  | RawShellDraft
+  | FileDraft
+  | LineInFileDraft
+  | ServiceDraft
+  | UserDraft
+  | DownloadDraft
+  | SysctlDraft
 
 export type StepDraft = {
   key: string
@@ -23,7 +83,18 @@ export type StepDraft = {
   hashId: string | null
 }
 
-export const STEP_MODULES: readonly StepModule[] = ['package', 'directory', 'command', 'raw_shell']
+export const STEP_MODULES: readonly StepModule[] = [
+  'package',
+  'directory',
+  'file',
+  'line_in_file',
+  'service',
+  'user',
+  'download',
+  'sysctl',
+  'command',
+  'raw_shell',
+]
 
 function freshKey(): string {
   return crypto.randomUUID()
@@ -43,6 +114,26 @@ export function emptyPayload(module: StepModule): StepPayloadDraft {
       return { module: 'command', argv: [newArgvDraft()] }
     case 'raw_shell':
       return { module: 'raw_shell', script: '' }
+    case 'file':
+      return { module: 'file', path: '', content: '', state: 'present', mode: '0644', owner: '' }
+    case 'line_in_file':
+      return { module: 'line_in_file', path: '', line: '', state: 'present' }
+    case 'service':
+      return { module: 'service', name: '', state: 'started', enabled: 'enabled' }
+    case 'user':
+      return {
+        module: 'user',
+        name: '',
+        state: 'present',
+        system: false,
+        shell: '',
+        home: '',
+        groups: '',
+      }
+    case 'download':
+      return { module: 'download', url: '', path: '', sha256: '', mode: '0644', owner: '' }
+    case 'sysctl':
+      return { module: 'sysctl', key: '', value: '' }
   }
 }
 
@@ -115,7 +206,18 @@ export function sameStepPayload(left: StepPayloadDraft, right: StepPayloadDraft)
       return right.module === 'command' && sameArgv(left.argv, right.argv)
     case 'raw_shell':
       return right.module === 'raw_shell' && left.script === right.script
+    default:
+      return sameFlatFields(left, right)
   }
+}
+
+function sameFlatFields(left: object, right: object): boolean {
+  const leftEntries = Object.entries(left)
+  const rightRecord = new Map(Object.entries(right))
+  return (
+    leftEntries.length === rightRecord.size &&
+    leftEntries.every(([key, value]) => rightRecord.has(key) && rightRecord.get(key) === value)
+  )
 }
 
 function sameContext(left: StepContextJson | null, right: StepContextJson | null): boolean {

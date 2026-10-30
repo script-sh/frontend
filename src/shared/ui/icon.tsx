@@ -13,11 +13,13 @@ import {
   ChevronsUpDown,
   CircleCheck,
   Clock,
+  CloudDownload,
   Copy,
   Download,
   Eye,
   EyeOff,
   FileCode,
+  FileText,
   Folder,
   GitCompare,
   Globe,
@@ -34,17 +36,21 @@ import {
   Package,
   Pencil,
   Plus,
+  Power,
   Search,
   Server,
   Settings,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   SquareTerminal,
   Sun,
   Tag,
   Terminal,
+  TextCursorInput,
   Trash2,
   User,
+  UserRound,
   X,
   Zap,
 } from 'lucide-react'
@@ -116,3 +122,9 @@ export const IconCompare = createIcon(GitCompare)
 export const IconSearch = createIcon(Search)
 export const IconTag = createIcon(Tag)
 export const IconClose = createIcon(X)
+export const IconFileText = createIcon(FileText)
+export const IconLineInFile = createIcon(TextCursorInput)
+export const IconPower = createIcon(Power)
+export const IconUserRound = createIcon(UserRound)
+export const IconCloudDownload = createIcon(CloudDownload)
+export const IconSliders = createIcon(SlidersHorizontal)

@@ -14,8 +14,14 @@ import type { StepDraft, StepPayloadDraft } from '../model/step-draft'
 import type { EditorAction } from '../model/use-playbook-draft'
 import { CommandFields } from './fields/command-fields'
 import { DirectoryFields } from './fields/directory-fields'
+import { DownloadFields } from './fields/download-fields'
+import { FileFields } from './fields/file-fields'
+import { LineInFileFields } from './fields/line-in-file-fields'
 import { PackageFields } from './fields/package-fields'
 import { RawShellFields } from './fields/raw-shell-fields'
+import { ServiceFields } from './fields/service-fields'
+import { SysctlFields } from './fields/sysctl-fields'
+import { UserFields } from './fields/user-fields'
 import { ModuleMark } from './module-mark'
 import { StepActions } from './step-actions'
 
@@ -110,6 +116,24 @@ export function StepRow({ step, index, total, issues, dispatch, onMove }: StepRo
         ) : null}
         {step.payload.module === 'directory' ? (
           <DirectoryFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />
+        ) : null}
+        {step.payload.module === 'file' ? (
+          <FileFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />
+        ) : null}
+        {step.payload.module === 'line_in_file' ? (
+          <LineInFileFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />
+        ) : null}
+        {step.payload.module === 'service' ? (
+          <ServiceFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />
+        ) : null}
+        {step.payload.module === 'user' ? (
+          <UserFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />
+        ) : null}
+        {step.payload.module === 'download' ? (
+          <DownloadFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />
+        ) : null}
+        {step.payload.module === 'sysctl' ? (
+          <SysctlFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />
         ) : null}
         {step.payload.module === 'raw_shell' ? (
           <RawShellFields payload={step.payload} errorFor={errorFor} onPatch={onPatch} />

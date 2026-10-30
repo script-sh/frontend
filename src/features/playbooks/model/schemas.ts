@@ -47,11 +47,85 @@ const rawShellDraftSchema = z.object({
   }),
 })
 
+const presence = z.enum(['present', 'absent'])
+const required = (key: string) => z.string().refine((value) => value.trim() !== '', key)
+
+const fileDraftSchema = z.object({
+  module: z.literal('file'),
+  path: required('validation.required'),
+  content: z.string(),
+  state: presence,
+  mode: z.string(),
+  owner: z.string(),
+})
+
+const lineInFileDraftSchema = z.object({
+  module: z.literal('line_in_file'),
+  path: required('validation.required'),
+  line: required('playbooks.validation.lineRequired'),
+  state: presence,
+})
+
+const serviceDraftSchema = z
+  .object({
+    module: z.literal('service'),
+    name: required('playbooks.validation.nameRequired'),
+    state: z.enum(['', 'started', 'stopped']),
+    enabled: z.enum(['', 'enabled', 'disabled']),
+  })
+  .superRefine((service, ctx) => {
+    if (service.state === '' && service.enabled === '') {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'playbooks.validation.serviceNeedsAction',
+        path: ['state'],
+      })
+    }
+  })
+
+const userDraftSchema = z.object({
+  module: z.literal('user'),
+  name: required('playbooks.validation.nameRequired'),
+  state: presence,
+  system: z.boolean(),
+  shell: z.string(),
+  home: z.string(),
+  groups: z.string(),
+})
+
+const downloadDraftSchema = z.object({
+  module: z.literal('download'),
+  url: z
+    .string()
+    .refine((url) => url.trim().startsWith('https://'), 'playbooks.validation.httpsRequired'),
+  path: required('validation.required'),
+  sha256: z
+    .string()
+    .refine(
+      (digest) => /^[0-9a-f]{64}$/i.test(digest.trim()),
+      'playbooks.validation.sha256Invalid',
+    ),
+  mode: z.string(),
+  owner: z.string(),
+})
+
+const sysctlDraftSchema = z.object({
+  module: z.literal('sysctl'),
+  key: required('playbooks.validation.keyRequired'),
+  value: required('playbooks.validation.valueRequired'),
+})
+
 export const stepPayloadDraftSchema = z.discriminatedUnion('module', [
   packageDraftSchema,
   directoryDraftSchema,
   commandDraftSchema,
   rawShellDraftSchema,
+  fileDraftSchema,
+  lineInFileDraftSchema,
+  serviceDraftSchema,
+  userDraftSchema,
+  downloadDraftSchema,
+  sysctlDraftSchema,
 ])
 
 export const playbookTitleSchema = z.string().superRefine((title, ctx) => {
@@ -92,6 +166,44 @@ export const draftEnvelopeSchema = z.object({
           argv: z.array(z.object({ key: z.string(), value: z.string() })),
         }),
         z.object({ module: z.literal('raw_shell'), script: z.string() }),
+        z.object({
+          module: z.literal('file'),
+          path: z.string(),
+          content: z.string(),
+          state: z.enum(['present', 'absent']),
+          mode: z.string(),
+          owner: z.string(),
+        }),
+        z.object({
+          module: z.literal('line_in_file'),
+          path: z.string(),
+          line: z.string(),
+          state: z.enum(['present', 'absent']),
+        }),
+        z.object({
+          module: z.literal('service'),
+          name: z.string(),
+          state: z.enum(['', 'started', 'stopped']),
+          enabled: z.enum(['', 'enabled', 'disabled']),
+        }),
+        z.object({
+          module: z.literal('user'),
+          name: z.string(),
+          state: z.enum(['present', 'absent']),
+          system: z.boolean(),
+          shell: z.string(),
+          home: z.string(),
+          groups: z.string(),
+        }),
+        z.object({
+          module: z.literal('download'),
+          url: z.string(),
+          path: z.string(),
+          sha256: z.string(),
+          mode: z.string(),
+          owner: z.string(),
+        }),
+        z.object({ module: z.literal('sysctl'), key: z.string(), value: z.string() }),
       ]),
       context: stepContextSchema.nullable(),
       hashId: z.string().nullable(),

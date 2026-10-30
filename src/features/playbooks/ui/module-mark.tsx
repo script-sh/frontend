@@ -1,5 +1,16 @@
 import type { ReactNode } from 'react'
-import { IconFolder, IconPackage, IconSquareTerminal, IconTerminal } from '@/shared/ui/icon'
+import {
+  IconCloudDownload,
+  IconFileText,
+  IconFolder,
+  IconLineInFile,
+  IconPackage,
+  IconPower,
+  IconSliders,
+  IconSquareTerminal,
+  IconTerminal,
+  IconUserRound,
+} from '@/shared/ui/icon'
 import type { StepPayloadJson } from '../api/types'
 
 type Module = StepPayloadJson['module']
@@ -9,6 +20,12 @@ const MODULE_STYLE: Record<Module, { color: string; icon: ReactNode }> = {
   directory: { color: 'var(--module-directory)', icon: <IconFolder /> },
   command: { color: 'var(--module-command)', icon: <IconTerminal /> },
   raw_shell: { color: 'var(--module-raw-shell)', icon: <IconSquareTerminal /> },
+  file: { color: 'var(--module-file)', icon: <IconFileText /> },
+  line_in_file: { color: 'var(--module-line)', icon: <IconLineInFile /> },
+  service: { color: 'var(--module-service)', icon: <IconPower /> },
+  user: { color: 'var(--module-user)', icon: <IconUserRound /> },
+  download: { color: 'var(--module-download)', icon: <IconCloudDownload /> },
+  sysctl: { color: 'var(--module-sysctl)', icon: <IconSliders /> },
 }
 
 export function ModuleMark({ module }: { module: Module }): ReactNode {

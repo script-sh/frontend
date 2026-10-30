@@ -24,7 +24,60 @@ export function toPayloadJson(payload: StepPayloadDraft): StepPayloadJson {
       return { module: 'command', argv: payload.argv.map((argument) => argument.value) }
     case 'raw_shell':
       return { module: 'raw_shell', script: payload.script }
+    case 'file':
+      return {
+        module: 'file',
+        path: payload.path,
+        content: payload.content,
+        state: payload.state,
+        mode: payload.mode === '' ? '0644' : payload.mode,
+        ...(payload.owner === '' ? {} : { owner: payload.owner }),
+      }
+    case 'line_in_file':
+      return {
+        module: 'line_in_file',
+        path: payload.path,
+        line: payload.line,
+        state: payload.state,
+      }
+    case 'service':
+      return {
+        module: 'service',
+        name: payload.name,
+        ...(payload.state === '' ? {} : { state: payload.state }),
+        ...(payload.enabled === '' ? {} : { enabled: payload.enabled === 'enabled' }),
+      }
+    case 'user':
+      return {
+        module: 'user',
+        name: payload.name,
+        state: payload.state,
+        system: payload.system,
+        ...(payload.shell === '' ? {} : { shell: payload.shell }),
+        ...(payload.home === '' ? {} : { home: payload.home }),
+        ...(splitGroups(payload.groups).length === 0
+          ? {}
+          : { groups: splitGroups(payload.groups) }),
+      }
+    case 'download':
+      return {
+        module: 'download',
+        url: payload.url.trim(),
+        path: payload.path,
+        sha256: payload.sha256.trim().toLowerCase(),
+        mode: payload.mode === '' ? '0644' : payload.mode,
+        ...(payload.owner === '' ? {} : { owner: payload.owner }),
+      }
+    case 'sysctl':
+      return { module: 'sysctl', key: payload.key.trim(), value: payload.value.trim() }
   }
+}
+
+export function splitGroups(groups: string): string[] {
+  return groups
+    .split(/[\s,]+/)
+    .map((group) => group.trim())
+    .filter((group) => group.length > 0)
 }
 
 function hasContext(context: StepDraft['context']): boolean {
@@ -54,6 +107,50 @@ export function fromPayloadJson(payload: StepPayloadJson): StepPayloadDraft {
       return { module: 'command', argv: payload.argv.map((value) => newArgvDraft(value)) }
     case 'raw_shell':
       return { module: 'raw_shell', script: payload.script }
+    case 'file':
+      return {
+        module: 'file',
+        path: payload.path,
+        content: payload.content,
+        state: payload.state,
+        mode: payload.mode,
+        owner: payload.owner ?? '',
+      }
+    case 'line_in_file':
+      return {
+        module: 'line_in_file',
+        path: payload.path,
+        line: payload.line,
+        state: payload.state,
+      }
+    case 'service':
+      return {
+        module: 'service',
+        name: payload.name,
+        state: payload.state ?? '',
+        enabled: payload.enabled === true ? 'enabled' : payload.enabled === false ? 'disabled' : '',
+      }
+    case 'user':
+      return {
+        module: 'user',
+        name: payload.name,
+        state: payload.state,
+        system: payload.system,
+        shell: payload.shell ?? '',
+        home: payload.home ?? '',
+        groups: (payload.groups ?? []).join(', '),
+      }
+    case 'download':
+      return {
+        module: 'download',
+        url: payload.url,
+        path: payload.path,
+        sha256: payload.sha256,
+        mode: payload.mode,
+        owner: payload.owner ?? '',
+      }
+    case 'sysctl':
+      return { module: 'sysctl', key: payload.key, value: payload.value }
   }
 }
 

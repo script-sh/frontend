@@ -244,7 +244,13 @@
         "package": "Package",
         "directory": "Directory",
         "command": "Command",
-        "raw_shell": "Shell script"
+        "raw_shell": "Shell script",
+        "file": "File",
+        "line_in_file": "Line in file",
+        "service": "Service",
+        "user": "User",
+        "download": "Download",
+        "sysctl": "Kernel setting"
       },
       "quickAddLabel": "Quick add",
       "quickAddHelp": "Type package nginx or directory /etc/app and press Enter.",
@@ -273,7 +279,13 @@
       "package": "Package",
       "directory": "Directory",
       "command": "Command",
-      "raw_shell": "Shell script"
+      "raw_shell": "Shell script",
+      "file": "File",
+      "line_in_file": "Line in file",
+      "service": "Service",
+      "user": "User",
+      "download": "Download",
+      "sysctl": "Kernel setting"
     },
     "fields": {
       "title": "Title",
@@ -291,7 +303,35 @@
       "addArgument": "Add argument",
       "removeArgument": "Remove argument {position}",
       "emptyArgumentHelp": "An empty argument is sent as an empty argument.",
-      "script": "Script"
+      "script": "Script",
+      "content": "Content",
+      "contentHelp": "Written exactly as typed. $'{'NAME'}' is not expanded here.",
+      "fileModeHelp": "Leave empty for 0644.",
+      "line": "Line",
+      "lineHelp": "Matched as a whole line, exactly.",
+      "serviceName": "Service name",
+      "serviceState": "Running",
+      "serviceStateKeep": "Leave as is",
+      "serviceStarted": "Started",
+      "serviceStopped": "Stopped",
+      "serviceEnabled": "At boot",
+      "serviceEnabledKeep": "Leave as is",
+      "serviceEnable": "Enabled",
+      "serviceDisable": "Disabled",
+      "userName": "User name",
+      "system": "System account",
+      "systemHelp": "No home directory, a low id.",
+      "shell": "Login shell",
+      "home": "Home directory",
+      "groups": "Groups",
+      "groupsHelp": "Comma-separated. The user is added to these and never removed from others. The groups must exist.",
+      "userShellAlpine": "On Alpine the shell and home are set when the account is created, not changed later.",
+      "url": "URL",
+      "sha256": "SHA-256 checksum",
+      "sha256Help": "The file is refused unless it matches. Get it from the publisher.",
+      "key": "Key",
+      "value": "Value",
+      "sysctlHelp": "Saved to /etc/sysctl.d and applied now."
     },
     "draft": {
       "stale": {
@@ -340,7 +380,14 @@
       "stepsTooMany": "At most 256 steps.",
       "argvRequired": "A program is required.",
       "scriptRequired": "A script cannot be empty or only whitespace.",
-      "bodyTooLarge": "This playbook is too large to send. Remove or shorten a step."
+      "bodyTooLarge": "This playbook is too large to send. Remove or shorten a step.",
+      "nameRequired": "A name is required.",
+      "serviceNeedsAction": "Choose a running state, a boot setting, or both.",
+      "httpsRequired": "The URL must start with https://.",
+      "sha256Invalid": "64 hexadecimal characters.",
+      "lineRequired": "A line is required.",
+      "keyRequired": "A key is required.",
+      "valueRequired": "A value is required."
     },
     "nav": {
       "label": "Playbook sections",
@@ -476,7 +523,8 @@
         "last": "Last fetched",
         "never": "Never",
         "hint": "Successful GETs of the link, cached revalidations included. No addresses are kept."
-      }
+      },
+      "downloadNeedsFetcher": "Ubuntu and Debian images often lack curl and wget. Add a package step for curl before this one."
     },
     "tags": {
       "label": "Tags",

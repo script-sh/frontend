@@ -18,11 +18,55 @@ export type DirectoryPayloadJson = {
 }
 export type CommandPayloadJson = { module: 'command'; argv: string[] }
 export type RawShellPayloadJson = { module: 'raw_shell'; script: string }
+export type FilePayloadJson = {
+  module: 'file'
+  path: string
+  content: string
+  state: 'present' | 'absent'
+  mode: string
+  owner?: string
+}
+export type LineInFilePayloadJson = {
+  module: 'line_in_file'
+  path: string
+  line: string
+  state: 'present' | 'absent'
+}
+export type ServicePayloadJson = {
+  module: 'service'
+  name: string
+  state?: 'started' | 'stopped' | null
+  enabled?: boolean | null
+}
+export type UserPayloadJson = {
+  module: 'user'
+  name: string
+  state: 'present' | 'absent'
+  system: boolean
+  shell?: string | null
+  home?: string | null
+  groups?: string[] | null
+}
+export type DownloadPayloadJson = {
+  module: 'download'
+  url: string
+  path: string
+  sha256: string
+  mode: string
+  owner?: string | null
+}
+export type SysctlPayloadJson = { module: 'sysctl'; key: string; value: string }
 export type StepPayloadJson =
   | PackagePayloadJson
   | DirectoryPayloadJson
   | CommandPayloadJson
   | RawShellPayloadJson
+  | FilePayloadJson
+  | LineInFilePayloadJson
+  | ServicePayloadJson
+  | UserPayloadJson
+  | DownloadPayloadJson
+  | SysctlPayloadJson
 
 export type PullsResponse = { count: number; last_pulled_at: string | null }
 

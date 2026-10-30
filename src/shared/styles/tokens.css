@@ -62,6 +62,12 @@
   --module-directory: #d9a400;
   --module-command: #12a37a;
   --module-raw-shell: #c25ce6;
+  --module-file: #0b8fce;
+  --module-line: #0f9488;
+  --module-service: #e0661a;
+  --module-user: #d6338a;
+  --module-download: #5a5ff0;
+  --module-sysctl: #6f9a0e;
   --os-ubuntu: #e95420;
   --os-debian: #d70a53;
   --os-alpine: #0d597f;
@@ -164,6 +170,12 @@
   --module-directory: #f5c542;
   --module-command: #34d399;
   --module-raw-shell: #d68bf5;
+  --module-file: #4cc3f5;
+  --module-line: #45d4c4;
+  --module-service: #ff9a5c;
+  --module-user: #f77bbd;
+  --module-download: #9a9dff;
+  --module-sysctl: #a8d94a;
   --os-ubuntu: #ff7a45;
   --os-debian: #ff4f8b;
   --os-alpine: #4fb3e8;
