@@ -15,6 +15,10 @@ export const queryKeys = {
   workspaceMembers: (id: string) => ['workspace-members', id] as const,
   workspaceInvitations: (id: string) => ['workspace-invitations', id] as const,
   invitation: (token: string) => ['invitation', token] as const,
+  machineTokens: (workspaceId: string) => ['machine-tokens', workspaceId] as const,
+  machines: (playbookId: string) => ['playbook-machines', playbookId] as const,
+  machineTimeline: (playbookId: string, identity: string) =>
+    ['playbook-machine-timeline', playbookId, identity] as const,
   generation: ['generation'] as const,
   analysis: (versionId: string) => ['version-analysis', versionId] as const,
   target: (versionId: string, target: string) => ['version-target', versionId, target] as const,

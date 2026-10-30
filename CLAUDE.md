@@ -103,6 +103,13 @@ and no Settings tab, an editor gets only the name and tags in Settings, and an a
 access, IP rules, **moving the playbook to another workspace** and deletion.
 `features/workspaces/model/roles.ts` mirrors the server's rank rule.
 
+**`feature/machines`** (`script-sh/monolith` `MACHINES_SPEC.md`): an organisation's settings get
+**Machine tokens** for admins — all playbooks or chosen ones, an optional expiry, the secret shown
+once — and every playbook gets a **Machines** tab (any role): one row per machine token, member
+token or anonymous address over 90 days, with the last version fetched, the last run report and the
+fetch count; a row expands into its timeline of fetches and reports. An anonymous fetch of a public
+playbook arrives as a network (`/24`, `/48`) and is labelled so.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -128,11 +135,12 @@ and is used as `var(--…)`, never as a literal.
 | `/playbooks/[id]/script` | `PlaybookScript` — the current version's compiled Bash | breadcrumb + tabs, Script |
 | `/playbooks/[id]/settings` | `PlaybookSettings` — rename, access, IP rules, tags, danger zone | breadcrumb + tabs, Settings |
 | `/playbooks/[id]/versions` | `VersionHistory` | breadcrumb + tabs, Versions |
+| `/playbooks/[id]/machines` | `PlaybookMachines` — who fetched it and how their runs went | breadcrumb + tabs, Machines |
 | `/playbooks/[id]/versions/[versionId]` | `VersionDetail` | breadcrumb + tabs, Versions |
 | `/playbooks/[id]/compare?base=&head=` | `VersionCompare` | breadcrumb + tabs, Versions |
 | `/playbooks/new?from=<id>` | `PlaybookEditor mode="create" seedFrom` — duplicate | — |
 | `/settings` | `AccountSettings` — access tokens | — |
-| `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, deletion | — |
+| `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, machine tokens, deletion | — |
 | `/invite?token=` | `InvitationAccept` | — |
 
 `(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and
