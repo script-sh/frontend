@@ -79,6 +79,13 @@ export const apiPaths: {
   workspaceMachineTokens(id: string): ApiPath
   workspaceMachineToken(id: string, tokenId: number): ApiPath
   playbookMachines(id: string): ApiPath
+  workspacePolicy(id: string): ApiPath
+  workspaceIpRules(id: string): ApiPath
+  workspaceIpRule(id: string, ruleId: number): ApiPath
+  workspaceActivity(id: string, q: { limit: number; offset: number }): ApiPath
+  versionLimits(id: string): ApiPath
+  versionHold(id: string): ApiPath
+  versionRelease(id: string): ApiPath
   playbookMachineTimeline(id: string, identity: string): ApiPath
   invitationInspect: ApiPath
   invitationAccept: ApiPath
@@ -146,6 +153,15 @@ export const apiPaths: {
       `/workspaces/${encodeURIComponent(id)}/machine-tokens/${encodeURIComponent(String(tokenId))}`,
     ),
   playbookMachines: (id) => path(`/playbooks/${encodeURIComponent(id)}/machines`),
+  workspacePolicy: (id) => path(`/workspaces/${encodeURIComponent(id)}/policy`),
+  workspaceIpRules: (id) => path(`/workspaces/${encodeURIComponent(id)}/ip-rules`),
+  workspaceIpRule: (id, ruleId) =>
+    path(`/workspaces/${encodeURIComponent(id)}/ip-rules/${encodeURIComponent(String(ruleId))}`),
+  workspaceActivity: (id, q) =>
+    path(`/workspaces/${encodeURIComponent(id)}/activity?limit=${q.limit}&offset=${q.offset}`),
+  versionLimits: (id) => path(`/versions/${encodeURIComponent(id)}/limits`),
+  versionHold: (id) => path(`/versions/${encodeURIComponent(id)}/hold`),
+  versionRelease: (id) => path(`/versions/${encodeURIComponent(id)}/release`),
   playbookMachineTimeline: (id, identity) =>
     path(
       `/playbooks/${encodeURIComponent(id)}/machines/timeline?${new URLSearchParams({ identity }).toString()}`,

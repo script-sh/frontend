@@ -110,6 +110,13 @@ token or anonymous address over 90 days, with the last version fetched, the last
 fetch count; a row expands into its timeline of fetches and reports. An anonymous fetch of a public
 playbook arrives as a network (`/24`, `/48`) and is labelled so.
 
+**`feature/policies`** (`script-sh/monolith` `POLICIES_SPEC.md`): an organisation's settings get
+**Policy** (a denylist of step types, packages and programs, and the safety-review gate),
+**Network rules** for every playbook, and the **Activity** log, all for admins. A refused publish
+(`policy_violation`) lands on the step like a gate finding. The playbook page and a version's page
+get a **Link** panel: why a version is held (with **Release** for an admin when the review holds it),
+and the link's expiry and fetch limit, which only tighten.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -140,7 +147,7 @@ and is used as `var(--…)`, never as a literal.
 | `/playbooks/[id]/compare?base=&head=` | `VersionCompare` | breadcrumb + tabs, Versions |
 | `/playbooks/new?from=<id>` | `PlaybookEditor mode="create" seedFrom` — duplicate | — |
 | `/settings` | `AccountSettings` — access tokens | — |
-| `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, machine tokens, deletion | — |
+| `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, machine tokens, policy, network rules, activity, deletion | — |
 | `/invite?token=` | `InvitationAccept` | — |
 
 `(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and

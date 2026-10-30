@@ -19,6 +19,7 @@ import { useExplanation } from '../model/use-explanation'
 import { useVersion } from '../model/use-version'
 import { AnalysisPanel } from './analysis-panel'
 import { ExplainPanel } from './explain-panel'
+import { LinkPolicyPanel } from './link-policy-panel'
 import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
 import { ScriptViewer } from './script-viewer'
@@ -119,6 +120,8 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
         osTarget={version.os_target}
         requiredVariables={version.required_variables}
       />
+
+      <LinkPolicyPanel versionId={version.id} workspaceId={playbook.data?.workspace_id} />
 
       {context.length === 0 ? null : (
         <section className="flex flex-col gap-3">

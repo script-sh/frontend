@@ -123,11 +123,16 @@ export function toPlaybookErrorView(
     }
   }
   if (error.code === 'validation_error') return validationView(error)
-  if (error.code === 'gate_failed') {
+  if (error.code === 'gate_failed' || error.code === 'policy_violation') {
     const issues = gateStepIssues(error.fields)
-    return issues.length > 0
-      ? { kind: 'steps', issues }
-      : { kind: 'form', messageKey: 'playbooks.publish.gateFailed' }
+    if (issues.length > 0) return { kind: 'steps', issues }
+    return {
+      kind: 'form',
+      messageKey:
+        error.code === 'gate_failed'
+          ? 'playbooks.publish.gateFailed'
+          : 'playbooks.publish.policyViolation',
+    }
   }
   if (error.code === 'timeout' && context === 'publish') {
     return { kind: 'form', messageKey: 'playbooks.publish.timeout' }

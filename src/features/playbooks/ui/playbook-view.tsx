@@ -20,6 +20,7 @@ import { useExplanation } from '../model/use-explanation'
 import { AnalysisPanel } from './analysis-panel'
 import { DraftPendingBanner } from './draft-pending-banner'
 import { ExplainPanel } from './explain-panel'
+import { LinkPolicyPanel } from './link-policy-panel'
 import { PlaybookAbout } from './playbook-about'
 import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
@@ -103,6 +104,7 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
           osTarget={version.os_target}
           requiredVariables={version.required_variables}
         />
+        <LinkPolicyPanel versionId={version.id} workspaceId={playbook.workspace_id} />
         <AnalysisPanel versionId={version.id} />
         <RecentRuns playbookId={playbookId} />
         <header className="mt-2 flex items-center gap-3">

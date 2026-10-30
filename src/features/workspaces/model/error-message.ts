@@ -15,6 +15,8 @@ const OWN_CODES = new Set([
   'token_limit',
   'invalid_token_scope',
   'invalid_token_name',
+  'ip_rule_exists',
+  'ip_rule_limit',
 ])
 
 export function workspaceErrorKey(error: ApiError): string {

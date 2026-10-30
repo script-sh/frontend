@@ -14,6 +14,26 @@ describe('gate findings', () => {
     expect(readGateFinding({ field, code: 'x', message: 'm' })).toMatchObject(expected)
   })
 
+  it('puts a policy refusal on the banned step too, not in a generic banner', () => {
+    const refused = new ApiError({
+      status: 422,
+      code: 'policy_violation',
+      message: '',
+      fields: [{ field: 'steps.0.name', code: 'policy_denied', message: 'telnetd is banned' }],
+    })
+
+    expect(toPlaybookErrorView(refused, 'publish')).toEqual({
+      kind: 'steps',
+      issues: [
+        {
+          path: { stepIndex: 0, module: null, field: 'name', argvIndex: null },
+          messageKey: null,
+          message: 'telnetd is banned',
+        },
+      ],
+    })
+  })
+
   it('puts a refused publish on the step it concerns instead of a generic message', () => {
     const refused = new ApiError({
       status: 422,
