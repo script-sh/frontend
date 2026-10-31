@@ -589,6 +589,13 @@
         "label": "Report runs back here",
         "hint": "Adds SCRIPTSH_REPORT to the command, so the script tells this page whether it finished or the step it stopped at. Nothing else is sent. Versions published before this existed stay silent until republished."
       },
+      "signature": {
+        "label": "Verify the signature",
+        "hint": "Fetches the signature first, checks the script against this server's public key with minisign, and runs it only if they match. Bytes changed anywhere on the way are refused.",
+        "key": "Signed with key {id}",
+        "pin": "Pin this public key once and keep it with your infrastructure. Copying it fresh from this page each time proves nothing.",
+        "install": "Needs minisign on the server: apt install minisign or apk add minisign. A signature proves the script was compiled and checked here and not changed since — not who wrote the steps."
+      },
       "runs": {
         "title": "Recent runs",
         "subtitle": "What the script reported about itself when run with reporting on. Anyone who can fetch the script can send one, so treat it as a report, not proof.",

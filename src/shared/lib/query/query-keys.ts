@@ -29,6 +29,7 @@ export const queryKeys = {
   machineTimeline: (playbookId: string, identity: string) =>
     ['playbook-machine-timeline', playbookId, identity] as const,
   generation: ['generation'] as const,
+  signingKey: ['signing-key'] as const,
   analysis: (versionId: string) => ['version-analysis', versionId] as const,
   target: (versionId: string, target: string) => ['version-target', versionId, target] as const,
   runs: (playbookId: string) => ['playbook-runs', playbookId] as const,

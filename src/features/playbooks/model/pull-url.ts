@@ -6,6 +6,8 @@ export type PullTarget =
 
 export type CommandOptions = { report: boolean }
 
+const TOKEN_HEADER = ' -H "Authorization: Bearer $SCRIPTSH_TOKEN"'
+
 export function pullUrl(target: PullTarget): string {
   const id = target.kind === 'pinned' ? target.versionId : target.playbookId
   return `${env.pullBase}/${encodeURIComponent(id)}`
@@ -28,5 +30,21 @@ export function pullCommandWithToken(
   target: PullTarget,
   options: CommandOptions = { report: false },
 ): string {
-  return `curl -fsSL -H "Authorization: Bearer $SCRIPTSH_TOKEN" ${pullUrl(target)} | ${shell(options, true)}`
+  return `curl -fsSL${TOKEN_HEADER} ${pullUrl(target)} | ${shell(options, true)}`
+}
+
+export function verifiedCommand(
+  target: PullTarget,
+  publicKey: string,
+  options: CommandOptions & { token: boolean },
+): string {
+  const url = pullUrl(target)
+  const header = options.token ? TOKEN_HEADER : ''
+  return [
+    'd=$(mktemp -d)',
+    `curl -fsSL${header} ${url}/signature -o "$d/s.minisig"`,
+    `curl -fsSL${header} ${url} -o "$d/s.sh"`,
+    `minisign -Vqm "$d/s.sh" -x "$d/s.minisig" -P ${publicKey}`,
+    `${shell(options, options.token)} "$d/s.sh"`,
+  ].join(' && ')
 }
