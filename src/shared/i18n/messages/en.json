@@ -684,7 +684,12 @@
       "refused": "The generator declined: {reason}",
       "failed": "No usable steps came out of that description. Name concrete packages, users, files or services.",
       "quota": "Today's generations are used up. Try again tomorrow.",
-      "unavailable": "Generation is unavailable right now. Try again in a moment."
+      "unavailable": "Generation is unavailable right now. Try again in a moment.",
+      "conversation": "Conversation so far",
+      "you": "You",
+      "model": "Model",
+      "newConversation": "Start a new conversation",
+      "updated": "Draft updated: {count, plural, one {# step} other {# steps}}."
     },
     "explain": {
       "request": "Explain this version in plain words",
