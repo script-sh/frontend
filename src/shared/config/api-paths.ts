@@ -88,6 +88,10 @@ export const apiPaths: {
   versionRelease(id: string): ApiPath
   versionApproval(id: string): ApiPath
   workspaceApprovals(id: string): ApiPath
+  workspaceChannels(id: string): ApiPath
+  workspaceChannel(id: string, channelId: number): ApiPath
+  workspaceChannelTest(id: string, channelId: number): ApiPath
+  workspaceDeliveries(id: string): ApiPath
   playbookMachineTimeline(id: string, identity: string): ApiPath
   invitationInspect: ApiPath
   invitationAccept: ApiPath
@@ -166,6 +170,14 @@ export const apiPaths: {
   versionRelease: (id) => path(`/versions/${encodeURIComponent(id)}/release`),
   versionApproval: (id) => path(`/versions/${encodeURIComponent(id)}/approval`),
   workspaceApprovals: (id) => path(`/workspaces/${encodeURIComponent(id)}/approvals`),
+  workspaceChannels: (id) => path(`/workspaces/${encodeURIComponent(id)}/channels`),
+  workspaceChannel: (id, channelId) =>
+    path(`/workspaces/${encodeURIComponent(id)}/channels/${encodeURIComponent(String(channelId))}`),
+  workspaceChannelTest: (id, channelId) =>
+    path(
+      `/workspaces/${encodeURIComponent(id)}/channels/${encodeURIComponent(String(channelId))}/test`,
+    ),
+  workspaceDeliveries: (id) => path(`/workspaces/${encodeURIComponent(id)}/deliveries?limit=50`),
   playbookMachineTimeline: (id, identity) =>
     path(
       `/playbooks/${encodeURIComponent(id)}/machines/timeline?${new URLSearchParams({ identity }).toString()}`,

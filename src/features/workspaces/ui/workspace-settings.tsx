@@ -23,6 +23,7 @@ import { allows, grantableRoles, invitableRoles, outranks } from '../model/roles
 import { useWorkspaceAdmin, type WorkspaceAdmin } from '../model/use-workspace-admin'
 import { useCurrentWorkspace } from '../model/use-workspaces'
 import { MachineTokensSection } from './machine-tokens-section'
+import { NotificationsSection } from './notifications-section'
 import {
   ActivitySection,
   NetworkRulesSection,
@@ -395,6 +396,7 @@ function Loaded({ workspace }: { workspace: Workspace }): ReactNode {
           <MachineTokensSection workspaceId={workspace.id} />
           <PolicySection workspaceId={workspace.id} />
           <NetworkRulesSection workspaceId={workspace.id} />
+          <NotificationsSection workspaceId={workspace.id} />
           <ActivitySection workspaceId={workspace.id} />
         </>
       ) : null}

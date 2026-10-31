@@ -128,6 +128,12 @@ a version's page show the approval state above the Link panel: waiting, with **A
 **Reject** (and an optional note) only when the server says this user may decide — never the one who
 published it; rejected, with the reason; or who approved it.
 
+**`feature/notifications`** (`script-sh/monolith` `NOTIFICATIONS_SPEC.md`): an organisation's
+settings get **Notifications** for admins — channels (an `https://` webhook or a member's email)
+subscribed to chosen events, **Send test** per channel, the webhook's signing secret shown once with
+how to check it, and the **delivery log** (status, attempts, the next retry or the last error),
+refreshed every 15 seconds.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -158,7 +164,7 @@ and is used as `var(--…)`, never as a literal.
 | `/playbooks/[id]/compare?base=&head=` | `VersionCompare` | breadcrumb + tabs, Versions |
 | `/playbooks/new?from=<id>` | `PlaybookEditor mode="create" seedFrom` — duplicate | — |
 | `/settings` | `AccountSettings` — access tokens | — |
-| `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, machine tokens, policy, network rules, activity, deletion | — |
+| `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, machine tokens, policy, network rules, notifications, activity, deletion | — |
 | `/invite?token=` | `InvitationAccept` | — |
 
 `(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and

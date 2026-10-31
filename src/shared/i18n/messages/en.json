@@ -911,7 +911,9 @@
       "invalid_token_name": "A token name is 1 to 60 characters.",
       "ip_rule_exists": "This rule already exists.",
       "ip_rule_limit": "At most 50 organisation-wide rules.",
-      "four_eyes_quorum": "Four-eyes approval needs at least two admins or owners: make someone else an admin first, or turn it off."
+      "four_eyes_quorum": "Four-eyes approval needs at least two admins or owners: make someone else an admin first, or turn it off.",
+      "channel_limit": "At most 10 notification channels. Remove one first.",
+      "invalid_channel": "This channel cannot be used."
     },
     "machineTokens": {
       "section": "Machine tokens",
@@ -1022,6 +1024,46 @@
       "version": "{title} · version {number}",
       "by": "published by {name}",
       "someone": "someone"
+    },
+    "notifications": {
+      "section": "Notifications",
+      "intro": "Send events to a webhook or to a member's inbox. Deliveries go out within about a minute and are retried for about 15 hours.",
+      "empty": "No channels yet.",
+      "kind": "Send to",
+      "url": "Webhook URL",
+      "email": "Member's email",
+      "eventsLabel": "Events",
+      "add": "Add channel",
+      "kinds": {
+        "webhook": "Webhook",
+        "email": "Email"
+      },
+      "events": {
+        "run.failed": "A run failed",
+        "version.awaiting_approval": "A version waits for approval",
+        "analysis.danger": "A review rated a version high or critical",
+        "member.joined": "Someone joined",
+        "member.removed": "Someone was removed or left",
+        "machine_token.created": "A machine token was created"
+      },
+      "test": "Send test",
+      "remove": "Remove {target}",
+      "secretTitle": "Copy the signing secret now",
+      "secretBody": "It is shown once. Check every request with it before trusting it.",
+      "signatureHint": "X-ScriptSh-Signature = sha256=HMAC-SHA256(secret, X-ScriptSh-Timestamp + \".\" + body)",
+      "copy": "Copy",
+      "copied": "Copied",
+      "done": "Done",
+      "log": "Delivery log",
+      "logEmpty": "Nothing sent yet.",
+      "logFailed": "Could not load the delivery log.",
+      "status": {
+        "pending": "Pending",
+        "delivered": "Delivered",
+        "failed": "Failed"
+      },
+      "retry": "retry {time}",
+      "attempts": "{count, plural, =0 {not tried yet} one {# attempt} other {# attempts}}"
     }
   }
 }
