@@ -10,7 +10,9 @@
     "accountMenu": "Account menu",
     "signOut": "Sign out",
     "cancel": "Cancel",
-    "primaryNav": "Main navigation"
+    "primaryNav": "Main navigation",
+    "signUp": "Sign up",
+    "explore": "Explore"
   },
   "preferences": {
     "theme": {
@@ -185,7 +187,9 @@
     "oauth_provider_linked": "Another account at this provider is already connected.",
     "oauth_unavailable": "The provider cannot be reached right now. Please try again.",
     "oauth_provider_not_found": "Signing in with this provider is not set up here.",
-    "username_already_claimed": "Your username is already chosen and cannot be changed."
+    "username_already_claimed": "Your username is already chosen and cannot be changed.",
+    "listing_requires_public": "Only a public playbook can be listed.",
+    "catalog_entry_not_found": "This playbook is no longer in the catalog."
   },
   "playbooks": {
     "list": {
@@ -525,6 +529,14 @@
         "tooMany": "A playbook can have at most 10 tags.",
         "empty": "No tags yet.",
         "field": "Add tags"
+      },
+      "listing": {
+        "section": "Catalog",
+        "intro": "A public playbook can be fetched by anybody with its link. Listed, anybody can also find it.",
+        "label": "List in the public catalog",
+        "hint": "Its title, author, tags and the steps of the current version are shown.",
+        "needsPublic": "Only a public playbook can be listed.",
+        "open": "Open in the catalog"
       }
     },
     "sidebar": {
@@ -870,6 +882,37 @@
       "forkedFrom": "Forked from another version",
       "forkedFromHidden": "Forked from a version you can't open",
       "forkedFromVersion": "Forked from version {number}"
+    },
+    "catalog": {
+      "title": "Explore",
+      "subtitle": "Playbooks their authors chose to share. Read the steps before you run anything, or fork one and make it yours.",
+      "searchLabel": "Search the catalog",
+      "searchPlaceholder": "Search by title…",
+      "sortLabel": "Order",
+      "sort": {
+        "popular": "Popular",
+        "recent": "Recent"
+      },
+      "osLabel": "Operating system",
+      "anyOs": "Any OS",
+      "tagFilter": "tag: {tag}",
+      "authorFilter": "by {author}",
+      "noMatches": "Nothing matches.",
+      "noMatchesHint": "Try another word, or clear the filters.",
+      "clear": "Clear filters",
+      "empty": "Nothing is listed yet.",
+      "emptyHint": "A public playbook appears here only when its owner lists it in its settings.",
+      "published": "published {time}",
+      "pulls": "{count, plural, one {# fetch} other {# fetches}} in 30 days",
+      "forks": "{count, plural, one {# fork} other {# forks}}",
+      "open": "Open",
+      "back": "← Explore",
+      "gone": "This playbook is no longer in the catalog.",
+      "notVetted": "Nothing in the catalog is vetted: read the steps below before you run it. The automated safety review is advice only.",
+      "review": "Safety review:",
+      "run": "Run it",
+      "fork": "Fork",
+      "signInToFork": "Sign in to fork"
     }
   },
   "account": {

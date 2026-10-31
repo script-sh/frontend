@@ -19,6 +19,16 @@ const pageQuery = (q: {
 const scoped = (base: string, workspace: string | null): string =>
   workspace === null ? base : `${base}?${new URLSearchParams({ workspace }).toString()}`
 
+export type CatalogParams = {
+  limit: number
+  offset: number
+  q?: string | undefined
+  tag?: string | undefined
+  os_target?: string | undefined
+  author?: string | undefined
+  sort?: 'popular' | 'recent' | undefined
+}
+
 export const apiPaths: {
   checkEmail: ApiPath
   session: ApiPath
@@ -50,6 +60,9 @@ export const apiPaths: {
   oauthLinkStart(provider: string): ApiPath
   oauthLink(provider: string): ApiPath
   identities: ApiPath
+  catalog(q: CatalogParams): ApiPath
+  catalogEntry(id: string): ApiPath
+  playbookListing(id: string): ApiPath
   identity(provider: string): ApiPath
   claimUsername: ApiPath
   publicProfile(username: string): ApiPath
@@ -143,6 +156,16 @@ export const apiPaths: {
   oauthLinkStart: (provider) => path(`/auth/oauth/${encodeURIComponent(provider)}/link/start`),
   oauthLink: (provider) => path(`/auth/oauth/${encodeURIComponent(provider)}/link`),
   identities: path('/users/me/identities'),
+  catalog: (q) => {
+    const search = new URLSearchParams({ limit: String(q.limit), offset: String(q.offset) })
+    for (const key of ['q', 'tag', 'os_target', 'author', 'sort'] as const) {
+      const value = q[key]
+      if (value !== undefined) search.set(key, value)
+    }
+    return path(`/catalog?${search.toString()}`)
+  },
+  catalogEntry: (id) => path(`/catalog/${encodeURIComponent(id)}`),
+  playbookListing: (id) => path(`/playbooks/${encodeURIComponent(id)}/listing`),
   identity: (provider) => path(`/users/me/identities/${encodeURIComponent(provider)}`),
   claimUsername: path('/users/me/username'),
   publicProfile: (username) => path(`/users/${encodeURIComponent(username)}`),

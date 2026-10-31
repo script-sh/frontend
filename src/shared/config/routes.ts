@@ -16,6 +16,15 @@ const withQuery = (path: string, params: Record<string, string | undefined>): Hr
 const pageParam = (page: number | undefined): string | undefined =>
   page !== undefined && page > 1 ? String(page) : undefined
 
+export type ExploreQuery = {
+  q?: string | undefined
+  tag?: string | undefined
+  os?: string | undefined
+  author?: string | undefined
+  sort?: 'popular' | 'recent' | undefined
+  page?: number | undefined
+}
+
 export const routes: {
   home(q?: { page?: number; q?: string | undefined; tag?: string | undefined }): Href
   login(q?: { next?: string; notice?: LoginNotice }): Href
@@ -29,6 +38,8 @@ export const routes: {
   settings(): Href
   settingsSecurity(): Href
   oauthReturn(provider: string): Href
+  explore(q?: ExploreQuery): Href
+  exploreEntry(id: string): Href
   newPlaybook(q?: { from?: string }): Href
   playbook(id: string): Href
   playbookEdit(id: string): Href
@@ -53,6 +64,16 @@ export const routes: {
   settings: () => href('/settings'),
   settingsSecurity: () => href('/settings/security'),
   oauthReturn: (provider) => href(`/oauth/${encodeURIComponent(provider)}`),
+  explore: (q) =>
+    withQuery('/explore', {
+      q: q?.q,
+      tag: q?.tag,
+      os: q?.os,
+      author: q?.author,
+      sort: q?.sort === 'recent' ? 'recent' : undefined,
+      page: pageParam(q?.page),
+    }),
+  exploreEntry: (id) => href(`/explore/${encodeURIComponent(id)}`),
   newPlaybook: (q) => withQuery('/playbooks/new', { from: q?.from }),
   playbook: (id) => href(`/playbooks/${encodeURIComponent(id)}`),
   playbookEdit: (id) => href(`/playbooks/${encodeURIComponent(id)}/edit`),

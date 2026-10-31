@@ -10,7 +10,7 @@ import { Spinner } from '@/shared/ui/spinner'
 import type { SeverityValue } from '../api/types'
 import { useAnalysis } from '../model/use-analysis'
 
-const TONES: Record<SeverityValue, NonNullable<BadgeProps['tone']>> = {
+export const VERDICT_TONES: Record<SeverityValue, NonNullable<BadgeProps['tone']>> = {
   info: 'success',
   low: 'neutral',
   medium: 'attention',
@@ -59,7 +59,7 @@ export function AnalysisPanel({ versionId }: { versionId: string }): ReactNode {
     <Panel className="flex flex-col gap-3 p-5" aria-live="polite">
       <div className="flex flex-wrap items-center gap-3">
         {header}
-        <Badge tone={TONES[verdict]}>{t(`verdict.${verdict}`)}</Badge>
+        <Badge tone={VERDICT_TONES[verdict]}>{t(`verdict.${verdict}`)}</Badge>
         {analysis.risk_score === null ? null : (
           <span className="text-body-small text-fg-muted">
             {t('score', { score: analysis.risk_score })}
@@ -76,7 +76,9 @@ export function AnalysisPanel({ versionId }: { versionId: string }): ReactNode {
               key={`${finding.step_index}:${finding.category}:${finding.message}`}
               className="flex flex-wrap items-baseline gap-2"
             >
-              <Badge tone={TONES[finding.severity]}>{t(`severity.${finding.severity}`)}</Badge>
+              <Badge tone={VERDICT_TONES[finding.severity]}>
+                {t(`severity.${finding.severity}`)}
+              </Badge>
               <span className="text-body-small text-weight-medium">
                 {finding.step_index === null
                   ? check('whole')

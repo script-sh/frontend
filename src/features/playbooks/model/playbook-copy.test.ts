@@ -4,7 +4,7 @@ import ru from '@/shared/i18n/messages/ru.json'
 
 const FORBIDDEN = /\bcurl\b|\/pull\b|\bexecute\b|\brun\b|запуст|выполн/i
 
-const EXEMPT = ['playbooks.delivery.', 'playbooks.settings.access.']
+const EXEMPT = ['playbooks.delivery.', 'playbooks.settings.access.', 'playbooks.catalog.']
 
 function leaves(node: unknown, path: string): Array<[string, string]> {
   if (typeof node === 'string') return [[path, node]]

@@ -17,6 +17,7 @@ import { usePlaybookSettings } from '../model/use-playbook-settings'
 import { AccessSection } from './access-section'
 import { DangerZone } from './danger-zone'
 import { IpRulesSection } from './ip-rules-section'
+import { ListingSection } from './listing-section'
 import { MoveSection } from './move-section'
 import { TagsSection } from './tags-section'
 
@@ -121,6 +122,7 @@ export function PlaybookSettings({ playbookId }: { playbookId: string }): ReactN
           onLatestLinkChange={(enabled) => view.setAccess({ latest_link_enabled: enabled })}
         />
       ) : null}
+      {manages ? <ListingSection playbookId={playbookId} visibility={view.visibility} /> : null}
       {manages ? <IpRulesSection playbookId={playbookId} visibility={view.visibility} /> : null}
       <TagsSection key={view.tags.join(',')} playbookId={playbookId} savedTags={view.tags} />
       {manages && view.workspaceId !== undefined ? (

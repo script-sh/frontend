@@ -98,6 +98,65 @@ function Toggle({
   )
 }
 
+function VariablesBlock({ names }: { names: readonly string[] }): ReactNode {
+  const t = useTranslations('playbooks.delivery')
+  if (names.length === 0) return null
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="m-0 text-body-small text-fg-muted">
+        <span className="text-weight-medium text-fg-default">{t('variables.title')}</span>
+        {' · '}
+        {t('variables.body')}
+      </p>
+      <Terminal>
+        <ul className="m-0 flex list-none flex-col gap-1 px-4 py-3">
+          {names.map((name) => (
+            <li key={name} className="flex gap-3">
+              <span aria-hidden="true" style={{ color: 'var(--terminal-mutedColor)' }}>
+                $
+              </span>
+              <code>
+                export {name}=<span style={{ color: 'var(--terminal-mutedColor)' }}>…</span>
+              </code>
+            </li>
+          ))}
+        </ul>
+      </Terminal>
+    </div>
+  )
+}
+
+export function PublicRunCommand({
+  versionId,
+  osTarget,
+  requiredVariables,
+}: {
+  versionId: string
+  osTarget: string
+  requiredVariables: readonly string[]
+}): ReactNode {
+  const t = useTranslations('playbooks.delivery')
+  return (
+    <div className="flex flex-col gap-3">
+      {osTarget === 'alpine' ? (
+        <div className="flex flex-col gap-2">
+          <p className="m-0 text-body-small text-fg-muted">{t('alpine.precondition')}</p>
+          <Terminal>
+            <div className="flex gap-3 px-4 py-3">
+              <span aria-hidden="true" style={{ color: 'var(--terminal-mutedColor)' }}>
+                $
+              </span>
+              <code>{ALPINE_PRECONDITION}</code>
+            </div>
+          </Terminal>
+        </div>
+      ) : null}
+      <VariablesBlock names={requiredVariables} />
+      <CommandLine command={pullCommand({ kind: 'pinned', versionId })} />
+    </div>
+  )
+}
+
 function CommandLine({ command }: { command: string }): ReactNode {
   const t = useTranslations('playbooks.delivery')
   const { copied, copy } = useCopy()
@@ -253,29 +312,7 @@ export function PullPanel({
             </Terminal>
           </div>
         ) : null}
-        {requiredVariables.length === 0 ? null : (
-          <div className="flex flex-col gap-2">
-            <p className="m-0 text-body-small text-fg-muted">
-              <span className="text-weight-medium text-fg-default">{t('variables.title')}</span>
-              {' · '}
-              {t('variables.body')}
-            </p>
-            <Terminal>
-              <ul className="m-0 flex list-none flex-col gap-1 px-4 py-3">
-                {requiredVariables.map((name) => (
-                  <li key={name} className="flex gap-3">
-                    <span aria-hidden="true" style={{ color: 'var(--terminal-mutedColor)' }}>
-                      $
-                    </span>
-                    <code>
-                      export {name}=<span style={{ color: 'var(--terminal-mutedColor)' }}>…</span>
-                    </code>
-                  </li>
-                ))}
-              </ul>
-            </Terminal>
-          </div>
-        )}
+        <VariablesBlock names={requiredVariables} />
         <CommandLine command={command} />
         <Toggle
           checked={report}
