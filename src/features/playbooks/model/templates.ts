@@ -11,7 +11,7 @@ export type TemplateId = 'nginx' | 'docker' | 'postgres' | 'toolbox' | 'firewall
 
 export type PlaybookTemplate = {
   id: TemplateId
-  osTarget: OsTargetValue
+  targets: OsTargetValue[]
   payloads: StepPayloadDraft[]
 }
 
@@ -42,7 +42,7 @@ const directoryStep = (path: string, mode: string): StepPayloadDraft => ({
 export const PLAYBOOK_TEMPLATES: readonly PlaybookTemplate[] = [
   {
     id: 'nginx',
-    osTarget: 'ubuntu',
+    targets: ['ubuntu'],
     payloads: [
       packageStep('nginx'),
       directoryStep('/var/www/app', '0755'),
@@ -51,7 +51,7 @@ export const PLAYBOOK_TEMPLATES: readonly PlaybookTemplate[] = [
   },
   {
     id: 'docker',
-    osTarget: 'ubuntu',
+    targets: ['ubuntu'],
     payloads: [
       packageStep('docker.io'),
       packageStep('docker-compose-v2'),
@@ -60,7 +60,7 @@ export const PLAYBOOK_TEMPLATES: readonly PlaybookTemplate[] = [
   },
   {
     id: 'postgres',
-    osTarget: 'debian',
+    targets: ['debian'],
     payloads: [
       packageStep('postgresql'),
       commandStep('systemctl', 'enable', '--now', 'postgresql'),
@@ -68,17 +68,17 @@ export const PLAYBOOK_TEMPLATES: readonly PlaybookTemplate[] = [
   },
   {
     id: 'toolbox',
-    osTarget: 'ubuntu',
+    targets: ['ubuntu'],
     payloads: ['curl', 'git', 'htop', 'unzip', 'ca-certificates'].map(packageStep),
   },
   {
     id: 'firewall',
-    osTarget: 'ubuntu',
+    targets: ['ubuntu'],
     payloads: [packageStep('ufw'), shellStep('ufw allow OpenSSH', 'ufw --force enable')],
   },
   {
     id: 'alpineNginx',
-    osTarget: 'alpine',
+    targets: ['alpine'],
     payloads: [
       packageStep('nginx'),
       directoryStep('/var/www/app', '0755'),
@@ -90,7 +90,7 @@ export const PLAYBOOK_TEMPLATES: readonly PlaybookTemplate[] = [
 export function templateEditorState(template: PlaybookTemplate, title: string): EditorState {
   return {
     title,
-    osTarget: template.osTarget,
+    targets: template.targets,
     steps: template.payloads.map(
       (payload): StepDraft => ({
         key: crypto.randomUUID(),

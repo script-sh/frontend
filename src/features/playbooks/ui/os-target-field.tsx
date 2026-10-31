@@ -2,42 +2,69 @@
 
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { cn } from '@/shared/lib/cn'
 import { Field } from '@/shared/ui/field'
-import { Select } from '@/shared/ui/select'
 import type { OsTargetValue } from '../api/types'
-import { OS_TARGET_LABEL, OS_TARGETS } from '../model/os-target'
+import { isEveryTarget, OS_TARGET_LABEL, OS_TARGETS } from '../model/os-target'
+import { osColor } from './os-mark'
 
-export type OsTargetFieldProps = {
-  value: OsTargetValue | null
-  serverValue: string
+export type TargetsFieldProps = {
+  value: readonly OsTargetValue[]
   error?: string | undefined
-  onChange(value: OsTargetValue): void
+  onChange(value: OsTargetValue[]): void
 }
 
-export function OsTargetField({
-  value,
-  serverValue,
-  error,
-  onChange,
-}: OsTargetFieldProps): ReactNode {
-  const t = useTranslations('playbooks.editor')
+const CHIP =
+  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-body-small transition-colors duration-[var(--duration-fast)]'
+
+function chipClass(active: boolean): string {
+  return cn(
+    CHIP,
+    active
+      ? 'border-[var(--borderColor-accent-emphasis)] bg-accent-muted text-fg-accent'
+      : 'border-border-default bg-default text-fg-muted hover:border-border-neutral-emphasis hover:text-fg-default',
+  )
+}
+
+export function TargetsField({ value, error, onChange }: TargetsFieldProps): ReactNode {
+  const t = useTranslations('playbooks')
+  const every = isEveryTarget(value)
+
+  function toggle(target: OsTargetValue): void {
+    onChange(OS_TARGETS.filter((os) => (os === target ? !value.includes(os) : value.includes(os))))
+  }
 
   return (
-    <div className="grid gap-2 sm:max-w-xs">
-      <Field label={t('osTargetLabel')} error={error}>
-        <Select
-          size="large"
-          value={value ?? ''}
-          options={[
-            ...(value === null ? [{ value: '', label: '—' }] : []),
-            ...OS_TARGETS.map((target) => ({ value: target, label: OS_TARGET_LABEL[target] })),
-          ]}
-          onChange={(event) => onChange(event.target.value as OsTargetValue)}
-        />
+    <div className="grid gap-2">
+      <Field label={t('editor.osTargetLabel')} error={error}>
+        <fieldset className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0">
+          <button
+            type="button"
+            aria-pressed={every}
+            className={chipClass(every)}
+            onClick={() => onChange([...OS_TARGETS])}
+          >
+            {t('anyLinux')}
+          </button>
+          {OS_TARGETS.map((target) => (
+            <button
+              key={target}
+              type="button"
+              aria-pressed={value.includes(target)}
+              className={chipClass(!every && value.includes(target))}
+              onClick={() => toggle(target)}
+            >
+              <span
+                aria-hidden="true"
+                className="inline-block size-2 rounded-full"
+                style={{ backgroundColor: osColor([target]) }}
+              />
+              {OS_TARGET_LABEL[target]}
+            </button>
+          ))}
+        </fieldset>
       </Field>
-      {value === null ? (
-        <p className="text-body-small text-fg-muted">{t('unknownOsTarget', { os: serverValue })}</p>
-      ) : null}
+      <p className="m-0 text-body-small text-fg-muted">{t('editor.targetsHint')}</p>
     </div>
   )
 }

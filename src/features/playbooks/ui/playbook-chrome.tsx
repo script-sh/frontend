@@ -69,7 +69,7 @@ export function PlaybookChrome({ playbookId, children }: PlaybookChromeProps): R
         />
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="m-0 min-w-0 truncate text-title-page">{data.title}</h1>
-          <OsMark os={data.current_version.os_target} />
+          <OsMark targets={data.current_version.targets} />
           {data.visibility === 'private' ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-border-default bg-neutral-muted px-2 py-px text-body-small text-fg-muted text-weight-medium">
               <IconLock />

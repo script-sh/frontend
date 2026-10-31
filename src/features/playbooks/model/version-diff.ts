@@ -1,4 +1,5 @@
 import type { StepContextJson, StepResponse, VersionResponse } from '../api/types'
+import { sameTargets } from './os-target'
 
 export type StepChange =
   | { kind: 'kept'; step: StepResponse; baseIndex: number; headIndex: number }
@@ -9,7 +10,7 @@ export type ContextChange = { key: string; before: string | null; after: string 
 
 export type VersionDiff = {
   steps: StepChange[]
-  osTarget: { before: string; after: string } | null
+  targets: { before: string[]; after: string[] } | null
   context: ContextChange[]
   added: number
   removed: number
@@ -89,8 +90,9 @@ export function diffVersions(base: VersionResponse, head: VersionResponse): Vers
   const steps = diffSteps(base.steps, head.steps)
   return {
     steps,
-    osTarget:
-      base.os_target === head.os_target ? null : { before: base.os_target, after: head.os_target },
+    targets: sameTargets(base.targets, head.targets)
+      ? null
+      : { before: base.targets, after: head.targets },
     context: diffContext(base.context, head.context),
     added: steps.filter((change) => change.kind === 'added').length,
     removed: steps.filter((change) => change.kind === 'removed').length,

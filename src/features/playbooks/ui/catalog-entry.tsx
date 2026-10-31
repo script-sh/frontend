@@ -38,7 +38,7 @@ function Header({ entry }: { entry: CatalogDetail }): ReactNode {
         {t('catalog.back')}
       </Link>
       <div className="flex flex-wrap items-center gap-3">
-        <OsMark os={entry.os_target} />
+        <OsMark targets={entry.targets} />
         <h1 className="m-0 text-title-page">{entry.title}</h1>
       </div>
       <p className="m-0 flex flex-wrap items-center gap-x-2 text-body-medium text-fg-muted">
@@ -180,7 +180,7 @@ export function CatalogEntry({ id }: { id: string }): ReactNode {
         <div className="flex flex-col gap-4 p-5">
           <PublicRunCommand
             versionId={data.version_id}
-            osTarget={data.os_target}
+            targets={data.targets}
             requiredVariables={data.required_variables}
           />
           <div>

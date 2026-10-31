@@ -58,7 +58,7 @@ function renameAnswers(title: string): Promise<PlaybookSummaryResponse> {
     id: summary.id,
     workspace_id: summary.workspace_id,
     title,
-    default_os_target: summary.default_os_target,
+    default_targets: summary.default_targets,
     visibility: summary.visibility,
     latest_link_enabled: summary.latest_link_enabled,
     tags: summary.tags,

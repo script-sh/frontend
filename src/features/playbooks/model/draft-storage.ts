@@ -17,7 +17,7 @@ export type DraftEnvelope = {
   baseVersionNumber: number | null
   savedAt: number
   title: string | null
-  osTarget: OsTargetValue | null
+  targets: OsTargetValue[]
   steps: Array<{
     payload: StepPayloadDraft
     context: StepContextJson | null
@@ -53,7 +53,10 @@ function parseEnvelope(raw: string | null): DraftEnvelope | null {
   if (raw === null) return null
   try {
     const parsed = draftEnvelopeSchema.safeParse(JSON.parse(raw))
-    return parsed.success ? (parsed.data as DraftEnvelope) : null
+    if (!parsed.success) return null
+    const { osTarget, targets, ...rest } = parsed.data
+    const kept = targets ?? (osTarget ? [osTarget] : [])
+    return { ...rest, targets: kept } as DraftEnvelope
   } catch {
     return null
   }

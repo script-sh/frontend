@@ -13,7 +13,6 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { Flash } from '@/shared/ui/flash'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { osTargetLabel } from '../model/os-target'
 import { playbookQueryOptions } from '../model/queries'
 import { useExplanation } from '../model/use-explanation'
 import { useVersion } from '../model/use-version'
@@ -24,6 +23,7 @@ import { LinkPolicyPanel } from './link-policy-panel'
 import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
 import { ScriptViewer } from './script-viewer'
+import { useTargetsLabel } from './use-targets-label'
 
 function contextLines(value: unknown): string[] {
   if (value !== null && typeof value === 'object') {
@@ -46,6 +46,7 @@ export type VersionDetailProps = { playbookId: string; versionId: string }
 export function VersionDetail({ playbookId, versionId }: VersionDetailProps): ReactNode {
   const t = useTranslations('playbooks.versions')
   const root = useTranslations()
+  const labelTargets = useTargetsLabel()
   const locale = useLocale()
   const detail = useVersion(versionId)
   const playbook = useQuery(playbookQueryOptions(playbookId))
@@ -97,7 +98,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
         <p className="text-body-small text-fg-muted">
           {t('steps', { count: version.steps.length })}
           {' · '}
-          {osTargetLabel(version.os_target)}
+          {labelTargets(version.targets)}
           {' · '}
           {t('created', { time: formatAbsolute(version.created_at, locale) })}
           {' · '}
@@ -118,7 +119,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
         revokedAt={version.revoked_at}
         visibility={playbook.data?.visibility ?? 'public'}
         latestLinkEnabled={false}
-        osTarget={version.os_target}
+        targets={version.targets}
         requiredVariables={version.required_variables}
       />
 

@@ -11,7 +11,7 @@ const SOURCE = (() => {
       context: { cwd: '/srv' },
     },
   ])
-  return { ...playbook, current_version: { ...playbook.current_version, os_target: 'debian' } }
+  return { ...playbook, current_version: { ...playbook.current_version, targets: ['debian'] } }
 })()
 
 describe('playbook export and import', () => {
@@ -21,13 +21,13 @@ describe('playbook export and import', () => {
 
     const request = toNewPlaybookRequest({
       title: imported.state.title,
-      osTarget: imported.state.osTarget ?? 'ubuntu',
+      targets: imported.state.targets ?? 'ubuntu',
       steps: imported.state.steps,
     })
 
     expect(request).toEqual({
       title: 'Nginx on a fresh box',
-      os_target: 'debian',
+      targets: ['debian'],
       steps: [
         { payload: { module: 'package', name: 'nginx', state: 'present' } },
         { payload: { module: 'raw_shell', script: 'echo "$HOME"\n' }, context: { cwd: '/srv' } },
@@ -39,7 +39,7 @@ describe('playbook export and import', () => {
     ['not JSON', 'nope{', 'notJson'],
     [
       'another format',
-      JSON.stringify({ format: 'ansible', version: 1, title: 't', os_target: 'ubuntu', steps: [] }),
+      JSON.stringify({ format: 'ansible', version: 1, title: 't', targets: ['ubuntu'], steps: [] }),
       'notAPlaybook',
     ],
     [
@@ -48,7 +48,7 @@ describe('playbook export and import', () => {
         format: 'script.sh/playbook',
         version: 1,
         title: 't',
-        os_target: 'ubuntu',
+        targets: ['ubuntu'],
         steps: [{ payload: { module: 'rm_rf' } }],
       }),
       'notAPlaybook',

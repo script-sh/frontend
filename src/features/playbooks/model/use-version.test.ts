@@ -20,7 +20,7 @@ const OLD_VERSION: VersionResponse = {
   id: 'v-1',
   playbook_id: 'pb-1',
   version_number: 1,
-  os_target: 'ubuntu',
+  targets: ['ubuntu'],
   context: {},
   revoked_at: null,
   pullable: true,

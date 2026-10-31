@@ -23,7 +23,7 @@ import { CheckPanel } from './check-panel'
 import { EditorToolbar } from './editor-toolbar'
 import { ForkPanel } from './fork-panel'
 import { GeneratePanel } from './generate-panel'
-import { OsTargetField } from './os-target-field'
+import { TargetsField } from './os-target-field'
 import { QuickAddLine } from './quick-add-line'
 import { SetAsideBanner } from './set-aside-banner'
 import { StaleDraftDialog } from './stale-draft-dialog'
@@ -211,11 +211,10 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
           />
         ) : null}
 
-        <OsTargetField
-          value={draft.state.osTarget}
-          serverValue={server?.current_version.os_target ?? ''}
+        <TargetsField
+          value={draft.state.targets}
           error={fieldMessage(t, editor.errors.fields.os_target)}
-          onChange={(value) => draft.dispatch({ type: 'setOsTarget', value })}
+          onChange={(value) => draft.dispatch({ type: 'setTargets', value })}
         />
 
         <QuickAddLine onAdd={(step) => draft.dispatch({ type: 'quickAdd', step })} />

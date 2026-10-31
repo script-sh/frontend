@@ -245,7 +245,7 @@
         "added": "{count, plural, one {# step added} other {# steps added}}",
         "removed": "{count, plural, one {# step removed} other {# steps removed}}",
         "identicalSteps": "The steps are identical.",
-        "osChanged": "Target changed from {before} to {after}",
+        "osChanged": "Systems changed from {before} to {after}",
         "context": "Playbook context",
         "backToVersions": "Back to versions",
         "missing": "Pick two versions of this playbook to compare.",
@@ -303,10 +303,9 @@
       "moved": "Moved to position {position} of {total}",
       "removed": "Step removed: {summary}",
       "undo": "Undo",
-      "unknownOsTarget": "This playbook targets {os}, which this editor does not know. Choose one of the three before publishing.",
       "storageUnavailable": "Changes cannot be kept on this device. Nothing is saved until you publish.",
       "storageRefused": "This device is out of storage. An earlier copy of this document may be kept; the next load restores what was saved, not what is on screen.",
-      "osTargetLabel": "Operating system",
+      "osTargetLabel": "Runs on",
       "stepActions": "Step actions",
       "duplicate": "Duplicate",
       "remove": "Remove step",
@@ -316,7 +315,9 @@
       "newTitle": "New playbook",
       "editTitle": "Edit steps",
       "check": "Check",
-      "checking": "Checking…"
+      "checking": "Checking…",
+      "noTargets": "Choose at least one system.",
+      "targetsHint": "One script for all of them: it checks the machine first and stops on any other system before changing anything."
     },
     "modules": {
       "package": "Package",
@@ -472,7 +473,7 @@
     },
     "about": {
       "title": "About this playbook",
-      "osTarget": "Operating system",
+      "osTarget": "Runs on",
       "currentVersion": "Current version",
       "steps": "Steps",
       "created": "Created",
@@ -913,7 +914,8 @@
       "run": "Run it",
       "fork": "Fork",
       "signInToFork": "Sign in to fork"
-    }
+    },
+    "anyLinux": "Any Linux"
   },
   "account": {
     "title": "Settings",

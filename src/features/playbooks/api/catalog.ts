@@ -7,7 +7,7 @@ export type CatalogItem = {
   title: string
   author: { kind: 'user' | 'organization'; name: string }
   tags: string[]
-  os_target: string
+  targets: string[]
   version_id: string
   version_number: number
   step_count: number

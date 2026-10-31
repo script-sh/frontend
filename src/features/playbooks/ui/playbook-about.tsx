@@ -7,8 +7,8 @@ import { formatAbsolute, formatRelative } from '@/shared/lib/format/date'
 import { Link } from '@/shared/ui/link'
 import { Panel, PanelHeader } from '@/shared/ui/panel'
 import type { PlaybookResponse } from '../api/types'
-import { osTargetLabel } from '../model/os-target'
 import { TagList } from './tag-list'
+import { useTargetsLabel } from './use-targets-label'
 
 function AboutRow({ label, value }: { label: string; value: ReactNode }): ReactNode {
   return (
@@ -21,6 +21,7 @@ function AboutRow({ label, value }: { label: string; value: ReactNode }): ReactN
 
 export function PlaybookAbout({ playbook }: { playbook: PlaybookResponse }): ReactNode {
   const t = useTranslations('playbooks')
+  const labelTargets = useTargetsLabel()
   const locale = useLocale()
   const version = playbook.current_version
   const lastPulled = playbook.pulls.last_pulled_at
@@ -31,7 +32,7 @@ export function PlaybookAbout({ playbook }: { playbook: PlaybookResponse }): Rea
       <dl className="m-0 py-2">
         <AboutRow
           label={t('about.osTarget')}
-          value={t('list.osDefault', { os: osTargetLabel(playbook.default_os_target) })}
+          value={t('list.osDefault', { os: labelTargets(playbook.default_targets) })}
         />
         <AboutRow
           label={t('about.currentVersion')}

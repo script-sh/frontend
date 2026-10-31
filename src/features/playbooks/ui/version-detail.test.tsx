@@ -29,7 +29,7 @@ function versionResponse(playbookId: string): VersionResponse {
     id: 'v-2',
     playbook_id: playbookId,
     version_number: 2,
-    os_target: 'ubuntu',
+    targets: ['ubuntu'],
     context: {},
     revoked_at: null,
     pullable: true,

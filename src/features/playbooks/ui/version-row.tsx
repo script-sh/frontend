@@ -10,7 +10,7 @@ import { IconArrowRight, IconCompare } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { PanelRow } from '@/shared/ui/panel'
 import type { VersionSummaryResponse } from '../api/types'
-import { osTargetLabel } from '../model/os-target'
+import { useTargetsLabel } from './use-targets-label'
 
 export type VersionRowProps = {
   playbookId: string
@@ -26,6 +26,7 @@ export function VersionRow({
   previousId,
 }: VersionRowProps): ReactNode {
   const t = useTranslations('playbooks.versions')
+  const labelTargets = useTargetsLabel()
   const delivery = useTranslations('playbooks.delivery')
   const locale = useLocale()
 
@@ -54,7 +55,7 @@ export function VersionRow({
           <span className="text-body-small text-fg-muted">
             {t('steps', { count: version.step_count })}
             {' · '}
-            {osTargetLabel(version.os_target)}
+            {labelTargets(version.targets)}
             {' · '}
             <time dateTime={version.created_at} title={formatAbsolute(version.created_at, locale)}>
               {t('created', { time: formatRelative(version.created_at, locale) })}

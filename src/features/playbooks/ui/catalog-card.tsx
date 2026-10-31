@@ -26,7 +26,7 @@ export function CatalogCard({ item }: { item: CatalogItem }): ReactNode {
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <OsMark os={item.os_target} />
+        <OsMark targets={item.targets} />
         <span className="truncate text-body-small text-fg-subtle">{item.author.name}</span>
       </div>
 

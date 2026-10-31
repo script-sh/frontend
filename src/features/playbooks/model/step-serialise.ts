@@ -230,19 +230,19 @@ export function fromStepResponse(step: StepResponse): StepDraft {
 
 export function toNewPlaybookRequest(state: {
   title: string
-  osTarget: OsTargetValue
+  targets: OsTargetValue[]
   steps: readonly StepDraft[]
 }): NewPlaybookRequest {
   return {
     title: state.title.trim(),
-    os_target: state.osTarget,
+    targets: state.targets,
     steps: state.steps.map(toStepRequest),
   }
 }
 
 export function toNewVersionRequest(state: {
-  osTarget: OsTargetValue
+  targets: OsTargetValue[]
   steps: readonly StepDraft[]
 }): NewVersionRequest {
-  return { steps: state.steps.map(toStepRequest), os_target: state.osTarget }
+  return { steps: state.steps.map(toStepRequest), targets: state.targets }
 }

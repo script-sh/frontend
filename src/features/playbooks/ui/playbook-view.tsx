@@ -105,7 +105,7 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
           revokedAt={version.revoked_at}
           visibility={playbook.visibility}
           latestLinkEnabled={playbook.latest_link_enabled}
-          osTarget={version.os_target}
+          targets={version.targets}
           requiredVariables={version.required_variables}
         />
         <ApprovalNotice versionId={version.id} />

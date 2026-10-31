@@ -50,8 +50,8 @@ export function useGeneration(args: { mode: DraftMode; draft: PlaybookDraft }): 
   const generate = useCallback(
     (description: string) => {
       const previous = draft.state
-      const osTarget = previous.osTarget
-      if (osTarget === null) {
+      const targets = previous.targets
+      if (targets.length === 0) {
         setState({ status: 'blocked', reason: 'noTarget' })
         return
       }
@@ -63,18 +63,18 @@ export function useGeneration(args: { mode: DraftMode; draft: PlaybookDraft }): 
         return
       }
 
-      const { steps } = toNewVersionRequest({ osTarget, steps: previous.steps })
+      const { steps } = toNewVersionRequest({ targets, steps: previous.steps })
       const asked = description.trim()
       setState({ status: 'generating' })
       void postGenerate({
         description: asked,
-        os_target: osTarget,
+        targets,
         ...(steps.length === 0 ? {} : { steps }),
         ...(chat.length === 0 ? {} : { history: historyRequest(chat) }),
       }).then(
         (answer) => {
           setChat(withExchange(chat, asked, assistantReply(answer.notes, answer.steps.length)))
-          draft.dispatch({ type: 'replaceAll', state: generatedState(previous, osTarget, answer) })
+          draft.dispatch({ type: 'replaceAll', state: generatedState(previous, targets, answer) })
           setState({
             status: 'done',
             stepCount: answer.steps.length,

@@ -77,7 +77,7 @@ describe('generating a draft', () => {
     await waitFor(() => expect(packageNames()).toEqual(['nginx', 'redis-server']))
     expect(vi.mocked(postGenerate).mock.calls[0]?.[0]).toEqual({
       description: 'also redis',
-      os_target: 'ubuntu',
+      targets: ['ubuntu'],
       steps: [{ payload: { module: 'package', name: 'nginx', state: 'present' } }],
     })
     expect(screen.getByText('Port 22 stays open.')).toBeInTheDocument()

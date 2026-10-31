@@ -4,12 +4,12 @@ import type { EditorState } from './step-draft'
 
 export function generatedState(
   current: EditorState,
-  osTarget: OsTargetValue,
+  targets: OsTargetValue[],
   answer: GenerateResponse,
 ): EditorState {
   return {
     title: current.title.trim().length > 0 ? current.title : answer.title,
-    osTarget,
+    targets,
     steps: draftsOf(
       answer.steps.map((step) =>
         step.context === null

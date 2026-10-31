@@ -11,7 +11,7 @@ const BASE: PullPanelProps = {
   revokedAt: null,
   visibility: 'public',
   latestLinkEnabled: false,
-  osTarget: 'ubuntu',
+  targets: ['ubuntu'],
   requiredVariables: [],
 }
 
@@ -84,13 +84,13 @@ describe('the pinned/latest switch', () => {
 
 describe('the Alpine precondition', () => {
   it('names the two packages a fresh Alpine lacks, above a command that is still the command', () => {
-    show({ osTarget: 'alpine' })
+    show({ targets: ['alpine'] })
     expect(screen.getByText('apk add bash curl')).toBeInTheDocument()
     expect(commandText()).toContain('/pull/v-9')
   })
 
   it('is absent for a target that ships bash', () => {
-    show({ osTarget: 'debian' })
+    show({ targets: ['debian'] })
     expect(screen.queryByText('apk add bash curl')).not.toBeInTheDocument()
   })
 })
