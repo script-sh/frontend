@@ -557,9 +557,9 @@
         "title": "Compiled script",
         "intro": "Exactly the bytes the link serves for version {number}. Read it before you hand the command out.",
         "lines": "{count, plural, one {# line} other {# lines}}",
-        "copy": "Copy script",
+        "copy": "Copy",
         "copied": "Copied",
-        "download": "Download .sh",
+        "download": "Download",
         "notCompiled": "This version predates the safety checks, so no script was compiled for it. Publish it again from the editor.",
         "show": "Show compiled script",
         "hide": "Hide compiled script",
@@ -580,6 +580,11 @@
             "name": "cloud-init",
             "hint": "Paste as user-data when creating a server: it writes the Bash script above, byte for byte, and runs it at first boot.",
             "unavailable": "This version can't be cloud-init user-data:"
+          },
+          "ansible": {
+            "name": "Ansible",
+            "hint": "One play for your inventory: a task per step, each the same checked fragment as the Bash script. Pass variables with -e or a vault. Every step reports changed, and check mode skips them.",
+            "unavailable": "This version can't be an Ansible play:"
           },
           "derived": "Derived from version {number} on request and never stored: the version cannot change, so neither can this."
         }
