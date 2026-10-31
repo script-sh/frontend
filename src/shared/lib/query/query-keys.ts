@@ -38,6 +38,7 @@ export const queryKeys = {
   mfa: ['mfa'] as const,
   playbookIpRules: (id: string) => ['playbook-ip-rules', id] as const,
   versionScript: (id: string) => ['version-script', id] as const,
+  forkSource: (versionId: string) => ['fork-source', versionId] as const,
   playbook: (id: string) => ['playbook', id] as const,
   playbookVersions: (id: string, page: number) => ['playbook-versions', id, page] as const,
   version: (id: string) => ['version', id] as const,

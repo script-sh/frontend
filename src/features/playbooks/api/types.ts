@@ -152,7 +152,10 @@ export type PlaybookSummaryResponse = {
 export type PlaybookResponse = Omit<PlaybookSummaryResponse, 'current_version'> & {
   default_context: StepContextJson
   current_version: VersionResponse
+  forked_from_version_id?: string | null
 }
+
+export type ForkRequest = { version_id: string; workspace_id?: string; title?: string }
 
 export type PageResponse<T> = { items: T[]; total: number; limit: number; offset: number }
 export type PlaybookPageResponse = PageResponse<PlaybookSummaryResponse>

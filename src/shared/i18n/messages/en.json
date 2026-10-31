@@ -808,6 +808,24 @@
       "rejected": "{name} rejected this version. It will never be served.",
       "approved": "Approved by {name} on {date}.",
       "someone": "someone"
+    },
+    "fork": {
+      "open": "Fork",
+      "title": "Fork this version",
+      "intro": "A new playbook with these steps in a workspace you choose. Nothing flows between the two afterwards. A fork of a private playbook starts private.",
+      "fromLinkTitle": "Or fork a shared playbook",
+      "fromLinkIntro": "Paste a link to a version someone shared with you. You get your own copy of its steps, checked under this workspace's rules.",
+      "reference": "Link or version id",
+      "badReference": "This does not point at a version. Use the link of a specific version, not of a playbook.",
+      "target": "Workspace",
+      "name": "Title",
+      "nameHint": "Leave empty to name it after the original.",
+      "submit": "Fork",
+      "cancel": "Cancel",
+      "notFound": "No version you can read at this link. It may be private, removed or waiting for approval.",
+      "forkedFrom": "Forked from another version",
+      "forkedFromHidden": "Forked from a version you can't open",
+      "forkedFromVersion": "Forked from version {number}"
     }
   },
   "account": {

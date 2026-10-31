@@ -21,6 +21,7 @@ import { usePlaybookEditor } from '../model/use-playbook-editor'
 import { AddStepMenu } from './add-step-menu'
 import { CheckPanel } from './check-panel'
 import { EditorToolbar } from './editor-toolbar'
+import { ForkPanel } from './fork-panel'
 import { GeneratePanel } from './generate-panel'
 import { OsTargetField } from './os-target-field'
 import { QuickAddLine } from './quick-add-line'
@@ -199,6 +200,8 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
             onImport={(state) => draft.dispatch({ type: 'replaceAll', state })}
           />
         ) : null}
+
+        {mode === 'create' && isEmptyDraft(draft.state) ? <ForkPanel source={null} /> : null}
 
         {mode === 'create' ? (
           <TitleField
