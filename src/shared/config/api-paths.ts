@@ -44,6 +44,14 @@ export const apiPaths: {
   sessions: ApiPath
   sessionById(jti: string): ApiPath
   deactivate: ApiPath
+  oauthProviders: ApiPath
+  oauthStart(provider: string): ApiPath
+  oauthCallback(provider: string): ApiPath
+  oauthLinkStart(provider: string): ApiPath
+  oauthLink(provider: string): ApiPath
+  identities: ApiPath
+  identity(provider: string): ApiPath
+  claimUsername: ApiPath
   publicProfile(username: string): ApiPath
   playbooks: ApiPath
   playbookFork: ApiPath
@@ -129,6 +137,14 @@ export const apiPaths: {
   sessions: path('/auth/sessions'),
   sessionById: (jti) => path(`/auth/sessions/${encodeURIComponent(jti)}`),
   deactivate: path('/users/me/deactivate'),
+  oauthProviders: path('/auth/oauth/providers'),
+  oauthStart: (provider) => path(`/auth/oauth/${encodeURIComponent(provider)}/start`),
+  oauthCallback: (provider) => path(`/auth/oauth/${encodeURIComponent(provider)}/callback`),
+  oauthLinkStart: (provider) => path(`/auth/oauth/${encodeURIComponent(provider)}/link/start`),
+  oauthLink: (provider) => path(`/auth/oauth/${encodeURIComponent(provider)}/link`),
+  identities: path('/users/me/identities'),
+  identity: (provider) => path(`/users/me/identities/${encodeURIComponent(provider)}`),
+  claimUsername: path('/users/me/username'),
   publicProfile: (username) => path(`/users/${encodeURIComponent(username)}`),
   playbooks: path('/playbooks'),
   playbookFork: path('/playbooks/fork'),

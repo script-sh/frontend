@@ -19,6 +19,8 @@ const USER = {
   username: 'marat',
   email_verified_at: null,
   created_at: '2026-01-01T00:00:00Z',
+  has_password: true,
+  username_claimed: true,
 }
 
 function gated(session: SessionState): void {

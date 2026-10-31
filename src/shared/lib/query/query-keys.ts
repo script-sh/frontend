@@ -1,5 +1,7 @@
 export const queryKeys = {
   session: ['session'] as const,
+  oauthProviders: ['oauth-providers'] as const,
+  identities: ['identities'] as const,
   deviceSessions: ['device-sessions'] as const,
   publicProfile: (username: string) => ['public-profile', username] as const,
   playbooks: (

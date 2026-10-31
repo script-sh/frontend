@@ -25,6 +25,7 @@ import { looseEmailForCheck } from '../model/schemas'
 import { fieldErrorProps } from '../model/translate-field-error'
 import { useSignup } from '../model/use-signup'
 import { AuthCard } from './auth-card'
+import { OAuthButtons } from './oauth-buttons'
 
 export function SignupForm(): ReactNode {
   const t = useTranslations()
@@ -84,6 +85,8 @@ export function SignupForm(): ReactNode {
 
   return (
     <AuthCard title={t('auth.signupSubtitle')} subtitle={t('auth.signup.lead')}>
+      <OAuthButtons next={null} />
+
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2">
         <div>
           <Field

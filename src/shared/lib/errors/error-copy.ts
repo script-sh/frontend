@@ -5,6 +5,7 @@ export type ErrorContext =
   | 'password-confirmation'
   | 'login-code'
   | 'mfa'
+  | 'oauth'
   | 'generic'
 
 const CODE_KEYS: Readonly<Record<string, string>> = {
@@ -47,6 +48,17 @@ const CODE_KEYS: Readonly<Record<string, string>> = {
   mfa_enabled: 'errors.mfa_enabled',
   mfa_not_enabled: 'errors.mfa_not_enabled',
   mfa_not_set_up: 'errors.mfa_not_set_up',
+  oauth_state_invalid: 'errors.oauth_state_invalid',
+  oauth_code_invalid: 'errors.oauth_code_invalid',
+  oauth_email_unverified: 'errors.oauth_email_unverified',
+  oauth_account_exists: 'errors.oauth_account_exists',
+  oauth_account_deactivated: 'errors.oauth_account_deactivated',
+  oauth_identity_taken: 'errors.oauth_identity_taken',
+  oauth_provider_linked: 'errors.oauth_provider_linked',
+  oauth_unavailable: 'errors.oauth_unavailable',
+  oauth_provider_not_found: 'errors.oauth_provider_not_found',
+  identity_not_found: 'errors.not_found',
+  username_already_claimed: 'errors.username_already_claimed',
 }
 
 export function errorCopyKey(error: ApiError, context: ErrorContext): string {

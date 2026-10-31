@@ -134,6 +134,13 @@ subscribed to chosen events, **Send test** per channel, the webhook's signing se
 how to check it, and the **delivery log** (status, attempts, the next retry or the last error),
 refreshed every 15 seconds.
 
+**`feature/oauth`** (`script-sh/monolith` `OAUTH_SPEC.md`): **Continue with GitHub / Google** on
+sign-in and sign-up, only for the providers `GET /auth/oauth/providers` names. Before leaving, the
+page stores `{provider, intent, next}` in `sessionStorage`; `/oauth/[provider]` reads it once, posts
+the code **once** (a ref guards `StrictMode`) to the sign-in or the link endpoint, and reuses the
+MFA step. Settings get **Sign-in methods** (password or an emailed link to set one, connect and
+disconnect a provider) and, for a generated handle, a one-time **Username** choice.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -163,7 +170,8 @@ and is used as `var(--…)`, never as a literal.
 | `/playbooks/[id]/versions/[versionId]` | `VersionDetail` | breadcrumb + tabs, Versions |
 | `/playbooks/[id]/compare?base=&head=` | `VersionCompare` | breadcrumb + tabs, Versions |
 | `/playbooks/new?from=<id>` | `PlaybookEditor mode="create" seedFrom` — duplicate | — |
-| `/settings` | `AccountSettings` — access tokens | — |
+| `/settings` | `AccountSettings` — username (once, if generated), sign-in methods, two-factor, access tokens | — |
+| `/oauth/[provider]` | `OAuthReturn` — where GitHub and Google send the browser back | auth layout |
 | `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, machine tokens, policy, network rules, notifications, activity, deletion | — |
 | `/invite?token=` | `InvitationAccept` | — |
 
@@ -259,8 +267,9 @@ mutation-checked: break the code deliberately and confirm exactly one test fails
 3. **Do not render controls that cannot work.** Ship the feature or omit it — no
    disabled inputs, no "coming soon" rows, no links to dead pages. What the API
    can actually do today is in `../monolith/docs/FRONTEND_INTEGRATION.md`; what it
-   cannot is §8 of the same file. `PATCH /users/me` and
-   `POST /users/me/username` do not exist and are not planned. `run_as` is in
+   cannot is §8 of the same file. `PATCH /users/me` does not
+   exist and is not planned; `POST /users/me/username` exists only while `username_claimed` is
+   false (an account opened through GitHub or Google). `run_as` is in
    `types.ts` and `schemas.ts` because the server returns it, but the **gate refuses
    it** — do not add a field that writes it.
 

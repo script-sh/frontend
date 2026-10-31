@@ -9,6 +9,8 @@ export type UserResponse = {
   username: string | null
   email_verified_at: string | null
   created_at: string
+  has_password: boolean
+  username_claimed: boolean
 }
 
 export type SessionStatusResponse = { authenticated: boolean; user?: UserResponse | null }

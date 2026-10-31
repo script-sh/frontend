@@ -19,6 +19,7 @@ import { fieldErrorProps } from '../model/translate-field-error'
 import { useLogin } from '../model/use-login'
 import { AuthCard } from './auth-card'
 import { MfaStep } from './mfa-step'
+import { OAuthButtons } from './oauth-buttons'
 
 const NOTICE_TONE: Record<LoginNotice, 'success' | 'info' | 'warning'> = {
   'password-changed': 'success',
@@ -78,6 +79,8 @@ export function LoginForm(): ReactNode {
       {notice && session.status === 'anonymous' ? (
         <Flash tone={NOTICE_TONE[notice]}>{translateKey(t, NOTICE_KEY[notice])}</Flash>
       ) : null}
+
+      <OAuthButtons next={next} />
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2">
         <Field
