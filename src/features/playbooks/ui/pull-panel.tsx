@@ -1,18 +1,27 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useId, useState } from 'react'
 import { routes } from '@/shared/config/routes'
 import { cn } from '@/shared/lib/cn'
+import { queryKeys } from '@/shared/lib/query/query-keys'
 import { IconAlert, IconCheck, IconCopy, IconLock, IconTerminal } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Panel, PanelHeader } from '@/shared/ui/panel'
+import { getSigningKey } from '../api/signing-key'
 import type { VisibilityValue } from '../api/types'
-import { type PullTarget, pullCommand, pullCommandWithToken } from '../model/pull-url'
+import {
+  type PullTarget,
+  pullCommand,
+  pullCommandWithToken,
+  verifiedCommand,
+} from '../model/pull-url'
 import { useCopy } from '../model/use-copy'
-import { useReportRuns } from '../model/use-report-runs'
+import { useReportRuns, useVerifySignature } from '../model/use-report-runs'
 
 const ALPINE_PRECONDITION = 'apk add bash curl'
+const ALPINE_VERIFY_PRECONDITION = 'apk add bash curl minisign'
 
 export type PullPanelProps = {
   playbookId: string
@@ -52,6 +61,40 @@ function Notice({
   )
 }
 
+function Toggle({
+  checked,
+  onChange,
+  label,
+  hint,
+}: {
+  checked: boolean
+  onChange(next: boolean): void
+  label: string
+  hint: string
+}): ReactNode {
+  const id = useId()
+  return (
+    <div className="flex items-start gap-2.5">
+      <input
+        id={id}
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        aria-describedby={`${id}-hint`}
+        className="mt-1 size-4 shrink-0 accent-[var(--fgColor-accent)]"
+      />
+      <div className="flex flex-col gap-0.5">
+        <label htmlFor={id} className="text-body-small text-weight-medium">
+          {label}
+        </label>
+        <span id={`${id}-hint`} className="text-body-small text-fg-muted">
+          {hint}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 function Terminal({ children }: { children: ReactNode }): ReactNode {
   return (
     <div
@@ -82,7 +125,12 @@ export function PullPanel({
   const groupName = useId()
   const { copied, copy } = useCopy()
   const [report, setReport] = useReportRuns()
-  const reportId = useId()
+  const [verify, setVerify] = useVerifySignature()
+  const signing = useQuery({
+    queryKey: queryKeys.signingKey,
+    queryFn: getSigningKey,
+    staleTime: 5 * 60_000,
+  })
 
   if (revokedAt !== null) {
     return (
@@ -105,7 +153,15 @@ export function PullPanel({
   const switchable = latestLinkEnabled && visibility === 'public'
   const target: PullTarget =
     kind === 'latest' && switchable ? { kind: 'latest', playbookId } : { kind: 'pinned', versionId }
-  const command = pullCommand(target, { report })
+  const publicKey = signing.data?.enabled === true ? signing.data.public_key : null
+  const keyId = signing.data?.key_id ?? null
+  const verifying = verify && publicKey !== null
+  const command = verifying
+    ? verifiedCommand(target, publicKey, { report, token: false })
+    : pullCommand(target, { report })
+  const tokenCommand = verifying
+    ? verifiedCommand(target, publicKey, { report, token: true })
+    : pullCommandWithToken(target, { report })
 
   return (
     <Panel as="div" className="overflow-hidden">
@@ -160,7 +216,7 @@ export function PullPanel({
                 <span aria-hidden="true" style={{ color: 'var(--terminal-mutedColor)' }}>
                   $
                 </span>
-                <code>{ALPINE_PRECONDITION}</code>
+                <code>{verifying ? ALPINE_VERIFY_PRECONDITION : ALPINE_PRECONDITION}</code>
               </div>
             </Terminal>
           </div>
@@ -209,24 +265,35 @@ export function PullPanel({
             </button>
           </div>
         </Terminal>
-        <div className="flex items-start gap-2.5">
-          <input
-            id={reportId}
-            type="checkbox"
-            checked={report}
-            onChange={(event) => setReport(event.target.checked)}
-            aria-describedby={`${reportId}-hint`}
-            className="mt-1 size-4 shrink-0 accent-[var(--fgColor-accent)]"
+        <Toggle
+          checked={report}
+          onChange={setReport}
+          label={t('report.label')}
+          hint={t('report.hint')}
+        />
+        {publicKey === null ? null : (
+          <Toggle
+            checked={verify}
+            onChange={setVerify}
+            label={t('signature.label')}
+            hint={t('signature.hint')}
           />
-          <div className="flex flex-col gap-0.5">
-            <label htmlFor={reportId} className="text-body-small text-weight-medium">
-              {t('report.label')}
-            </label>
-            <span id={`${reportId}-hint`} className="text-body-small text-fg-muted">
-              {t('report.hint')}
-            </span>
+        )}
+        {verifying ? (
+          <div className="flex flex-col gap-2">
+            <p className="m-0 text-body-small text-fg-muted">
+              <span className="text-weight-medium text-fg-default">
+                {t('signature.key', { id: keyId ?? '' })}
+              </span>
+              {' · '}
+              {t('signature.pin')}
+            </p>
+            <Terminal>
+              <code className="block overflow-x-auto whitespace-nowrap px-4 py-3">{publicKey}</code>
+            </Terminal>
+            <p className="m-0 text-body-small text-fg-subtle">{t('signature.install')}</p>
           </div>
-        </div>
+        ) : null}
         {visibility === 'private' ? (
           <div className="flex flex-col gap-2">
             <p className="m-0 inline-flex items-start gap-2 text-body-small text-fg-attention">
@@ -240,9 +307,7 @@ export function PullPanel({
                 <span aria-hidden="true" style={{ color: 'var(--terminal-mutedColor)' }}>
                   $
                 </span>
-                <code className="min-w-0 overflow-x-auto whitespace-nowrap">
-                  {pullCommandWithToken(target, { report })}
-                </code>
+                <code className="min-w-0 overflow-x-auto whitespace-nowrap">{tokenCommand}</code>
               </div>
             </Terminal>
             <p className="m-0 text-body-small text-fg-muted">

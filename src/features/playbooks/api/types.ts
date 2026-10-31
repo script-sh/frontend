@@ -182,6 +182,12 @@ export type ScriptResponse = {
   created_at: string
 }
 
+export type SigningKeyResponse = {
+  enabled: boolean
+  key_id: string | null
+  public_key: string | null
+}
+
 export type IpRuleMode = 'allow' | 'deny'
 export type IpRule = { id: number; mode: IpRuleMode; cidr: string; created_at: string }
 export type IpRuleListResponse = { items: IpRule[] }

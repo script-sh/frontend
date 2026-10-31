@@ -56,6 +56,7 @@ export const apiPaths: {
   playbookValidate: ApiPath
   playbookGenerate: ApiPath
   generation: ApiPath
+  signingKey: ApiPath
   playbookTags(id: string): ApiPath
   playbookRuns(id: string, limit: number): ApiPath
   playbookIpRules(id: string): ApiPath
@@ -127,6 +128,7 @@ export const apiPaths: {
   playbookValidate: path('/playbooks/validate'),
   playbookGenerate: path('/playbooks/generate'),
   generation: path('/generation'),
+  signingKey: path('/signing-key'),
   playbookTags: (id) => path(`/playbooks/${encodeURIComponent(id)}/tags`),
   playbookRuns: (id, limit) => path(`/playbooks/${encodeURIComponent(id)}/runs?limit=${limit}`),
   playbookIpRules: (id) => path(`/playbooks/${encodeURIComponent(id)}/ip-rules`),
