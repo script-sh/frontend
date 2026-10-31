@@ -22,6 +22,8 @@ export const queryKeys = {
   workspaceActivity: (id: string, page: number) => ['workspace-activity', id, page] as const,
   versionLimits: (id: string) => ['version-limits', id] as const,
   versionHold: (id: string) => ['version-hold', id] as const,
+  versionApproval: (id: string) => ['version-approval', id] as const,
+  workspaceApprovals: (id: string) => ['workspace-approvals', id] as const,
   machineTimeline: (playbookId: string, identity: string) =>
     ['playbook-machine-timeline', playbookId, identity] as const,
   generation: ['generation'] as const,

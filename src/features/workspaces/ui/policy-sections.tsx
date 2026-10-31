@@ -1,16 +1,20 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 import { type FormEvent, type ReactNode, useState } from 'react'
+import { routes } from '@/shared/config/routes'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { formatRelative } from '@/shared/lib/format/date'
 import type { ApiError } from '@/shared/lib/http/api-error'
+import { queryKeys } from '@/shared/lib/query/query-keys'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
 import { IconTrash } from '@/shared/ui/icon'
 import { Input } from '@/shared/ui/input'
+import { Link } from '@/shared/ui/link'
 import { Select } from '@/shared/ui/select'
 import { Skeleton } from '@/shared/ui/skeleton'
 import {
@@ -18,6 +22,7 @@ import {
   type AnalysisGate,
   type DenyKind,
   type DenyRule,
+  getPendingApprovals,
   type WorkspacePolicy,
 } from '../api/policy'
 import { activityLine } from '../model/activity-line'
@@ -57,10 +62,13 @@ function PolicyForm({
   const message = useMessage()
   const [denylist, setDenylist] = useState<DenyRule[]>(saved.denylist)
   const [gate, setGate] = useState<AnalysisGate>(saved.analysis_gate)
+  const [fourEyes, setFourEyes] = useState(saved.four_eyes)
   const [kind, setKind] = useState<DenyKind>('module')
   const [value, setValue] = useState('')
   const changed =
-    gate !== saved.analysis_gate || JSON.stringify(denylist) !== JSON.stringify(saved.denylist)
+    gate !== saved.analysis_gate ||
+    fourEyes !== saved.four_eyes ||
+    JSON.stringify(denylist) !== JSON.stringify(saved.denylist)
 
   const addRule = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
@@ -138,13 +146,25 @@ function PolicyForm({
           />
         </Field>
       </div>
+      <label className="flex cursor-pointer items-start gap-3">
+        <input
+          type="checkbox"
+          className="mt-1 size-4 accent-[var(--fgColor-default)]"
+          checked={fourEyes}
+          onChange={(event) => setFourEyes(event.target.checked)}
+        />
+        <span className="flex flex-col gap-0.5">
+          <span className="text-body-medium text-weight-medium">{t('fourEyes')}</span>
+          <span className="text-body-small text-fg-muted">{t('fourEyesHint')}</span>
+        </span>
+      </label>
       {error === null ? null : <Flash tone="danger">{message(error)}</Flash>}
       <div>
         <Button
           variant="primary"
           loading={saving}
           disabled={!changed}
-          onClick={() => onSave({ denylist, analysis_gate: gate })}
+          onClick={() => onSave({ denylist, analysis_gate: gate, four_eyes: fourEyes })}
         >
           {t('save')}
         </Button>
@@ -317,6 +337,47 @@ export function ActivitySection({ workspaceId }: { workspaceId: string }): React
           </Button>
         </div>
       ) : null}
+    </section>
+  )
+}
+
+export function PendingApprovalsSection({ workspaceId }: { workspaceId: string }): ReactNode {
+  const t = useTranslations('workspaces.approvals')
+  const locale = useLocale()
+  const query = useQuery({
+    queryKey: queryKeys.workspaceApprovals(workspaceId),
+    queryFn: () => getPendingApprovals(workspaceId),
+  })
+  const items = query.data?.items
+  if (items === undefined || items.length === 0) return null
+
+  return (
+    <section className={SECTION}>
+      <div className="flex flex-col gap-1">
+        <h2 className="m-0 flex items-center gap-2 text-title-small">
+          {t('section')}
+          <Badge tone="attention">{items.length}</Badge>
+        </h2>
+        <p className="m-0 text-body-small text-fg-muted">{t('intro')}</p>
+      </div>
+      <ul className="m-0 flex list-none flex-col divide-y divide-[var(--borderColor-muted)] rounded-medium border border-border-default p-0">
+        {items.map((item) => (
+          <li
+            key={item.version_id}
+            className="flex items-baseline gap-3 px-4 py-2.5 text-body-small"
+          >
+            <Link href={routes.playbookVersion(item.playbook_id, item.version_id)}>
+              {t('version', { title: item.playbook_title, number: item.version_number })}
+            </Link>
+            <span className="min-w-0 flex-1 text-fg-muted">
+              {t('by', { name: item.requested_by ?? t('someone') })}
+            </span>
+            <time dateTime={item.requested_at} className="shrink-0 text-fg-subtle">
+              {formatRelative(item.requested_at, locale)}
+            </time>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

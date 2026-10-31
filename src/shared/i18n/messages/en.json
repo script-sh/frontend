@@ -772,6 +772,16 @@
       "maxUses": "At most",
       "tighten": "Apply",
       "onlyTighten": "Limits only tighten: an earlier expiry or fewer fetches. One fetch makes a one-time link."
+    },
+    "approval": {
+      "waiting": "This version waits for another admin to approve it (published by {name}). It is not served until then.",
+      "decide": "{name} published this version and it waits for your approval. It is not served until then.",
+      "reason": "Note (optional)",
+      "approve": "Approve",
+      "reject": "Reject",
+      "rejected": "{name} rejected this version. It will never be served.",
+      "approved": "Approved by {name} on {date}.",
+      "someone": "someone"
     }
   },
   "account": {
@@ -895,7 +905,8 @@
       "invalid_token_scope": "Choose at least one playbook of this organisation.",
       "invalid_token_name": "A token name is 1 to 60 characters.",
       "ip_rule_exists": "This rule already exists.",
-      "ip_rule_limit": "At most 50 organisation-wide rules."
+      "ip_rule_limit": "At most 50 organisation-wide rules.",
+      "four_eyes_quorum": "Four-eyes approval needs at least two admins or owners: make someone else an admin first, or turn it off."
     },
     "machineTokens": {
       "section": "Machine tokens",
@@ -954,7 +965,9 @@
         "high": "High or critical",
         "critical": "Critical"
       },
-      "save": "Save policy"
+      "save": "Save policy",
+      "fourEyes": "Four-eyes approval",
+      "fourEyesHint": "Every new version waits until another admin or owner approves it. Needs at least two of them."
     },
     "network": {
       "section": "Network rules",
@@ -997,6 +1010,13 @@
         "playbook_moved_in": "moved {title} in",
         "playbook_moved_out": "moved {title} out"
       }
+    },
+    "approvals": {
+      "section": "Waiting for approval",
+      "intro": "New versions nobody has approved yet. Open one to approve or reject it.",
+      "version": "{title} · version {number}",
+      "by": "published by {name}",
+      "someone": "someone"
     }
   }
 }
