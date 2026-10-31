@@ -234,7 +234,7 @@ export function setArgvValue(payload: CommandDraft, argvKey: string, value: stri
 
 export type EditorState = {
   title: string
-  osTarget: OsTargetValue | null
+  targets: OsTargetValue[]
   steps: StepDraft[]
 }
 

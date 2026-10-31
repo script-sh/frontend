@@ -50,7 +50,7 @@ describe('usePlaybookDraft writes', () => {
     act(() => {
       draft.result.current.onPublished({
         steps: playbookResponse(2).current_version.steps,
-        osTarget: 'ubuntu',
+        targets: ['ubuntu'],
         versionNumber: 2,
       })
     })

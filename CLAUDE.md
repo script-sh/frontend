@@ -147,6 +147,12 @@ popular/recent order; an entry shows the steps, the run command of the current v
 (or "Sign in to fork"), under a line saying nothing is vetted. Playbook settings get **Catalog** for
 admins: a public playbook is listed only when this is switched on, and making it private unlists it.
 
+**`feature/targets`** (`script-sh/monolith` `UNIVERSAL_SPEC.md`): a playbook runs on a **set** of systems.
+The editor's **Runs on** picks any of Ubuntu, Debian, Alpine, defaulting to **Any Linux** (all three);
+marks, the about panel, versions and compare show the set (`useTargetsLabel`), and the Alpine
+precondition appears whenever Alpine is in it. The draft keeps `targets`; a draft stored before
+reads its old `osTarget` as a set of one. Export writes `targets`, import accepts either.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 

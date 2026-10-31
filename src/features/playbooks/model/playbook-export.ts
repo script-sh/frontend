@@ -5,7 +5,7 @@ import type {
   StepContextJson,
   StepPayloadJson,
 } from '../api/types'
-import { asOsTarget } from './os-target'
+import { asTargets } from './os-target'
 import { type EditorState, STEP_MODULES, type StepDraft } from './step-draft'
 import { fromPayloadJson } from './step-serialise'
 
@@ -16,7 +16,7 @@ export type PlaybookExport = {
   format: typeof EXPORT_FORMAT
   version: typeof EXPORT_VERSION
   title: string
-  os_target: string
+  targets: string[]
   context: StepContextJson
   steps: { payload: StepPayloadJson; context?: StepContextJson }[]
 }
@@ -27,7 +27,7 @@ export function exportPlaybook(playbook: PlaybookResponse): PlaybookExport {
     format: EXPORT_FORMAT,
     version: EXPORT_VERSION,
     title: playbook.title,
-    os_target: version.os_target,
+    targets: version.targets,
     context: version.context,
     steps: version.steps.map((step) =>
       Object.keys(step.context).length === 0
@@ -51,7 +51,8 @@ const importSchema = z.object({
   format: z.literal(EXPORT_FORMAT),
   version: z.literal(EXPORT_VERSION),
   title: z.string(),
-  os_target: z.string(),
+  targets: z.array(z.string()).optional(),
+  os_target: z.string().optional(),
   steps: z
     .array(
       z.object({
@@ -91,7 +92,9 @@ export function importPlaybook(text: string): ImportResult {
     ok: true,
     state: {
       title: document.data.title,
-      osTarget: asOsTarget(document.data.os_target),
+      targets: asTargets(
+        document.data.targets ?? (document.data.os_target ? [document.data.os_target] : []),
+      ),
       steps: draftsOf(
         document.data.steps as { payload: StepPayloadJson; context?: StepContextJson }[],
       ),
@@ -100,10 +103,10 @@ export function importPlaybook(text: string): ImportResult {
 }
 
 export function duplicateOf(playbook: PlaybookResponse, title: string): EditorState {
-  const osTarget: OsTargetValue | null = asOsTarget(playbook.current_version.os_target)
+  const targets: OsTargetValue[] = asTargets(playbook.current_version.targets)
   return {
     title,
-    osTarget,
+    targets,
     steps: draftsOf(
       playbook.current_version.steps.map((step) => ({
         payload: step.payload,

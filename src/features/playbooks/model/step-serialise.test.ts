@@ -29,7 +29,7 @@ describe('toStepRequest', () => {
         baseVersionNumber: 1,
         savedAt: 0,
         title: null,
-        osTarget: 'ubuntu',
+        targets: ['ubuntu'],
         steps: [{ payload: typed.payload, context: null, hashId: null }],
       },
       'active',

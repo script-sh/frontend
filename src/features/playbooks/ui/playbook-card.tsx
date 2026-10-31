@@ -41,7 +41,7 @@ export function PlaybookCard({ playbook }: { playbook: PlaybookSummaryResponse }
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <OsMark os={playbook.default_os_target} />
+        <OsMark targets={playbook.default_targets} />
         {playbook.visibility === 'private' ? (
           <span className="inline-flex items-center gap-1 text-body-small text-fg-subtle">
             <IconLock />

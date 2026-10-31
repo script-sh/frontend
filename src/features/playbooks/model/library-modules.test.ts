@@ -94,7 +94,7 @@ describe('library modules', () => {
     const issues = validateEditorState(
       {
         title: 't',
-        osTarget: 'ubuntu',
+        targets: ['ubuntu'],
         steps: [step({ module: 'service', name: 'nginx', state: '', enabled: '' })],
       },
       'edit',
@@ -109,7 +109,7 @@ describe('library modules', () => {
     const issues = validateEditorState(
       {
         title: 't',
-        osTarget: 'ubuntu',
+        targets: ['ubuntu'],
         steps: [
           step({
             module: 'download',
@@ -145,7 +145,7 @@ describe('library modules', () => {
         baseVersionNumber: 1,
         savedAt: Date.now(),
         title: null,
-        osTarget: 'ubuntu',
+        targets: ['ubuntu'],
         steps: [{ payload: half, context: null, hashId: null }],
       },
       'active',
@@ -169,7 +169,7 @@ describe('library modules', () => {
     const issues = validateEditorState(
       {
         title: 't',
-        osTarget: 'ubuntu',
+        targets: ['ubuntu'],
         steps: [
           step({
             module: 'assert',

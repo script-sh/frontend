@@ -114,7 +114,7 @@ export type VersionResponse = {
   id: string
   playbook_id: string
   version_number: number
-  os_target: string
+  targets: string[]
   context: StepContextJson
   revoked_at: string | null
   created_at: string
@@ -127,7 +127,7 @@ export type VersionResponse = {
 export type VersionSummaryResponse = {
   id: string
   version_number: number
-  os_target: string
+  targets: string[]
   step_count: number
   revoked_at: string | null
   created_at: string
@@ -139,7 +139,7 @@ export type PlaybookSummaryResponse = {
   id: string
   workspace_id: string
   title: string
-  default_os_target: string
+  default_targets: string[]
   visibility: VisibilityValue
   latest_link_enabled: boolean
   tags: string[]
@@ -164,11 +164,11 @@ export type VersionPageResponse = PageResponse<VersionSummaryResponse>
 export type StepRequest = { payload: StepPayloadJson; context?: StepContextJson }
 export type NewPlaybookRequest = {
   title: string
-  os_target: OsTargetValue
+  targets: OsTargetValue[]
   steps: StepRequest[]
   workspace_id?: string
 }
-export type NewVersionRequest = { steps: StepRequest[]; os_target: OsTargetValue }
+export type NewVersionRequest = { steps: StepRequest[]; targets: OsTargetValue[] }
 export type RenamePlaybookRequest = { title: string }
 export type DeletePlaybookRequest = { confirm_title: string }
 export type AccessRequest = { visibility?: VisibilityValue; latest_link_enabled?: boolean }
@@ -198,7 +198,7 @@ export type IpRuleRequest = { mode: IpRuleMode; cidr: string }
 
 export type PlaybookFilter = { q?: string | undefined; tag?: string | undefined }
 export type ValidateRequest = {
-  os_target: OsTargetValue
+  targets: OsTargetValue[]
   context?: StepContextJson
   steps: StepRequest[]
 }
@@ -212,7 +212,7 @@ export type GateFindingJson = { field: string; code: string; message: string }
 export type GenerationStatus = { available: boolean; daily_limit: number; used: number }
 export type GenerateRequest = {
   description: string
-  os_target: OsTargetValue
+  targets: OsTargetValue[]
   steps?: StepRequest[]
   history?: { role: 'user' | 'assistant'; content: string }[]
 }

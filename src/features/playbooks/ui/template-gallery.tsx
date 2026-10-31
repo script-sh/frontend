@@ -84,7 +84,7 @@ export function TemplateGallery({
                 )}
               >
                 <span className="flex items-center justify-between gap-2">
-                  <OsMark os={template.osTarget} />
+                  <OsMark targets={template.targets} />
                   <span className="inline-flex gap-1">
                     {[...new Set(template.payloads.map((payload) => payload.module))].map(
                       (module) => (

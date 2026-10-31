@@ -75,16 +75,16 @@ export function usePlaybookEditor(args: {
       setErrors(fromMirror(blocking))
       return
     }
-    const osTarget = draft.state.osTarget
-    if (osTarget === null) return
+    const targets = draft.state.targets
+    if (targets.length === 0) return
 
     const server =
       playbookId === null
         ? undefined
         : queryClient.getQueryData<PlaybookResponse>(queryKeys.playbook(playbookId))
-    const { steps } = toNewVersionRequest({ osTarget, steps: draft.state.steps })
+    const { steps } = toNewVersionRequest({ targets, steps: draft.state.steps })
     const body: ValidateRequest = {
-      os_target: osTarget,
+      targets,
       steps,
       ...(server === undefined ? {} : { context: server.default_context }),
     }
@@ -125,13 +125,13 @@ export function usePlaybookEditor(args: {
     }
     setErrors(NO_ERRORS)
 
-    const osTarget = draft.state.osTarget
-    if (osTarget === null) return
+    const targets = draft.state.targets
+    if (targets.length === 0) return
 
     const body: NewPlaybookRequest | NewVersionRequest =
       mode === 'create'
-        ? toNewPlaybookRequest({ title: draft.state.title, osTarget, steps: draft.state.steps })
-        : toNewVersionRequest({ osTarget, steps: draft.state.steps })
+        ? toNewPlaybookRequest({ title: draft.state.title, targets, steps: draft.state.steps })
+        : toNewVersionRequest({ targets, steps: draft.state.steps })
 
     if (exceedsBodyLimit(body)) {
       setErrors({ ...NO_ERRORS, formKey: 'playbooks.validation.bodyTooLarge' })
@@ -162,7 +162,7 @@ export function usePlaybookEditor(args: {
           void queryClient.invalidateQueries({ queryKey: ['playbooks'] })
           draft.onPublished({
             steps: created.current_version.steps,
-            osTarget: created.current_version.os_target,
+            targets: created.current_version.targets,
             versionNumber: created.current_version.version_number,
           })
           router.replace(routes.playbook(created.id))
@@ -176,7 +176,7 @@ export function usePlaybookEditor(args: {
         void queryClient.invalidateQueries({ queryKey: ['playbooks'] })
         draft.onPublished({
           steps: minted.steps,
-          osTarget: minted.os_target,
+          targets: minted.targets,
           versionNumber: minted.version_number,
         })
         setNotice({ kind: 'published', versionNumber: minted.version_number })

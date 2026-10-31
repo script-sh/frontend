@@ -13,10 +13,10 @@ import { Flash } from '@/shared/ui/flash'
 import { IconArrowRight, IconChevronLeft } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { osTargetLabel } from '../model/os-target'
 import { versionQueryOptions } from '../model/queries'
 import { diffVersions } from '../model/version-diff'
 import { ReadOnlyStep } from './read-only-step'
+import { useTargetsLabel } from './use-targets-label'
 
 export function VersionCompareSkeleton(): ReactNode {
   return (
@@ -36,6 +36,7 @@ export type VersionCompareProps = {
 
 export function VersionCompare({ playbookId, baseId, headId }: VersionCompareProps): ReactNode {
   const t = useTranslations('playbooks.versions.compare')
+  const labelTargets = useTargetsLabel()
   const root = useTranslations()
   const base = useQuery({ ...versionQueryOptions(baseId ?? ''), enabled: baseId !== null })
   const head = useQuery({ ...versionQueryOptions(headId ?? ''), enabled: headId !== null })
@@ -117,11 +118,11 @@ export function VersionCompare({ playbookId, baseId, headId }: VersionComparePro
         </div>
       </div>
 
-      {diff.osTarget === null ? null : (
+      {diff.targets === null ? null : (
         <Flash tone="info">
           {t('osChanged', {
-            before: osTargetLabel(diff.osTarget.before),
-            after: osTargetLabel(diff.osTarget.after),
+            before: labelTargets(diff.targets.before),
+            after: labelTargets(diff.targets.after),
           })}
         </Flash>
       )}

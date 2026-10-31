@@ -14,7 +14,7 @@ import {
   type WriteResult,
   writeActiveSlotNow,
 } from './draft-storage'
-import { asOsTarget, OS_TARGETS } from './os-target'
+import { asTargets, OS_TARGETS, sameTargets } from './os-target'
 import {
   type ArgvDraft,
   duplicateStepDraft,
@@ -52,7 +52,7 @@ export type { EditorState }
 
 export type EditorAction =
   | { type: 'setTitle'; value: string }
-  | { type: 'setOsTarget'; value: OsTargetValue }
+  | { type: 'setTargets'; value: OsTargetValue[] }
   | { type: 'addStep'; module: StepModule }
   | { type: 'quickAdd'; step: StepDraft }
   | { type: 'duplicateStep'; key: string }
@@ -133,7 +133,7 @@ type ModelAction =
   | { type: 'deleted' }
   | { type: 'edit'; action: ResolvedEditorAction }
 
-const EMPTY_EDITOR: EditorState = { title: '', osTarget: OS_TARGETS[0], steps: [] }
+const EMPTY_EDITOR: EditorState = { title: '', targets: [...OS_TARGETS], steps: [] }
 
 const INITIAL: Model = {
   mode: 'edit',
@@ -156,7 +156,7 @@ const INITIAL: Model = {
 export function editorFromServer(playbook: PlaybookResponse): EditorState {
   return {
     title: playbook.title,
-    osTarget: asOsTarget(playbook.current_version.os_target),
+    targets: asTargets(playbook.current_version.targets),
     steps: playbook.current_version.steps.map(fromStepResponse),
   }
 }
@@ -164,7 +164,7 @@ export function editorFromServer(playbook: PlaybookResponse): EditorState {
 export function editorFromEnvelope(envelope: DraftEnvelope, fallbackTitle: string): EditorState {
   return {
     title: envelope.title ?? fallbackTitle,
-    osTarget: envelope.osTarget,
+    targets: envelope.targets,
     steps: envelope.steps.map((step) => ({
       key: crypto.randomUUID(),
       payload: withFreshKeys(step.payload),
@@ -176,7 +176,7 @@ export function editorFromEnvelope(envelope: DraftEnvelope, fallbackTitle: strin
 
 function documentsDiffer(editor: EditorState, snapshot: EditorState, mode: DraftMode): boolean {
   if (mode === 'create' && editor.title !== snapshot.title) return true
-  return editor.osTarget !== snapshot.osTarget || !sameSteps(editor.steps, snapshot.steps)
+  return !sameTargets(editor.targets, snapshot.targets) || !sameSteps(editor.steps, snapshot.steps)
 }
 
 function resolveLoad(
@@ -304,8 +304,8 @@ function applyEdit(editor: EditorState, action: ResolvedEditorAction): EditorSta
   switch (action.type) {
     case 'setTitle':
       return { ...editor, title: action.value }
-    case 'setOsTarget':
-      return { ...editor, osTarget: action.value }
+    case 'setTargets':
+      return { ...editor, targets: action.value }
     case 'addStep':
       return { ...editor, steps: [...editor.steps, action.step] }
     case 'quickAdd':
@@ -584,7 +584,7 @@ function envelopeOf(model: Model, draftId: string, mode: DraftMode): DraftEnvelo
     baseVersionNumber: model.baseVersionNumber,
     savedAt: Date.now(),
     title: mode === 'create' ? model.editor.title : null,
-    osTarget: model.editor.osTarget,
+    targets: model.editor.targets,
     steps: model.editor.steps.map((step) => ({
       payload: step.payload,
       context: step.context,
@@ -614,7 +614,7 @@ export type PlaybookDraft = {
   discardChanges(): void
   onPublishStarted(): void
   onPublishFailed(): void
-  onPublished(next: { steps: StepResponse[]; osTarget: string; versionNumber: number }): void
+  onPublished(next: { steps: StepResponse[]; targets: string[]; versionNumber: number }): void
   onServerMoved(next: PlaybookResponse): void
   onDeleted(): void
 }
@@ -750,7 +750,7 @@ export function usePlaybookDraft(args: {
   }, [])
 
   const onPublished = useCallback(
-    (next: { steps: StepResponse[]; osTarget: string; versionNumber: number }) => {
+    (next: { steps: StepResponse[]; targets: string[]; versionNumber: number }) => {
       const { returnPhase, setAsideSlot, editor } = modelRef.current
       if (returnPhase !== 'staleDeferred' || setAsideSlot === 'deferred') {
         clearDraft(draftId, 'active')
@@ -760,7 +760,7 @@ export function usePlaybookDraft(args: {
         versionNumber: next.versionNumber,
         editor: {
           title: editor.title,
-          osTarget: asOsTarget(next.osTarget),
+          targets: asTargets(next.targets),
           steps: next.steps.map(fromStepResponse),
         },
       })

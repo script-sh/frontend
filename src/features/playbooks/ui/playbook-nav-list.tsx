@@ -52,7 +52,7 @@ export function PlaybookNavList(): ReactNode {
                       : 'text-fg-muted hover:bg-hover hover:text-fg-default',
                   )}
                 >
-                  <OsDot os={playbook.default_os_target} />
+                  <OsDot targets={playbook.default_targets} />
                   <span className="truncate">{playbook.title}</span>
                 </Link>
               </li>

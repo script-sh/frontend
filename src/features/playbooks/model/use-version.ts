@@ -7,7 +7,7 @@ import { useRouter } from '@/shared/i18n/navigation'
 import type { ApiError } from '@/shared/lib/http/api-error'
 import type { VersionResponse } from '../api/types'
 import { type DraftEnvelope, readDraft, writeDraft } from './draft-storage'
-import { asOsTarget } from './os-target'
+import { asTargets } from './os-target'
 import { playbookQueryOptions, versionQueryOptions } from './queries'
 import { fromPayloadJson } from './step-serialise'
 
@@ -30,7 +30,7 @@ function envelopeFromVersion(version: VersionResponse, baseVersionNumber: number
     baseVersionNumber,
     savedAt: Date.now(),
     title: null,
-    osTarget: asOsTarget(version.os_target),
+    targets: asTargets(version.targets),
     steps: version.steps.map((step) => ({
       payload: fromPayloadJson(step.payload),
       context: Object.keys(step.context).length > 0 ? step.context : null,

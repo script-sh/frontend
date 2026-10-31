@@ -205,7 +205,8 @@ export const draftEnvelopeSchema = z.object({
   baseVersionNumber: z.number().nullable(),
   savedAt: z.number(),
   title: z.string().nullable(),
-  osTarget: z.enum(OS_TARGETS).nullable(),
+  targets: z.array(z.enum(OS_TARGETS)).optional(),
+  osTarget: z.enum(OS_TARGETS).nullable().optional(),
   steps: z.array(
     z.object({
       payload: z.discriminatedUnion('module', [
@@ -306,7 +307,7 @@ function stepFieldPath(index: number, module: StepModule, path: readonly Propert
 }
 
 export function validateEditorState(
-  state: { title: string; osTarget: OsTargetValue | null; steps: readonly StepDraft[] },
+  state: { title: string; targets: readonly OsTargetValue[]; steps: readonly StepDraft[] },
   mode: 'create' | 'edit',
 ): MirrorIssue[] {
   const issues: MirrorIssue[] = []
@@ -318,8 +319,8 @@ export function validateEditorState(
     }
   }
 
-  if (state.osTarget === null) {
-    issues.push({ field: 'os_target', messageKey: 'playbooks.editor.unknownOsTarget' })
+  if (state.targets.length === 0) {
+    issues.push({ field: 'os_target', messageKey: 'playbooks.editor.noTargets' })
   }
 
   if (state.steps.length === 0) {

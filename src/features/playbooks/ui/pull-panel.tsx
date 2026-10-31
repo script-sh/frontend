@@ -33,7 +33,7 @@ export type PullPanelProps = {
   revokedAt: string | null
   visibility: VisibilityValue
   latestLinkEnabled: boolean
-  osTarget: string
+  targets: readonly string[]
   requiredVariables: readonly string[]
 }
 
@@ -128,17 +128,17 @@ function VariablesBlock({ names }: { names: readonly string[] }): ReactNode {
 
 export function PublicRunCommand({
   versionId,
-  osTarget,
+  targets,
   requiredVariables,
 }: {
   versionId: string
-  osTarget: string
+  targets: readonly string[]
   requiredVariables: readonly string[]
 }): ReactNode {
   const t = useTranslations('playbooks.delivery')
   return (
     <div className="flex flex-col gap-3">
-      {osTarget === 'alpine' ? (
+      {targets.includes('alpine') ? (
         <div className="flex flex-col gap-2">
           <p className="m-0 text-body-small text-fg-muted">{t('alpine.precondition')}</p>
           <Terminal>
@@ -207,7 +207,7 @@ export function PullPanel({
   revokedAt,
   visibility,
   latestLinkEnabled,
-  osTarget,
+  targets,
   requiredVariables,
 }: PullPanelProps): ReactNode {
   const t = useTranslations('playbooks.delivery')
@@ -299,7 +299,7 @@ export function PullPanel({
         {switchable ? (
           <p className="-mt-1 m-0 text-body-small text-fg-muted">{t(`form.${kind}Hint`)}</p>
         ) : null}
-        {osTarget === 'alpine' ? (
+        {targets.includes('alpine') ? (
           <div className="flex flex-col gap-2">
             <p className="m-0 text-body-small text-fg-muted">{t('alpine.precondition')}</p>
             <Terminal>
