@@ -87,6 +87,7 @@ export const apiPaths: {
   workspaceMachineTokens(id: string): ApiPath
   workspaceMachineToken(id: string, tokenId: number): ApiPath
   playbookMachines(id: string): ApiPath
+  playbookVulnerabilities(id: string): ApiPath
   workspacePolicy(id: string): ApiPath
   workspaceIpRules(id: string): ApiPath
   workspaceIpRule(id: string, ruleId: number): ApiPath
@@ -175,6 +176,7 @@ export const apiPaths: {
       `/workspaces/${encodeURIComponent(id)}/machine-tokens/${encodeURIComponent(String(tokenId))}`,
     ),
   playbookMachines: (id) => path(`/playbooks/${encodeURIComponent(id)}/machines`),
+  playbookVulnerabilities: (id) => path(`/playbooks/${encodeURIComponent(id)}/vulnerabilities`),
   workspacePolicy: (id) => path(`/workspaces/${encodeURIComponent(id)}/policy`),
   workspaceIpRules: (id) => path(`/workspaces/${encodeURIComponent(id)}/ip-rules`),
   workspaceIpRule: (id, ruleId) =>

@@ -20,6 +20,7 @@ export type Machine = {
     total: number
     exit_code: number
     os: string | null
+    drifted?: number[]
   } | null
   last_seen_at: string
 }
@@ -38,6 +39,7 @@ export type TimelineEntry = {
   exit_code: number | null
   seconds: number | null
   os: string | null
+  drifted?: number[]
 }
 
 export function getMachines(playbookId: string): Promise<{ items: Machine[] }> {
@@ -53,6 +55,34 @@ export function getMachineTimeline(
 ): Promise<{ items: TimelineEntry[] }> {
   return apiJson<{ items: TimelineEntry[] }>({
     path: apiPaths.playbookMachineTimeline(playbookId, identity),
+    auth: 'required',
+  })
+}
+
+export type Fix = { advisory: string; cve: string | null; summary: string; fixed: string }
+
+export type PackageVulnerabilities = {
+  name: string
+  version: string
+  checked_at: string | null
+  fixable: Fix[]
+  unfixed: number
+}
+
+export type MachineVulnerabilities = {
+  key: string
+  kind: string
+  reported_at: string
+  os: string | null
+  ecosystem: string | null
+  packages: PackageVulnerabilities[]
+}
+
+export function getVulnerabilities(
+  playbookId: string,
+): Promise<{ items: MachineVulnerabilities[] }> {
+  return apiJson<{ items: MachineVulnerabilities[] }>({
+    path: apiPaths.playbookVulnerabilities(playbookId),
     auth: 'required',
   })
 }

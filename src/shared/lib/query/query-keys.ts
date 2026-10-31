@@ -17,6 +17,7 @@ export const queryKeys = {
   invitation: (token: string) => ['invitation', token] as const,
   machineTokens: (workspaceId: string) => ['machine-tokens', workspaceId] as const,
   machines: (playbookId: string) => ['playbook-machines', playbookId] as const,
+  vulnerabilities: (playbookId: string) => ['playbook-vulnerabilities', playbookId] as const,
   workspacePolicy: (id: string) => ['workspace-policy', id] as const,
   workspaceIpRules: (id: string) => ['workspace-ip-rules', id] as const,
   workspaceActivity: (id: string, page: number) => ['workspace-activity', id, page] as const,
