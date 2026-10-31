@@ -10,6 +10,7 @@ import { useRouter } from '@/shared/i18n/navigation'
 import { ApiError } from '@/shared/lib/http/api-error'
 import { normalizeThrown } from '@/shared/lib/http/normalize-error'
 import { postLogin } from '../api/login'
+import { isMfaChallenge, type MfaChallengeResponse } from '../api/types'
 import { type LoginSchema, loginSchema } from './schemas'
 import { completeAuthentication } from './session-sync'
 
@@ -18,6 +19,7 @@ export function useLogin(next: Href | null) {
   const queryClient = useQueryClient()
   const [formError, setFormError] = useState<ApiError | null>(null)
   const [retryAfter, setRetryAfter] = useState<number | null>(null)
+  const [challenge, setChallenge] = useState<MfaChallengeResponse | null>(null)
 
   const form = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
@@ -32,6 +34,10 @@ export function useLogin(next: Href | null) {
       setFormError(null)
     },
     onSuccess: async (response) => {
+      if (isMfaChallenge(response)) {
+        setChallenge(response)
+        return
+      }
       await completeAuthentication(response, queryClient)
       router.replace(next ?? routes.home())
     },
@@ -64,5 +70,10 @@ export function useLogin(next: Href | null) {
     isPending: mutation.isPending,
     isLocked: mutation.isPending || (retryAfter !== null && retryAfter > 0),
     formError,
+    challenge,
+    leaveChallenge: () => {
+      setChallenge(null)
+      form.resetField('password')
+    },
   }
 }

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { AccessTokensSection } from './access-tokens-section'
+import { MfaSection } from './mfa-section'
 
 export function AccountSettings(): ReactNode {
   const t = useTranslations('account')
@@ -13,6 +14,7 @@ export function AccountSettings(): ReactNode {
         <h1 className="m-0 text-title-page">{t('title')}</h1>
         <p className="m-0 text-body-medium text-fg-muted">{t('subtitle')}</p>
       </header>
+      <MfaSection />
       <AccessTokensSection />
     </div>
   )

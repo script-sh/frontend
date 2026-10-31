@@ -24,6 +24,12 @@ export const apiPaths: {
   session: ApiPath
   register: ApiPath
   login: ApiPath
+  mfa: ApiPath
+  mfaSetup: ApiPath
+  mfaEnable: ApiPath
+  mfaDisable: ApiPath
+  mfaRecoveryCodes: ApiPath
+  mfaVerify: ApiPath
   loginCodeRequest: ApiPath
   loginCodeVerify: ApiPath
   refresh: ApiPath
@@ -101,6 +107,12 @@ export const apiPaths: {
   session: path('/auth/session'),
   register: path('/auth/register'),
   login: path('/auth/login'),
+  mfa: path('/auth/mfa'),
+  mfaSetup: path('/auth/mfa/setup'),
+  mfaEnable: path('/auth/mfa/enable'),
+  mfaDisable: path('/auth/mfa/disable'),
+  mfaRecoveryCodes: path('/auth/mfa/recovery-codes'),
+  mfaVerify: path('/auth/mfa/verify'),
   loginCodeRequest: path('/auth/otp/request'),
   loginCodeVerify: path('/auth/otp/verify'),
   refresh: path('/auth/refresh'),

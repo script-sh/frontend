@@ -35,6 +35,7 @@ export const queryKeys = {
   runs: (playbookId: string) => ['playbook-runs', playbookId] as const,
   explanation: (versionId: string) => ['explanation', versionId] as const,
   accessTokens: ['access-tokens'] as const,
+  mfa: ['mfa'] as const,
   playbookIpRules: (id: string) => ['playbook-ip-rules', id] as const,
   versionScript: (id: string) => ['version-script', id] as const,
   playbook: (id: string) => ['playbook', id] as const,

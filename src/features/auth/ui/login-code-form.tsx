@@ -1,7 +1,7 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { type FormEvent, type ReactNode, useEffect } from 'react'
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { useSession } from '@/features/session'
 import { routes } from '@/shared/config/routes'
 import { useRouter, useSearchParams } from '@/shared/i18n/navigation'
@@ -17,6 +17,7 @@ import { LOGIN_CODE_LENGTH } from '../model/login-code'
 import { fieldErrorProps } from '../model/translate-field-error'
 import { useLoginCode } from '../model/use-login-code'
 import { AuthCard } from './auth-card'
+import { MfaStep } from './mfa-step'
 
 export function LoginCodeForm(): ReactNode {
   const t = useTranslations()
@@ -26,6 +27,7 @@ export function LoginCodeForm(): ReactNode {
   const session = useSession()
   const next = safeNext(searchParams.get('next'))
   const view = useLoginCode(next)
+  const [expired, setExpired] = useState(false)
 
   useEffect(() => {
     if (session.status === 'authenticated') {
@@ -51,9 +53,23 @@ export function LoginCodeForm(): ReactNode {
     </div>
   )
 
+  if (view.challenge !== null) {
+    return (
+      <MfaStep
+        challenge={view.challenge}
+        next={next}
+        onRestart={(wasExpired) => {
+          setExpired(wasExpired)
+          view.leaveChallenge()
+        }}
+      />
+    )
+  }
+
   if (view.step === 'email') {
     return (
       <AuthCard title={t('auth.code.title')} subtitle={t('auth.code.subtitle')}>
+        {expired ? <Flash tone="warning">{t('errors.mfa_challenge_expired')}</Flash> : null}
         <form key="email" onSubmit={view.requestCode} noValidate className="flex flex-col gap-2">
           <Field
             label={t('auth.login.emailLabel')}
