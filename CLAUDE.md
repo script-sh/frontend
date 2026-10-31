@@ -68,6 +68,11 @@ from `script-sh/monolith#20`): a "describe it" panel on New playbook and, once t
 with an undo back to the draft from before; findings and the generator's notes show in the panel.
 The panel renders only when `GET /generation` says a provider is configured.
 
+**`feature/refine-chat`** (`script-sh/monolith` `REFINE_CHAT_SPEC.md`) turns "revise" into a
+conversation: each answer joins a chat shown above the input (the model's notes, or "draft
+updated" in the reader's language), the earlier turns go back as `history` — at most 12, kept only
+in the editor — and **Undo** takes back the last exchange along with the draft.
+
 **`feature/run-history`** closes the loop after the pull (`script-sh/monolith#22`): a
 "Report runs back here" switch beside the run command — off by default, remembered per browser —
 puts `SCRIPTSH_REPORT=<api origin>` on the **bash** side of the pipe (and forwards `SCRIPTSH_TOKEN`

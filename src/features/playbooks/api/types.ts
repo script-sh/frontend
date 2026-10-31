@@ -205,6 +205,7 @@ export type GenerateRequest = {
   description: string
   os_target: OsTargetValue
   steps?: StepRequest[]
+  history?: { role: 'user' | 'assistant'; content: string }[]
 }
 export type GenerateResponse = {
   ok: boolean

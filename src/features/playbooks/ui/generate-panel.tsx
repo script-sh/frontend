@@ -2,12 +2,14 @@
 
 import { useTranslations } from 'next-intl'
 import { type FormEvent, type KeyboardEvent, type ReactNode, useState } from 'react'
+import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
 import { IconSparkles } from '@/shared/ui/icon'
 import { Panel } from '@/shared/ui/panel'
 import { Textarea } from '@/shared/ui/textarea'
+import type { ChatTurn } from '../model/chat'
 import { readGateFinding } from '../model/gate-findings'
 import type { Generation, GenerationState } from '../model/use-generation'
 
@@ -34,6 +36,7 @@ export function GeneratePanel({
     event?.preventDefault()
     if (blank || generating) return
     generation.generate(description)
+    setDescription('')
   }
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) submit()
@@ -52,6 +55,9 @@ export function GeneratePanel({
           {revising ? t('reviseSubtitle') : t('subtitle')}
         </p>
       </div>
+      {generation.chat.length === 0 ? null : (
+        <Conversation turns={generation.chat} onNew={generation.newChat} />
+      )}
       <form className="flex flex-col gap-3" onSubmit={submit}>
         <Field label={t('label')}>
           <Textarea
@@ -80,6 +86,35 @@ export function GeneratePanel({
       </form>
       <Outcome state={state} onUndo={generation.undo} />
     </Panel>
+  )
+}
+
+function Conversation({ turns, onNew }: { turns: ChatTurn[]; onNew(): void }): ReactNode {
+  const t = useTranslations('playbooks.generate')
+  return (
+    <div className="flex flex-col gap-2">
+      <ol aria-label={t('conversation')} className="m-0 flex list-none flex-col gap-2 p-0">
+        {turns.map((turn) => (
+          <li
+            key={turn.id}
+            className={cn(
+              'max-w-[85%] rounded-large px-3 py-2 text-body-small',
+              turn.role === 'user'
+                ? 'self-end bg-[var(--bgColor-neutral-muted)]'
+                : 'self-start border border-border-default text-fg-muted',
+            )}
+          >
+            <span className="sr-only">{t(turn.role === 'user' ? 'you' : 'model')}: </span>
+            {turn.silent === undefined ? turn.content : t('updated', { count: turn.silent.steps })}
+          </li>
+        ))}
+      </ol>
+      <div>
+        <Button size="small" variant="invisible" onClick={onNew}>
+          {t('newConversation')}
+        </Button>
+      </div>
+    </div>
   )
 }
 
@@ -136,18 +171,6 @@ function Outcome({ state, onUndo }: { state: GenerationState; onUndo(): void }):
                 </li>
               ))}
             </ul>
-          )}
-          {state.notes.length === 0 ? null : (
-            <div className="flex flex-col gap-1">
-              <span className="text-body-small text-weight-medium">{t('notes')}</span>
-              <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
-                {state.notes.map((note) => (
-                  <li key={note} className="text-body-small">
-                    {note}
-                  </li>
-                ))}
-              </ul>
-            </div>
           )}
           <Button size="small" onClick={onUndo}>
             {t('undo')}
