@@ -119,6 +119,15 @@
       "codeHint": "Lost your phone? Enter one of your recovery codes instead.",
       "submit": "Verify",
       "back": "Back to sign-in"
+    },
+    "oauth": {
+      "continueWith": "Continue with {provider}",
+      "or": "or",
+      "returnTitle": "Signing in with {provider}",
+      "working": "Checking what {provider} sent back…",
+      "cancelled": "Signing in with {provider} was cancelled.",
+      "backToSignIn": "Back to sign in",
+      "backToSettings": "Back to settings"
     }
   },
   "validation": {
@@ -166,7 +175,17 @@
     "mfa_unavailable": "Two-factor sign-in is not available on this server right now. Try again later.",
     "mfa_enabled": "Two-factor sign-in is already on.",
     "mfa_not_enabled": "Two-factor sign-in is not on.",
-    "mfa_not_set_up": "Start the setup again."
+    "mfa_not_set_up": "Start the setup again.",
+    "oauth_state_invalid": "This sign-in expired or was started in another browser. Please start again.",
+    "oauth_code_invalid": "The provider did not confirm the sign-in. Please start again.",
+    "oauth_email_unverified": "The provider has no verified email address for this account. Verify one there and try again.",
+    "oauth_account_exists": "An account with this email already exists. Sign in to it — an emailed code works — and connect the provider in settings.",
+    "oauth_account_deactivated": "This account is deactivated. We emailed you a link to reactivate it.",
+    "oauth_identity_taken": "This provider account is already connected to another account.",
+    "oauth_provider_linked": "Another account at this provider is already connected.",
+    "oauth_unavailable": "The provider cannot be reached right now. Please try again.",
+    "oauth_provider_not_found": "Signing in with this provider is not set up here.",
+    "username_already_claimed": "Your username is already chosen and cannot be changed."
   },
   "playbooks": {
     "list": {
@@ -881,7 +900,7 @@
     "mfa": {
       "section": "Two-factor sign-in",
       "on": "On",
-      "intro": "Every sign-in — with a password or an emailed code — also asks for a code from an authenticator app. A password reset does not turn it off.",
+      "intro": "Every sign-in — with a password, an emailed code, GitHub or Google — also asks for a code from an authenticator app. A password reset does not turn it off.",
       "loadFailed": "Could not load the two-factor status.",
       "setUp": "Set up an authenticator app",
       "scanTitle": "Scan this code with your authenticator app",
@@ -900,6 +919,27 @@
       "manageLabel": "Code from the app or a recovery code",
       "replaceCodes": "New recovery codes",
       "turnOff": "Turn off"
+    },
+    "signIn": {
+      "section": "Sign-in methods",
+      "intro": "An emailed code always works. Here are your password and connected accounts.",
+      "password": "Password",
+      "passwordSet": "Set.",
+      "noPassword": "Not set: you sign in with a provider. A password is needed to deactivate the account, for one.",
+      "sendPasswordLink": "Email me a link to set one",
+      "passwordLinkSent": "A link is on its way to {email}.",
+      "connected": "Connected",
+      "notConnected": "Connect to sign in with {provider}.",
+      "connectedAs": "{login}, connected {when}",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "loadFailed": "Connected accounts could not be loaded."
+    },
+    "username": {
+      "section": "Username",
+      "intro": "We made up @{username} for you. You can choose your own once; after that it cannot change.",
+      "label": "Username",
+      "save": "Save"
     }
   },
   "workspaces": {
