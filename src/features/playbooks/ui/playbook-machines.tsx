@@ -19,10 +19,20 @@ import {
 import { Link } from '@/shared/ui/link'
 import { Panel, PanelHeader } from '@/shared/ui/panel'
 import { Skeleton } from '@/shared/ui/skeleton'
-import type { Machine, TimelineEntry } from '../api/machines'
+import type { Machine, MachineVulnerabilities, TimelineEntry } from '../api/machines'
 import { machineLabel } from '../model/machine-label'
-import { machinesQueryOptions, machineTimelineQueryOptions } from '../model/queries'
+import {
+  machinesQueryOptions,
+  machineTimelineQueryOptions,
+  vulnerabilitiesQueryOptions,
+} from '../model/queries'
 import { type RunOutcome, runSummary } from '../model/run-summary'
+import {
+  advisoryUrl,
+  fixesAvailable,
+  packageState,
+  upgradeTarget,
+} from '../model/vulnerability-view'
 
 function When({ at }: { at: string }): ReactNode {
   const locale = useLocale()
@@ -131,6 +141,7 @@ function TimelineRow({ playbookId, entry }: { playbookId: string; entry: Timelin
             step: entry.step ?? 0,
             total: entry.total ?? 0,
             exit_code: entry.exit_code ?? 0,
+            drifted: entry.drifted,
           }}
         />
       ) : (
@@ -149,7 +160,69 @@ function TimelineRow({ playbookId, entry }: { playbookId: string; entry: Timelin
   )
 }
 
-function MachineRow({ playbookId, machine }: { playbookId: string; machine: Machine }) {
+function Packages({ found }: { found: MachineVulnerabilities }): ReactNode {
+  const t = useTranslations('playbooks.machines.packages')
+  return (
+    <div className="mb-4 flex flex-col gap-2">
+      <span className="text-body-small text-weight-medium">{t('title')}</span>
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {found.packages.map((item) => {
+          const state = packageState(found, item)
+          return (
+            <li key={item.name} className="flex flex-col gap-1 text-body-small">
+              <span className="flex flex-wrap items-center gap-2">
+                <code className="font-mono">
+                  {item.name} {item.version}
+                </code>
+                <Badge tone={state === 'fixable' ? 'attention' : 'neutral'}>
+                  {t(state, { count: item.fixable.length })}
+                </Badge>
+                {upgradeTarget(item) === null ? null : (
+                  <span className="text-fg-default">
+                    {t('upgrade', { version: upgradeTarget(item) ?? '' })}
+                  </span>
+                )}
+                {item.unfixed > 0 ? (
+                  <span className="text-fg-subtle">{t('unfixed', { count: item.unfixed })}</span>
+                ) : null}
+              </span>
+              {item.fixable.length === 0 ? null : (
+                <details className="pl-4 text-fg-muted">
+                  <summary className="cursor-pointer">
+                    {t('advisories', { count: item.fixable.length })}
+                  </summary>
+                  <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
+                    {item.fixable.map((fix) => (
+                      <li key={fix.advisory}>
+                        <a href={advisoryUrl(fix.advisory)} target="_blank" rel="noreferrer">
+                          {fix.cve ?? fix.advisory}
+                        </a>
+                        {' · '}
+                        {t('fixedIn', { version: fix.fixed })}
+                        {fix.summary === '' ? null : ` · ${fix.summary}`}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      <span className="text-body-small text-fg-subtle">{t('hint')}</span>
+    </div>
+  )
+}
+
+function MachineRow({
+  playbookId,
+  machine,
+  vulnerabilities,
+}: {
+  playbookId: string
+  machine: Machine
+  vulnerabilities: MachineVulnerabilities | undefined
+}) {
   const t = useTranslations('playbooks.machines')
   const [open, setOpen] = useState(false)
 
@@ -177,6 +250,11 @@ function MachineRow({ playbookId, machine }: { playbookId: string; machine: Mach
           ) : (
             <>
               <RunBadge run={machine.last_run} />
+              {fixesAvailable(vulnerabilities) > 0 ? (
+                <Badge tone="attention">
+                  {t('packages.fixesBadge', { count: fixesAvailable(vulnerabilities) })}
+                </Badge>
+              ) : null}
               <span className="truncate">{machine.last_run.os}</span>
             </>
           )}
@@ -188,6 +266,7 @@ function MachineRow({ playbookId, machine }: { playbookId: string; machine: Mach
       </button>
       {open ? (
         <div className="px-5 pb-4 pl-14">
+          {vulnerabilities === undefined ? null : <Packages found={vulnerabilities} />}
           <Timeline playbookId={playbookId} identity={machine.identity} />
         </div>
       ) : null}
@@ -203,6 +282,10 @@ export function PlaybookMachines({ playbookId }: { playbookId: string }): ReactN
   const t = useTranslations('playbooks.machines')
   const root = useTranslations()
   const query = useQuery(machinesQueryOptions(playbookId))
+  const vulnerabilities = useQuery(vulnerabilitiesQueryOptions(playbookId))
+  const byMachine = new Map(
+    (vulnerabilities.data?.items ?? []).map((found) => [found.key, found] as const),
+  )
 
   if (query.data === undefined) {
     if (query.error === null) return <PlaybookMachinesSkeleton />
@@ -234,7 +317,12 @@ export function PlaybookMachines({ playbookId }: { playbookId: string }): ReactN
           </div>
           <ul className="m-0 flex list-none flex-col p-0">
             {machines.map((machine) => (
-              <MachineRow key={machine.identity} playbookId={playbookId} machine={machine} />
+              <MachineRow
+                key={machine.identity}
+                playbookId={playbookId}
+                machine={machine}
+                vulnerabilities={byMachine.get(machine.identity)}
+              />
             ))}
           </ul>
         </>

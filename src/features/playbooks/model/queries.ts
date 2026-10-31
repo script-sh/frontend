@@ -11,7 +11,14 @@ import { getIpRules } from '../api/ip-rules'
 import { getPlaybooks } from '../api/list-playbooks'
 import { getRuns } from '../api/list-runs'
 import { getVersions } from '../api/list-versions'
-import { getMachines, getMachineTimeline, type Machine, type TimelineEntry } from '../api/machines'
+import {
+  getMachines,
+  getMachineTimeline,
+  getVulnerabilities,
+  type Machine,
+  type MachineVulnerabilities,
+  type TimelineEntry,
+} from '../api/machines'
 import { getTags } from '../api/tags'
 import type {
   CompileTargetValue,
@@ -107,6 +114,14 @@ export function machinesQueryOptions(playbookId: string) {
     queryKey: queryKeys.machines(playbookId),
     queryFn: () => getMachines(playbookId),
     refetchInterval: 30_000,
+  })
+}
+
+export function vulnerabilitiesQueryOptions(playbookId: string) {
+  return queryOptions<{ items: MachineVulnerabilities[] }, ApiError>({
+    queryKey: queryKeys.vulnerabilities(playbookId),
+    queryFn: () => getVulnerabilities(playbookId),
+    refetchInterval: 60_000,
   })
 }
 

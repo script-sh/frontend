@@ -789,7 +789,20 @@
       "fetched": "Fetched",
       "cached": "from cache",
       "seconds": "{seconds, plural, one {# second} other {# seconds}}",
-      "timelineEmpty": "No events in the last 90 days."
+      "timelineEmpty": "No events in the last 90 days.",
+      "packages": {
+        "title": "Packages this playbook installs, as the machine reported them",
+        "fixable": "{count, plural, one {# fix available} other {# fixes available}}",
+        "clean": "No fix pending",
+        "unchecked": "Not checked yet",
+        "uncovered": "System not covered",
+        "unfixed": "{count, plural, one {# advisory without a fix} other {# advisories without a fix}}",
+        "fixedIn": "fixed in {version}",
+        "fixesBadge": "{count, plural, one {# fix to install} other {# fixes to install}}",
+        "hint": "Looked up in OSV by distribution, package and version. The playbook installs packages but does not upgrade them: install a fix with the machine's package manager. Names are source packages, so libc6 shows as glibc.",
+        "upgrade": "upgrade to {version} or later",
+        "advisories": "{count, plural, one {Show the advisory} other {Show # advisories}}"
+      }
     },
     "link": {
       "title": "Link",
