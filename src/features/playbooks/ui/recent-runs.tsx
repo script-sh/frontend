@@ -10,6 +10,7 @@ import { Link } from '@/shared/ui/link'
 import { Panel, PanelHeader } from '@/shared/ui/panel'
 import type { RunResponse } from '../api/types'
 import { runsQueryOptions } from '../model/queries'
+import { runSummary } from '../model/run-summary'
 
 export function RecentRuns({ playbookId }: { playbookId: string }): ReactNode {
   const t = useTranslations('playbooks.delivery.runs')
@@ -37,6 +38,7 @@ export function RecentRuns({ playbookId }: { playbookId: string }): ReactNode {
 function RunRow({ playbookId, run }: { playbookId: string; run: RunResponse }): ReactNode {
   const t = useTranslations('playbooks.delivery.runs')
   const locale = useLocale()
+  const summary = runSummary(run)
   const details = [
     run.os,
     t('seconds', { seconds: run.seconds }),
@@ -45,11 +47,7 @@ function RunRow({ playbookId, run }: { playbookId: string; run: RunResponse }): 
 
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-1 border-border-muted border-t px-5 py-3 first:border-t-0">
-      <Badge tone={run.status === 'ok' ? 'success' : 'attention'}>
-        {run.status === 'ok'
-          ? t('ok', { total: run.total })
-          : t('failed', { step: run.step, total: run.total, code: run.exit_code })}
-      </Badge>
+      <Badge tone={summary.tone}>{t(summary.key, summary.values)}</Badge>
       <Link href={routes.playbookVersion(playbookId, run.version_id)} className="text-body-small">
         {t('version', { number: run.version_number })}
       </Link>

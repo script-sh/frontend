@@ -12,15 +12,18 @@ import { Panel, PanelHeader } from '@/shared/ui/panel'
 import { getSigningKey } from '../api/signing-key'
 import type { VisibilityValue } from '../api/types'
 import {
+  checkCommand,
   type PullTarget,
   pullCommand,
   pullCommandWithToken,
   verifiedCommand,
 } from '../model/pull-url'
+import { versionScriptQueryOptions } from '../model/queries'
 import { useCopy } from '../model/use-copy'
 import { useReportRuns, useVerifySignature } from '../model/use-report-runs'
 
 const ALPINE_PRECONDITION = 'apk add bash curl'
+const DRIFT_CHECK_COMPILER = 6
 const ALPINE_VERIFY_PRECONDITION = 'apk add bash curl minisign'
 
 export type PullPanelProps = {
@@ -95,6 +98,34 @@ function Toggle({
   )
 }
 
+function CommandLine({ command }: { command: string }): ReactNode {
+  const t = useTranslations('playbooks.delivery')
+  const { copied, copy } = useCopy()
+  return (
+    <Terminal>
+      <div className="flex items-center gap-3 py-2 pr-2 pl-4">
+        <span aria-hidden="true" style={{ color: 'var(--terminal-promptColor)' }}>
+          $
+        </span>
+        <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-1">{command}</code>
+        <button
+          type="button"
+          onClick={() => copy(command)}
+          aria-label={t('copy')}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-medium px-2.5 py-1.5 font-sans text-body-small text-weight-medium transition-colors duration-[var(--duration-fast)]"
+          style={{
+            color: copied ? 'var(--terminal-promptColor)' : 'var(--terminal-fgColor)',
+            backgroundColor: 'var(--terminal-borderColor)',
+          }}
+        >
+          {copied ? <IconCheck /> : <IconCopy />}
+          {copied ? t('copied') : t('copy')}
+        </button>
+      </div>
+    </Terminal>
+  )
+}
+
 function Terminal({ children }: { children: ReactNode }): ReactNode {
   return (
     <div
@@ -123,7 +154,8 @@ export function PullPanel({
   const t = useTranslations('playbooks.delivery')
   const [kind, setKind] = useState<PullTarget['kind']>('pinned')
   const groupName = useId()
-  const { copied, copy } = useCopy()
+  const script = useQuery({ ...versionScriptQueryOptions(versionId), enabled: pullable })
+  const compilerVersion = script.data?.compiler_version ?? null
   const [report, setReport] = useReportRuns()
   const [verify, setVerify] = useVerifySignature()
   const signing = useQuery({
@@ -244,27 +276,7 @@ export function PullPanel({
             </Terminal>
           </div>
         )}
-        <Terminal>
-          <div className="flex items-center gap-3 py-2 pr-2 pl-4">
-            <span aria-hidden="true" style={{ color: 'var(--terminal-promptColor)' }}>
-              $
-            </span>
-            <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-1">{command}</code>
-            <button
-              type="button"
-              onClick={() => copy(command)}
-              aria-label={t('copy')}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-medium px-2.5 py-1.5 font-sans text-body-small text-weight-medium transition-colors duration-[var(--duration-fast)]"
-              style={{
-                color: copied ? 'var(--terminal-promptColor)' : 'var(--terminal-fgColor)',
-                backgroundColor: 'var(--terminal-borderColor)',
-              }}
-            >
-              {copied ? <IconCheck /> : <IconCopy />}
-              {copied ? t('copied') : t('copy')}
-            </button>
-          </div>
-        </Terminal>
+        <CommandLine command={command} />
         <Toggle
           checked={report}
           onChange={setReport}
@@ -294,6 +306,18 @@ export function PullPanel({
             <p className="m-0 text-body-small text-fg-subtle">{t('signature.install')}</p>
           </div>
         ) : null}
+        {compilerVersion === null ? null : (
+          <div className="flex flex-col gap-2">
+            <p className="m-0 text-body-small text-fg-muted">
+              <span className="text-weight-medium text-fg-default">{t('check.title')}</span>
+              {' · '}
+              {compilerVersion >= DRIFT_CHECK_COMPILER ? t('check.hint') : t('check.old')}
+            </p>
+            {compilerVersion >= DRIFT_CHECK_COMPILER ? (
+              <CommandLine command={checkCommand(target, { token: visibility === 'private' })} />
+            ) : null}
+          </div>
+        )}
         {visibility === 'private' ? (
           <div className="flex flex-col gap-2">
             <p className="m-0 inline-flex items-start gap-2 text-body-small text-fg-attention">

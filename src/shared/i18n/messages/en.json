@@ -623,7 +623,14 @@
         "failed": "Stopped at step {step} of {total} · exit {code}",
         "version": "Version {number}",
         "seconds": "{seconds, plural, one {# second} other {# seconds}}",
-        "from": "from {address}"
+        "from": "from {address}",
+        "clean": "Nothing would change{unchecked, plural, =0 {} one { · # step not checked} other { · # steps not checked}}",
+        "drift": "Would change {count, plural, one {step} other {steps}} {steps}"
+      },
+      "check": {
+        "title": "Check for drift",
+        "hint": "Changes nothing: reports which steps a run would change, here under Recent runs, and exits 3 if any would. Put it in cron to watch the server. Commands and shell scripts are not checked, because that would mean running them.",
+        "old": "This version was published before drift checks. Republish it to check a server against it."
       }
     },
     "tags": {
@@ -1111,7 +1118,8 @@
         "analysis.danger": "A review rated a version high or critical",
         "member.joined": "Someone joined",
         "member.removed": "Someone was removed or left",
-        "machine_token.created": "A machine token was created"
+        "machine_token.created": "A machine token was created",
+        "run.drift": "A check found drift"
       },
       "test": "Send test",
       "remove": "Remove {target}",

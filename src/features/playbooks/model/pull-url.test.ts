@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { verifiedCommand } from './pull-url'
+import { checkCommand, verifiedCommand } from './pull-url'
 
 const KEY = 'RWSMHBdIrUUaTwOhB7/zzhC+HXDdGOdLwJln5NYwm6UNXx3chmQSVTG4'
 const PINNED = { kind: 'pinned', versionId: 'v-1' } as const
@@ -25,5 +25,16 @@ describe('verifiedCommand', () => {
     expect(
       steps.filter((step) => step.includes('Authorization: Bearer $SCRIPTSH_TOKEN')),
     ).toHaveLength(2)
+  })
+})
+
+describe('checkCommand', () => {
+  it('puts the check on the bash side of the pipe, where the script can see it', () => {
+    const [fetch, run] = checkCommand(PINNED, { token: true }).split(' | ')
+
+    expect(fetch).not.toContain('SCRIPTSH_CHECK')
+    expect(run).toMatch(
+      /^SCRIPTSH_CHECK=1 SCRIPTSH_REPORT=\S+ SCRIPTSH_TOKEN="\$SCRIPTSH_TOKEN" bash$/,
+    )
   })
 })

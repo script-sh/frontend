@@ -3,6 +3,7 @@ import { apiJson, apiVoid } from '@/shared/lib/http/client'
 
 export const NOTIFICATION_EVENTS = [
   'run.failed',
+  'run.drift',
   'version.awaiting_approval',
   'analysis.danger',
   'member.joined',

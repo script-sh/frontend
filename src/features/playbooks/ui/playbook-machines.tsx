@@ -22,6 +22,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import type { Machine, TimelineEntry } from '../api/machines'
 import { machineLabel } from '../model/machine-label'
 import { machinesQueryOptions, machineTimelineQueryOptions } from '../model/queries'
+import { type RunOutcome, runSummary } from '../model/run-summary'
 
 function When({ at }: { at: string }): ReactNode {
   const locale = useLocale()
@@ -81,19 +82,10 @@ function Identity({ machine }: { machine: Machine }): ReactNode {
   )
 }
 
-function RunBadge({
-  run,
-}: {
-  run: { status: 'ok' | 'failed'; step: number; total: number; exit_code: number }
-}): ReactNode {
-  const t = useTranslations('playbooks.machines')
-  return (
-    <Badge tone={run.status === 'ok' ? 'success' : 'attention'}>
-      {run.status === 'ok'
-        ? t('runOk')
-        : t('runFailed', { step: run.step, total: run.total, code: run.exit_code })}
-    </Badge>
-  )
+function RunBadge({ run }: { run: RunOutcome }): ReactNode {
+  const t = useTranslations('playbooks.delivery.runs')
+  const summary = runSummary(run)
+  return <Badge tone={summary.tone}>{t(summary.key, summary.values)}</Badge>
 }
 
 function Timeline({ playbookId, identity }: { playbookId: string; identity: string }): ReactNode {
