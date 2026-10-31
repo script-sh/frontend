@@ -15,7 +15,7 @@ import { playbookQueryOptions } from '../model/queries'
 import { ScriptViewer } from './script-viewer'
 import { TargetViewer } from './target-viewer'
 
-const TARGETS: readonly CompileTargetValue[] = ['bash', 'dockerfile', 'cloud-init']
+const TARGETS: readonly CompileTargetValue[] = ['bash', 'dockerfile', 'cloud-init', 'ansible']
 
 export function PlaybookScriptSkeleton(): ReactNode {
   return <Skeleton height={320} radius="medium" />

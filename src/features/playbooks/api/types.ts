@@ -249,7 +249,7 @@ export type ExplanationResponse = {
   cached: boolean
   remaining: number | null
 }
-export type CompileTargetValue = 'bash' | 'dockerfile' | 'cloud-init'
+export type CompileTargetValue = 'bash' | 'dockerfile' | 'cloud-init' | 'ansible'
 export type TargetResponse = {
   target: CompileTargetValue
   ok: boolean
