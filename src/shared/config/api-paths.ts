@@ -46,6 +46,7 @@ export const apiPaths: {
   deactivate: ApiPath
   publicProfile(username: string): ApiPath
   playbooks: ApiPath
+  playbookFork: ApiPath
   playbookList(q: {
     limit: number
     offset: number
@@ -129,6 +130,7 @@ export const apiPaths: {
   deactivate: path('/users/me/deactivate'),
   publicProfile: (username) => path(`/users/${encodeURIComponent(username)}`),
   playbooks: path('/playbooks'),
+  playbookFork: path('/playbooks/fork'),
   playbookList: (q) => path(`/playbooks${pageQuery(q)}`),
   playbook: (id) => path(`/playbooks/${encodeURIComponent(id)}`),
   playbookMove: (id) => path(`/playbooks/${encodeURIComponent(id)}/move`),

@@ -9,7 +9,7 @@ import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
-import { IconCopy, IconDownload, IconPencil } from '@/shared/ui/icon'
+import { IconCopy, IconDownload, IconFork, IconPencil } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { exportFileName, exportPlaybook } from '../model/playbook-export'
@@ -21,6 +21,8 @@ import { AnalysisPanel } from './analysis-panel'
 import { ApprovalNotice } from './approval-notice'
 import { DraftPendingBanner } from './draft-pending-banner'
 import { ExplainPanel } from './explain-panel'
+import { ForkPanel } from './fork-panel'
+import { ForkedFrom } from './forked-from'
 import { LinkPolicyPanel } from './link-policy-panel'
 import { PlaybookAbout } from './playbook-about'
 import { PullPanel } from './pull-panel'
@@ -48,6 +50,7 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
   const root = useTranslations()
   const query = useQuery(playbookQueryOptions(playbookId))
   const [drafts, setDrafts] = useState<StoredDrafts | null>(null)
+  const [forking, setForking] = useState(false)
 
   const currentVersionNumber = query.data?.current_version.version_number ?? null
   const explanation = useExplanation(query.data?.current_version.id ?? '')
@@ -124,6 +127,9 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
             >
               {share('export')}
             </Button>
+            <Button size="small" leadingIcon={<IconFork />} onClick={() => setForking(true)}>
+              {t('fork.open')}
+            </Button>
             <Link href={routes.newPlaybook({ from: playbookId })} variant="plain" tabIndex={-1}>
               <Button size="small" leadingIcon={<IconCopy />}>
                 {share('duplicate')}
@@ -139,6 +145,15 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
             ) : null}
           </div>
         </header>
+        {forking ? (
+          <ForkPanel
+            source={{ versionId: version.id, title: playbook.title }}
+            onCancel={() => setForking(false)}
+          />
+        ) : null}
+        {playbook.forked_from_version_id ? (
+          <ForkedFrom versionId={playbook.forked_from_version_id} />
+        ) : null}
         <ExplainPanel explanation={explanation} />
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
           {version.steps.map((step) => (

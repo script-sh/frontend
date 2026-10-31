@@ -23,6 +23,7 @@ import {
   FileText,
   Folder,
   GitCompare,
+  GitFork,
   Globe,
   GripVertical,
   History,
@@ -109,6 +110,7 @@ export const IconCircleCheck = createIcon(CircleCheck)
 export const IconClock = createIcon(Clock)
 export const IconFileCode = createIcon(FileCode)
 export const IconFolder = createIcon(Folder)
+export const IconFork = createIcon(GitFork)
 export const IconHistory = createIcon(History)
 export const IconLayers = createIcon(Layers)
 export const IconLock = createIcon(Lock)
