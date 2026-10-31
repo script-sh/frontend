@@ -18,6 +18,8 @@ const OWN_CODES = new Set([
   'ip_rule_exists',
   'ip_rule_limit',
   'four_eyes_quorum',
+  'invalid_channel',
+  'channel_limit',
 ])
 
 export function workspaceErrorKey(error: ApiError): string {
