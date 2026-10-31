@@ -1,6 +1,11 @@
 import type { ApiError } from '@/shared/lib/http/api-error'
 
-export type ErrorContext = 'credentials' | 'password-confirmation' | 'login-code' | 'generic'
+export type ErrorContext =
+  | 'credentials'
+  | 'password-confirmation'
+  | 'login-code'
+  | 'mfa'
+  | 'generic'
 
 const CODE_KEYS: Readonly<Record<string, string>> = {
   invalid_refresh_token: 'errors.session_ended',
@@ -36,6 +41,12 @@ const CODE_KEYS: Readonly<Record<string, string>> = {
   invalid_playbook_title: 'playbooks.errors.invalidPlaybookTitle',
   confirmation_mismatch: 'playbooks.errors.confirmationMismatch',
   step_payload_too_large: 'playbooks.errors.stepPayloadTooLarge',
+  invalid_mfa_code: 'errors.invalid_mfa_code',
+  mfa_challenge_expired: 'errors.mfa_challenge_expired',
+  mfa_unavailable: 'errors.mfa_unavailable',
+  mfa_enabled: 'errors.mfa_enabled',
+  mfa_not_enabled: 'errors.mfa_not_enabled',
+  mfa_not_set_up: 'errors.mfa_not_set_up',
 }
 
 export function errorCopyKey(error: ApiError, context: ErrorContext): string {

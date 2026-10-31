@@ -10,6 +10,7 @@ import { useRouter } from '@/shared/i18n/navigation'
 import { ApiError } from '@/shared/lib/http/api-error'
 import { normalizeThrown } from '@/shared/lib/http/normalize-error'
 import { postLoginCodeRequest, postLoginCodeVerify } from '../api/login-code'
+import { isMfaChallenge, type MfaChallengeResponse } from '../api/types'
 import { isCompleteLoginCode, normalizeLoginCode, RESEND_COOLDOWN_SECONDS } from './login-code'
 import { type LoginCodeEmailSchema, loginCodeEmailSchema } from './schemas'
 import { completeAuthentication } from './session-sync'
@@ -30,6 +31,7 @@ export function useLoginCode(next: Href | null) {
   const [throttledUntil, setThrottledUntil] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   const [formError, setFormError] = useState<ApiError | null>(null)
+  const [challenge, setChallenge] = useState<MfaChallengeResponse | null>(null)
 
   const form = useForm<LoginCodeEmailSchema>({
     resolver: zodResolver(loginCodeEmailSchema),
@@ -66,6 +68,10 @@ export function useLoginCode(next: Href | null) {
     mutationFn: (submitted: string) => postLoginCodeVerify(email, submitted),
     onMutate: () => setFormError(null),
     onSuccess: async (response) => {
+      if (isMfaChallenge(response)) {
+        setChallenge(response)
+        return
+      }
       await completeAuthentication(response, queryClient)
       router.replace(next ?? routes.home())
     },
@@ -103,6 +109,12 @@ export function useLoginCode(next: Href | null) {
     resend: () => requestMutation.mutate(email),
     verify: () => {
       if (isCompleteLoginCode(code)) verifyMutation.mutate(code)
+    },
+    challenge,
+    leaveChallenge: () => {
+      setChallenge(null)
+      setStep('email')
+      setCode('')
     },
     changeEmail: () => {
       setStep('email')

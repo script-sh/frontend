@@ -1,7 +1,7 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { type ReactNode, useEffect } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useSession } from '@/features/session'
 import type { LoginNotice } from '@/shared/config/routes'
 import { routes } from '@/shared/config/routes'
@@ -18,6 +18,7 @@ import { PasswordInput } from '@/shared/ui/password-input'
 import { fieldErrorProps } from '../model/translate-field-error'
 import { useLogin } from '../model/use-login'
 import { AuthCard } from './auth-card'
+import { MfaStep } from './mfa-step'
 
 const NOTICE_TONE: Record<LoginNotice, 'success' | 'info' | 'warning'> = {
   'password-changed': 'success',
@@ -48,7 +49,9 @@ export function LoginForm(): ReactNode {
   const next = safeNext(searchParams.get('next'))
   const notice = parseNotice(searchParams.get('notice'))
 
-  const { form, onSubmit, isLocked, isPending, formError } = useLogin(next)
+  const { form, onSubmit, isLocked, isPending, formError, challenge, leaveChallenge } =
+    useLogin(next)
+  const [expired, setExpired] = useState(false)
 
   useEffect(() => {
     if (session.status === 'authenticated') {
@@ -56,8 +59,22 @@ export function LoginForm(): ReactNode {
     }
   }, [session.status, next, router])
 
+  if (challenge !== null) {
+    return (
+      <MfaStep
+        challenge={challenge}
+        next={next}
+        onRestart={(wasExpired) => {
+          setExpired(wasExpired)
+          leaveChallenge()
+        }}
+      />
+    )
+  }
+
   return (
     <AuthCard title={t('auth.login.heading')} subtitle={t('auth.login.lead')}>
+      {expired ? <Flash tone="warning">{t('errors.mfa_challenge_expired')}</Flash> : null}
       {notice && session.status === 'anonymous' ? (
         <Flash tone={NOTICE_TONE[notice]}>{translateKey(t, NOTICE_KEY[notice])}</Flash>
       ) : null}
