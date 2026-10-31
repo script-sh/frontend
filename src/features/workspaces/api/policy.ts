@@ -6,7 +6,11 @@ export type AnalysisGate = 'off' | 'high' | 'critical'
 
 export type DenyRule = { kind: DenyKind; value: string }
 
-export type WorkspacePolicy = { denylist: DenyRule[]; analysis_gate: AnalysisGate }
+export type WorkspacePolicy = {
+  denylist: DenyRule[]
+  analysis_gate: AnalysisGate
+  four_eyes: boolean
+}
 
 export type WorkspaceIpRule = {
   id: number
@@ -74,6 +78,22 @@ export function getActivity(
       limit: ACTIVITY_PAGE,
       offset: page * ACTIVITY_PAGE,
     }),
+    auth: 'required',
+  })
+}
+
+export type PendingVersion = {
+  version_id: string
+  playbook_id: string
+  playbook_title: string
+  version_number: number
+  requested_by: string | null
+  requested_at: string
+}
+
+export function getPendingApprovals(workspaceId: string): Promise<{ items: PendingVersion[] }> {
+  return apiJson<{ items: PendingVersion[] }>({
+    path: apiPaths.workspaceApprovals(workspaceId),
     auth: 'required',
   })
 }

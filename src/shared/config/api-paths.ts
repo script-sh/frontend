@@ -86,6 +86,8 @@ export const apiPaths: {
   versionLimits(id: string): ApiPath
   versionHold(id: string): ApiPath
   versionRelease(id: string): ApiPath
+  versionApproval(id: string): ApiPath
+  workspaceApprovals(id: string): ApiPath
   playbookMachineTimeline(id: string, identity: string): ApiPath
   invitationInspect: ApiPath
   invitationAccept: ApiPath
@@ -162,6 +164,8 @@ export const apiPaths: {
   versionLimits: (id) => path(`/versions/${encodeURIComponent(id)}/limits`),
   versionHold: (id) => path(`/versions/${encodeURIComponent(id)}/hold`),
   versionRelease: (id) => path(`/versions/${encodeURIComponent(id)}/release`),
+  versionApproval: (id) => path(`/versions/${encodeURIComponent(id)}/approval`),
+  workspaceApprovals: (id) => path(`/workspaces/${encodeURIComponent(id)}/approvals`),
   playbookMachineTimeline: (id, identity) =>
     path(
       `/playbooks/${encodeURIComponent(id)}/machines/timeline?${new URLSearchParams({ identity }).toString()}`,

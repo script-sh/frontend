@@ -17,6 +17,7 @@ const OWN_CODES = new Set([
   'invalid_token_name',
   'ip_rule_exists',
   'ip_rule_limit',
+  'four_eyes_quorum',
 ])
 
 export function workspaceErrorKey(error: ApiError): string {

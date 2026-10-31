@@ -18,6 +18,7 @@ import { saveJson } from '../model/save-json'
 import { readStoredDrafts, type StoredDrafts } from '../model/stored-drafts'
 import { useExplanation } from '../model/use-explanation'
 import { AnalysisPanel } from './analysis-panel'
+import { ApprovalNotice } from './approval-notice'
 import { DraftPendingBanner } from './draft-pending-banner'
 import { ExplainPanel } from './explain-panel'
 import { LinkPolicyPanel } from './link-policy-panel'
@@ -104,6 +105,7 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
           osTarget={version.os_target}
           requiredVariables={version.required_variables}
         />
+        <ApprovalNotice versionId={version.id} />
         <LinkPolicyPanel versionId={version.id} workspaceId={playbook.workspace_id} />
         <AnalysisPanel versionId={version.id} />
         <RecentRuns playbookId={playbookId} />

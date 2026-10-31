@@ -18,6 +18,7 @@ import { playbookQueryOptions } from '../model/queries'
 import { useExplanation } from '../model/use-explanation'
 import { useVersion } from '../model/use-version'
 import { AnalysisPanel } from './analysis-panel'
+import { ApprovalNotice } from './approval-notice'
 import { ExplainPanel } from './explain-panel'
 import { LinkPolicyPanel } from './link-policy-panel'
 import { PullPanel } from './pull-panel'
@@ -121,6 +122,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
         requiredVariables={version.required_variables}
       />
 
+      <ApprovalNotice versionId={version.id} />
       <LinkPolicyPanel versionId={version.id} workspaceId={playbook.data?.workspace_id} />
 
       {context.length === 0 ? null : (

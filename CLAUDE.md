@@ -117,6 +117,12 @@ playbook arrives as a network (`/24`, `/48`) and is labelled so.
 get a **Link** panel: why a version is held (with **Release** for an admin when the review holds it),
 and the link's expiry and fetch limit, which only tighten.
 
+**`feature/four-eyes`** (`script-sh/monolith` `FOUR_EYES_SPEC.md`): the organisation's Policy gets a
+**four-eyes** switch, and settings list the versions **waiting for approval**. The playbook page and
+a version's page show the approval state above the Link panel: waiting, with **Approve** and
+**Reject** (and an optional note) only when the server says this user may decide — never the one who
+published it; rejected, with the reason; or who approved it.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
