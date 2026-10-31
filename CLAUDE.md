@@ -141,6 +141,12 @@ the code **once** (a ref guards `StrictMode`) to the sign-in or the link endpoin
 MFA step. Settings get **Sign-in methods** (password or an emailed link to set one, connect and
 disconnect a provider) and, for a generated handle, a one-time **Username** choice.
 
+**`feature/catalog`** (`script-sh/monolith` `CATALOG_SPEC.md`): **Explore** (`/explore`, `/explore/[id]`)
+works signed in (inside the app shell) and signed out (a public header). Search, OS, tag, author, a
+popular/recent order; an entry shows the steps, the run command of the current version and **Fork**
+(or "Sign in to fork"), under a line saying nothing is vetted. Playbook settings get **Catalog** for
+admins: a public playbook is listed only when this is switched on, and making it private unlists it.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -171,6 +177,8 @@ and is used as `var(--…)`, never as a literal.
 | `/playbooks/[id]/compare?base=&head=` | `VersionCompare` | breadcrumb + tabs, Versions |
 | `/playbooks/new?from=<id>` | `PlaybookEditor mode="create" seedFrom` — duplicate | — |
 | `/settings` | `AccountSettings` — username (once, if generated), sign-in methods, two-factor, access tokens | — |
+| `/explore?q=&tag=&os=&author=&sort=&page=` | `CatalogBrowser` — listed public playbooks, signed in or not | app shell or a public header |
+| `/explore/[id]` | `CatalogEntry` — steps, run command, fork | app shell or a public header |
 | `/oauth/[provider]` | `OAuthReturn` — where GitHub and Google send the browser back | auth layout |
 | `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, machine tokens, policy, network rules, notifications, activity, deletion | — |
 | `/invite?token=` | `InvitationAccept` | — |

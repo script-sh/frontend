@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import messages from '@/shared/i18n/messages/en.json'
 import { queryKeys } from '@/shared/lib/query/query-keys'
+import { getListing, putListing } from '../api/catalog'
 import { postPlaybookDelete } from '../api/delete-playbook'
 import { getPlaybook } from '../api/get-playbook'
 import { patchPlaybook } from '../api/rename-playbook'
@@ -18,6 +19,11 @@ vi.mock('../api/get-playbook', () => ({ getPlaybook: vi.fn() }))
 vi.mock('../api/rename-playbook', () => ({ patchPlaybook: vi.fn() }))
 vi.mock('../api/delete-playbook', () => ({ postPlaybookDelete: vi.fn() }))
 vi.mock('../api/set-access', () => ({ patchPlaybookAccess: vi.fn() }))
+vi.mock('../api/catalog', () => ({
+  getListing: vi.fn(),
+  putListing: vi.fn(),
+  deleteListing: vi.fn(),
+}))
 vi.mock('../api/ip-rules', () => ({
   getIpRules: () => Promise.resolve({ items: [] }),
   postIpRule: vi.fn(),
@@ -67,6 +73,8 @@ beforeEach(() => {
   role.value = 'owner'
   vi.mocked(getPlaybook).mockResolvedValue(playbookResponse(1))
   vi.mocked(postPlaybookDelete).mockResolvedValue(undefined)
+  vi.mocked(getListing).mockResolvedValue({ listed: false, listed_at: null })
+  vi.mocked(putListing).mockResolvedValue({ listed: true, listed_at: '2026-10-31T00:00:00Z' })
   vi.mocked(patchPlaybook).mockImplementation((_id, body) => renameAnswers(body.title))
   vi.mocked(patchPlaybookAccess).mockImplementation(() => renameAnswers('Nginx on a fresh box'))
 })
@@ -178,7 +186,7 @@ describe('the access section', () => {
   it('sends only the field that changed, so two independent switches cannot overwrite each other', async () => {
     await openSettings()
 
-    await userEvent.click(screen.getByRole('checkbox'))
+    await userEvent.click(screen.getByRole('checkbox', { name: /always-latest/ }))
 
     await waitFor(() => expect(patchPlaybookAccess).toHaveBeenCalledTimes(1))
     expect(patchPlaybookAccess).toHaveBeenCalledWith('pb-1', { latest_link_enabled: true })
@@ -193,6 +201,16 @@ describe('the access section', () => {
     await openSettings()
 
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.getByText(messages.playbooks.settings.listing.needsPublic)).toBeInTheDocument()
+  })
+
+  it('lists in the catalog through its own call, never through the access change', async () => {
+    await openSettings()
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: /public catalog/ }))
+
+    await waitFor(() => expect(putListing).toHaveBeenCalledWith('pb-1'))
+    expect(patchPlaybookAccess).not.toHaveBeenCalled()
   })
 })
 
@@ -211,7 +229,7 @@ describe('what a role is offered', () => {
     role.value = 'admin'
     await openSettings()
 
-    expect(screen.getByRole('checkbox')).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: /always-latest/ })).toBeInTheDocument()
     expect(screen.getByText(messages.workspaces.move.section)).toBeInTheDocument()
   })
 })

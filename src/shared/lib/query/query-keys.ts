@@ -2,6 +2,9 @@ export const queryKeys = {
   session: ['session'] as const,
   oauthProviders: ['oauth-providers'] as const,
   identities: ['identities'] as const,
+  catalog: (params: Record<string, string | number | undefined>) => ['catalog', params] as const,
+  catalogEntry: (id: string) => ['catalog-entry', id] as const,
+  listing: (playbookId: string) => ['playbook-listing', playbookId] as const,
   deviceSessions: ['device-sessions'] as const,
   publicProfile: (username: string) => ['public-profile', username] as const,
   playbooks: (

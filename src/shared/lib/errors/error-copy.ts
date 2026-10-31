@@ -59,6 +59,8 @@ const CODE_KEYS: Readonly<Record<string, string>> = {
   oauth_provider_not_found: 'errors.oauth_provider_not_found',
   identity_not_found: 'errors.not_found',
   username_already_claimed: 'errors.username_already_claimed',
+  listing_requires_public: 'errors.listing_requires_public',
+  catalog_entry_not_found: 'errors.catalog_entry_not_found',
 }
 
 export function errorCopyKey(error: ApiError, context: ErrorContext): string {

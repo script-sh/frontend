@@ -4,16 +4,16 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { PlaybookNavList } from '@/features/playbooks'
 import { WorkspaceSwitcher } from '@/features/workspaces'
-import { routes } from '@/shared/config/routes'
+import { type Href, routes } from '@/shared/config/routes'
 import { usePathname } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
 import { BrandMark } from '@/shared/ui/brand-mark'
 import { Button } from '@/shared/ui/button'
-import { IconGear, IconLayers, IconPlus } from '@/shared/ui/icon'
+import { IconGear, IconGlobe, IconLayers, IconPlus } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { AccountMenu } from './account-menu'
 
-function Wordmark(): ReactNode {
+export function Wordmark(): ReactNode {
   const t = useTranslations('common')
   return (
     <Link
@@ -52,6 +52,35 @@ function NewPlaybookButton({ compact }: { compact: boolean }): ReactNode {
   )
 }
 
+function NavItem({
+  href,
+  active,
+  icon,
+  children,
+}: {
+  href: Href
+  active: boolean
+  icon: ReactNode
+  children: ReactNode
+}): ReactNode {
+  return (
+    <Link
+      href={href}
+      variant="plain"
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'flex items-center gap-2.5 rounded-medium px-2.5 py-2 text-body-medium text-weight-medium transition-colors duration-[var(--duration-fast)]',
+        active
+          ? 'bg-selected text-fg-default'
+          : 'text-fg-muted hover:bg-hover hover:text-fg-default',
+      )}
+    >
+      {icon}
+      {children}
+    </Link>
+  )
+}
+
 function Sidebar(): ReactNode {
   const t = useTranslations('common')
   const pathname = usePathname()
@@ -67,34 +96,19 @@ function Sidebar(): ReactNode {
       <WorkspaceSwitcher />
       <NewPlaybookButton compact={false} />
       <nav aria-label={t('primaryNav')} className="flex flex-col gap-0.5">
-        <Link
-          href={routes.home()}
-          variant="plain"
-          aria-current={onHome ? 'page' : undefined}
-          className={cn(
-            'flex items-center gap-2.5 rounded-medium px-2.5 py-2 text-body-medium text-weight-medium transition-colors duration-[var(--duration-fast)]',
-            onHome
-              ? 'bg-selected text-fg-default'
-              : 'text-fg-muted hover:bg-hover hover:text-fg-default',
-          )}
-        >
-          <IconLayers />
+        <NavItem href={routes.home()} active={onHome} icon={<IconLayers />}>
           {t('playbooks')}
-        </Link>
-        <Link
-          href={routes.settings()}
-          variant="plain"
-          aria-current={onSettings ? 'page' : undefined}
-          className={cn(
-            'flex items-center gap-2.5 rounded-medium px-2.5 py-2 text-body-medium text-weight-medium transition-colors duration-[var(--duration-fast)]',
-            onSettings
-              ? 'bg-selected text-fg-default'
-              : 'text-fg-muted hover:bg-hover hover:text-fg-default',
-          )}
+        </NavItem>
+        <NavItem
+          href={routes.explore()}
+          active={pathname.startsWith(routes.explore())}
+          icon={<IconGlobe />}
         >
-          <IconGear />
+          {t('explore')}
+        </NavItem>
+        <NavItem href={routes.settings()} active={onSettings} icon={<IconGear />}>
           {account('nav')}
-        </Link>
+        </NavItem>
       </nav>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <PlaybookNavList />

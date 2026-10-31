@@ -1,3 +1,5 @@
+export { CatalogBrowser } from './ui/catalog-browser'
+export { CatalogEntry } from './ui/catalog-entry'
 export { PlaybookChrome } from './ui/playbook-chrome'
 export { PlaybookEditor, PlaybookEditorSkeleton } from './ui/playbook-editor'
 export { PlaybookList, PlaybookListSkeleton } from './ui/playbook-list'
