@@ -33,6 +33,12 @@ export function pullCommandWithToken(
   return `curl -fsSL${TOKEN_HEADER} ${pullUrl(target)} | ${shell(options, true)}`
 }
 
+export function checkCommand(target: PullTarget, options: { token: boolean }): string {
+  const header = options.token ? TOKEN_HEADER : ''
+  const token = options.token ? ' SCRIPTSH_TOKEN="$SCRIPTSH_TOKEN"' : ''
+  return `curl -fsSL${header} ${pullUrl(target)} | SCRIPTSH_CHECK=1 SCRIPTSH_REPORT=${env.apiUrl}${token} bash`
+}
+
 export function verifiedCommand(
   target: PullTarget,
   publicKey: string,

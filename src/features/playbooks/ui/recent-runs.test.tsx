@@ -20,6 +20,8 @@ function run(overrides: Partial<RunResponse>): RunResponse {
     os: 'debian-12',
     client_ip: '203.0.113.7',
     reported_at: new Date().toISOString(),
+    drifted: [],
+    unchecked: [],
     ...overrides,
   }
 }

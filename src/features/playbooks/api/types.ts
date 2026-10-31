@@ -226,7 +226,7 @@ export type GenerateResponse = {
   attempts: number
   remaining: number
 }
-export type RunStatusValue = 'ok' | 'failed'
+export type RunStatusValue = 'ok' | 'failed' | 'clean' | 'drift'
 export type RunResponse = {
   id: number
   version_id: string
@@ -239,6 +239,8 @@ export type RunResponse = {
   os: string | null
   client_ip: string | null
   reported_at: string
+  drifted: number[]
+  unchecked: number[]
 }
 export type RunListResponse = { items: RunResponse[] }
 

@@ -1,5 +1,6 @@
 import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson } from '@/shared/lib/http/client'
+import type { RunStatusValue } from './types'
 
 export type MachineKind = 'machine' | 'member' | 'anonymous'
 
@@ -14,7 +15,7 @@ export type Machine = {
   last_run: {
     at: string
     version_number: number
-    status: 'ok' | 'failed'
+    status: RunStatusValue
     step: number
     total: number
     exit_code: number
@@ -31,7 +32,7 @@ export type TimelineEntry = {
   address: string | null
   cached: boolean | null
   user_agent: string | null
-  status: 'ok' | 'failed' | null
+  status: RunStatusValue | null
   step: number | null
   total: number | null
   exit_code: number | null
