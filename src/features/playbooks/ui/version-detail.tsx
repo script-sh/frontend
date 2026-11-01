@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
+import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
@@ -22,6 +23,7 @@ import { ExplainPanel } from './explain-panel'
 import { LinkPolicyPanel } from './link-policy-panel'
 import { PullPanel } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
+import { RestoreVersion } from './restore-version'
 import { ScriptViewer } from './script-viewer'
 import { useTargetsLabel } from './use-targets-label'
 
@@ -53,6 +55,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
   const delivery = useTranslations('playbooks.delivery')
   const [scriptOpen, setScriptOpen] = useState(false)
   const explanation = useExplanation(versionId)
+  const editable = allows(useWorkspaceRole(playbook.data?.workspace_id), 'edit')
 
   if (detail.error !== null) {
     if (detail.error.status === 404) notFound()
@@ -85,15 +88,30 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
   if (playbook.data !== undefined && version.playbook_id !== playbook.data.id) notFound()
 
   const context = Object.entries(version.context)
+  const canRestore =
+    editable &&
+    version.revoked_at === null &&
+    playbook.data !== undefined &&
+    playbook.data.current_version.id !== version.id
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-title-medium">{t('version', { number: version.version_number })}</h1>
-          <Button loading={detail.busy} onClick={detail.useAsBase}>
-            {t('useAsBase')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {canRestore && playbook.data !== undefined ? (
+              <RestoreVersion
+                playbookId={playbookId}
+                versionId={version.id}
+                versionNumber={version.version_number}
+                nextNumber={playbook.data.current_version.version_number + 1}
+              />
+            ) : null}
+            <Button loading={detail.busy} onClick={detail.useAsBase}>
+              {t('useAsBase')}
+            </Button>
+          </div>
         </div>
         <p className="text-body-small text-fg-muted">
           {t('steps', { count: version.steps.length })}
@@ -105,6 +123,14 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
           {delivery('pulls.count', { count: version.pulls.count })}
         </p>
       </div>
+
+      {version.restored_from_version_id === null ? null : (
+        <p className="m-0 text-body-small text-fg-muted">
+          <Link href={routes.playbookVersion(playbookId, version.restored_from_version_id)}>
+            {t('restoredFrom')}
+          </Link>
+        </p>
+      )}
 
       {version.revoked_at === null ? null : (
         <Flash tone="warning">

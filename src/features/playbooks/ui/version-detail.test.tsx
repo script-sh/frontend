@@ -32,6 +32,7 @@ function versionResponse(playbookId: string): VersionResponse {
     targets: ['ubuntu'],
     context: {},
     revoked_at: null,
+    restored_from_version_id: null,
     pullable: true,
     pulls: { count: 0, last_pulled_at: null },
     required_variables: [],

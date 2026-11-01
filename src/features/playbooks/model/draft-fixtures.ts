@@ -27,6 +27,7 @@ export function playbookResponse(
       targets: ['ubuntu'],
       context: {},
       revoked_at: null,
+      restored_from_version_id: null,
       created_at: '2026-01-01T00:00:00Z',
       pullable: true,
       pulls: { count: 0, last_pulled_at: null },

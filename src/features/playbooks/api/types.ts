@@ -117,6 +117,7 @@ export type VersionResponse = {
   targets: string[]
   context: StepContextJson
   revoked_at: string | null
+  restored_from_version_id: string | null
   created_at: string
   pullable: boolean
   pulls: PullsResponse
@@ -130,6 +131,7 @@ export type VersionSummaryResponse = {
   targets: string[]
   step_count: number
   revoked_at: string | null
+  restored_from_version_id: string | null
   created_at: string
   pullable: boolean
   pulls: PullsResponse

@@ -38,6 +38,7 @@ const CODE_KEYS: Readonly<Record<string, string>> = {
   username_reserved: 'errors.username_reserved',
   playbook_not_found: 'errors.not_found',
   version_not_found: 'errors.not_found',
+  version_revoked: 'playbooks.errors.versionRevoked',
   invalid_os_target: 'playbooks.errors.invalidOsTarget',
   invalid_playbook_title: 'playbooks.errors.invalidPlaybookTitle',
   confirmation_mismatch: 'playbooks.errors.confirmationMismatch',
