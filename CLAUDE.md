@@ -153,6 +153,11 @@ marks, the about panel, versions and compare show the set (`useTargetsLabel`), a
 precondition appears whenever Alpine is in it. The draft keeps `targets`; a draft stored before
 reads its old `osTarget` as a set of one. Export writes `targets`, import accepts either.
 
+**`feature/rollback`** (`script-sh/monolith` `ROLLBACK_SPEC.md`): a version's page offers **Restore this
+version** to editors, unless it is the current or a revoked one. The confirmation names the version
+it restores and the number it will publish; the restore is a new version through the same checks
+and approval, and the page moves to it. A restored version links back to the one it restores.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 

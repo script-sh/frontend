@@ -254,7 +254,13 @@
           "removed": "Removed",
           "kept": "Unchanged"
         }
-      }
+      },
+      "restore": "Restore this version",
+      "restoreTitle": "Restore version {number}?",
+      "restoreBody": "This publishes version {next} with the steps, settings and systems of version {number}. It goes through the same checks and approval as any edit, and machines following the playbook pick it up.",
+      "restoreConfirm": "Publish version {next}",
+      "restoredFrom": "Restores an earlier version",
+      "restoreUnchanged": "The current version already is this content."
     },
     "errors": {
       "invalidOsTarget": "That operating system is not supported.",
@@ -263,7 +269,8 @@
       "stepPayloadTooLarge": "One step is larger than 64 KiB once stored. The server does not say which one.",
       "unknownModule": "This step uses a module this editor does not know.",
       "notYours": "This playbook belongs to someone else.",
-      "gone": "This playbook no longer exists."
+      "gone": "This playbook no longer exists.",
+      "versionRevoked": "That version was revoked, so it cannot be restored. Copy its steps into a new edit instead."
     },
     "editor": {
       "publish": "Publish version",
