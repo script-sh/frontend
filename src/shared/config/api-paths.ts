@@ -29,6 +29,14 @@ export type CatalogParams = {
   sort?: 'popular' | 'recent' | undefined
 }
 
+export type FleetParams = {
+  limit: number
+  offset: number
+  q?: string | undefined
+  selector?: string | undefined
+  status?: 'online' | 'offline' | 'revoked' | undefined
+}
+
 export const apiPaths: {
   checkEmail: ApiPath
   session: ApiPath
@@ -61,6 +69,8 @@ export const apiPaths: {
   oauthLink(provider: string): ApiPath
   identities: ApiPath
   catalog(q: CatalogParams): ApiPath
+  workspaceMachines(workspaceId: string, q: FleetParams): ApiPath
+  machine(id: string): ApiPath
   catalogEntry(id: string): ApiPath
   playbookListing(id: string): ApiPath
   identity(provider: string): ApiPath
@@ -166,6 +176,15 @@ export const apiPaths: {
     return path(`/catalog?${search.toString()}`)
   },
   catalogEntry: (id) => path(`/catalog/${encodeURIComponent(id)}`),
+  workspaceMachines: (workspaceId, q) => {
+    const search = new URLSearchParams({ limit: String(q.limit), offset: String(q.offset) })
+    for (const key of ['q', 'selector', 'status'] as const) {
+      const value = q[key]
+      if (value !== undefined) search.set(key, value)
+    }
+    return path(`/workspaces/${encodeURIComponent(workspaceId)}/machines?${search.toString()}`)
+  },
+  machine: (id) => path(`/machines/${encodeURIComponent(id)}`),
   playbookListing: (id) => path(`/playbooks/${encodeURIComponent(id)}/listing`),
   identity: (provider) => path(`/users/me/identities/${encodeURIComponent(provider)}`),
   claimUsername: path('/users/me/username'),

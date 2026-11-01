@@ -158,6 +158,12 @@ version** to editors, unless it is the current or a revoked one. The confirmatio
 it restores and the number it will publish; the restore is a new version through the same checks
 and approval, and the page moves to it. A restored version links back to the one it restores.
 
+**`feature/fleet`** (`script-sh/monolith` `FLEET_SPEC.md`): **Fleet** in the sidebar lists the current
+workspace's enrolled machines (`features/fleet`) - search, a label selector (`role=web,env=prod`),
+online / offline / revoked, refreshed every 30 s - and `/fleet/[id]` shows one machine's facts (system,
+disks, services, a filterable package list). Admins of the machine's workspace rename it, edit its
+labels (`key=value`, one per line) and revoke it.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -193,6 +199,8 @@ and is used as `var(--…)`, never as a literal.
 | `/oauth/[provider]` | `OAuthReturn` — where GitHub and Google send the browser back | auth layout |
 | `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, machine tokens, policy, network rules, notifications, activity, deletion | — |
 | `/invite?token=` | `InvitationAccept` | — |
+| `/fleet?q=&selector=&status=&page=` | `FleetList` — the current workspace's machines | — |
+| `/fleet/[id]` | `MachineDetail` — facts, labels, revoke | — |
 
 `(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and
 **renders one element tree in every query state** — see CP-9: its header (breadcrumb, title,

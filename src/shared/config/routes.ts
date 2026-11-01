@@ -16,6 +16,13 @@ const withQuery = (path: string, params: Record<string, string | undefined>): Hr
 const pageParam = (page: number | undefined): string | undefined =>
   page !== undefined && page > 1 ? String(page) : undefined
 
+export type FleetQuery = {
+  q?: string | undefined
+  selector?: string | undefined
+  status?: string | undefined
+  page?: number | undefined
+}
+
 export type ExploreQuery = {
   q?: string | undefined
   tag?: string | undefined
@@ -39,6 +46,8 @@ export const routes: {
   settingsSecurity(): Href
   oauthReturn(provider: string): Href
   explore(q?: ExploreQuery): Href
+  fleet(q?: FleetQuery): Href
+  fleetMachine(id: string): Href
   exploreEntry(id: string): Href
   newPlaybook(q?: { from?: string }): Href
   playbook(id: string): Href
@@ -74,6 +83,14 @@ export const routes: {
       page: pageParam(q?.page),
     }),
   exploreEntry: (id) => href(`/explore/${encodeURIComponent(id)}`),
+  fleet: (q) =>
+    withQuery('/fleet', {
+      q: q?.q,
+      selector: q?.selector,
+      status: q?.status,
+      page: pageParam(q?.page),
+    }),
+  fleetMachine: (id) => href(`/fleet/${encodeURIComponent(id)}`),
   newPlaybook: (q) => withQuery('/playbooks/new', { from: q?.from }),
   playbook: (id) => href(`/playbooks/${encodeURIComponent(id)}`),
   playbookEdit: (id) => href(`/playbooks/${encodeURIComponent(id)}/edit`),

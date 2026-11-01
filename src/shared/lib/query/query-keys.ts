@@ -4,6 +4,9 @@ export const queryKeys = {
   identities: ['identities'] as const,
   catalog: (params: Record<string, string | number | undefined>) => ['catalog', params] as const,
   catalogEntry: (id: string) => ['catalog-entry', id] as const,
+  fleet: (workspace: string, params: Record<string, string | number | undefined>) =>
+    ['fleet', workspace, params] as const,
+  fleetMachine: (id: string) => ['fleet-machine', id] as const,
   listing: (playbookId: string) => ['playbook-listing', playbookId] as const,
   deviceSessions: ['device-sessions'] as const,
   publicProfile: (username: string) => ['public-profile', username] as const,
