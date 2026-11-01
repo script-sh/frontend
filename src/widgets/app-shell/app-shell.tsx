@@ -9,7 +9,7 @@ import { usePathname } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
 import { BrandMark } from '@/shared/ui/brand-mark'
 import { Button } from '@/shared/ui/button'
-import { IconGear, IconGlobe, IconLayers, IconPlus } from '@/shared/ui/icon'
+import { IconGear, IconGlobe, IconLayers, IconPlus, IconServer } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { AccountMenu } from './account-menu'
 
@@ -105,6 +105,13 @@ function Sidebar(): ReactNode {
           icon={<IconGlobe />}
         >
           {t('explore')}
+        </NavItem>
+        <NavItem
+          href={routes.fleet()}
+          active={pathname.startsWith(routes.fleet())}
+          icon={<IconServer />}
+        >
+          {t('fleet')}
         </NavItem>
         <NavItem href={routes.settings()} active={onSettings} icon={<IconGear />}>
           {account('nav')}
