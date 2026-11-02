@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
-import { Field } from '@/shared/ui/field'
 import type { OsTargetValue } from '../api/types'
 import { isEveryTarget, OS_TARGET_LABEL, OS_TARGETS } from '../model/os-target'
 import { osColor } from './os-mark'
@@ -36,8 +35,11 @@ export function TargetsField({ value, error, onChange }: TargetsFieldProps): Rea
 
   return (
     <div className="grid gap-2">
-      <Field label={t('editor.osTargetLabel')} error={error}>
-        <fieldset className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0">
+      <fieldset className="m-0 border-0 p-0">
+        <legend className="mb-1.5 p-0 text-body-medium text-weight-medium text-fg-default">
+          {t('editor.osTargetLabel')}
+        </legend>
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             aria-pressed={every}
@@ -62,8 +64,14 @@ export function TargetsField({ value, error, onChange }: TargetsFieldProps): Rea
               {OS_TARGET_LABEL[target]}
             </button>
           ))}
-        </fieldset>
-      </Field>
+        </div>
+        <p
+          role={error ? 'alert' : undefined}
+          className="mt-1 min-h-5 text-body-small text-fg-danger"
+        >
+          {error ?? ''}
+        </p>
+      </fieldset>
       <p className="m-0 text-body-small text-fg-muted">{t('editor.targetsHint')}</p>
     </div>
   )

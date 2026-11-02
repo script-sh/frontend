@@ -91,6 +91,7 @@ describe('generating a draft', () => {
   it('starts a new playbook from nothing and takes the generated title only when none is typed', async () => {
     vi.mocked(postGenerate).mockResolvedValue(answer())
     renderWithProviders(<PlaybookEditor mode="create" />)
+    await userEvent.click(await screen.findByRole('button', { name: /Describe it/ }))
 
     await describeAndSubmit('nginx and redis', 'Write a draft')
 

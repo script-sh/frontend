@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { useSession } from '@/features/session'
 import { routes } from '@/shared/config/routes'
-import { useRouter } from '@/shared/i18n/navigation'
+import { useRouter, useSearchParams } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { formatRelative } from '@/shared/lib/format/date'
 import type { ApiError } from '@/shared/lib/http/api-error'
@@ -17,6 +17,7 @@ import { Input } from '@/shared/ui/input'
 import { Link } from '@/shared/ui/link'
 import { Select } from '@/shared/ui/select'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { UnderlineNav, UnderlineNavItem } from '@/shared/ui/underline-nav'
 import type { Member, Workspace, WorkspaceRole } from '../api/workspaces'
 import { workspaceErrorKey } from '../model/error-message'
 import { allows, grantableRoles, invitableRoles, outranks } from '../model/roles'
@@ -364,11 +365,24 @@ export function WorkspaceSettingsSkeleton(): ReactNode {
   )
 }
 
+type WorkspaceTab = 'members' | 'general' | 'machines' | 'policy' | 'notifications' | 'activity'
+
+const DEFAULT_TAB: WorkspaceTab = 'members'
+
+export function workspaceTabs(role: WorkspaceRole): WorkspaceTab[] {
+  if (!allows(role, 'manage')) return ['members']
+  return ['members', 'general', 'machines', 'policy', 'notifications', 'activity']
+}
+
 function Loaded({ workspace }: { workspace: Workspace }): ReactNode {
   const t = useTranslations('workspaces')
   const session = useSession()
   const admin = useWorkspaceAdmin(workspace.id, allows(workspace.role, 'manage'))
   const selfId = session.status === 'authenticated' ? (session.user?.id ?? null) : null
+  const manages = allows(workspace.role, 'manage')
+  const tabs = workspaceTabs(workspace.role)
+  const requested = useSearchParams().get('tab')
+  const selected = tabs.find((tab) => tab === requested) ?? DEFAULT_TAB
 
   if (admin.removed) return <Removed name={workspace.name} admin={admin} />
 
@@ -383,24 +397,43 @@ function Loaded({ workspace }: { workspace: Workspace }): ReactNode {
           {t('settings.subtitle', { count: workspace.member_count })}
         </p>
       </header>
-      {allows(workspace.role, 'manage') ? (
-        <RenameSection key={workspace.name} workspace={workspace} admin={admin} />
-      ) : null}
-      <MembersSection workspace={workspace} admin={admin} selfId={selfId} />
-      {allows(workspace.role, 'manage') ? (
-        <InvitationsSection workspace={workspace} admin={admin} />
-      ) : null}
-      {allows(workspace.role, 'manage') ? (
+      <UnderlineNav aria-label={t('tabs.label')}>
+        {tabs.map((tab) => (
+          <UnderlineNavItem
+            key={tab}
+            href={routes.workspace(workspace.id, { tab: tab === DEFAULT_TAB ? undefined : tab })}
+            selected={selected === tab}
+          >
+            {t(`tabs.${tab}`)}
+          </UnderlineNavItem>
+        ))}
+      </UnderlineNav>
+      {selected === 'members' ? (
         <>
-          <PendingApprovalsSection workspaceId={workspace.id} />
-          <MachineTokensSection workspaceId={workspace.id} />
-          <PolicySection workspaceId={workspace.id} />
-          <NetworkRulesSection workspaceId={workspace.id} />
-          <NotificationsSection workspaceId={workspace.id} />
-          <ActivitySection workspaceId={workspace.id} />
+          <MembersSection workspace={workspace} admin={admin} selfId={selfId} />
+          {manages ? <InvitationsSection workspace={workspace} admin={admin} /> : null}
         </>
       ) : null}
-      {allows(workspace.role, 'own') ? <DangerSection workspace={workspace} admin={admin} /> : null}
+      {selected === 'general' ? (
+        <>
+          {manages ? (
+            <RenameSection key={workspace.name} workspace={workspace} admin={admin} />
+          ) : null}
+          {allows(workspace.role, 'own') ? (
+            <DangerSection workspace={workspace} admin={admin} />
+          ) : null}
+        </>
+      ) : null}
+      {selected === 'machines' ? <MachineTokensSection workspaceId={workspace.id} /> : null}
+      {selected === 'policy' ? (
+        <>
+          <PendingApprovalsSection workspaceId={workspace.id} />
+          <PolicySection workspaceId={workspace.id} />
+          <NetworkRulesSection workspaceId={workspace.id} />
+        </>
+      ) : null}
+      {selected === 'notifications' ? <NotificationsSection workspaceId={workspace.id} /> : null}
+      {selected === 'activity' ? <ActivitySection workspaceId={workspace.id} /> : null}
     </>
   )
 }
@@ -417,6 +450,16 @@ export function WorkspaceSettings({ workspaceId }: { workspaceId: string }): Rea
     <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
       {workspace !== null && workspace.kind === 'organization' ? (
         <Loaded workspace={workspace} />
+      ) : workspace !== null && workspace.kind === 'personal' ? (
+        <Flash tone="info">
+          <div className="flex flex-col items-start gap-3">
+            <span>{t('settings.personal')}</span>
+            <div className="flex gap-4">
+              <Link href={routes.settings()}>{t('settings.accountSettings')}</Link>
+              <Link href={routes.home()}>{t('danger.goHome')}</Link>
+            </div>
+          </div>
+        </Flash>
       ) : workspaces === undefined ? (
         <Skeleton height={160} radius="medium" />
       ) : (

@@ -472,6 +472,8 @@
     "nav": {
       "label": "Playbook sections",
       "breadcrumb": "Playbook",
+      "overview": "Overview",
+      "activity": "Activity",
       "steps": "Steps",
       "versions": "Versions",
       "settings": "Settings",
@@ -488,6 +490,12 @@
       "updated": "Updated"
     },
     "settings": {
+      "groups": {
+        "general": "General",
+        "access": "Access",
+        "danger": "Danger zone",
+        "label": "Settings sections"
+      },
       "rename": "Rename",
       "renameIsSeparate": "Renaming is saved on its own and does not publish a version.",
       "renameSection": "Playbook name",
@@ -550,9 +558,45 @@
     },
     "sidebar": {
       "title": "Your playbooks",
-      "empty": "Nothing here yet."
+      "empty": "Nothing here yet.",
+      "recent": "Recent playbooks",
+      "all": "All playbooks ({count})"
     },
     "delivery": {
+      "tab": "Run",
+      "dashboard": {
+        "fetches": "Fetches, {days} days",
+        "machines": "Machines, {days} days",
+        "finished": "Runs that finished",
+        "finishedValue": "{share}%",
+        "finishedDetail": "{finished} of {total} reported runs",
+        "noRuns": "No runs reported",
+        "lastRun": "Last run",
+        "runsTitle": "Runs per day",
+        "runsSubtitle": "Every kept run report of the last 30 days, by day in your time zone.",
+        "succeeded": "Finished",
+        "problem": "Failed or drift",
+        "total": "Total",
+        "day": "Day",
+        "showTable": "Show as table",
+        "hideTable": "Show as chart",
+        "runsEmpty": "No runs reported yet. Runs appear here once reporting is on where you run it.",
+        "runsEmptyLink": "How to run it",
+        "stopsTitle": "Where runs stop",
+        "stopsSubtitle": "The step each failed run stopped at.",
+        "stopsStep": "Step {step}",
+        "stopsCount": "{count, plural, one {# run} other {# runs}}",
+        "runTitle": "Run this playbook",
+        "runBody": "The command, with run reports, a signature check and a drift check, and how long its link lives.",
+        "runLink": "Open run options",
+        "allRuns": "All runs",
+        "versus": "{delta} vs the previous {days} days",
+        "versusShare": "{delta} pts vs the previous {days} days",
+        "fetchesTitle": "Fetches per day",
+        "fetchesSubtitle": "Every counted fetch of any version, by day in your time zone.",
+        "fetchesSeries": "Fetches",
+        "fetchesEmpty": "Nothing fetched it in the last 30 days."
+      },
       "title": "Run this playbook",
       "copy": "Copy",
       "copied": "Copied",
@@ -653,12 +697,13 @@
         "hint": "Fetches the signature first, checks the script against this server's public key with minisign, and runs it only if they match. Bytes changed anywhere on the way are refused.",
         "key": "Signed with key {id}",
         "pin": "Pin this public key once and keep it with your infrastructure. Copying it fresh from this page each time proves nothing.",
-        "install": "Needs minisign on the server: apt install minisign or apk add minisign. A signature proves the script was compiled and checked here and not changed since — not who wrote the steps."
+        "install": "Needs minisign on the server: apt install minisign or apk add minisign. A signature proves the script was compiled and checked here and not changed since — not who wrote the steps.",
+        "copyKey": "Copy the public key"
       },
       "runs": {
         "title": "Recent runs",
         "subtitle": "What the script reported about itself when run with reporting on. Anyone who can fetch the script can send one, so treat it as a report, not proof.",
-        "empty": "No runs reported yet. Tick “Report runs back here” above and run the command.",
+        "empty": "No runs reported yet. Turn on “Report runs back here” on the Run tab and run the command.",
         "ok": "Finished · {total, plural, one {# step} other {# steps}}",
         "failed": "Stopped at step {step} of {total} · exit {code}",
         "version": "Version {number}",
@@ -670,7 +715,30 @@
       "check": {
         "title": "Check for drift",
         "hint": "Changes nothing: reports which steps a run would change, here under Recent runs, and exits 3 if any would. Put it in cron to watch the server. Commands and shell scripts are not checked, because that would mean running them.",
-        "old": "This version was published before drift checks. Republish it to check a server against it."
+        "old": "This version was published before drift checks. Republish it to check a server against it.",
+        "short": "Changes nothing. Reports what would change and exits 3 if anything would."
+      },
+      "mode": {
+        "label": "What the command does",
+        "apply": "Apply",
+        "check": "Check for drift"
+      },
+      "before": {
+        "title": "Before you run it",
+        "alpine": "Alpine lacks bash and curl:",
+        "variables": "Set the variables it reads:",
+        "token": "Export one of your access tokens as SCRIPTSH_TOKEN.",
+        "tokenLink": "Create a token",
+        "copyInstall": "Copy the install command",
+        "copyExports": "Copy the export lines"
+      },
+      "options": "Command options",
+      "tokenOption": "Use an access token",
+      "details": "How these options work",
+      "progress": "Progress",
+      "runVersion": {
+        "show": "Show how to run this version",
+        "hide": "Hide how to run this version"
       }
     },
     "tags": {
@@ -842,7 +910,8 @@
         "hint": "Looked up in OSV by distribution, package and version. The playbook installs packages but does not upgrade them: install a fix with the machine's package manager. Names are source packages, so libc6 shows as glibc.",
         "upgrade": "upgrade to {version} or later",
         "advisories": "{count, plural, one {Show the advisory} other {Show # advisories}}"
-      }
+      },
+      "openInFleet": "Open this machine in Fleet"
     },
     "link": {
       "title": "Link",
@@ -862,7 +931,11 @@
       "expiresAt": "Expire at",
       "maxUses": "At most",
       "tighten": "Apply",
-      "onlyTighten": "Limits only tighten: an earlier expiry or fewer fetches. One fetch makes a one-time link."
+      "onlyTighten": "Limits only tighten: an earlier expiry or fewer fetches. One fetch makes a one-time link.",
+      "neverExpires": "Never expires",
+      "expiresOn": "Expires {when}",
+      "setLimits": "Set limits",
+      "closeLimits": "Close"
     },
     "approval": {
       "waiting": "This version waits for another admin to approve it (published by {name}). It is not served until then.",
@@ -923,9 +996,28 @@
       "fork": "Fork",
       "signInToFork": "Sign in to fork"
     },
-    "anyLinux": "Any Linux"
+    "anyLinux": "Any Linux",
+    "start": {
+      "title": "How do you want to start?",
+      "subtitle": "You can change everything before you publish.",
+      "describe": "Describe it",
+      "describeHint": "Say what the server should look like; the steps are drafted for you to check.",
+      "template": "From a template",
+      "templateHint": "A working starting point: nginx, Docker, PostgreSQL and more.",
+      "blank": "Blank playbook",
+      "blankHint": "Add the steps yourself, one by one or with quick add.",
+      "fork": "Fork a shared playbook",
+      "forkHint": "Paste a link to a version someone shared with you.",
+      "back": "Other ways to start"
+    }
   },
   "account": {
+    "groups": {
+      "label": "Account sections",
+      "profile": "Profile",
+      "signIn": "Sign-in",
+      "tokens": "Access tokens"
+    },
     "title": "Settings",
     "subtitle": "Your account and how servers reach your private playbooks.",
     "nav": "Settings",
@@ -996,6 +1088,15 @@
     }
   },
   "workspaces": {
+    "tabs": {
+      "label": "Organisation sections",
+      "members": "Members",
+      "general": "General",
+      "machines": "Machines",
+      "policy": "Policy",
+      "notifications": "Notifications",
+      "activity": "Activity"
+    },
     "switcher": "Switch workspace",
     "switcherLabel": "Workspaces",
     "personal": "Personal",
@@ -1020,7 +1121,9 @@
       "renameSection": "Name",
       "name": "Organisation name",
       "rename": "Rename",
-      "notMember": "You are not a member of this organisation, or it no longer exists."
+      "notMember": "You are not a member of this organisation, or it no longer exists.",
+      "personal": "This is your personal workspace. It has no members, tokens or policies of its own - those belong to organisations. Your account is configured in Settings.",
+      "accountSettings": "Account settings"
     },
     "members": {
       "section": "Members",
@@ -1219,13 +1322,23 @@
         "email": "Email"
       },
       "events": {
-        "run.failed": "A run failed",
-        "version.awaiting_approval": "A version waits for approval",
-        "analysis.danger": "A review rated a version high or critical",
-        "member.joined": "Someone joined",
-        "member.removed": "Someone was removed or left",
-        "machine_token.created": "A machine token was created",
-        "run.drift": "A check found drift"
+        "run": {
+          "failed": "A run failed",
+          "drift": "A check found drift"
+        },
+        "version": {
+          "awaiting_approval": "A version waits for approval"
+        },
+        "analysis": {
+          "danger": "A review rated a version high or critical"
+        },
+        "member": {
+          "joined": "Someone joined",
+          "removed": "Someone was removed or left"
+        },
+        "machine_token": {
+          "created": "A machine token was created"
+        }
       },
       "test": "Send test",
       "remove": "Remove {target}",
@@ -1248,6 +1361,12 @@
     }
   },
   "fleet": {
+    "tabs": {
+      "label": "Machine sections",
+      "overview": "Overview",
+      "packages": "Packages",
+      "services": "Services"
+    },
     "title": "Fleet",
     "machine": "Machine",
     "subtitle": "The servers of this workspace that run the agent: whether they are alive, what they are, and how they are labelled.",
@@ -1283,6 +1402,8 @@
     "revokeTitle": "Revoke {name}?",
     "revokeBody": "Its credential stops working at once: it can no longer fetch scripts or check in. The record and its history stay. To bring the server back, enrol it again.",
     "facts": {
+      "disks": "Disks",
+      "noPackages": "This machine reported no package list.",
       "system": "System",
       "os": "Operating system",
       "kernel": "Kernel",

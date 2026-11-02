@@ -34,6 +34,12 @@ import {
   upgradeTarget,
 } from '../model/vulnerability-view'
 
+const ENROLLED = /^host:([0-9a-f-]{36})$/
+
+export function enrolledMachineId(identity: string): string | null {
+  return ENROLLED.exec(identity)?.[1] ?? null
+}
+
 function When({ at }: { at: string }): ReactNode {
   const locale = useLocale()
   return (
@@ -225,6 +231,7 @@ function MachineRow({
 }) {
   const t = useTranslations('playbooks.machines')
   const [open, setOpen] = useState(false)
+  const fleetId = enrolledMachineId(machine.identity)
 
   return (
     <li className="border-border-muted border-t first:border-t-0">
@@ -266,6 +273,11 @@ function MachineRow({
       </button>
       {open ? (
         <div className="px-5 pb-4 pl-14">
+          {fleetId === null ? null : (
+            <p className="m-0 mb-3 text-body-small">
+              <Link href={routes.fleetMachine(fleetId)}>{t('openInFleet')}</Link>
+            </p>
+          )}
           {vulnerabilities === undefined ? null : <Packages found={vulnerabilities} />}
           <Timeline playbookId={playbookId} identity={machine.identity} />
         </div>

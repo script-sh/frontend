@@ -54,6 +54,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
   const playbook = useQuery(playbookQueryOptions(playbookId))
   const delivery = useTranslations('playbooks.delivery')
   const [scriptOpen, setScriptOpen] = useState(false)
+  const [runOpen, setRunOpen] = useState(false)
   const explanation = useExplanation(versionId)
   const editable = allows(useWorkspaceRole(playbook.data?.workspace_id), 'edit')
 
@@ -138,19 +139,20 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
         </Flash>
       )}
 
-      <PullPanel
-        playbookId={playbookId}
-        versionId={version.id}
-        pullable={version.pullable}
-        revokedAt={version.revoked_at}
-        visibility={playbook.data?.visibility ?? 'public'}
-        latestLinkEnabled={false}
-        targets={version.targets}
-        requiredVariables={version.required_variables}
-      />
-
       <ApprovalNotice versionId={version.id} />
-      <LinkPolicyPanel versionId={version.id} workspaceId={playbook.data?.workspace_id} />
+
+      <ExplainPanel explanation={explanation} />
+
+      <ol className="m-0 flex list-none flex-col gap-2 p-0">
+        {version.steps.map((step) => (
+          <ReadOnlyStep
+            key={step.hash_id + String(step.index)}
+            step={step}
+            disclosure="expanded"
+            explanation={explanation.stepText.get(step.index)}
+          />
+        ))}
+      </ol>
 
       {context.length === 0 ? null : (
         <section className="flex flex-col gap-3">
@@ -174,18 +176,31 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
 
       <AnalysisPanel versionId={versionId} />
 
-      <ExplainPanel explanation={explanation} />
+      {version.revoked_at === null ? (
+        <section className="flex flex-col gap-3">
+          <div>
+            <Button aria-expanded={runOpen} onClick={() => setRunOpen((open) => !open)}>
+              {delivery(runOpen ? 'runVersion.hide' : 'runVersion.show')}
+            </Button>
+          </div>
+          {runOpen ? (
+            <>
+              <PullPanel
+                playbookId={playbookId}
+                versionId={version.id}
+                pullable={version.pullable}
+                revokedAt={version.revoked_at}
+                visibility={playbook.data?.visibility ?? 'public'}
+                latestLinkEnabled={false}
+                targets={version.targets}
+                requiredVariables={version.required_variables}
+              />
 
-      <ol className="m-0 flex list-none flex-col gap-2 p-0">
-        {version.steps.map((step) => (
-          <ReadOnlyStep
-            key={step.hash_id + String(step.index)}
-            step={step}
-            disclosure="expanded"
-            explanation={explanation.stepText.get(step.index)}
-          />
-        ))}
-      </ol>
+              <LinkPolicyPanel versionId={version.id} workspaceId={playbook.data?.workspace_id} />
+            </>
+          ) : null}
+        </section>
+      ) : null}
 
       {version.pullable ? (
         <section className="flex flex-col gap-3">

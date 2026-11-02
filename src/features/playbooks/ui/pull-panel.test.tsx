@@ -111,7 +111,7 @@ describe('required variables', () => {
 describe('reporting runs back', () => {
   it('is off until ticked, then sets the variable on the bash side of the pipe and remembers it', async () => {
     localStorage.clear()
-    show({ visibility: 'private' })
+    show()
 
     expect(commandText()).toBe('curl -fsSL http://localhost:8000/pull/v-9 | bash')
 
@@ -120,11 +120,32 @@ describe('reporting runs back', () => {
     expect(commandText()).toBe(
       'curl -fsSL http://localhost:8000/pull/v-9 | SCRIPTSH_REPORT=http://localhost:8000 bash',
     )
-    expect(
-      screen.getByText(
-        /\| SCRIPTSH_REPORT=http:\/\/localhost:8000 SCRIPTSH_TOKEN="\$SCRIPTSH_TOKEN" bash$/,
-      ),
-    ).toBeInTheDocument()
     expect(localStorage.getItem('sh:report-runs')).toBe('1')
+  })
+})
+
+describe('a private playbook', () => {
+  it('copies the command that can fetch it - with the token - and drops the header only when asked', async () => {
+    localStorage.clear()
+    show({ visibility: 'private' })
+
+    expect(commandText()).toBe(
+      'curl -fsSL -H "Authorization: Bearer $SCRIPTSH_TOKEN" http://localhost:8000/pull/v-9 | bash',
+    )
+
+    await userEvent.click(screen.getByLabelText('Use an access token'))
+
+    expect(commandText()).toBe('curl -fsSL http://localhost:8000/pull/v-9 | bash')
+  })
+
+  it('forwards the token to the script when it reports, so the report is accepted', async () => {
+    localStorage.clear()
+    show({ visibility: 'private' })
+
+    await userEvent.click(screen.getByLabelText('Report runs back here'))
+
+    expect(commandText()).toMatch(
+      /\| SCRIPTSH_REPORT=http:\/\/localhost:8000 SCRIPTSH_TOKEN="\$SCRIPTSH_TOKEN" bash$/,
+    )
   })
 })

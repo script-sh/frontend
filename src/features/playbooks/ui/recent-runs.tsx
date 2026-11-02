@@ -12,16 +12,18 @@ import type { RunResponse } from '../api/types'
 import { runsQueryOptions } from '../model/queries'
 import { runSummary } from '../model/run-summary'
 
-export function RecentRuns({ playbookId }: { playbookId: string }): ReactNode {
+export type RecentRunsProps = { playbookId: string; limit?: number; actions?: ReactNode }
+
+export function RecentRuns({ playbookId, limit, actions }: RecentRunsProps): ReactNode {
   const t = useTranslations('playbooks.delivery.runs')
   const query = useQuery(runsQueryOptions(playbookId))
 
   if (query.data === undefined) return null
-  const runs = query.data.items
+  const runs = limit === undefined ? query.data.items : query.data.items.slice(0, limit)
 
   return (
     <Panel as="section" className="overflow-hidden">
-      <PanelHeader title={t('title')} description={t('subtitle')} />
+      <PanelHeader title={t('title')} description={t('subtitle')} actions={actions} />
       {runs.length === 0 ? (
         <p className="m-0 px-5 py-4 text-body-small text-fg-muted">{t('empty')}</p>
       ) : (

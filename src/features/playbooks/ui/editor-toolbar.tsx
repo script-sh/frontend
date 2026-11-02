@@ -12,6 +12,7 @@ export type EditorToolbarProps = {
   canDiscard: boolean
   publishing: boolean
   checking: boolean
+  actionable?: boolean
   onPublish(): void
   onCheck(): void
   onDiscard(): void
@@ -23,6 +24,7 @@ export function EditorToolbar({
   canDiscard,
   publishing,
   checking,
+  actionable = true,
   onPublish,
   onCheck,
   onDiscard,
@@ -44,13 +46,16 @@ export function EditorToolbar({
         </Button>
       ) : null}
 
-      <Button loading={checking} onClick={onCheck}>
-        {checking ? t('checking') : t('check')}
-      </Button>
-
-      <Button variant="primary" loading={publishing} onClick={onPublish}>
-        {publishing ? t('publishing') : t('publish')}
-      </Button>
+      {actionable ? (
+        <>
+          <Button loading={checking} onClick={onCheck}>
+            {checking ? t('checking') : t('check')}
+          </Button>
+          <Button variant="primary" loading={publishing} onClick={onPublish}>
+            {publishing ? t('publishing') : t('publish')}
+          </Button>
+        </>
+      ) : null}
 
       <ConfirmDialog
         open={confirmingDiscard}

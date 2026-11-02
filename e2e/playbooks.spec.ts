@@ -14,7 +14,8 @@ test('a playbook is created, read, grown, republished, renamed and deleted', asy
   await expect(page.getByText(`Signed in as @${account.username}`)).toBeVisible()
   await page.keyboard.press('Escape')
 
-  await page.getByRole('banner').getByRole('link', { name: 'New playbook' }).click()
+  await page.getByRole('complementary').getByRole('button', { name: 'New playbook' }).click()
+  await page.getByRole('button', { name: /Blank playbook/ }).click()
   await page.getByLabel('Title', { exact: true }).fill(TITLE)
   await page.getByLabel('Quick add', { exact: true }).fill('package nginx')
   await page.getByLabel('Quick add', { exact: true }).press('Enter')
@@ -24,17 +25,23 @@ test('a playbook is created, read, grown, republished, renamed and deleted', asy
   await page.waitForURL(/\/playbooks\/[0-9a-f-]{36}$/)
   const readUrl = page.url()
 
+  await expect(page.getByText('Current version').locator('xpath=..')).toContainText('Version 1')
+  await expect(page.getByRole('textbox')).toHaveCount(0)
+  await page.getByRole('main').getByRole('link', { name: 'Steps', exact: true }).click()
+  await page.waitForURL(/\/steps$/)
+
   const stepToggle = page.getByRole('button', { name: /Package/ })
   await expect(stepToggle).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByTitle(/^[0-9a-f]{64}$/)).toBeVisible()
-  await expect(page.getByText('Current version').locator('xpath=..')).toContainText('Version 1')
-  await expect(page.getByRole('textbox')).toHaveCount(0)
 
   await stepToggle.click()
   await expect(stepToggle).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.getByRole('definition').first()).toHaveText('nginx')
+  await expect(page.getByRole('definition').filter({ hasText: /^nginx$/ })).toBeVisible()
 
-  await page.getByRole('banner').getByRole('link', { name: 'Playbooks' }).click()
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Playbooks' })
+    .click()
   await page.waitForURL('/')
   await page.getByRole('main').getByRole('link', { name: new RegExp(TITLE) }).first().click()
   await page.waitForURL(readUrl)
@@ -65,11 +72,16 @@ test('a playbook is created, read, grown, republished, renamed and deleted', asy
   await expect(page.getByLabel('Script', { exact: true })).toHaveValue(SCRIPT)
 
   await page.getByLabel('Script', { exact: true }).fill(`${SCRIPT}echo again\n`)
-  await page.getByRole('navigation', { name: 'Playbook' }).getByRole('link').click()
+  await page
+    .getByRole('navigation', { name: 'Playbook' })
+    .getByRole('link', { name: TITLE })
+    .click()
   await page.waitForURL(readUrl)
 
   await expect(page.getByText(/unsaved changes/)).toBeVisible()
   await expect(page.getByRole('button', { name: /Discard/ })).toHaveCount(0)
+  await page.getByRole('main').getByRole('link', { name: 'Steps', exact: true }).click()
+  await page.waitForURL(/\/steps$/)
   await page.getByRole('button', { name: /Shell/ }).click()
   await expect(page.getByText('echo again')).toHaveCount(0)
 
@@ -77,7 +89,10 @@ test('a playbook is created, read, grown, republished, renamed and deleted', asy
   await page.waitForURL(/\/edit$/)
   await expect(page.getByLabel('Script', { exact: true })).toHaveValue(`${SCRIPT}echo again\n`)
 
-  await page.getByRole('navigation', { name: 'Playbook' }).getByRole('link').click()
+  await page
+    .getByRole('navigation', { name: 'Playbook' })
+    .getByRole('link', { name: TITLE })
+    .click()
   await page.waitForURL(readUrl)
   await page.getByRole('link', { name: 'Versions' }).click()
   await page.waitForURL(/\/versions$/)
@@ -91,7 +106,7 @@ test('a playbook is created, read, grown, republished, renamed and deleted', asy
     'page',
   )
 
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click()
   await page.waitForURL(/\/settings$/)
   await page.getByLabel('Title', { exact: true }).fill(RENAMED)
   await page.getByRole('button', { name: 'Rename' }).click()

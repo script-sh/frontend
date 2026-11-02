@@ -33,6 +33,11 @@
   --underlineNav-borderColor-active: #5b4ff5;
   --bgColor-accent-emphasis: #5b4ff5;
   --bgColor-accent-muted: rgba(91, 79, 245, 0.08);
+  --chart-accent: #5b4ff5;
+  --chart-neutral: #71717a;
+  --chart-critical: #d03b3b;
+  --chart-grid: #ececf1;
+  --chart-axis: #d4d4dc;
   --bgColor-success-muted: rgba(19, 138, 80, 0.08);
   --bgColor-attention-muted: rgba(214, 136, 0, 0.1);
   --bgColor-danger-muted: rgba(225, 29, 72, 0.07);
@@ -149,6 +154,11 @@
   --underlineNav-borderColor-active: #8c7eff;
   --bgColor-accent-emphasis: #7c6cff;
   --bgColor-accent-muted: rgba(140, 126, 255, 0.1);
+  --chart-accent: #8c7eff;
+  --chart-neutral: #5c5c64;
+  --chart-critical: #f2555a;
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-axis: rgba(255, 255, 255, 0.16);
   --bgColor-success-muted: rgba(74, 222, 154, 0.08);
   --bgColor-attention-muted: rgba(251, 191, 36, 0.08);
   --bgColor-danger-muted: rgba(251, 113, 144, 0.08);
