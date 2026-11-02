@@ -1,14 +1,5 @@
-import type { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
-import { Suspense } from 'react'
-import { PlaybookMachines, PlaybookMachinesSkeleton } from '@/features/playbooks'
-
-export const dynamic = 'force-dynamic'
-
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations()
-  return { title: `${t('playbooks.machines.title')} · ${t('common.appName')}` }
-}
+import { routes } from '@/shared/config/routes'
+import { redirect } from '@/shared/i18n/navigation'
 
 export default async function PlaybookMachinesPage({
   params,
@@ -16,9 +7,5 @@ export default async function PlaybookMachinesPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  return (
-    <Suspense fallback={<PlaybookMachinesSkeleton />}>
-      <PlaybookMachines playbookId={id} />
-    </Suspense>
-  )
+  redirect(routes.playbookActivity(id))
 }

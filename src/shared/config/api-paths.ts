@@ -98,6 +98,7 @@ export const apiPaths: {
   signingKey: ApiPath
   playbookTags(id: string): ApiPath
   playbookRuns(id: string, limit: number): ApiPath
+  playbookStats(id: string, days: number, zone: string): ApiPath
   playbookIpRules(id: string): ApiPath
   playbookIpRule(id: string, ruleId: number): ApiPath
   version(id: string): ApiPath
@@ -206,6 +207,8 @@ export const apiPaths: {
   signingKey: path('/signing-key'),
   playbookTags: (id) => path(`/playbooks/${encodeURIComponent(id)}/tags`),
   playbookRuns: (id, limit) => path(`/playbooks/${encodeURIComponent(id)}/runs?limit=${limit}`),
+  playbookStats: (id, days, zone) =>
+    path(`/playbooks/${encodeURIComponent(id)}/stats?days=${days}&tz=${encodeURIComponent(zone)}`),
   playbookIpRules: (id) => path(`/playbooks/${encodeURIComponent(id)}/ip-rules`),
   playbookIpRule: (id, ruleId) =>
     path(`/playbooks/${encodeURIComponent(id)}/ip-rules/${encodeURIComponent(String(ruleId))}`),

@@ -42,6 +42,8 @@ export const queryKeys = {
   analysis: (versionId: string) => ['version-analysis', versionId] as const,
   target: (versionId: string, target: string) => ['version-target', versionId, target] as const,
   runs: (playbookId: string) => ['playbook-runs', playbookId] as const,
+  playbookStats: (playbookId: string, days: number) =>
+    ['playbook-stats', playbookId, days] as const,
   explanation: (versionId: string) => ['explanation', versionId] as const,
   accessTokens: ['access-tokens'] as const,
   mfa: ['mfa'] as const,

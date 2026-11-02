@@ -19,6 +19,7 @@ import {
   type MachineVulnerabilities,
   type TimelineEntry,
 } from '../api/machines'
+import { getPlaybookStats, type PlaybookStats } from '../api/stats'
 import { getTags } from '../api/tags'
 import type {
   CompileTargetValue,
@@ -106,6 +107,14 @@ export function runsQueryOptions(playbookId: string) {
     queryKey: queryKeys.runs(playbookId),
     queryFn: () => getRuns(playbookId),
     refetchInterval: 30_000,
+  })
+}
+
+export function statsQueryOptions(playbookId: string, days: number) {
+  return queryOptions<PlaybookStats, ApiError>({
+    queryKey: queryKeys.playbookStats(playbookId, days),
+    queryFn: () => getPlaybookStats(playbookId, days),
+    refetchInterval: 60_000,
   })
 }
 

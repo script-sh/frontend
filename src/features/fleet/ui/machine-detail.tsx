@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
+import { useSearchParams } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { formatAbsolute, formatRelative } from '@/shared/lib/format/date'
@@ -19,6 +20,7 @@ import { Link } from '@/shared/ui/link'
 import { Panel, PanelHeader } from '@/shared/ui/panel'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Textarea } from '@/shared/ui/textarea'
+import { UnderlineNav, UnderlineNavItem } from '@/shared/ui/underline-nav'
 import type { Machine, MachineFacts } from '../api/fleet'
 import { labelsFrom, labelsText } from '../model/fleet-filter'
 import { useChangeMachine, useMachine, useRevokeMachine } from '../model/use-fleet'
@@ -39,12 +41,50 @@ function gigabytes(mb: number): string {
   return `${(mb / 1024).toFixed(1)} GB`
 }
 
-function Facts({ facts }: { facts: MachineFacts }): ReactNode {
+type MachineTab = 'overview' | 'packages' | 'services'
+
+const MACHINE_TABS: readonly MachineTab[] = ['overview', 'packages', 'services']
+
+function DiskMeter({
+  label,
+  used,
+  size,
+  caption,
+}: {
+  label: string
+  used: number
+  size: number
+  caption: string
+}): ReactNode {
+  const share = size === 0 ? 0 : Math.min(used / size, 1)
+  const fill =
+    share >= 0.9
+      ? 'var(--chart-critical)'
+      : share >= 0.75
+        ? 'var(--fgColor-attention)'
+        : 'var(--chart-accent)'
+  return (
+    <div className="flex flex-col gap-1.5 px-5 py-2.5">
+      <div className="flex justify-between gap-3 text-body-small">
+        <span className="font-mono text-fg-default">{label}</span>
+        <span className="text-fg-muted">{caption}</span>
+      </div>
+      <meter className="sr-only" aria-label={label} min={0} max={1} value={share} />
+      <div
+        aria-hidden="true"
+        className="h-2 overflow-hidden rounded-full bg-[var(--bgColor-accent-muted)]"
+      >
+        <div
+          className="h-full rounded-full"
+          style={{ width: `${share * 100}%`, backgroundColor: fill }}
+        />
+      </div>
+    </div>
+  )
+}
+
+function SystemPanel({ facts }: { facts: MachineFacts }): ReactNode {
   const t = useTranslations('fleet.facts')
-  const [filter, setFilter] = useState('')
-  const packages = Object.entries(facts.packages?.items ?? {})
-    .filter(([name]) => name.includes(filter.trim().toLowerCase()))
-    .sort(([a], [b]) => a.localeCompare(b))
   const days = Math.floor(facts.uptime_seconds / 86_400)
   const hours = Math.floor((facts.uptime_seconds % 86_400) / 3600)
 
@@ -61,67 +101,95 @@ function Facts({ facts }: { facts: MachineFacts }): ReactNode {
           <Row label={t('cpus')}>{facts.cpus}</Row>
           <Row label={t('memory')}>{gigabytes(facts.memory_mb)}</Row>
           <Row label={t('uptime')}>{t('uptimeValue', { days, hours })}</Row>
-          {facts.disks.map((disk) => (
-            <Row key={disk.mount} label={t('disk', { mount: disk.mount })}>
-              {t('diskValue', { free: gigabytes(disk.free_mb), size: gigabytes(disk.size_mb) })}
-            </Row>
-          ))}
         </dl>
       </Panel>
-
-      <Panel>
-        <PanelHeader
-          title={t('services', { count: facts.services.length })}
-          description={facts.services.length === 0 ? t('noServices') : undefined}
-        />
-        {facts.services.length === 0 ? null : (
-          <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-1 px-5 py-3 lg:grid-cols-3">
-            {facts.services.map((service) => (
-              <li key={service.name} className="flex items-center gap-2 text-body-small">
-                <OnlineDot online={service.active} revoked={false} />
-                <span className="truncate font-mono">{service.name}</span>
-                {service.enabled ? <span className="text-fg-subtle">{t('enabled')}</span> : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
-
-      {facts.packages === null ? null : (
+      {facts.disks.length === 0 ? null : (
         <Panel>
-          <PanelHeader
-            title={t('packages', {
-              count: Object.keys(facts.packages.items).length,
-              manager: facts.packages.manager,
-            })}
-            description={facts.packages.truncated ? t('truncated') : undefined}
-          />
-          <div className="flex flex-col gap-3 px-5 py-3">
-            <Input
-              size="medium"
-              type="search"
-              value={filter}
-              aria-label={t('filterPackages')}
-              placeholder={t('filterPackages')}
-              onChange={(event) => setFilter(event.target.value)}
-            />
-            <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-0.5 lg:grid-cols-3">
-              {packages.slice(0, PACKAGES_SHOWN).map(([name, version]) => (
-                <li key={name} className="flex justify-between gap-3 font-mono text-body-small">
-                  <span className="truncate">{name}</span>
-                  <span className="shrink-0 text-fg-muted">{version}</span>
-                </li>
-              ))}
-            </ul>
-            {packages.length > PACKAGES_SHOWN ? (
-              <p className="m-0 text-body-small text-fg-muted">
-                {t('morePackages', { count: packages.length - PACKAGES_SHOWN })}
-              </p>
-            ) : null}
+          <PanelHeader title={t('disks')} />
+          <div className="py-2">
+            {facts.disks.map((disk) => (
+              <DiskMeter
+                key={disk.mount}
+                label={disk.mount}
+                used={disk.size_mb - disk.free_mb}
+                size={disk.size_mb}
+                caption={t('diskValue', {
+                  free: gigabytes(disk.free_mb),
+                  size: gigabytes(disk.size_mb),
+                })}
+              />
+            ))}
           </div>
         </Panel>
       )}
     </>
+  )
+}
+
+function ServicesPanel({ facts }: { facts: MachineFacts }): ReactNode {
+  const t = useTranslations('fleet.facts')
+  return (
+    <Panel>
+      <PanelHeader
+        title={t('services', { count: facts.services.length })}
+        description={facts.services.length === 0 ? t('noServices') : undefined}
+      />
+      {facts.services.length === 0 ? null : (
+        <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-1 px-5 py-3 lg:grid-cols-3">
+          {facts.services.map((service) => (
+            <li key={service.name} className="flex items-center gap-2 text-body-small">
+              <OnlineDot online={service.active} revoked={false} />
+              <span className="truncate font-mono">{service.name}</span>
+              {service.enabled ? <span className="text-fg-subtle">{t('enabled')}</span> : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  )
+}
+
+function PackagesPanel({ facts }: { facts: MachineFacts }): ReactNode {
+  const t = useTranslations('fleet.facts')
+  const [filter, setFilter] = useState('')
+  if (facts.packages === null) return <Flash tone="info">{t('noPackages')}</Flash>
+  const packages = Object.entries(facts.packages.items)
+    .filter(([name]) => name.includes(filter.trim().toLowerCase()))
+    .sort(([a], [b]) => a.localeCompare(b))
+
+  return (
+    <Panel>
+      <PanelHeader
+        title={t('packages', {
+          count: Object.keys(facts.packages.items).length,
+          manager: facts.packages.manager,
+        })}
+        description={facts.packages.truncated ? t('truncated') : undefined}
+      />
+      <div className="flex flex-col gap-3 px-5 py-3">
+        <Input
+          size="medium"
+          type="search"
+          value={filter}
+          aria-label={t('filterPackages')}
+          placeholder={t('filterPackages')}
+          onChange={(event) => setFilter(event.target.value)}
+        />
+        <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-0.5 lg:grid-cols-3">
+          {packages.slice(0, PACKAGES_SHOWN).map(([name, version]) => (
+            <li key={name} className="flex justify-between gap-3 font-mono text-body-small">
+              <span className="truncate">{name}</span>
+              <span className="shrink-0 text-fg-muted">{version}</span>
+            </li>
+          ))}
+        </ul>
+        {packages.length > PACKAGES_SHOWN ? (
+          <p className="m-0 text-body-small text-fg-muted">
+            {t('morePackages', { count: packages.length - PACKAGES_SHOWN })}
+          </p>
+        ) : null}
+      </div>
+    </Panel>
   )
 }
 
@@ -196,6 +264,8 @@ export function MachineDetail({ id }: { id: string }): ReactNode {
   const locale = useLocale()
   const query = useMachine(id)
   const machine = query.data
+  const requested = useSearchParams().get('tab')
+  const selected = MACHINE_TABS.find((tab) => tab === requested) ?? 'overview'
   const admin = allows(useWorkspaceRole(machine?.workspace_id), 'manage')
 
   if (query.error !== null) {
@@ -237,13 +307,29 @@ export function MachineDetail({ id }: { id: string }): ReactNode {
         </p>
       </header>
 
+      <UnderlineNav aria-label={t('tabs.label')}>
+        {MACHINE_TABS.map((tab) => (
+          <UnderlineNavItem
+            key={tab}
+            href={routes.fleetMachine(machine.id, { tab: tab === 'overview' ? undefined : tab })}
+            selected={selected === tab}
+          >
+            {t(`tabs.${tab}`)}
+          </UnderlineNavItem>
+        ))}
+      </UnderlineNav>
+
       {machine.facts === null ? (
         <Flash tone="info">{t('noFacts')}</Flash>
+      ) : selected === 'packages' ? (
+        <PackagesPanel facts={machine.facts} />
+      ) : selected === 'services' ? (
+        <ServicesPanel facts={machine.facts} />
       ) : (
-        <Facts facts={machine.facts} />
+        <SystemPanel facts={machine.facts} />
       )}
 
-      {admin ? (
+      {selected === 'overview' && admin ? (
         <Manage key={`${machine.name}|${labelsText(machine.labels)}`} machine={machine} />
       ) : null}
     </div>

@@ -8,6 +8,7 @@ import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
+import { IconChevronLeft } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { describeStep } from '../model/describe-step'
@@ -27,6 +28,7 @@ import { TargetsField } from './os-target-field'
 import { QuickAddLine } from './quick-add-line'
 import { SetAsideBanner } from './set-aside-banner'
 import { StaleDraftDialog } from './stale-draft-dialog'
+import { type StartChoice, StartChooser } from './start-chooser'
 import { StepList } from './step-list'
 import { stepDomId } from './step-row'
 import { TemplateGallery } from './template-gallery'
@@ -66,6 +68,9 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
   const draft = usePlaybookDraft({ mode, playbookId: playbookId ?? null, server })
   const editor = usePlaybookEditor({ mode, playbookId: playbookId ?? null, draft })
   const generation = useGeneration({ mode, draft })
+  const startCopy = useTranslations('playbooks.start')
+  const [start, setStart] = useState<StartChoice | null>(null)
+  const choosing = mode === 'create' && seedFrom === undefined && isEmptyDraft(draft.state)
   const shareCopy = useTranslations('playbooks.share')
 
   const source = useQuery({
@@ -135,6 +140,7 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
   return (
     <div className="pb-20">
       <EditorToolbar
+        actionable={!choosing || start === 'blank'}
         mode={mode}
         dirty={draft.dirty}
         canDiscard={draft.phase === 'dirty'}
@@ -190,9 +196,27 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
           <Flash tone="danger">{translateKey(t, editor.errors.formKey)}</Flash>
         )}
 
-        <GeneratePanel generation={generation} revising={draft.state.steps.length > 0} />
+        {choosing && start !== 'blank' ? (
+          start === null ? (
+            <StartChooser describable={generation.status?.available === true} onChoose={setStart} />
+          ) : (
+            <Button
+              size="small"
+              variant="invisible"
+              className="self-start"
+              leadingIcon={<IconChevronLeft />}
+              onClick={() => setStart(null)}
+            >
+              {startCopy('back')}
+            </Button>
+          )
+        ) : null}
 
-        {mode === 'create' && isEmptyDraft(draft.state) ? (
+        {!choosing || start === 'blank' || start === 'describe' ? (
+          <GeneratePanel generation={generation} revising={draft.state.steps.length > 0} />
+        ) : null}
+
+        {choosing && start === 'template' ? (
           <TemplateGallery
             onPick={(template, title) =>
               draft.dispatch({ type: 'replaceAll', state: templateEditorState(template, title) })
@@ -201,45 +225,49 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
           />
         ) : null}
 
-        {mode === 'create' && isEmptyDraft(draft.state) ? <ForkPanel source={null} /> : null}
+        {choosing && start === 'fork' ? <ForkPanel source={null} /> : null}
 
-        {mode === 'create' ? (
-          <TitleField
-            value={draft.state.title}
-            error={fieldMessage(t, editor.errors.fields.title)}
-            onChange={(value) => draft.dispatch({ type: 'setTitle', value })}
-          />
-        ) : null}
+        {choosing && start !== 'blank' ? null : (
+          <>
+            {mode === 'create' ? (
+              <TitleField
+                value={draft.state.title}
+                error={fieldMessage(t, editor.errors.fields.title)}
+                onChange={(value) => draft.dispatch({ type: 'setTitle', value })}
+              />
+            ) : null}
 
-        <TargetsField
-          value={draft.state.targets}
-          error={fieldMessage(t, editor.errors.fields.os_target)}
-          onChange={(value) => draft.dispatch({ type: 'setTargets', value })}
-        />
+            <TargetsField
+              value={draft.state.targets}
+              error={fieldMessage(t, editor.errors.fields.os_target)}
+              onChange={(value) => draft.dispatch({ type: 'setTargets', value })}
+            />
 
-        <QuickAddLine onAdd={(step) => draft.dispatch({ type: 'quickAdd', step })} />
+            <QuickAddLine onAdd={(step) => draft.dispatch({ type: 'quickAdd', step })} />
 
-        {lastRemoved === null ? null : (
-          <Flash tone="info">
-            <div className="flex flex-wrap items-center gap-3">
-              <span>{editorCopy('removed', { summary: describeStep(lastRemoved.step) })}</span>
-              <Button size="small" onClick={() => draft.dispatch({ type: 'undoRemove' })}>
-                {editorCopy('undo')}
-              </Button>
+            {lastRemoved === null ? null : (
+              <Flash tone="info">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span>{editorCopy('removed', { summary: describeStep(lastRemoved.step) })}</span>
+                  <Button size="small" onClick={() => draft.dispatch({ type: 'undoRemove' })}>
+                    {editorCopy('undo')}
+                  </Button>
+                </div>
+              </Flash>
+            )}
+
+            <StepList steps={draft.state.steps} issues={issues} dispatch={draft.dispatch} />
+
+            <div>
+              <AddStepMenu
+                onAdd={(module) => {
+                  draft.dispatch({ type: 'addStep', module })
+                  setStepsAdded((count) => count + 1)
+                }}
+              />
             </div>
-          </Flash>
+          </>
         )}
-
-        <StepList steps={draft.state.steps} issues={issues} dispatch={draft.dispatch} />
-
-        <div>
-          <AddStepMenu
-            onAdd={(module) => {
-              draft.dispatch({ type: 'addStep', module })
-              setStepsAdded((count) => count + 1)
-            }}
-          />
-        </div>
       </div>
 
       {draft.phase === 'stalePrompt' ? (

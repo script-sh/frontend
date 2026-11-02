@@ -13,6 +13,7 @@ import { playbooksQueryOptions } from '../model/queries'
 import { OsDot } from './os-mark'
 
 const SKELETON_ROWS = [1, 2, 3]
+const RECENT = 5
 
 export function PlaybookNavList(): ReactNode {
   const t = useTranslations('playbooks.sidebar')
@@ -24,7 +25,7 @@ export function PlaybookNavList(): ReactNode {
   return (
     <section className="flex min-h-0 flex-col gap-1">
       <h2 className="m-0 px-2.5 pb-1 text-body-small text-fg-subtle text-weight-medium uppercase tracking-wider">
-        {t('title')}
+        {t('recent')}
       </h2>
       {query.data === undefined ? (
         <div className="flex flex-col gap-2 px-2.5">
@@ -36,7 +37,7 @@ export function PlaybookNavList(): ReactNode {
         <p className="m-0 px-2.5 text-body-small text-fg-subtle">{t('empty')}</p>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
-          {query.data.items.map((playbook) => {
+          {recentWithCurrent(query.data.items, pathname).map((playbook) => {
             const href = routes.playbook(playbook.id)
             const active = pathname === href || pathname.startsWith(`${href}/`)
             return (
@@ -58,8 +59,35 @@ export function PlaybookNavList(): ReactNode {
               </li>
             )
           })}
+          {query.data.total > RECENT ? (
+            <li>
+              <Link
+                href={routes.home()}
+                variant="plain"
+                className="block rounded-medium px-2.5 py-1.5 text-body-small text-fg-subtle hover:bg-hover hover:text-fg-default"
+              >
+                {t('all', { count: query.data.total })}
+              </Link>
+            </li>
+          ) : null}
         </ul>
       )}
     </section>
   )
+}
+
+type NavPlaybook = { id: string; updated_at: string }
+
+export function recentWithCurrent<T extends NavPlaybook>(
+  items: readonly T[],
+  pathname: string,
+): T[] {
+  const recent = [...items]
+    .sort((left, right) => right.updated_at.localeCompare(left.updated_at))
+    .slice(0, RECENT)
+  const current = items.find((item) => {
+    const href = routes.playbook(item.id)
+    return pathname === href || pathname.startsWith(`${href}/`)
+  })
+  return current === undefined || recent.includes(current) ? recent : [...recent, current]
 }

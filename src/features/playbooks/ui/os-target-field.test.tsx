@@ -23,4 +23,10 @@ describe('TargetsField', () => {
     await userEvent.click(screen.getByRole('button', { name: /Debian/ }))
     expect(onChange).toHaveBeenLastCalledWith([])
   })
+
+  it('names its group of systems, which a label pointing at a fieldset never did', () => {
+    show(['ubuntu'])
+    const group = screen.getByRole('group', { name: 'Runs on' })
+    expect(group.hasAttribute('invalid')).toBe(false)
+  })
 })

@@ -47,7 +47,7 @@ export const routes: {
   oauthReturn(provider: string): Href
   explore(q?: ExploreQuery): Href
   fleet(q?: FleetQuery): Href
-  fleetMachine(id: string): Href
+  fleetMachine(id: string, q?: { tab?: string | undefined }): Href
   exploreEntry(id: string): Href
   newPlaybook(q?: { from?: string }): Href
   playbook(id: string): Href
@@ -56,9 +56,12 @@ export const routes: {
   playbookVersions(id: string, q?: { page?: number }): Href
   playbookVersion(playbookId: string, versionId: string): Href
   playbookScript(id: string): Href
+  playbookSteps(id: string): Href
+  playbookRun(id: string): Href
+  playbookActivity(id: string): Href
   playbookMachines(id: string): Href
   playbookCompare(id: string, q?: { base: string; head: string }): Href
-  workspace(id: string): Href
+  workspace(id: string, q?: { tab?: string | undefined }): Href
   invite(q: { token: string }): Href
 } = {
   home: (q) => withQuery('/', { q: q?.q, tag: q?.tag, page: pageParam(q?.page) }),
@@ -90,7 +93,7 @@ export const routes: {
       status: q?.status,
       page: pageParam(q?.page),
     }),
-  fleetMachine: (id) => href(`/fleet/${encodeURIComponent(id)}`),
+  fleetMachine: (id, q) => withQuery(`/fleet/${encodeURIComponent(id)}`, { tab: q?.tab }),
   newPlaybook: (q) => withQuery('/playbooks/new', { from: q?.from }),
   playbook: (id) => href(`/playbooks/${encodeURIComponent(id)}`),
   playbookEdit: (id) => href(`/playbooks/${encodeURIComponent(id)}/edit`),
@@ -100,9 +103,12 @@ export const routes: {
   playbookVersion: (playbookId, versionId) =>
     href(`/playbooks/${encodeURIComponent(playbookId)}/versions/${encodeURIComponent(versionId)}`),
   playbookScript: (id) => href(`/playbooks/${encodeURIComponent(id)}/script`),
+  playbookSteps: (id) => href(`/playbooks/${encodeURIComponent(id)}/steps`),
+  playbookRun: (id) => href(`/playbooks/${encodeURIComponent(id)}/run`),
+  playbookActivity: (id) => href(`/playbooks/${encodeURIComponent(id)}/activity`),
   playbookMachines: (id) => href(`/playbooks/${encodeURIComponent(id)}/machines`),
   playbookCompare: (id, q) =>
     withQuery(`/playbooks/${encodeURIComponent(id)}/compare`, { base: q?.base, head: q?.head }),
-  workspace: (id) => href(`/workspaces/${encodeURIComponent(id)}`),
+  workspace: (id, q) => withQuery(`/workspaces/${encodeURIComponent(id)}`, { tab: q?.tab }),
   invite: (q) => withQuery('/invite', { token: q.token }),
 }

@@ -5,7 +5,7 @@ import type { RunResponse } from '../api/types'
 import { RecentRuns } from './recent-runs'
 import { renderWithProviders } from './test-harness'
 
-vi.mock('../api/list-runs', () => ({ getRuns: vi.fn(), RECENT_RUNS: 10 }))
+vi.mock('../api/list-runs', () => ({ getRuns: vi.fn(), RUN_HISTORY: 100 }))
 
 function run(overrides: Partial<RunResponse>): RunResponse {
   return {

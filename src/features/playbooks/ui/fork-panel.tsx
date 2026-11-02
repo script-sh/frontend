@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
-import { type FormEvent, type ReactNode, useState } from 'react'
+import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { allows, useCurrentWorkspace } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { useRouter } from '@/shared/i18n/navigation'
@@ -28,6 +28,7 @@ export function ForkPanel({
   onCancel?(): void
 }): ReactNode {
   const t = useTranslations('playbooks.fork')
+  const headingId = useId()
   const root = useTranslations()
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -65,10 +66,11 @@ export function ForkPanel({
   return (
     <form
       onSubmit={submit}
+      aria-labelledby={headingId}
       className="flex flex-col gap-3 rounded-large border border-border-default bg-default p-4"
     >
       <div className="flex flex-col gap-1">
-        <span className="text-body-medium text-weight-medium">
+        <span id={headingId} className="text-body-medium text-weight-medium">
           {source === null ? t('fromLinkTitle') : t('title')}
         </span>
         <span className="text-body-small text-fg-muted">

@@ -11,7 +11,7 @@ import { Button } from '@/shared/ui/button'
 import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
 import { Input } from '@/shared/ui/input'
-import { Panel, PanelHeader } from '@/shared/ui/panel'
+import { Panel } from '@/shared/ui/panel'
 import type { VersionHold } from '../api/link-policy'
 import { limitsRequest } from '../model/limits-request'
 import { useLinkPolicy } from '../model/use-link-policy'
@@ -94,6 +94,7 @@ export function LinkPolicyPanel({ versionId, workspaceId }: LinkPolicyPanelProps
   const view = useLinkPolicy(versionId)
   const [expires, setExpires] = useState('')
   const [uses, setUses] = useState('')
+  const [editing, setEditing] = useState(false)
   const request = limitsRequest(expires, uses)
 
   const messageOf = (error: ApiError | null): string | undefined => {
@@ -116,10 +117,32 @@ export function LinkPolicyPanel({ versionId, workspaceId }: LinkPolicyPanelProps
   const edits = allows(role, 'edit')
   if (!limited && !edits && !view.hold.held && view.hold.released_at === null) return null
 
+  const summary = [
+    limits.expires_at === null
+      ? t('neverExpires')
+      : t('expiresOn', { when: formatAbsolute(limits.expires_at, locale) }),
+    limits.max_pulls === null
+      ? t('unlimited')
+      : t('usesOf', { used: limits.pulls_used, max: limits.max_pulls }),
+  ].join(' · ')
+
   return (
     <Panel as="section" className="overflow-hidden">
-      <PanelHeader title={t('title')} description={t('subtitle')} />
       <div className="flex flex-col gap-4 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="m-0 text-title-small">{t('title')}</h2>
+          <span className="text-body-small text-fg-muted">{summary}</span>
+          {edits ? (
+            <Button
+              size="small"
+              className="ml-auto"
+              aria-expanded={editing}
+              onClick={() => setEditing((open) => !open)}
+            >
+              {editing ? t('closeLimits') : t('setLimits')}
+            </Button>
+          ) : null}
+        </div>
         <HoldNotice
           hold={view.hold}
           manages={allows(role, 'manage')}
@@ -130,19 +153,7 @@ export function LinkPolicyPanel({ versionId, workspaceId }: LinkPolicyPanelProps
         {view.releaseError === null ? null : (
           <Flash tone="danger">{messageOf(view.releaseError)}</Flash>
         )}
-        <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-body-medium">
-          <dt className="text-fg-muted">{t('expires')}</dt>
-          <dd className="m-0">
-            {limits.expires_at === null ? t('never') : formatAbsolute(limits.expires_at, locale)}
-          </dd>
-          <dt className="text-fg-muted">{t('uses')}</dt>
-          <dd className="m-0">
-            {limits.max_pulls === null
-              ? t('unlimited')
-              : t('usesOf', { used: limits.pulls_used, max: limits.max_pulls })}
-          </dd>
-        </dl>
-        {edits ? (
+        {edits && editing ? (
           <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-start">
             <div className="min-w-0 flex-1">
               <Field label={t('expiresAt')} error={messageOf(view.saveError)}>
@@ -177,7 +188,9 @@ export function LinkPolicyPanel({ versionId, workspaceId }: LinkPolicyPanelProps
             </div>
           </form>
         ) : null}
-        {edits ? <p className="m-0 text-body-small text-fg-muted">{t('onlyTighten')}</p> : null}
+        {edits && editing ? (
+          <p className="m-0 text-body-small text-fg-muted">{t('onlyTighten')}</p>
+        ) : null}
       </div>
     </Panel>
   )

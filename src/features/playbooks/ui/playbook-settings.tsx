@@ -11,6 +11,7 @@ import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
 import { Input } from '@/shared/ui/input'
 import { Link } from '@/shared/ui/link'
+import { SectionGroup, SectionLayout } from '@/shared/ui/section-nav'
 import { Skeleton } from '@/shared/ui/skeleton'
 import type { FieldMessage } from '../model/editor-errors'
 import { usePlaybookSettings } from '../model/use-playbook-settings'
@@ -104,39 +105,55 @@ export function PlaybookSettings({ playbookId }: { playbookId: string }): ReactN
     )
   }
 
+  const groups = [
+    { id: 'general', title: root('playbooks.settings.groups.general') },
+    ...(manages
+      ? [
+          { id: 'access', title: root('playbooks.settings.groups.access') },
+          { id: 'danger', title: root('playbooks.settings.groups.danger') },
+        ]
+      : []),
+  ]
+
   return (
-    <div className={COLUMN}>
-      <RenameSection
-        loadedTitle={view.title}
-        renaming={view.renaming}
-        error={messageOf(root, view.renameError)}
-        onRename={view.rename}
-      />
-      {manages ? (
-        <AccessSection
-          visibility={view.visibility}
-          latestLinkEnabled={view.latestLinkEnabled}
-          saving={view.savingAccess}
-          error={messageOf(root, view.accessError)}
-          onVisibilityChange={(visibility) => view.setAccess({ visibility })}
-          onLatestLinkChange={(enabled) => view.setAccess({ latest_link_enabled: enabled })}
+    <SectionLayout label={root('playbooks.settings.groups.label')} sections={groups}>
+      <SectionGroup id="general" title={groups[0]?.title ?? ''}>
+        <RenameSection
+          loadedTitle={view.title}
+          renaming={view.renaming}
+          error={messageOf(root, view.renameError)}
+          onRename={view.rename}
         />
-      ) : null}
-      {manages ? <ListingSection playbookId={playbookId} visibility={view.visibility} /> : null}
-      {manages ? <IpRulesSection playbookId={playbookId} visibility={view.visibility} /> : null}
-      <TagsSection key={view.tags.join(',')} playbookId={playbookId} savedTags={view.tags} />
-      {manages && view.workspaceId !== undefined ? (
-        <MoveSection playbookId={playbookId} workspaceId={view.workspaceId} />
+        <TagsSection key={view.tags.join(',')} playbookId={playbookId} savedTags={view.tags} />
+      </SectionGroup>
+      {manages ? (
+        <SectionGroup id="access" title={root('playbooks.settings.groups.access')}>
+          <AccessSection
+            visibility={view.visibility}
+            latestLinkEnabled={view.latestLinkEnabled}
+            saving={view.savingAccess}
+            error={messageOf(root, view.accessError)}
+            onVisibilityChange={(visibility) => view.setAccess({ visibility })}
+            onLatestLinkChange={(enabled) => view.setAccess({ latest_link_enabled: enabled })}
+          />
+          <ListingSection playbookId={playbookId} visibility={view.visibility} />
+          <IpRulesSection playbookId={playbookId} visibility={view.visibility} />
+        </SectionGroup>
       ) : null}
       {manages ? (
-        <DangerZone
-          title={view.title}
-          deleting={view.deleting}
-          error={messageOf(root, view.deleteError)}
-          onDelete={view.remove}
-        />
+        <SectionGroup id="danger" title={root('playbooks.settings.groups.danger')}>
+          {view.workspaceId === undefined ? null : (
+            <MoveSection playbookId={playbookId} workspaceId={view.workspaceId} />
+          )}
+          <DangerZone
+            title={view.title}
+            deleting={view.deleting}
+            error={messageOf(root, view.deleteError)}
+            onDelete={view.remove}
+          />
+        </SectionGroup>
       ) : null}
-    </div>
+    </SectionLayout>
   )
 }
 
