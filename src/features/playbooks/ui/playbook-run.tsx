@@ -1,7 +1,9 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { DispatchSection } from '@/features/jobs'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { playbookQueryOptions } from '../model/queries'
 import { ApprovalNotice } from './approval-notice'
@@ -12,6 +14,7 @@ const COLUMN = 'flex flex-col gap-4'
 
 export function PlaybookRun({ playbookId }: { playbookId: string }): ReactNode {
   const query = useQuery(playbookQueryOptions(playbookId))
+  const t = useTranslations('jobs.section')
 
   if (query.data === undefined) {
     return (
@@ -37,6 +40,15 @@ export function PlaybookRun({ playbookId }: { playbookId: string }): ReactNode {
         targets={version.targets}
         requiredVariables={version.required_variables}
       />
+      {version.revoked_at === null && version.pullable ? (
+        <DispatchSection
+          playbookId={playbookId}
+          versionId={version.id}
+          workspaceId={playbook.workspace_id}
+          title={t('title')}
+          description={t('description')}
+        />
+      ) : null}
       <LinkPolicyPanel versionId={version.id} workspaceId={playbook.workspace_id} />
     </div>
   )

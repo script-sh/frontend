@@ -41,9 +41,9 @@ function gigabytes(mb: number): string {
   return `${(mb / 1024).toFixed(1)} GB`
 }
 
-type MachineTab = 'overview' | 'packages' | 'services'
+type MachineTab = 'overview' | 'packages' | 'services' | 'jobs'
 
-const MACHINE_TABS: readonly MachineTab[] = ['overview', 'packages', 'services']
+const MACHINE_TABS: readonly MachineTab[] = ['overview', 'packages', 'services', 'jobs']
 
 function DiskMeter({
   label,
@@ -258,7 +258,12 @@ function Manage({ machine }: { machine: Machine }): ReactNode {
   )
 }
 
-export function MachineDetail({ id }: { id: string }): ReactNode {
+export type MachineDetailProps = {
+  id: string
+  jobs(machineId: string, workspaceId: string): ReactNode
+}
+
+export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
   const t = useTranslations('fleet')
   const root = useTranslations()
   const locale = useLocale()
@@ -319,7 +324,9 @@ export function MachineDetail({ id }: { id: string }): ReactNode {
         ))}
       </UnderlineNav>
 
-      {machine.facts === null ? (
+      {selected === 'jobs' ? (
+        jobs(machine.id, machine.workspace_id)
+      ) : machine.facts === null ? (
         <Flash tone="info">{t('noFacts')}</Flash>
       ) : selected === 'packages' ? (
         <PackagesPanel facts={machine.facts} />

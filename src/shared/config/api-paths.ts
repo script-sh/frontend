@@ -19,6 +19,18 @@ const pageQuery = (q: {
 const scoped = (base: string, workspace: string | null): string =>
   workspace === null ? base : `${base}?${new URLSearchParams({ workspace }).toString()}`
 
+export type JobListParams = {
+  limit: number
+  offset?: number | undefined
+  dispatchId?: string | undefined
+}
+
+const jobQuery = (q: JobListParams): string => {
+  const search = new URLSearchParams({ limit: String(q.limit), offset: String(q.offset ?? 0) })
+  if (q.dispatchId !== undefined) search.set('dispatch_id', q.dispatchId)
+  return search.toString()
+}
+
 export type CatalogParams = {
   limit: number
   offset: number
@@ -71,6 +83,12 @@ export const apiPaths: {
   catalog(q: CatalogParams): ApiPath
   workspaceMachines(workspaceId: string, q: FleetParams): ApiPath
   machine(id: string): ApiPath
+  versionJobs(id: string): ApiPath
+  playbookJobs(id: string, q: JobListParams): ApiPath
+  machineJobs(id: string, q: JobListParams): ApiPath
+  job(id: string): ApiPath
+  jobLog(id: string): ApiPath
+  jobCancel(id: string): ApiPath
   catalogEntry(id: string): ApiPath
   playbookListing(id: string): ApiPath
   identity(provider: string): ApiPath
@@ -186,6 +204,12 @@ export const apiPaths: {
     return path(`/workspaces/${encodeURIComponent(workspaceId)}/machines?${search.toString()}`)
   },
   machine: (id) => path(`/machines/${encodeURIComponent(id)}`),
+  versionJobs: (id) => path(`/versions/${encodeURIComponent(id)}/jobs`),
+  playbookJobs: (id, q) => path(`/playbooks/${encodeURIComponent(id)}/jobs?${jobQuery(q)}`),
+  machineJobs: (id, q) => path(`/machines/${encodeURIComponent(id)}/jobs?${jobQuery(q)}`),
+  job: (id) => path(`/jobs/${encodeURIComponent(id)}`),
+  jobLog: (id) => path(`/jobs/${encodeURIComponent(id)}/log`),
+  jobCancel: (id) => path(`/jobs/${encodeURIComponent(id)}/cancel`),
   playbookListing: (id) => path(`/playbooks/${encodeURIComponent(id)}/listing`),
   identity: (provider) => path(`/users/me/identities/${encodeURIComponent(provider)}`),
   claimUsername: path('/users/me/username'),

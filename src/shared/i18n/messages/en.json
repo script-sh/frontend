@@ -1365,7 +1365,8 @@
       "label": "Machine sections",
       "overview": "Overview",
       "packages": "Packages",
-      "services": "Services"
+      "services": "Services",
+      "jobs": "Jobs"
     },
     "title": "Fleet",
     "machine": "Machine",
@@ -1421,6 +1422,111 @@
       "truncated": "The list was cut at 10 000 packages.",
       "filterPackages": "Filter packages",
       "morePackages": "{count} more - narrow the filter"
+    }
+  },
+  "jobs": {
+    "kind": {
+      "apply": "Apply",
+      "check": "Drift check"
+    },
+    "state": {
+      "queued": "Waiting",
+      "running": "Running",
+      "finished": "Finished",
+      "cancelled": "Cancelled",
+      "expired": "Not taken"
+    },
+    "outcome": {
+      "ok": "Applied",
+      "failed": "Failed",
+      "clean": "No drift",
+      "drift": "Drift"
+    },
+    "step": "Step {index}",
+    "stepStatus": {
+      "ok": "already so",
+      "changed": "changed",
+      "ran": "ran a command",
+      "drift": "would change",
+      "unchecked": "not checked",
+      "failed": "failed"
+    },
+    "error": {
+      "superseded": "Replaced by a newer job of the same kind.",
+      "machineRevoked": "The machine was revoked.",
+      "stoppedReporting": "The machine stopped reporting while it ran."
+    },
+    "dispatch": {
+      "open": {
+        "apply": "Apply to machines",
+        "check": "Check for drift"
+      },
+      "title": {
+        "apply": "Apply this version to machines",
+        "check": "Check machines for drift"
+      },
+      "body": {
+        "apply": "Each chosen machine runs this version with its agent and reports every step.",
+        "check": "Each chosen machine compares itself with this version and changes nothing."
+      },
+      "confirm": {
+        "apply": "Apply",
+        "check": "Check"
+      },
+      "target": "Which machines",
+      "byLabels": "By labels",
+      "byMachines": "Pick machines",
+      "selector": "Labels",
+      "selectorHint": "Every pair must match, e.g. role=web,env=prod. Empty means every machine.",
+      "noMachines": "This workspace has no enrolled machines yet.",
+      "followingNote": "A machine that follows this playbook's latest version goes back to it within one interval. To stay on this version, restore it.",
+      "sent": "Sent to {count, plural, one {# machine} other {# machines}}.",
+      "skipped": "Skipped {name}: {reason}",
+      "reason": {
+        "revoked": "revoked",
+        "out_of_scope": "its machine token does not open this playbook",
+        "no_job_channel": "its agent cannot take jobs yet - update scriptsh"
+      }
+    },
+    "dispatchErrors": {
+      "no_machines": "No machine can take this job.",
+      "unknown_machines": "Some of the chosen machines are not in this workspace any more.",
+      "version_revoked": "This version was revoked.",
+      "version_rejected": "This version was rejected.",
+      "awaiting_approval": "This version is waiting for approval.",
+      "version_not_compiled": "This version predates the safety checks; publish it again.",
+      "check_unsupported": "This version was compiled before drift checks; publish it again to check with it.",
+      "concurrent_dispatch": "Another job for these machines was sent at the same moment; try again.",
+      "invalid_labels": "Labels are key=value pairs separated by commas."
+    },
+    "list": {
+      "title": "Jobs",
+      "playbookSubtitle": "Versions applied or checked on enrolled machines, newest first.",
+      "machineSubtitle": "What was applied or checked on this machine.",
+      "justSent": "Just sent",
+      "empty": "No jobs yet.",
+      "version": "Version {number}",
+      "details": "Details",
+      "hide": "Hide",
+      "by": "by {name}",
+      "exit": "exit {code}",
+      "attempt": "attempt {attempt}",
+      "noSteps": "This version was published before per-step results; only the outcome is known.",
+      "showLog": "Show log",
+      "hideLog": "Hide log",
+      "cancel": "Cancel job",
+      "steps": "{count, plural, one {# step} other {# steps}}",
+      "unchanged": "nothing changed",
+      "parts": {
+        "failed": "{count} failed",
+        "drift": "{count} would change",
+        "changed": "{count} changed",
+        "ran": "{count, plural, one {# command} other {# commands}}"
+      }
+    },
+    "section": {
+      "title": "Run it on your machines",
+      "description": "Apply this version on enrolled machines or check them for drift; every step is reported back."
     }
   }
 }

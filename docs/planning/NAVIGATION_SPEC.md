@@ -185,6 +185,17 @@ which now counts every kept report in the reader's time zone (the browser sends 
 instead of bucketing the last 100 in the client - `runsPerDay` and `finishedShare` are gone.
 *Where runs stop* and *Last run* still read the run history.
 
+## Jobs (A3.3)
+
+`script-sh/monolith#60` lets a person apply or check a version on enrolled machines. The question
+"how do I run it?" now has a second answer, so the **Run** tab and a **version's page** carry **Run it on
+your machines** below the command: Apply (admins) and Check for drift (editors) open one dialog,
+machines by labels or picked from a list, with the note that a machine following the latest link goes
+back to it. What happened lives where results live: **Activity** lists the playbook's jobs above the
+run reports, and the machine page gets a **Jobs** tab. A row reads outcome, kind, machine or version,
+and only the counts that are not zero; details show each step, who sent it, the log (admin) and Cancel
+(queued).
+
 ## Tests that must exist
 
 - The tab bar marks exactly one tab current on every playbook route, including `/machines` landing

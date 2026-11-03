@@ -7,6 +7,10 @@ export const queryKeys = {
   fleet: (workspace: string, params: Record<string, string | number | undefined>) =>
     ['fleet', workspace, params] as const,
   fleetMachine: (id: string) => ['fleet-machine', id] as const,
+  playbookJobs: (playbookId: string, dispatchId: string | null, limit: number) =>
+    ['jobs', 'playbook', playbookId, dispatchId, limit] as const,
+  machineJobs: (machineId: string, limit: number) => ['jobs', 'machine', machineId, limit] as const,
+  jobLog: (jobId: string) => ['job-log', jobId] as const,
   listing: (playbookId: string) => ['playbook-listing', playbookId] as const,
   deviceSessions: ['device-sessions'] as const,
   publicProfile: (username: string) => ['public-profile', username] as const,
