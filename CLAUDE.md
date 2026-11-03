@@ -164,6 +164,15 @@ online / offline / revoked, refreshed every 30 s - and `/fleet/[id]` shows one m
 disks, services, a filterable package list). Admins of the machine's workspace rename it, edit its
 labels (`key=value`, one per line) and revoke it.
 
+**`feature/jobs`** (`script-sh/monolith` `COMMAND_CHANNEL_SPEC.md`, A3.3): `features/jobs`. A version's page
+and the Run tab get **Run it on your machines** - **Apply to machines** for admins, **Check for drift** for
+editors - in one dialog choosing machines by labels (`role=web`, empty = all) or from a list; the answer
+says how many got the job and why the rest were skipped, and the dispatch's jobs follow below, polled
+every 3 s while any is queued or running. Activity lists the playbook's jobs and `/fleet/[id]?tab=jobs`
+the machine's: outcome, a per-step summary (a command that ran is counted apart from a change), the
+steps, who sent it, the log for admins and **Cancel** while queued. The machine page gets its Jobs tab
+through `widgets/machine-page`, so `fleet` never imports `jobs`. `Segmented` moved to `shared/ui`.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -200,7 +209,7 @@ and is used as `var(--…)`, never as a literal.
 | `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, machine tokens, policy, network rules, notifications, activity, deletion | — |
 | `/invite?token=` | `InvitationAccept` | — |
 | `/fleet?q=&selector=&status=&page=` | `FleetList` — the current workspace's machines | — |
-| `/fleet/[id]` | `MachineDetail` — facts, labels, revoke | — |
+| `/fleet/[id]?tab=` | `MachinePage` (`widgets/machine-page`) → `MachineDetail` — facts, labels, revoke, jobs | — |
 
 `(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and
 **renders one element tree in every query state** — see CP-9: its header (breadcrumb, title,

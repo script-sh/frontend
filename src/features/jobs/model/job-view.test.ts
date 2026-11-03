@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { isLive, jobBadge, jobErrorKey, permissionFor, stepSummary } from './job-view'
+
+describe('job badge', () => {
+  it('reads the outcome only once the job finished, and drift is a warning, not a pass', () => {
+    expect(jobBadge({ state: 'running', outcome: null })).toEqual({
+      tone: 'accent',
+      key: 'state.running',
+    })
+    expect(jobBadge({ state: 'finished', outcome: 'drift' }).tone).toBe('attention')
+    expect(jobBadge({ state: 'finished', outcome: 'clean' }).tone).toBe('success')
+    expect(jobBadge({ state: 'expired', outcome: null }).key).toBe('state.expired')
+  })
+})
+
+describe('job lists', () => {
+  it('keep polling while any job may still change', () => {
+    expect(isLive([{ state: 'finished' }, { state: 'queued' }])).toBe(true)
+    expect(isLive([{ state: 'finished' }, { state: 'cancelled' }, { state: 'expired' }])).toBe(
+      false,
+    )
+  })
+
+  it('name a command that ran apart from a change, failures first, and hide neither', () => {
+    expect(
+      stepSummary([
+        { status: 'ok' },
+        { status: 'ran' },
+        { status: 'changed' },
+        { status: 'failed' },
+      ]),
+    ).toEqual([
+      { key: 'failed', count: 1 },
+      { key: 'changed', count: 1 },
+      { key: 'ran', count: 1 },
+    ])
+    expect(stepSummary([{ status: 'ok' }, { status: 'unchecked' }])).toEqual([])
+  })
+
+  it('translate only the reasons the server is known to give', () => {
+    expect(jobErrorKey('superseded')).toBe('error.superseded')
+    expect(jobErrorKey('pull answered 410 (link expired)')).toBeNull()
+  })
+
+  it('ask admins to apply and editors to check', () => {
+    expect([permissionFor('apply'), permissionFor('check')]).toEqual(['manage', 'edit'])
+  })
+})

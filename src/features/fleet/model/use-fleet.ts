@@ -32,6 +32,15 @@ export function useMachines(workspaceId: string | null, filter: FleetFilter) {
   })
 }
 
+export function useWorkspaceMachines(workspaceId: string | null) {
+  const params = { limit: 200, offset: 0 }
+  return useQuery({
+    queryKey: queryKeys.fleet(workspaceId ?? '', params),
+    queryFn: () => getMachines(workspaceId ?? '', params),
+    enabled: workspaceId !== null,
+  })
+}
+
 export function useMachine(id: string) {
   return useQuery({
     queryKey: queryKeys.fleetMachine(id),

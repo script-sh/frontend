@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { MachineDetail } from '@/features/fleet'
+import { MachinePage as MachineView } from '@/widgets/machine-page'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,5 +11,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MachinePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  return <MachineDetail id={id} />
+  return <MachineView id={id} />
 }

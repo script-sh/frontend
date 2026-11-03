@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
+import { DispatchSection } from '@/features/jobs'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { notFound } from '@/shared/i18n/navigation'
@@ -57,6 +58,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
   const [runOpen, setRunOpen] = useState(false)
   const explanation = useExplanation(versionId)
   const editable = allows(useWorkspaceRole(playbook.data?.workspace_id), 'edit')
+  const jobsT = useTranslations('jobs.section')
 
   if (detail.error !== null) {
     if (detail.error.status === 404) notFound()
@@ -140,6 +142,16 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
       )}
 
       <ApprovalNotice versionId={version.id} />
+
+      {version.revoked_at === null && version.pullable && playbook.data !== undefined ? (
+        <DispatchSection
+          playbookId={playbookId}
+          versionId={version.id}
+          workspaceId={playbook.data.workspace_id}
+          title={jobsT('title')}
+          description={jobsT('description')}
+        />
+      ) : null}
 
       <ExplainPanel explanation={explanation} />
 

@@ -1,2 +1,5 @@
+export type { MachineSummary } from './api/fleet'
+export { useWorkspaceMachines } from './model/use-fleet'
 export { FleetList } from './ui/fleet-list'
-export { MachineDetail } from './ui/machine-detail'
+export { LabelChips, OnlineDot } from './ui/machine-bits'
+export { MachineDetail, type MachineDetailProps } from './ui/machine-detail'

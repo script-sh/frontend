@@ -156,3 +156,8 @@ export async function apiJson<T>(req: ApiRequest): Promise<T> {
 export async function apiVoid(req: ApiRequest): Promise<void> {
   await performRequest(req)
 }
+
+export async function apiText(req: ApiRequest): Promise<string> {
+  const response = await performRequest(req)
+  return response.text()
+}
