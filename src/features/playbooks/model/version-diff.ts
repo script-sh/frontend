@@ -86,7 +86,17 @@ export function diffContext(base: StepContextJson, head: StepContextJson): Conte
     .map((key) => ({ key, before: before.get(key) ?? null, after: after.get(key) ?? null }))
 }
 
+export type DiffSide = {
+  steps: readonly StepResponse[]
+  targets: string[]
+  context: StepContextJson
+}
+
 export function diffVersions(base: VersionResponse, head: VersionResponse): VersionDiff {
+  return diffParts(base, head)
+}
+
+export function diffParts(base: DiffSide, head: DiffSide): VersionDiff {
   const steps = diffSteps(base.steps, head.steps)
   return {
     steps,

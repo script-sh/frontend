@@ -365,16 +365,29 @@ export function WorkspaceSettingsSkeleton(): ReactNode {
   )
 }
 
-type WorkspaceTab = 'members' | 'general' | 'machines' | 'policy' | 'notifications' | 'activity'
+type WorkspaceTab =
+  | 'members'
+  | 'general'
+  | 'machines'
+  | 'operators'
+  | 'policy'
+  | 'notifications'
+  | 'activity'
 
 const DEFAULT_TAB: WorkspaceTab = 'members'
 
 export function workspaceTabs(role: WorkspaceRole): WorkspaceTab[] {
   if (!allows(role, 'manage')) return ['members']
-  return ['members', 'general', 'machines', 'policy', 'notifications', 'activity']
+  return ['members', 'general', 'machines', 'operators', 'policy', 'notifications', 'activity']
 }
 
-function Loaded({ workspace }: { workspace: Workspace }): ReactNode {
+function Loaded({
+  workspace,
+  operatorsTab,
+}: {
+  workspace: Workspace
+  operatorsTab: (workspaceId: string) => ReactNode
+}): ReactNode {
   const t = useTranslations('workspaces')
   const session = useSession()
   const admin = useWorkspaceAdmin(workspace.id, allows(workspace.role, 'manage'))
@@ -425,6 +438,7 @@ function Loaded({ workspace }: { workspace: Workspace }): ReactNode {
         </>
       ) : null}
       {selected === 'machines' ? <MachineTokensSection workspaceId={workspace.id} /> : null}
+      {selected === 'operators' ? operatorsTab(workspace.id) : null}
       {selected === 'policy' ? (
         <>
           <PendingApprovalsSection workspaceId={workspace.id} />
@@ -438,7 +452,13 @@ function Loaded({ workspace }: { workspace: Workspace }): ReactNode {
   )
 }
 
-export function WorkspaceSettings({ workspaceId }: { workspaceId: string }): ReactNode {
+export function WorkspaceSettings({
+  workspaceId,
+  operatorsTab,
+}: {
+  workspaceId: string
+  operatorsTab: (workspaceId: string) => ReactNode
+}): ReactNode {
   const t = useTranslations('workspaces')
   const { workspaces } = useCurrentWorkspace()
   const [seen, setSeen] = useState<Workspace | null>(null)
@@ -449,7 +469,7 @@ export function WorkspaceSettings({ workspaceId }: { workspaceId: string }): Rea
   return (
     <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
       {workspace !== null && workspace.kind === 'organization' ? (
-        <Loaded workspace={workspace} />
+        <Loaded workspace={workspace} operatorsTab={operatorsTab} />
       ) : workspace !== null && workspace.kind === 'personal' ? (
         <Flash tone="info">
           <div className="flex flex-col items-start gap-3">

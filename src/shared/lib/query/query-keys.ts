@@ -11,6 +11,15 @@ export const queryKeys = {
     ['jobs', 'playbook', playbookId, dispatchId, limit] as const,
   machineJobs: (machineId: string, limit: number) => ['jobs', 'machine', machineId, limit] as const,
   jobLog: (jobId: string) => ['job-log', jobId] as const,
+  operators: (workspaceId: string) => ['operators', workspaceId] as const,
+  operatorEvents: (operatorId: string, page: number) =>
+    ['operator-events', operatorId, page] as const,
+  capabilities: ['capabilities'] as const,
+  changeRequests: (workspaceId: string, state: string | null, page: number) =>
+    ['change-requests', workspaceId, state, page] as const,
+  pendingRequests: (workspaceId: string) =>
+    ['change-requests', workspaceId, 'pending-count'] as const,
+  changeRequest: (id: string) => ['change-request', id] as const,
   listing: (playbookId: string) => ['playbook-listing', playbookId] as const,
   deviceSessions: ['device-sessions'] as const,
   publicProfile: (username: string) => ['public-profile', username] as const,

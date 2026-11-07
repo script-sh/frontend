@@ -73,3 +73,23 @@ const DISPATCH_ERRORS = new Set([
 export function dispatchErrorKey(code: string): string | null {
   return DISPATCH_ERRORS.has(code) ? `dispatchErrors.${code}` : null
 }
+
+export type RequesterView =
+  | { kind: 'person'; name: string }
+  | { kind: 'operator'; name: string; requestId: string | null }
+
+export function requesterOf(
+  job: Pick<Job, 'requested_by' | 'requested_by_operator' | 'change_request_id'>,
+): RequesterView | null {
+  if (job.requested_by_operator !== null) {
+    return {
+      kind: 'operator',
+      name: job.requested_by_operator.name,
+      requestId: job.change_request_id,
+    }
+  }
+  if (job.requested_by !== null) {
+    return { kind: 'person', name: job.requested_by.username ?? `#${job.requested_by.id}` }
+  }
+  return null
+}

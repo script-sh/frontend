@@ -12,7 +12,14 @@ import { Button } from '@/shared/ui/button'
 import { Link } from '@/shared/ui/link'
 import { Panel, PanelHeader } from '@/shared/ui/panel'
 import type { Job } from '../api/jobs'
-import { jobBadge, jobErrorKey, permissionFor, stepSummary, stepTone } from '../model/job-view'
+import {
+  jobBadge,
+  jobErrorKey,
+  permissionFor,
+  requesterOf,
+  stepSummary,
+  stepTone,
+} from '../model/job-view'
 import { type JobSource, useCancelJob, useJobLog, useJobs } from '../model/use-jobs'
 
 export type JobListProps = {
@@ -127,13 +134,26 @@ function JobDetails({ job, workspaceId }: { job: Job; workspaceId: string }): Re
   const log = useJobLog(job.id, logOpen)
   const cancel = useCancelJob()
   const errorKey = jobErrorKey(job.error)
+  const requester = requesterOf(job)
 
   return (
     <div className="flex flex-col gap-3 border-border-muted border-t bg-muted px-5 py-4">
       <p className="m-0 text-body-small text-fg-muted">
-        {job.requested_by === null
-          ? null
-          : `${t('list.by', { name: job.requested_by.username ?? `#${job.requested_by.id}` })} · `}
+        {requester === null ? null : requester.kind === 'person' ? (
+          `${t('list.by', { name: requester.name })} · `
+        ) : (
+          <>
+            {t('list.byAgent', { name: requester.name })}
+            {requester.requestId === null ? null : (
+              <>
+                {' ('}
+                <Link href={routes.request(requester.requestId)}>{t('list.changeRequest')}</Link>
+                {')'}
+              </>
+            )}
+            {' · '}
+          </>
+        )}
         {job.exit_code === null ? null : `${t('list.exit', { code: job.exit_code })} · `}
         {t('list.attempt', { attempt: job.attempt })}
       </p>
