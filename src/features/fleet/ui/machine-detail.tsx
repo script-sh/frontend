@@ -11,6 +11,7 @@ import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { formatAbsolute, formatRelative } from '@/shared/lib/format/date'
 import { ApiError } from '@/shared/lib/http/api-error'
 import { normalizeThrown } from '@/shared/lib/http/normalize-error'
+import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { Field } from '@/shared/ui/field'
@@ -80,6 +81,39 @@ function DiskMeter({
         />
       </div>
     </div>
+  )
+}
+
+function PlaybooksPanel({ playbooks }: { playbooks: Machine['playbooks'] }): ReactNode {
+  const t = useTranslations('fleet.playbooks')
+  const locale = useLocale()
+  return (
+    <Panel>
+      <PanelHeader title={t('title')} />
+      {playbooks.length === 0 ? (
+        <p className="m-0 px-5 py-4 text-body-small text-fg-muted">{t('empty')}</p>
+      ) : (
+        <ul className="m-0 flex list-none flex-col gap-2 px-5 py-4">
+          {playbooks.map((item) => (
+            <li
+              key={item.playbook_id}
+              className="flex flex-wrap items-center gap-2 text-body-medium"
+            >
+              <Link href={routes.playbookVersion(item.playbook_id, item.version_id)}>
+                {item.title}
+              </Link>
+              <span className="text-body-small text-fg-muted">
+                {t(item.via === 'apply' ? 'applied' : 'fetched', {
+                  number: item.version_number,
+                  time: formatRelative(item.last_at, locale),
+                })}
+              </span>
+              {item.current ? null : <Badge tone="attention">{t('notLatest')}</Badge>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   )
 }
 
@@ -333,7 +367,10 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
       ) : selected === 'services' ? (
         <ServicesPanel facts={machine.facts} />
       ) : (
-        <SystemPanel facts={machine.facts} />
+        <>
+          <PlaybooksPanel playbooks={machine.playbooks} />
+          <SystemPanel facts={machine.facts} />
+        </>
       )}
 
       {selected === 'overview' && admin ? (

@@ -185,6 +185,11 @@ Approve / Reject for admins, the decision and the rollout with its jobs. A job a
 *by <operator> (agent)*. `features/operators` and `features/change-requests`; the organisation page is
 composed in `widgets/workspace-page`.
 
+**`feature/fleet-playbooks`** (`script-sh/monolith` `CAPABILITIES_WAVE2_SPEC.md` W6/W8): Fleet's list gets a
+**Playbooks** column (two titles, `+N`, *a newer version exists*) and the machine's Overview a **Playbooks**
+panel linking each to the version it fetched or applied in the last 30 days, marked *not the latest*.
+The row is one link, so the column is text; the links live on the machine page.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 

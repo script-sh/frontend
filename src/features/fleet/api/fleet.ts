@@ -1,6 +1,16 @@
 import { apiPaths, type FleetParams } from '@/shared/config/api-paths'
 import { apiJson, apiVoid } from '@/shared/lib/http/client'
 
+export type MachinePlaybook = {
+  playbook_id: string
+  title: string
+  version_id: string
+  version_number: number
+  current: boolean
+  last_at: string
+  via: 'pull' | 'apply'
+}
+
 export type MachineSummary = {
   id: string
   workspace_id: string
@@ -14,6 +24,7 @@ export type MachineSummary = {
   online: boolean
   revoked_at: string | null
   token: { id: number; name: string } | null
+  playbooks: MachinePlaybook[]
 }
 
 export type MachineFacts = {

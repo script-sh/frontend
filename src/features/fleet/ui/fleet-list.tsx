@@ -23,6 +23,7 @@ import {
   fleetQuery,
   parseFleetFilter,
 } from '../model/fleet-filter'
+import { playbookSummary } from '../model/playbook-summary'
 import { useMachines } from '../model/use-fleet'
 import { LabelChips, OnlineDot } from './machine-bits'
 
@@ -108,6 +109,23 @@ function Filters({ filter }: { filter: FleetFilter }): ReactNode {
   )
 }
 
+function PlaybookCell({ playbooks }: { playbooks: MachineSummary['playbooks'] }): ReactNode {
+  const t = useTranslations('fleet.playbooks')
+  if (playbooks.length === 0) {
+    return <span className="text-body-small text-fg-subtle">{t('none')}</span>
+  }
+  const summary = playbookSummary(playbooks)
+  return (
+    <span className="flex min-w-0 flex-col text-body-small">
+      <span className="truncate">
+        {summary.shown.map((item) => item.title).join(', ')}
+        {summary.more > 0 ? ` ${t('more', { count: summary.more })}` : ''}
+      </span>
+      {summary.outdated ? <span className="text-fg-attention">{t('outdated')}</span> : null}
+    </span>
+  )
+}
+
 function Row({ machine }: { machine: MachineSummary }): ReactNode {
   const t = useTranslations('fleet')
   const locale = useLocale()
@@ -116,7 +134,7 @@ function Row({ machine }: { machine: MachineSummary }): ReactNode {
       <Link
         href={routes.fleetMachine(machine.id)}
         variant="plain"
-        className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-4 rounded-medium px-4 py-3 transition-colors hover:bg-neutral-muted"
+        className="grid grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-4 rounded-medium px-4 py-3 transition-colors hover:bg-neutral-muted"
       >
         <span className="flex min-w-0 flex-col gap-1">
           <span className="flex items-center gap-2 text-body-medium text-weight-semibold">
@@ -125,6 +143,7 @@ function Row({ machine }: { machine: MachineSummary }): ReactNode {
           </span>
           <LabelChips labels={machine.labels} />
         </span>
+        <PlaybookCell playbooks={machine.playbooks} />
         <span className="truncate text-body-small text-fg-muted">
           {[machine.os, machine.arch].filter(Boolean).join(' · ') || t('noFacts')}
         </span>
