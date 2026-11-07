@@ -1683,7 +1683,8 @@
       "byOperator": "{name} · {time}",
       "previous": "Previous",
       "next": "Next",
-      "pageOf": "Page {page} of {pages}"
+      "pageOf": "Page {page} of {pages}",
+      "newPlaybook": "New playbook"
     },
     "states": {
       "pending": "Pending",
@@ -1736,7 +1737,11 @@
       "reject": "Reject",
       "confirmTitle": "Publish a new version of {title}?",
       "confirmPublish": "The proposed steps become the playbook's next version with you as its publisher, through the usual checks and approval.",
-      "confirmRollout": "The proposed steps become the playbook's next version with you as its publisher, through the usual checks and approval. Then the worker applies it to {count, plural, one {# machine} other {# machines}} as {operator}."
+      "confirmRollout": "The proposed steps become the playbook's next version with you as its publisher, through the usual checks and approval. Then the worker applies it to {count, plural, one {# machine} other {# machines}} as {operator}.",
+      "approveCreate": "Approve and create",
+      "confirmCreateTitle": "Create the playbook {title}?",
+      "confirmCreate": "The proposed steps become a new private playbook in this workspace with you as its author, through the usual checks and approval.",
+      "confirmCreateRollout": "The proposed steps become a new private playbook in this workspace with you as its author, through the usual checks and approval. Then the worker applies it to {count, plural, one {# machine} other {# machines}} as {operator}."
     },
     "rolloutReasons": {
       "versionRevoked": "The version was revoked.",

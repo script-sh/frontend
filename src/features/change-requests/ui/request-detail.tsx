@@ -65,7 +65,9 @@ function Changes({ detail }: { detail: ChangeRequestDetail }): ReactNode {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="m-0 text-title-small">{t('changes')}</h2>
-      {detail.baseSteps === null ? <Flash tone="warning">{t('baseGone')}</Flash> : null}
+      {detail.baseSteps === null && detail.kind === 'change' ? (
+        <Flash tone="warning">{t('baseGone')}</Flash>
+      ) : null}
       <VersionChanges diff={diff} />
     </section>
   )
@@ -115,6 +117,7 @@ function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode {
   const error = ApiError.is(decide.error) ? decide.error : null
   const stale = error?.code === 'change_request_stale'
   const machines = detail.rollout?.machine_ids.length ?? 0
+  const creates = detail.kind === 'create'
 
   return (
     <section className={SECTION}>
@@ -133,7 +136,9 @@ function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode {
         <Flash tone="info">{t('decided')}</Flash>
       ) : (
         <Flash tone="danger">
-          {['gate_failed', 'policy_violation', 'version_unchanged'].includes(error.code)
+          {['gate_failed', 'policy_violation', 'version_unchanged', 'invalid_title'].includes(
+            error.code,
+          )
             ? error.message
             : translateKey(root, errorCopyKey(error, 'generic'))}
         </Flash>
@@ -145,7 +150,7 @@ function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode {
             loading={decide.isPending && decide.variables?.decision === 'approve'}
             onClick={() => setConfirming(true)}
           >
-            {t('approve')}
+            {t(creates ? 'approveCreate' : 'approve')}
           </Button>
         )}
         <Button
@@ -160,13 +165,18 @@ function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode {
         open={confirming}
         onOpenChange={setConfirming}
         tone="default"
-        title={t('confirmTitle', { title: detail.playbook_title })}
+        title={t(creates ? 'confirmCreateTitle' : 'confirmTitle', {
+          title: detail.playbook_title,
+        })}
         description={
           machines === 0
-            ? t('confirmPublish')
-            : t('confirmRollout', { count: machines, operator: detail.operator.name })
+            ? t(creates ? 'confirmCreate' : 'confirmPublish')
+            : t(creates ? 'confirmCreateRollout' : 'confirmRollout', {
+                count: machines,
+                operator: detail.operator.name,
+              })
         }
-        confirmLabel={t('approve')}
+        confirmLabel={t(creates ? 'approveCreate' : 'approve')}
         cancelLabel={root('common.cancel')}
         onConfirm={() => {
           setConfirming(false)
@@ -204,7 +214,7 @@ function Outcome({ detail }: { detail: ChangeRequestDetail }): ReactNode {
       {detail.reason === null ? null : (
         <p className="m-0 whitespace-pre-wrap text-body-medium text-fg-muted">{detail.reason}</p>
       )}
-      {detail.version_id === null ? null : (
+      {detail.version_id === null || detail.playbook_id === null ? null : (
         <Link
           href={routes.playbookVersion(detail.playbook_id, detail.version_id)}
           className="w-fit"
@@ -356,10 +366,17 @@ export function RequestDetail({ id }: { id: string }): ReactNode {
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="m-0 text-title-page">
-            <Link href={routes.playbook(detail.playbook_id)} variant="plain">
-              {detail.playbook_title}
-            </Link>
+            {detail.playbook_id === null ? (
+              detail.playbook_title
+            ) : (
+              <Link href={routes.playbook(detail.playbook_id)} variant="plain">
+                {detail.playbook_title}
+              </Link>
+            )}
           </h1>
+          {detail.kind === 'create' ? (
+            <Badge tone="accent">{root('changeRequests.list.newPlaybook')}</Badge>
+          ) : null}
           <RequestStateBadge state={detail.state} />
         </div>
         <p className="m-0 text-body-medium text-fg-muted">
