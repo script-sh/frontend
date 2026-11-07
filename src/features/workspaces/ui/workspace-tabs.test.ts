@@ -14,6 +14,7 @@ describe('workspaceTabs', () => {
       'members',
       'general',
       'machines',
+      'operators',
       'policy',
       'notifications',
       'activity',

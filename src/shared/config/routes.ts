@@ -62,6 +62,9 @@ export const routes: {
   playbookMachines(id: string): Href
   playbookCompare(id: string, q?: { base: string; head: string }): Href
   workspace(id: string, q?: { tab?: string | undefined }): Href
+  operator(workspaceId: string, operatorId: string): Href
+  requests(q?: { state?: 'all' | undefined; page?: number | undefined }): Href
+  request(id: string): Href
   invite(q: { token: string }): Href
 } = {
   home: (q) => withQuery('/', { q: q?.q, tag: q?.tag, page: pageParam(q?.page) }),
@@ -94,6 +97,12 @@ export const routes: {
       page: pageParam(q?.page),
     }),
   fleetMachine: (id, q) => withQuery(`/fleet/${encodeURIComponent(id)}`, { tab: q?.tab }),
+  operator: (workspaceId, operatorId) =>
+    href(
+      `/workspaces/${encodeURIComponent(workspaceId)}/operators/${encodeURIComponent(operatorId)}`,
+    ),
+  requests: (q) => withQuery('/requests', { state: q?.state, page: pageParam(q?.page) }),
+  request: (id) => href(`/requests/${encodeURIComponent(id)}`),
   newPlaybook: (q) => withQuery('/playbooks/new', { from: q?.from }),
   playbook: (id) => href(`/playbooks/${encodeURIComponent(id)}`),
   playbookEdit: (id) => href(`/playbooks/${encodeURIComponent(id)}/edit`),

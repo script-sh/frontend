@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { WorkspaceSettings } from '@/features/workspaces'
+import { WorkspacePage as WorkspacePageWidget } from '@/widgets/workspace-page'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,5 +11,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function WorkspacePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  return <WorkspaceSettings workspaceId={id} />
+  return <WorkspacePageWidget id={id} />
 }

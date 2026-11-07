@@ -89,6 +89,22 @@ export const apiPaths: {
   job(id: string): ApiPath
   jobLog(id: string): ApiPath
   jobCancel(id: string): ApiPath
+  workspaceOperators(id: string): ApiPath
+  workspaceOperatorsFrozen(id: string): ApiPath
+  operator(id: string): ApiPath
+  operatorPause(id: string): ApiPath
+  operatorResume(id: string): ApiPath
+  operatorKeys(id: string): ApiPath
+  operatorKey(id: string, keyId: string): ApiPath
+  operatorEvents(id: string, q: { limit: number; offset: number }): ApiPath
+  capabilities: ApiPath
+  workspaceChangeRequests(
+    id: string,
+    q: { state?: string | undefined; limit: number; offset: number },
+  ): ApiPath
+  changeRequest(id: string): ApiPath
+  changeRequestApprove(id: string): ApiPath
+  changeRequestReject(id: string): ApiPath
   catalogEntry(id: string): ApiPath
   playbookListing(id: string): ApiPath
   identity(provider: string): ApiPath
@@ -210,6 +226,25 @@ export const apiPaths: {
   job: (id) => path(`/jobs/${encodeURIComponent(id)}`),
   jobLog: (id) => path(`/jobs/${encodeURIComponent(id)}/log`),
   jobCancel: (id) => path(`/jobs/${encodeURIComponent(id)}/cancel`),
+  workspaceOperators: (id) => path(`/workspaces/${encodeURIComponent(id)}/operators`),
+  workspaceOperatorsFrozen: (id) => path(`/workspaces/${encodeURIComponent(id)}/operators/frozen`),
+  operator: (id) => path(`/operators/${encodeURIComponent(id)}`),
+  operatorPause: (id) => path(`/operators/${encodeURIComponent(id)}/pause`),
+  operatorResume: (id) => path(`/operators/${encodeURIComponent(id)}/resume`),
+  operatorKeys: (id) => path(`/operators/${encodeURIComponent(id)}/keys`),
+  operatorKey: (id, keyId) =>
+    path(`/operators/${encodeURIComponent(id)}/keys/${encodeURIComponent(keyId)}`),
+  operatorEvents: (id, q) =>
+    path(`/operators/${encodeURIComponent(id)}/events?limit=${q.limit}&offset=${q.offset}`),
+  capabilities: path('/capabilities'),
+  workspaceChangeRequests: (id, q) => {
+    const search = new URLSearchParams({ limit: String(q.limit), offset: String(q.offset) })
+    if (q.state !== undefined) search.set('state', q.state)
+    return path(`/workspaces/${encodeURIComponent(id)}/change-requests?${search.toString()}`)
+  },
+  changeRequest: (id) => path(`/change-requests/${encodeURIComponent(id)}`),
+  changeRequestApprove: (id) => path(`/change-requests/${encodeURIComponent(id)}/approve`),
+  changeRequestReject: (id) => path(`/change-requests/${encodeURIComponent(id)}/reject`),
   playbookListing: (id) => path(`/playbooks/${encodeURIComponent(id)}/listing`),
   identity: (provider) => path(`/users/me/identities/${encodeURIComponent(provider)}`),
   claimUsername: path('/users/me/username'),

@@ -27,6 +27,8 @@ export type Job = {
   started_at: string | null
   finished_at: string | null
   requested_by: { id: number; username: string | null } | null
+  requested_by_operator: { id: string; name: string } | null
+  change_request_id: string | null
   steps: StepResult[] | null
   steps_rejected: number
   steps_reported: boolean

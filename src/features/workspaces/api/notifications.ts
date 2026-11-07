@@ -9,6 +9,8 @@ export const NOTIFICATION_EVENTS = [
   'member.joined',
   'member.removed',
   'machine_token.created',
+  'change_request.opened',
+  'change_request.decided',
 ] as const
 
 export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number]

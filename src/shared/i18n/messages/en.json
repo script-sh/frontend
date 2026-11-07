@@ -13,7 +13,8 @@
     "primaryNav": "Main navigation",
     "signUp": "Sign up",
     "explore": "Explore",
-    "fleet": "Fleet"
+    "fleet": "Fleet",
+    "requests": "Requests"
   },
   "preferences": {
     "theme": {
@@ -1095,7 +1096,8 @@
       "machines": "Machines",
       "policy": "Policy",
       "notifications": "Notifications",
-      "activity": "Activity"
+      "activity": "Activity",
+      "operators": "Operators"
     },
     "switcher": "Switch workspace",
     "switcherLabel": "Workspaces",
@@ -1338,6 +1340,10 @@
         },
         "machine_token": {
           "created": "A machine token was created"
+        },
+        "change_request": {
+          "opened": "An operator proposed a change",
+          "decided": "A change request was decided"
         }
       },
       "test": "Send test",
@@ -1522,11 +1528,223 @@
         "drift": "{count} would change",
         "changed": "{count} changed",
         "ran": "{count, plural, one {# command} other {# commands}}"
-      }
+      },
+      "byAgent": "by {name} (agent)",
+      "changeRequest": "change request"
     },
     "section": {
       "title": "Run it on your machines",
       "description": "Apply this version on enrolled machines or check them for drift; every step is reported back."
+    }
+  },
+  "operators": {
+    "title": "Operators",
+    "intro": "AI agents with their own keys. They read the fleet and propose changes over MCP; a person approves every change before anything is published or run.",
+    "empty": "No operators yet.",
+    "create": "New operator",
+    "createSubmit": "Create operator",
+    "states": {
+      "active": "Active",
+      "paused": "Paused",
+      "revoked": "Revoked"
+    },
+    "row": {
+      "allMachines": "all machines",
+      "allPlaybooks": "all playbooks",
+      "playbooks": "{count, plural, one {# playbook} other {# playbooks}}",
+      "allCapabilities": "all capabilities",
+      "capabilities": "{count, plural, one {# capability} other {# capabilities}}",
+      "neverUsed": "never used",
+      "lastUsed": "used {time}"
+    },
+    "form": {
+      "name": "Name",
+      "risk": "Allowed to",
+      "risks": {
+        "read": "Read",
+        "propose": "Propose",
+        "act": "Act"
+      },
+      "riskHints": {
+        "read": "Looks at machines, playbooks and requests; changes nothing.",
+        "propose": "Also checks steps and opens change requests and drift checks. A person approves each change.",
+        "act": "Set through the API. Nothing is served at this level yet; saving keeps it."
+      },
+      "capabilities": "Capabilities",
+      "allCapabilities": "Everything up to the level",
+      "chosen": "Chosen",
+      "machines": "Machines",
+      "allMachines": "All machines",
+      "bySelector": "By labels",
+      "selector": "Labels",
+      "selectorHint": "key=value pairs separated by commas; a machine must carry all of them.",
+      "playbooks": "Playbooks",
+      "allPlaybooks": "All playbooks",
+      "noPlaybooks": "This workspace has no playbooks yet.",
+      "limits": "Limits",
+      "limitsSummary": "{calls_per_minute} calls a minute, {max_machines} machines a request, {open_change_requests} open requests, {checks_per_day} checks a day",
+      "limitNames": {
+        "calls_per_minute": "Calls a minute",
+        "max_machines": "Machines per request",
+        "open_change_requests": "Open requests",
+        "checks_per_day": "Drift checks a day"
+      },
+      "between": "From {min} to {max}"
+    },
+    "freeze": {
+      "title": "Freeze",
+      "intro": "Stops every operator of this workspace at once.",
+      "freeze": "Freeze all operators",
+      "unfreeze": "Unfreeze",
+      "frozenTitle": "Every operator is frozen",
+      "frozenBody": "No operator of this workspace can call anything until it is unfrozen.",
+      "confirmTitle": "Freeze every operator?",
+      "confirmBody": "Every call they make is refused, and their queued jobs and waiting rollouts are cancelled. Unfreezing does not bring those back."
+    },
+    "key": {
+      "title": "Key for {name}",
+      "once": "Copy it now: it is not shown again. Anyone holding it acts as this operator.",
+      "keyLabel": "Key",
+      "connect": "Connect an agent",
+      "askAddress": "Replace the address with your platform's MCP address; ask whoever runs the platform if you do not know it.",
+      "claudeCode": "Claude Code",
+      "desktop": "Claude Desktop (claude_desktop_config.json)",
+      "done": "I have saved it",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "page": {
+      "title": "Operator",
+      "back": "Operators",
+      "notFound": "This workspace has no such operator.",
+      "revokedNote": "This operator is revoked: its keys no longer work and it cannot be changed.",
+      "bounds": "Bounds",
+      "saved": "Saved.",
+      "save": "Save",
+      "control": "Control",
+      "pause": "Pause",
+      "resume": "Resume",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke {name}?",
+      "revokeBody": "Its keys stop at once, its pending requests are withdrawn, and its waiting rollouts and queued jobs are cancelled. This cannot be undone.",
+      "keys": "Keys",
+      "keyRevoked": "Revoked",
+      "keyCreated": "created {time}",
+      "keyNeverUsed": "never used",
+      "keyLastUsed": "used {time}",
+      "revokeKey": "Revoke",
+      "newKey": "New key",
+      "audit": "Audit",
+      "auditEmpty": "No calls yet.",
+      "when": "When",
+      "capability": "Capability",
+      "outcome": "Outcome",
+      "duration": "Duration",
+      "outcomes": {
+        "ok": "OK",
+        "refused": "Refused",
+        "failed": "Failed"
+      },
+      "newer": "Newer",
+      "older": "Older",
+      "pageOf": "Page {page} of {pages}"
+    },
+    "errors": {
+      "operator_name_taken": "Another operator here has this name.",
+      "operator_limit": "A workspace keeps at most 20 operators.",
+      "key_limit": "An operator keeps at most five live keys.",
+      "operator_not_paused": "This operator is not paused.",
+      "operator_revoked": "This operator was revoked.",
+      "operator_not_found": "This operator no longer exists.",
+      "operator_key_not_found": "This key no longer exists.",
+      "forbidden": "Only admins of this workspace manage operators."
+    }
+  },
+  "changeRequests": {
+    "list": {
+      "title": "Requests",
+      "subtitle": "Changes your operators propose. Nothing is published until an admin approves it.",
+      "personal": "Requests come from operators of an organisation. Switch to one to see its requests.",
+      "filter": "Show",
+      "pending": "Pending",
+      "all": "All",
+      "emptyPending": "Nothing is waiting for a decision.",
+      "emptyAll": "No operator has proposed anything yet.",
+      "byOperator": "{name} · {time}",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {pages}"
+    },
+    "states": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn",
+      "superseded": "Superseded"
+    },
+    "rollout": {
+      "none": "Publish only",
+      "waiting": "Waiting to roll out",
+      "dispatched": "Rolled out",
+      "cancelled": "Rollout cancelled",
+      "failed": "Rollout failed"
+    },
+    "detail": {
+      "title": "Change request",
+      "back": "Requests",
+      "opened": "Opened {time} by",
+      "rollback": "a rollback to an earlier version",
+      "rationale": "Why",
+      "writtenByAgent": "Written by the agent. Judge the steps, not the wording.",
+      "changes": "What changes",
+      "baseGone": "The version it was proposed against is gone; these are the proposed steps alone.",
+      "where": "Where it runs",
+      "publishOnly": "Publish only: no machine is asked to apply it.",
+      "notEnrolled": "no longer enrolled",
+      "waitingAdmin": "Waiting for an admin to decide.",
+      "outcome": "Decision",
+      "supersededBy": "Replaced by",
+      "newerRequest": "a newer request",
+      "withdrawn": "Withdrawn: by the agent, or because its operator was revoked or its playbook deleted or moved.",
+      "approvedBy": "Approved by {name} {time}",
+      "rejectedBy": "Rejected by {name} {time}",
+      "someone": "someone",
+      "openVersion": "Open the version it became",
+      "rolloutTitle": "Rollout",
+      "waitingSecondAdmin": "Waiting for a second admin to approve version {number}.",
+      "waitingWorker": "The worker is about to send the jobs.",
+      "skipped": "Skipped",
+      "live": "Updating"
+    },
+    "decision": {
+      "title": "Decide",
+      "note": "Note",
+      "noteHint": "Optional; the agent sees it.",
+      "stale": "The playbook got a newer version since this was proposed. Reject it and let the agent propose again against the current version.",
+      "decided": "Someone has already decided this request.",
+      "approve": "Approve and publish",
+      "reject": "Reject",
+      "confirmTitle": "Publish a new version of {title}?",
+      "confirmPublish": "The proposed steps become the playbook's next version with you as its publisher, through the usual checks and approval.",
+      "confirmRollout": "The proposed steps become the playbook's next version with you as its publisher, through the usual checks and approval. Then the worker applies it to {count, plural, one {# machine} other {# machines}} as {operator}."
+    },
+    "rolloutReasons": {
+      "versionRevoked": "The version was revoked.",
+      "versionRejected": "The version was rejected by a second admin.",
+      "versionSuperseded": "A newer version came first; applying this one would undo it.",
+      "playbookMoved": "The playbook moved to another workspace.",
+      "operatorsFrozen": "Operators were frozen.",
+      "operatorPaused": "The operator was paused.",
+      "operatorRevoked": "The operator was revoked.",
+      "outOfScope": "The playbook is no longer among the operator's playbooks.",
+      "noMachine": "No machine could take it.",
+      "nothingToRollOut": "There was nothing to roll out."
+    },
+    "skipReasons": {
+      "outOfScope": "outside its token's playbooks or the operator's machines",
+      "revoked": "revoked",
+      "noJobChannel": "its agent does not take jobs yet",
+      "alreadyQueued": "a job was already queued"
     }
   }
 }

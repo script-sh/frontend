@@ -28,6 +28,7 @@ import {
   Globe,
   GripVertical,
   History,
+  Inbox,
   Laptop,
   Layers,
   Lock,
@@ -117,6 +118,7 @@ export const IconLayers = createIcon(Layers)
 export const IconLock = createIcon(Lock)
 export const IconPackage = createIcon(Package)
 export const IconServer = createIcon(Server)
+export const IconInbox = createIcon(Inbox)
 export const IconShieldCheck = createIcon(ShieldCheck)
 export const IconSparkles = createIcon(Sparkles)
 export const IconSquareTerminal = createIcon(SquareTerminal)

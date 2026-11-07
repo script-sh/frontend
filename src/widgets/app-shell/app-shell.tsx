@@ -2,14 +2,15 @@
 
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { PendingRequestsBadge } from '@/features/change-requests'
 import { PlaybookNavList } from '@/features/playbooks'
-import { WorkspaceSwitcher } from '@/features/workspaces'
+import { useCurrentWorkspace, WorkspaceSwitcher } from '@/features/workspaces'
 import { type Href, routes } from '@/shared/config/routes'
 import { usePathname } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
 import { BrandMark } from '@/shared/ui/brand-mark'
 import { Button } from '@/shared/ui/button'
-import { IconGear, IconGlobe, IconLayers, IconPlus, IconServer } from '@/shared/ui/icon'
+import { IconGear, IconGlobe, IconInbox, IconLayers, IconPlus, IconServer } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { AccountMenu } from './account-menu'
 
@@ -84,6 +85,7 @@ function NavItem({
 function Sidebar(): ReactNode {
   const t = useTranslations('common')
   const pathname = usePathname()
+  const { current } = useCurrentWorkspace()
   const onHome = pathname === '/'
   const onSettings = pathname === routes.settings()
   const account = useTranslations('account')
@@ -113,6 +115,16 @@ function Sidebar(): ReactNode {
         >
           {t('fleet')}
         </NavItem>
+        {current?.kind === 'organization' ? (
+          <NavItem
+            href={routes.requests()}
+            active={pathname.startsWith(routes.requests())}
+            icon={<IconInbox />}
+          >
+            {t('requests')}
+            <PendingRequestsBadge workspaceId={current.id} />
+          </NavItem>
+        ) : null}
         <NavItem href={routes.settings()} active={onSettings} icon={<IconGear />}>
           {account('nav')}
         </NavItem>

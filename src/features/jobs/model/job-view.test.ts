@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isLive, jobBadge, jobErrorKey, permissionFor, stepSummary } from './job-view'
+import { isLive, jobBadge, jobErrorKey, permissionFor, requesterOf, stepSummary } from './job-view'
 
 describe('job badge', () => {
   it('reads the outcome only once the job finished, and drift is a warning, not a pass', () => {
@@ -44,5 +44,27 @@ describe('job lists', () => {
 
   it('ask admins to apply and editors to check', () => {
     expect([permissionFor('apply'), permissionFor('check')]).toEqual(['manage', 'edit'])
+  })
+})
+
+describe('requesterOf', () => {
+  it('names the operator of an agent job and its change request, never "nobody"', () => {
+    expect(
+      requesterOf({
+        requested_by: null,
+        requested_by_operator: { id: 'op-1', name: 'claude' },
+        change_request_id: 'cr-1',
+      }),
+    ).toEqual({ kind: 'operator', name: 'claude', requestId: 'cr-1' })
+  })
+
+  it('names a person by username, or by id when the account has none', () => {
+    expect(
+      requesterOf({
+        requested_by: { id: 7, username: null },
+        requested_by_operator: null,
+        change_request_id: null,
+      }),
+    ).toEqual({ kind: 'person', name: '#7' })
   })
 })

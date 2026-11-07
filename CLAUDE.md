@@ -173,6 +173,18 @@ the machine's: outcome, a per-step summary (a command that ran is counted apart 
 steps, who sent it, the log for admins and **Cancel** while queued. The machine page gets its Jobs tab
 through `widgets/machine-page`, so `fleet` never imports `jobs`. `Segmented` moved to `shared/ui`.
 
+**`feature/operators-ui`** (`script-sh/monolith` `OPERATORS_SPEC.md`, `CHANGE_REQUESTS_SPEC.md`, A4.3;
+`docs/planning/OPERATORS_UI_SPEC.md`): an organisation's page gets **Operators** for admins - freeze,
+the operators, an inline **New operator** form, the key shown once with **Connect an agent** (`claude mcp
+add …` and the Claude Desktop JSON, the address from `NEXT_PUBLIC_MCP_URL`) - and
+`/workspaces/[id]/operators/[operatorId]` edits bounds, pauses, revokes, manages keys and reads the audit.
+The creating mutations have **`gcTime: 0`**: a key must not outlive its panel in the MutationCache.
+**Requests** in the sidebar (organisations only, a pending-count badge) lists change requests;
+`/requests/[id]` shows the rationale **as plain text**, the diff against the base version, the machines,
+Approve / Reject for admins, the decision and the rollout with its jobs. A job an operator started reads
+*by <operator> (agent)*. `features/operators` and `features/change-requests`; the organisation page is
+composed in `widgets/workspace-page`.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -206,10 +218,13 @@ and is used as `var(--…)`, never as a literal.
 | `/explore?q=&tag=&os=&author=&sort=&page=` | `CatalogBrowser` — listed public playbooks, signed in or not | app shell or a public header |
 | `/explore/[id]` | `CatalogEntry` — steps, run command, fork | app shell or a public header |
 | `/oauth/[provider]` | `OAuthReturn` — where GitHub and Google send the browser back | auth layout |
-| `/workspaces/[id]` | `WorkspaceSettings` — name, members, invitations, machine tokens, policy, network rules, notifications, activity, deletion | — |
+| `/workspaces/[id]` | `WorkspacePage` (`widgets/workspace-page`) → `WorkspaceSettings` — name, members, invitations, machine tokens, policy, network rules, notifications, activity, deletion | — |
 | `/invite?token=` | `InvitationAccept` | — |
 | `/fleet?q=&selector=&status=&page=` | `FleetList` — the current workspace's machines | — |
 | `/fleet/[id]?tab=` | `MachinePage` (`widgets/machine-page`) → `MachineDetail` — facts, labels, revoke, jobs | — |
+| `/workspaces/[id]/operators/[operatorId]` | `OperatorPage` — bounds, pause, revoke, keys, audit | — |
+| `/requests?state=&page=` | `RequestList` — the current organisation's change requests | — |
+| `/requests/[id]` | `RequestDetail` — rationale, diff, machines, decision, rollout | — |
 
 `(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and
 **renders one element tree in every query state** — see CP-9: its header (breadcrumb, title,
@@ -349,11 +364,12 @@ pnpm test           # vitest
 pnpm test:e2e       # playwright; needs ../monolith running
 ```
 
-`.env.local`, from `.env.example` — one variable, and `env.ts` refuses to boot
-without it:
+`.env.local`, from `.env.example` — `env.ts` refuses to boot without the first; the second is
+optional (the MCP address shown when an operator's key is created; empty counts as unset):
 
 ```
 NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_MCP_URL=http://localhost:8001/mcp
 ```
 
 The monolith's dev `.env` needs two overrides, both of which fail silently if
@@ -371,7 +387,8 @@ emailed links are printed to the API log:
 
 **Image.** `Dockerfile` builds Next's `standalone` output into a non-root runtime. Everything the
 build reads is a build argument, because Next inlines `NEXT_PUBLIC_API_URL` into the bundle and
-collects the logo route's page data at build time: `NEXT_PUBLIC_API_URL` and the three `GCS_LOGO_*`.
+collects the logo route's page data at build time: `NEXT_PUBLIC_API_URL`, the optional
+`NEXT_PUBLIC_MCP_URL` (`MCP_ORIGIN` in the repository variables) and the three `GCS_LOGO_*`.
 The image is therefore per environment. `.github/workflows/release.yml` publishes it to GHCR from
 `main` using the repository variables of the same names (`API_ORIGIN` for the URL) and deploys
 over SSH only when `DEPLOY_ENABLED` is `true` — the stack and the runbook are
