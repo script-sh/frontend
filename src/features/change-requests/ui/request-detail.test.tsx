@@ -32,6 +32,8 @@ function detail(overrides: Partial<ChangeRequestDetail> = {}): ChangeRequestDeta
     id: 'cr-1',
     workspace_id: 'ws-1',
     operator: { id: 'op-1', name: 'claude' },
+    kind: 'change',
+    title: null,
     playbook_id: 'pb-1',
     playbook_title: 'Nginx',
     base_version_id: 'v-1',
@@ -108,6 +110,36 @@ describe('a change request', () => {
     expect(await screen.findByText(/got a newer version since this was proposed/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Approve and publish' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Reject' })).toBeTruthy()
+  })
+
+  it('shows a pending create as a new playbook: no link, no missing-base warning, a create to confirm', async () => {
+    await shown(
+      'admin',
+      detail({
+        kind: 'create',
+        title: 'Nginx',
+        playbook_id: null,
+        base_version_id: null,
+        baseTargets: null,
+        baseSteps: null,
+      }),
+    )
+    const user = userEvent.setup()
+
+    expect(screen.queryByRole('link', { name: 'Nginx' })).toBeNull()
+    expect(screen.getByText('New playbook')).toBeTruthy()
+    expect(screen.queryByText(/version it was proposed against is gone/)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Approve and create' }))
+    expect(await screen.findByText('Create the playbook Nginx?')).toBeTruthy()
+    expect(
+      screen.getByText(/new private playbook in this workspace with you as its author/),
+    ).toBeTruthy()
+  })
+
+  it('still warns when a change lost its base version', async () => {
+    await shown('admin', detail({ baseSteps: null }))
+    expect(screen.getByText(/version it was proposed against is gone/)).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Nginx' })).toBeTruthy()
   })
 
   it('renders what the agent wrote as text: no markup, no links', async () => {

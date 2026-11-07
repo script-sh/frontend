@@ -9,6 +9,7 @@ import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { formatRelative } from '@/shared/lib/format/date'
 import { ApiError } from '@/shared/lib/http/api-error'
+import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
 import { Link } from '@/shared/ui/link'
@@ -28,6 +29,7 @@ function Row({ request }: { request: ChangeRequest }): ReactNode {
         <Link href={routes.request(request.id)} className="text-body-medium text-weight-medium">
           {request.playbook_title}
         </Link>
+        {request.kind === 'create' ? <Badge tone="accent">{t('newPlaybook')}</Badge> : null}
         <RequestStateBadge state={request.state} />
         {request.rollout_state === 'none' ? null : (
           <RolloutStateBadge state={request.rollout_state} />

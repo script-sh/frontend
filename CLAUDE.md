@@ -190,6 +190,12 @@ composed in `widgets/workspace-page`.
 panel linking each to the version it fetched or applied in the last 30 days, marked *not the latest*.
 The row is one link, so the column is text; the links live on the machine page.
 
+**`feature/create-requests`** (`script-sh/monolith` `PROPOSE_PLAYBOOK_SPEC.md`): a change request has a
+`kind`; a **create** (`propose_playbook`) has no playbook until approved (`playbook_id`, `base_version_id`
+null), so the row and the request page show its `title` with a **New playbook** badge and no link, every
+proposed step reads as added with no missing-base warning, and the decision is **Approve and create**: a
+private playbook in the workspace with the approver as author.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 

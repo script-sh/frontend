@@ -12,9 +12,11 @@ export type ChangeRequest = {
   id: string
   workspace_id: string
   operator: { id: string; name: string }
-  playbook_id: string
+  kind: 'change' | 'create'
+  title: string | null
+  playbook_id: string | null
   playbook_title: string
-  base_version_id: string
+  base_version_id: string | null
   restored_from_version_id: string | null
   rationale: string
   state: RequestState
