@@ -51,6 +51,8 @@ export const queryKeys = {
   aiProviders: (workspaceId: string) => ['ai-providers', workspaceId] as const,
   aiAssignments: (workspaceId: string) => ['ai-assignments', workspaceId] as const,
   aiRoutes: (workspaceId: string) => ['ai-routes', workspaceId] as const,
+  aiBudget: (workspaceId: string) => ['ai-budget', workspaceId] as const,
+  aiUsage: (workspaceId: string) => ['ai-usage', workspaceId] as const,
   machineTimeline: (playbookId: string, identity: string) =>
     ['playbook-machine-timeline', playbookId, identity] as const,
   generationAll: ['generation'] as const,

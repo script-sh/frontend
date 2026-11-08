@@ -5,6 +5,7 @@ export type GenerationFailure =
   | 'badKey'
   | 'providerBusy'
   | 'providerOff'
+  | 'budgetSpent'
   | 'quota'
   | 'unavailable'
 
@@ -14,6 +15,8 @@ const PROVIDER_FAILURES: Readonly<Record<string, GenerationFailure>> = {
   ai_rate_limited: 'providerBusy',
   ai_provider_disabled: 'providerOff',
   ai_providers_disabled: 'providerOff',
+  ai_budget_exceeded: 'budgetSpent',
+  ai_cost_unknown: 'budgetSpent',
 }
 
 export function generationFailure(code: string, status: number): GenerationFailure {

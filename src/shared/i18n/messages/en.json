@@ -836,7 +836,8 @@
       "badKey": "Your workspace's AI provider rejected its key. An admin can replace it in Settings.",
       "providerBusy": "Your workspace's AI provider is rate limiting requests. Try again shortly.",
       "providerOff": "Your workspace's AI provider is turned off. An admin can turn it on in Settings.",
-      "usesModel": "Model: {model}"
+      "usesModel": "Model: {model}",
+      "budgetSpent": "Your workspace has reached its AI budget. An admin can raise it in Settings."
     },
     "explain": {
       "request": "Explain this version in plain words",
@@ -852,7 +853,8 @@
       "noFunds": "Your workspace's AI provider is out of credit. An admin can top it up.",
       "badKey": "Your workspace's AI provider rejected its key. An admin can replace it in Settings.",
       "providerBusy": "Your workspace's AI provider is rate limiting requests. Try again shortly.",
-      "providerOff": "Your workspace's AI provider is turned off. An admin can turn it on in Settings."
+      "providerOff": "Your workspace's AI provider is turned off. An admin can turn it on in Settings.",
+      "budgetSpent": "Your workspace has reached its AI budget. An admin can raise it in Settings."
     },
     "analysis": {
       "title": "Safety review",
@@ -1845,7 +1847,38 @@
       "save": "Save",
       "usePlatform": "Stop using this provider",
       "noProviders": "Add a provider below to choose a model of your own.",
-      "testFailed": "The model did not pass the test: {outcome}"
+      "testFailed": "The model did not pass the test: {outcome}",
+      "inputPrice": "Input price per million tokens, USD",
+      "outputPrice": "Output price per million tokens, USD",
+      "priceHint": "Optional; needed for a budget unless the provider is OpenRouter."
+    },
+    "budget": {
+      "section": "Budget and usage",
+      "intro": "A cap on what your own providers may spend, in UTC calendar periods. A call that would go over it is refused before anything is sent. The platform's model is not counted here.",
+      "monthly": "Monthly cap, USD",
+      "daily": "Daily cap, USD",
+      "spent": "Spent: {amount}",
+      "held": "Held for calls in progress: {amount}",
+      "save": "Save budget",
+      "needsCost": "A budget needs to know what calls cost. Enter prices for every model you assigned on a provider other than OpenRouter.",
+      "usageTitle": "Last {days} days",
+      "noUsage": "No calls yet.",
+      "total": "Total: {amount}",
+      "platform": "platform",
+      "unknownCost": "{count, plural, one {# call} other {# calls}} with no known cost",
+      "columns": {
+        "purpose": "For",
+        "model": "Model",
+        "calls": "Calls",
+        "cost": "Cost"
+      },
+      "purposes": {
+        "generate": "Writing playbooks",
+        "explain": "Explaining versions",
+        "analyze": "Safety reviews",
+        "agent": "Assistant",
+        "test": "Connection tests"
+      }
     }
   }
 }

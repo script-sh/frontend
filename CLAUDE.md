@@ -196,6 +196,12 @@ workspace's model providers - kind, status, `key …hint`, last test - with Disa
 **Replace key**, and **Test** with a model name, whose `outcome` is shown as text (a provider failure
 is an outcome, not an error). The key field is a password input and the add mutation has `gcTime: 0`.
 
+**`feature/ai-metering`** (`script-sh/monolith` `AI_PROVIDERS_SPEC.md` 4c): the **AI** tab gains *Budget and
+usage* - monthly and daily caps, what was spent and is held, and 30 days of calls per purpose and model - and
+each model an input and output price, which a budget needs on anything but OpenRouter. Money arrives as
+**strings** and stays one: nothing does arithmetic on it. `usd()` never rounds a real small cost to `$0.00`.
+A spent budget has its own copy in the generation and explain panels.
+
 **`feature/ai-resolution`** (`script-sh/monolith` `AI_PROVIDERS_SPEC.md` 4b): the **AI** tab gains *Which
 model does what* - a provider, model and token limit per purpose, saved through a paid test call, with a
 way back to the platform's model that stays reachable when the provider is disabled. Generation status is

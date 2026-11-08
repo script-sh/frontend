@@ -13,6 +13,8 @@ export type Assignment = {
   kind: ProviderKind
   model: string
   max_output_tokens: number
+  input_usd_per_mtok: string | null
+  output_usd_per_mtok: string | null
   updated_at: string
 }
 
@@ -29,6 +31,8 @@ export type NewAssignment = {
   provider_id: string
   model: string
   max_output_tokens: number
+  input_usd_per_mtok?: string
+  output_usd_per_mtok?: string
 }
 
 export function getAssignments(workspaceId: string): Promise<{ items: Assignment[] }> {

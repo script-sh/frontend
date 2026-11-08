@@ -42,6 +42,7 @@ const OWN_CODES = new Set([
   'ai_provider_not_found',
   'ai_providers_disabled',
   'ai_test_rate_limited',
+  'ai_budget_needs_cost',
 ])
 
 function useFailureText(): (cause: unknown) => string | null {
@@ -100,6 +101,8 @@ function PurposeRow({
   const [providerId, setProviderId] = useState(assignment?.provider_id ?? enabled[0]?.id ?? '')
   const [model, setModel] = useState(assignment?.model ?? '')
   const [tokens, setTokens] = useState(String(assignment?.max_output_tokens ?? DEFAULT_TOKENS))
+  const [inputPrice, setInputPrice] = useState(assignment?.input_usd_per_mtok ?? '')
+  const [outputPrice, setOutputPrice] = useState(assignment?.output_usd_per_mtok ?? '')
   const save = useMutation({
     mutationFn: (body: NewAssignment) => putAssignment(workspaceId, purpose, body),
     onSettled: refresh,
@@ -111,7 +114,7 @@ function PurposeRow({
   const chosen = enabled.some((provider) => provider.id === providerId)
     ? providerId
     : (enabled[0]?.id ?? '')
-  const request = assignmentRequest(chosen, model, tokens)
+  const request = assignmentRequest(chosen, model, tokens, inputPrice, outputPrice)
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
     if (request !== null) save.mutate(request)
@@ -161,6 +164,24 @@ function PurposeRow({
                 min={MIN_TOKENS}
                 max={MAX_TOKENS}
                 onChange={(event) => setTokens(event.target.value)}
+              />
+            </Field>
+          </div>
+          <div className="grid w-full gap-2 sm:grid-cols-2">
+            <Field label={t('inputPrice')} description={t('priceHint')}>
+              <Input
+                inputMode="decimal"
+                value={inputPrice}
+                autoComplete="off"
+                onChange={(event) => setInputPrice(event.target.value)}
+              />
+            </Field>
+            <Field label={t('outputPrice')}>
+              <Input
+                inputMode="decimal"
+                value={outputPrice}
+                autoComplete="off"
+                onChange={(event) => setOutputPrice(event.target.value)}
               />
             </Field>
           </div>
