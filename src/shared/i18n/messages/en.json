@@ -1097,7 +1097,8 @@
       "policy": "Policy",
       "notifications": "Notifications",
       "activity": "Activity",
-      "operators": "Operators"
+      "operators": "Operators",
+      "ai": "AI"
     },
     "switcher": "Switch workspace",
     "switcherLabel": "Workspaces",
@@ -1760,6 +1761,60 @@
       "revoked": "revoked",
       "noJobChannel": "its agent does not take jobs yet",
       "alreadyQueued": "a job was already queued"
+    }
+  },
+  "ai": {
+    "providers": {
+      "section": "Model providers",
+      "intro": "Your workspace's own AI keys. Nothing uses them yet; choosing a model per purpose comes next. The key is stored encrypted and never shown again.",
+      "empty": "No provider yet.",
+      "kinds": {
+        "openrouter": "OpenRouter",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "openai_compatible": "OpenAI-compatible"
+      },
+      "statuses": {
+        "ok": "Working",
+        "unfunded": "Out of credit",
+        "invalid": "Key rejected",
+        "down": "Unreachable"
+      },
+      "disabled": "Disabled",
+      "enable": "Enable",
+      "disable": "Disable",
+      "remove": "Remove {name}",
+      "keyHidden": "key hidden",
+      "keyEnds": "key …{hint}",
+      "neverTested": "not tested yet",
+      "tested": "tested {time}",
+      "model": "Model",
+      "modelHint": "A test makes one tiny paid call with this model.",
+      "test": "Test",
+      "outcomes": {
+        "ok": "It works",
+        "insufficient_funds": "Out of credit",
+        "invalid_key": "The key was rejected",
+        "rate_limited": "Rate limited, try again shortly",
+        "provider_down": "The provider did not answer",
+        "model_rejected": "The provider does not know this model",
+        "no_structured_output": "This model cannot answer in the required format"
+      },
+      "latency": "{ms} ms",
+      "reply": "Reply:",
+      "balance": "Credit left: ${amount}",
+      "newKey": "New key",
+      "saveKey": "Save key",
+      "cancel": "Cancel",
+      "replaceKey": "Replace key",
+      "add": "Add a provider",
+      "kind": "Provider",
+      "name": "Name",
+      "key": "API key",
+      "keyHint": "Stored encrypted; only its last four characters are shown afterwards.",
+      "baseUrl": "Base URL",
+      "baseUrlHint": "https only, and it must resolve to public addresses.",
+      "addButton": "Add provider"
     }
   }
 }

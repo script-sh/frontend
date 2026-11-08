@@ -372,21 +372,33 @@ type WorkspaceTab =
   | 'operators'
   | 'policy'
   | 'notifications'
+  | 'ai'
   | 'activity'
 
 const DEFAULT_TAB: WorkspaceTab = 'members'
 
 export function workspaceTabs(role: WorkspaceRole): WorkspaceTab[] {
   if (!allows(role, 'manage')) return ['members']
-  return ['members', 'general', 'machines', 'operators', 'policy', 'notifications', 'activity']
+  return [
+    'members',
+    'general',
+    'machines',
+    'operators',
+    'policy',
+    'notifications',
+    'ai',
+    'activity',
+  ]
 }
 
 function Loaded({
   workspace,
   operatorsTab,
+  aiTab,
 }: {
   workspace: Workspace
   operatorsTab: (workspaceId: string) => ReactNode
+  aiTab: (workspaceId: string) => ReactNode
 }): ReactNode {
   const t = useTranslations('workspaces')
   const session = useSession()
@@ -447,6 +459,7 @@ function Loaded({
         </>
       ) : null}
       {selected === 'notifications' ? <NotificationsSection workspaceId={workspace.id} /> : null}
+      {selected === 'ai' ? aiTab(workspace.id) : null}
       {selected === 'activity' ? <ActivitySection workspaceId={workspace.id} /> : null}
     </>
   )
@@ -455,9 +468,11 @@ function Loaded({
 export function WorkspaceSettings({
   workspaceId,
   operatorsTab,
+  aiTab,
 }: {
   workspaceId: string
   operatorsTab: (workspaceId: string) => ReactNode
+  aiTab: (workspaceId: string) => ReactNode
 }): ReactNode {
   const t = useTranslations('workspaces')
   const { workspaces } = useCurrentWorkspace()
@@ -469,7 +484,7 @@ export function WorkspaceSettings({
   return (
     <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
       {workspace !== null && workspace.kind === 'organization' ? (
-        <Loaded workspace={workspace} operatorsTab={operatorsTab} />
+        <Loaded workspace={workspace} operatorsTab={operatorsTab} aiTab={aiTab} />
       ) : workspace !== null && workspace.kind === 'personal' ? (
         <Flash tone="info">
           <div className="flex flex-col items-start gap-3">
