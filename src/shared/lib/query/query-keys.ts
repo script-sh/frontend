@@ -48,6 +48,7 @@ export const queryKeys = {
   workspaceApprovals: (id: string) => ['workspace-approvals', id] as const,
   workspaceChannels: (id: string) => ['workspace-channels', id] as const,
   workspaceDeliveries: (id: string) => ['workspace-deliveries', id] as const,
+  aiProviders: (workspaceId: string) => ['ai-providers', workspaceId] as const,
   machineTimeline: (playbookId: string, identity: string) =>
     ['playbook-machine-timeline', playbookId, identity] as const,
   generation: ['generation'] as const,

@@ -17,6 +17,7 @@ describe('workspaceTabs', () => {
       'operators',
       'policy',
       'notifications',
+      'ai',
       'activity',
     ])
   })

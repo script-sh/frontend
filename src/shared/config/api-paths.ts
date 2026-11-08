@@ -168,6 +168,9 @@ export const apiPaths: {
   workspaceChannel(id: string, channelId: number): ApiPath
   workspaceChannelTest(id: string, channelId: number): ApiPath
   workspaceDeliveries(id: string): ApiPath
+  aiProviders(workspaceId: string): ApiPath
+  aiProvider(workspaceId: string, providerId: string): ApiPath
+  aiProviderTest(workspaceId: string, providerId: string): ApiPath
   playbookMachineTimeline(id: string, identity: string): ApiPath
   invitationInspect: ApiPath
   invitationAccept: ApiPath
@@ -318,6 +321,15 @@ export const apiPaths: {
       `/workspaces/${encodeURIComponent(id)}/channels/${encodeURIComponent(String(channelId))}/test`,
     ),
   workspaceDeliveries: (id) => path(`/workspaces/${encodeURIComponent(id)}/deliveries?limit=50`),
+  aiProviders: (workspaceId) => path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/providers`),
+  aiProvider: (workspaceId, providerId) =>
+    path(
+      `/workspaces/${encodeURIComponent(workspaceId)}/ai/providers/${encodeURIComponent(providerId)}`,
+    ),
+  aiProviderTest: (workspaceId, providerId) =>
+    path(
+      `/workspaces/${encodeURIComponent(workspaceId)}/ai/providers/${encodeURIComponent(providerId)}/test`,
+    ),
   playbookMachineTimeline: (id, identity) =>
     path(
       `/playbooks/${encodeURIComponent(id)}/machines/timeline?${new URLSearchParams({ identity }).toString()}`,

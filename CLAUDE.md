@@ -190,6 +190,12 @@ composed in `widgets/workspace-page`.
 panel linking each to the version it fetched or applied in the last 30 days, marked *not the latest*.
 The row is one link, so the column is text; the links live on the machine page.
 
+**`feature/ai-providers`** (`script-sh/monolith` `AI_PROVIDERS_SPEC.md` 4a): an organisation's page gets
+an **AI** tab (`features/ai`, composed in `widgets/workspace-page` like Operators) listing the
+workspace's model providers - kind, status, `key …hint`, last test - with Disable/Enable, remove,
+**Replace key**, and **Test** with a model name, whose `outcome` is shown as text (a provider failure
+is an outcome, not an error). The key field is a password input and the add mutation has `gcTime: 0`.
+
 **`feature/create-requests`** (`script-sh/monolith` `PROPOSE_PLAYBOOK_SPEC.md`): a change request has a
 `kind`; a **create** (`propose_playbook`) has no playbook until approved (`playbook_id`, `base_version_id`
 null), so the row and the request page show its `title` with a **New playbook** badge and no link, every
