@@ -47,7 +47,7 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
   const [forking, setForking] = useState(false)
 
   const currentVersionNumber = query.data?.current_version.version_number ?? null
-  const explanation = useExplanation(query.data?.current_version.id ?? '')
+  const explanation = useExplanation(query.data?.current_version.id ?? '', query.data?.workspace_id)
 
   useEffect(() => {
     if (currentVersionNumber === null) return

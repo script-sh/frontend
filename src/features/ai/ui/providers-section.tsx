@@ -53,6 +53,7 @@ const OWN_CODES = new Set([
   'ai_provider_limit',
   'ai_providers_disabled',
   'ai_test_rate_limited',
+  'ai_provider_in_use',
   'validation_error',
 ])
 
@@ -193,6 +194,7 @@ function ProviderRow({
       </form>
       {test.data === undefined ? null : <Outcome result={test.data} />}
       {test.error === null ? null : <Flash tone="danger">{errorText(test.error)}</Flash>}
+      {remove.error === null ? null : <Flash tone="danger">{errorText(remove.error)}</Flash>}
       {replacing ? (
         <form onSubmit={saveKey} className="flex flex-wrap items-end gap-2">
           <div className="min-w-0 flex-1">
@@ -234,6 +236,8 @@ export function ProvidersSection({ workspaceId }: { workspaceId: string }): Reac
   })
   const refresh = (): void => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.aiProviders(workspaceId) })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.aiRoutes(workspaceId) })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.generationAll })
   }
   const [kind, setKind] = useState<ProviderKind>('openrouter')
   const [name, setName] = useState('')

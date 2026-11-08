@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
 import { IconSparkles } from '@/shared/ui/icon'
 import { Panel } from '@/shared/ui/panel'
+import { generationFailure } from '../model/generation-status'
 import type { Explanation } from '../model/use-explanation'
 
 export function ExplainPanel({ explanation }: { explanation: Explanation }): ReactNode {
@@ -73,6 +74,5 @@ function errorMessage(
   message: string,
 ): string {
   if (code === 'explanation_refused') return t('refused', { reason: message })
-  if (status === 429) return t('quota')
-  return t('unavailable')
+  return t(generationFailure(code, status))
 }

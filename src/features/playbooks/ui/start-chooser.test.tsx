@@ -16,7 +16,13 @@ vi.mock('@/shared/i18n/navigation', async (importOriginal) => ({
 beforeEach(() => {
   localStorage.clear()
   __resetDraftStorageForTests()
-  vi.mocked(getGenerationStatus).mockResolvedValue({ available: false, daily_limit: 0, used: 0 })
+  vi.mocked(getGenerationStatus).mockResolvedValue({
+    available: false,
+    daily_limit: 0,
+    used: 0,
+    source: 'platform',
+    model: 'gpt-4o-mini',
+  })
 })
 
 describe('starting a new playbook', () => {

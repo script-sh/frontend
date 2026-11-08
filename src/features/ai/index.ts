@@ -1,1 +1,1 @@
-export { ProvidersSection } from './ui/providers-section'
+export { AiTab } from './ui/ai-tab'

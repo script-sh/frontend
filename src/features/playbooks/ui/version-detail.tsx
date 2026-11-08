@@ -56,7 +56,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
   const delivery = useTranslations('playbooks.delivery')
   const [scriptOpen, setScriptOpen] = useState(false)
   const [runOpen, setRunOpen] = useState(false)
-  const explanation = useExplanation(versionId)
+  const explanation = useExplanation(versionId, playbook.data?.workspace_id)
   const editable = allows(useWorkspaceRole(playbook.data?.workspace_id), 'edit')
   const jobsT = useTranslations('jobs.section')
 

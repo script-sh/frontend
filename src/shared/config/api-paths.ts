@@ -128,7 +128,7 @@ export const apiPaths: {
   playbookVersionList(id: string, q: { limit: number; offset: number }): ApiPath
   playbookValidate: ApiPath
   playbookGenerate: ApiPath
-  generation: ApiPath
+  generation(workspace: string | null): ApiPath
   signingKey: ApiPath
   playbookTags(id: string): ApiPath
   playbookRuns(id: string, limit: number): ApiPath
@@ -171,6 +171,9 @@ export const apiPaths: {
   aiProviders(workspaceId: string): ApiPath
   aiProvider(workspaceId: string, providerId: string): ApiPath
   aiProviderTest(workspaceId: string, providerId: string): ApiPath
+  aiAssignments(workspaceId: string): ApiPath
+  aiAssignment(workspaceId: string, purpose: string): ApiPath
+  aiRoutes(workspaceId: string): ApiPath
   playbookMachineTimeline(id: string, identity: string): ApiPath
   invitationInspect: ApiPath
   invitationAccept: ApiPath
@@ -265,7 +268,7 @@ export const apiPaths: {
     path(`/playbooks/${encodeURIComponent(id)}/versions${pageQuery(q)}`),
   playbookValidate: path('/playbooks/validate'),
   playbookGenerate: path('/playbooks/generate'),
-  generation: path('/generation'),
+  generation: (workspace) => path(scoped('/generation', workspace)),
   signingKey: path('/signing-key'),
   playbookTags: (id) => path(`/playbooks/${encodeURIComponent(id)}/tags`),
   playbookRuns: (id, limit) => path(`/playbooks/${encodeURIComponent(id)}/runs?limit=${limit}`),
@@ -321,6 +324,13 @@ export const apiPaths: {
       `/workspaces/${encodeURIComponent(id)}/channels/${encodeURIComponent(String(channelId))}/test`,
     ),
   workspaceDeliveries: (id) => path(`/workspaces/${encodeURIComponent(id)}/deliveries?limit=50`),
+  aiAssignments: (workspaceId) =>
+    path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/assignments`),
+  aiAssignment: (workspaceId, purpose) =>
+    path(
+      `/workspaces/${encodeURIComponent(workspaceId)}/ai/assignments/${encodeURIComponent(purpose)}`,
+    ),
+  aiRoutes: (workspaceId) => path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/routes`),
   aiProviders: (workspaceId) => path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/providers`),
   aiProvider: (workspaceId, providerId) =>
     path(

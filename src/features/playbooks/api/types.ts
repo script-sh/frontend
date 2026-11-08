@@ -211,12 +211,19 @@ export type ValidateResponse = {
   required_variables: string[]
 }
 export type GateFindingJson = { field: string; code: string; message: string }
-export type GenerationStatus = { available: boolean; daily_limit: number; used: number }
+export type GenerationStatus = {
+  available: boolean
+  daily_limit: number | null
+  used: number | null
+  source: 'workspace' | 'platform' | 'none'
+  model: string | null
+}
 export type GenerateRequest = {
   description: string
   targets: OsTargetValue[]
   steps?: StepRequest[]
   history?: { role: 'user' | 'assistant'; content: string }[]
+  workspace_id?: string
 }
 export type GenerateResponse = {
   ok: boolean
@@ -226,7 +233,7 @@ export type GenerateResponse = {
   findings: GateFindingJson[]
   required_variables: string[]
   attempts: number
-  remaining: number
+  remaining: number | null
 }
 export type RunStatusValue = 'ok' | 'failed' | 'clean' | 'drift'
 export type RunResponse = {

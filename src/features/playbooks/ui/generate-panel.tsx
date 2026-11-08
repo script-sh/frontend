@@ -11,6 +11,7 @@ import { Panel } from '@/shared/ui/panel'
 import { Textarea } from '@/shared/ui/textarea'
 import type { ChatTurn } from '../model/chat'
 import { readGateFinding } from '../model/gate-findings'
+import { generationFailure, remainingToday } from '../model/generation-status'
 import type { Generation, GenerationState } from '../model/use-generation'
 
 export const MAX_DESCRIPTION_LENGTH = 2000
@@ -28,7 +29,7 @@ export function GeneratePanel({
 
   if (status === undefined || !status.available) return null
 
-  const remaining = Math.max(0, status.daily_limit - status.used)
+  const remaining = remainingToday(status)
   const generating = state.status === 'generating'
   const blank = description.trim().length === 0
 
@@ -80,8 +81,17 @@ export function GeneratePanel({
             {revising ? t('revise') : t('submit')}
           </Button>
           <span className="text-body-small text-fg-muted">
-            {generating ? t('working') : t('remaining', { remaining, limit: status.daily_limit })}
+            {generating
+              ? t('working')
+              : remaining === null || status.daily_limit === null
+                ? null
+                : t('remaining', { remaining, limit: status.daily_limit })}
           </span>
+          {status.model === null ? null : (
+            <span className="text-body-small text-fg-muted">
+              {t('usesModel', { model: status.model })}
+            </span>
+          )}
         </div>
       </form>
       <Outcome state={state} onUndo={generation.undo} />
@@ -137,8 +147,7 @@ function Outcome({ state, onUndo }: { state: GenerationState; onUndo(): void }):
     let message: string
     if (error.code === 'generation_refused') message = t('refused', { reason: error.message })
     else if (error.code === 'generation_failed') message = t('failed')
-    else if (error.status === 429) message = t('quota')
-    else message = t('unavailable')
+    else message = t(generationFailure(error.code, error.status))
     return (
       <div aria-live="polite">
         <Flash tone="danger">{message}</Flash>

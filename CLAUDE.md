@@ -196,6 +196,15 @@ workspace's model providers - kind, status, `key …hint`, last test - with Disa
 **Replace key**, and **Test** with a model name, whose `outcome` is shown as text (a provider failure
 is an outcome, not an error). The key field is a password input and the add mutation has `gcTime: 0`.
 
+**`feature/ai-resolution`** (`script-sh/monolith` `AI_PROVIDERS_SPEC.md` 4b): the **AI** tab gains *Which
+model does what* - a provider, model and token limit per purpose, saved through a paid test call, with a
+way back to the platform's model that stays reachable when the provider is disabled. Generation status is
+**per workspace** (`queryKeys.generation(workspace)`; `undefined` while a playbook loads disables it), the
+editor and version pages ask the playbook's workspace, and `workspace_id` goes with a generation.
+`daily_limit`, `used` and `remaining` are null on a workspace's own route, so nothing counts there; the panel
+names the model. A provider's own failures have their own copy (`generationFailure`): its `429` is never the
+end of today's allowance.
+
 **`feature/create-requests`** (`script-sh/monolith` `PROPOSE_PLAYBOOK_SPEC.md`): a change request has a
 `kind`; a **create** (`propose_playbook`) has no playbook until approved (`playbook_id`, `base_version_id`
 null), so the row and the request page show its `title` with a **New playbook** badge and no link, every

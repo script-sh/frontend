@@ -4,6 +4,7 @@ import type { ApiError } from '@/shared/lib/http/api-error'
 import { queryKeys } from '@/shared/lib/query/query-keys'
 import { postExplain } from '../api/explain-version'
 import type { ExplanationResponse, GenerationStatus } from '../api/types'
+import { withRemaining } from './generation-status'
 import { generationStatusQueryOptions } from './queries'
 
 export type Explanation = {
@@ -16,20 +17,17 @@ export type Explanation = {
   request(): void
 }
 
-export function useExplanation(versionId: string): Explanation {
+export function useExplanation(versionId: string, workspace: string | undefined): Explanation {
   const queryClient = useQueryClient()
-  const status = useQuery(generationStatusQueryOptions()).data
+  const status = useQuery(generationStatusQueryOptions(workspace)).data
   const [requested, setRequested] = useState(false)
   const query = useQuery<ExplanationResponse, ApiError>({
     queryKey: queryKeys.explanation(versionId),
     queryFn: async () => {
       const answer = await postExplain(versionId)
-      const remaining = answer.remaining
-      if (remaining !== null) {
-        queryClient.setQueryData<GenerationStatus>(queryKeys.generation, (known) =>
-          known === undefined ? known : { ...known, used: known.daily_limit - remaining },
-        )
-      }
+      queryClient.setQueryData<GenerationStatus>(queryKeys.generation(workspace ?? null), (known) =>
+        withRemaining(known, answer.remaining),
+      )
       return answer
     },
     enabled: requested,

@@ -1,0 +1,29 @@
+import type { TestOutcome } from '../api/providers'
+import { testModel } from './provider-request'
+
+export const DEFAULT_TOKENS = 4096
+export const MIN_TOKENS = 256
+export const MAX_TOKENS = 32000
+
+const OUTCOMES: readonly TestOutcome[] = [
+  'ok',
+  'insufficient_funds',
+  'invalid_key',
+  'rate_limited',
+  'provider_down',
+  'model_rejected',
+  'no_structured_output',
+]
+
+export function assignmentRequest(providerId: string, model: string, tokens: string) {
+  const chosen = testModel(model)
+  const parsed = Number(tokens)
+  if (providerId === '' || chosen === null) return null
+  if (!Number.isInteger(parsed) || parsed < MIN_TOKENS || parsed > MAX_TOKENS) return null
+  return { provider_id: providerId, model: chosen, max_output_tokens: parsed }
+}
+
+export function failedOutcome(fields: readonly { field: string; code: string }[]) {
+  const code = fields.find((issue) => issue.field === 'model')?.code
+  return OUTCOMES.find((outcome) => outcome === code) ?? null
+}

@@ -831,7 +831,12 @@
       "you": "You",
       "model": "Model",
       "newConversation": "Start a new conversation",
-      "updated": "Draft updated: {count, plural, one {# step} other {# steps}}."
+      "updated": "Draft updated: {count, plural, one {# step} other {# steps}}.",
+      "noFunds": "Your workspace's AI provider is out of credit. An admin can top it up.",
+      "badKey": "Your workspace's AI provider rejected its key. An admin can replace it in Settings.",
+      "providerBusy": "Your workspace's AI provider is rate limiting requests. Try again shortly.",
+      "providerOff": "Your workspace's AI provider is turned off. An admin can turn it on in Settings.",
+      "usesModel": "Model: {model}"
     },
     "explain": {
       "request": "Explain this version in plain words",
@@ -843,7 +848,11 @@
       "stepLabel": "Explanation: ",
       "refused": "The explainer declined: {reason}",
       "quota": "Today's generations are used up. Try again tomorrow.",
-      "unavailable": "The explanation is unavailable right now. Try again in a moment."
+      "unavailable": "The explanation is unavailable right now. Try again in a moment.",
+      "noFunds": "Your workspace's AI provider is out of credit. An admin can top it up.",
+      "badKey": "Your workspace's AI provider rejected its key. An admin can replace it in Settings.",
+      "providerBusy": "Your workspace's AI provider is rate limiting requests. Try again shortly.",
+      "providerOff": "Your workspace's AI provider is turned off. An admin can turn it on in Settings."
     },
     "analysis": {
       "title": "Safety review",
@@ -1766,7 +1775,7 @@
   "ai": {
     "providers": {
       "section": "Model providers",
-      "intro": "Your workspace's own AI keys. Nothing uses them yet; choosing a model per purpose comes next. The key is stored encrypted and never shown again.",
+      "intro": "Your workspace's own AI keys. The key is stored encrypted and never shown again.",
       "empty": "No provider yet.",
       "kinds": {
         "openrouter": "OpenRouter",
@@ -1815,6 +1824,28 @@
       "baseUrl": "Base URL",
       "baseUrlHint": "https only, and it must resolve to public addresses.",
       "addButton": "Add provider"
+    },
+    "assignments": {
+      "section": "Which model does what",
+      "intro": "Each job can use one of your providers. Saving makes one small paid test call, and nothing is stored unless it passes. Without a model of your own, a job uses the platform's model when this deployment offers one.",
+      "purposes": {
+        "generate": "Writing playbooks",
+        "explain": "Explaining versions",
+        "analyze": "Safety reviews"
+      },
+      "sources": {
+        "workspace": "Your provider {provider}: {model}",
+        "platform": "The platform's model: {model}",
+        "none": "No model: this is off"
+      },
+      "notUsable": "Not working right now: check the provider below.",
+      "provider": "Provider",
+      "model": "Model",
+      "tokens": "Longest answer, in tokens",
+      "save": "Save",
+      "usePlatform": "Stop using this provider",
+      "noProviders": "Add a provider below to choose a model of your own.",
+      "testFailed": "The model did not pass the test: {outcome}"
     }
   }
 }
