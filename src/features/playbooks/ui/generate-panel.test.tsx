@@ -52,7 +52,13 @@ beforeEach(() => {
   localStorage.clear()
   __resetDraftStorageForTests()
   vi.mocked(getPlaybook).mockResolvedValue(playbookResponse(1))
-  vi.mocked(getGenerationStatus).mockResolvedValue({ available: true, daily_limit: 5, used: 0 })
+  vi.mocked(getGenerationStatus).mockResolvedValue({
+    available: true,
+    daily_limit: 5,
+    used: 0,
+    source: 'platform',
+    model: 'gpt-4o-mini',
+  })
 })
 
 afterEach(() => {
@@ -61,7 +67,13 @@ afterEach(() => {
 
 describe('generating a draft', () => {
   it('renders nothing at all when the server has no provider', async () => {
-    vi.mocked(getGenerationStatus).mockResolvedValue({ available: false, daily_limit: 5, used: 0 })
+    vi.mocked(getGenerationStatus).mockResolvedValue({
+      available: false,
+      daily_limit: 5,
+      used: 0,
+      source: 'platform',
+      model: 'gpt-4o-mini',
+    })
     await openEditor()
 
     await waitFor(() => expect(getGenerationStatus).toHaveBeenCalled())
@@ -77,6 +89,7 @@ describe('generating a draft', () => {
     await waitFor(() => expect(packageNames()).toEqual(['nginx', 'redis-server']))
     expect(vi.mocked(postGenerate).mock.calls[0]?.[0]).toEqual({
       description: 'also redis',
+      workspace_id: 'ws-personal',
       targets: ['ubuntu'],
       steps: [{ payload: { module: 'package', name: 'nginx', state: 'present' } }],
     })
@@ -135,5 +148,38 @@ describe('generating a draft', () => {
 
     await screen.findByText('The generator declined: Not that.')
     expect(packageNames()).toEqual(['nginx'])
+  })
+
+  it("asks the playbook's workspace, names its model and counts nothing on a workspace route", async () => {
+    vi.mocked(getPlaybook).mockResolvedValue({ ...playbookResponse(1), workspace_id: 'ws-team' })
+    vi.mocked(getGenerationStatus).mockResolvedValue({
+      available: true,
+      daily_limit: null,
+      used: null,
+      source: 'workspace',
+      model: 'anthropic/claude-sonnet',
+    })
+    vi.mocked(postGenerate).mockResolvedValue(answer({ remaining: null }))
+
+    await openEditor()
+    await screen.findByText('Model: anthropic/claude-sonnet')
+    expect(screen.queryByText(/left today/)).toBeNull()
+    await describeAndSubmit('add redis', 'Revise the draft')
+
+    await waitFor(() => expect(postGenerate).toHaveBeenCalled())
+    expect(getGenerationStatus).toHaveBeenCalledWith('ws-team')
+    expect(vi.mocked(postGenerate).mock.calls[0]?.[0].workspace_id).toBe('ws-team')
+  })
+
+  it("does not call a provider's rate limit the end of today's allowance", async () => {
+    vi.mocked(postGenerate).mockRejectedValue(
+      new ApiError({ status: 429, code: 'ai_rate_limited', message: 'slow' }),
+    )
+
+    await openEditor()
+    await describeAndSubmit('add redis', 'Revise the draft')
+
+    await screen.findByText(/rate limiting requests/)
+    expect(screen.queryByText(/used up/)).toBeNull()
   })
 })

@@ -52,7 +52,13 @@ beforeEach(() => {
       stepResponse(1, { module: 'package', name: 'git', state: 'present' }),
     ]),
   )
-  vi.mocked(getGenerationStatus).mockResolvedValue({ available: true, daily_limit: 5, used: 0 })
+  vi.mocked(getGenerationStatus).mockResolvedValue({
+    available: true,
+    daily_limit: 5,
+    used: 0,
+    source: 'platform',
+    model: 'gpt-4o-mini',
+  })
 })
 
 afterEach(() => {
@@ -61,7 +67,13 @@ afterEach(() => {
 
 describe('explaining the current version', () => {
   it('offers nothing when the server has no provider', async () => {
-    vi.mocked(getGenerationStatus).mockResolvedValue({ available: false, daily_limit: 5, used: 0 })
+    vi.mocked(getGenerationStatus).mockResolvedValue({
+      available: false,
+      daily_limit: 5,
+      used: 0,
+      source: 'platform',
+      model: 'gpt-4o-mini',
+    })
     await view()
 
     await waitFor(() => expect(getGenerationStatus).toHaveBeenCalled())

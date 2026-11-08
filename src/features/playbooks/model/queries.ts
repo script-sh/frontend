@@ -141,10 +141,11 @@ export function machineTimelineQueryOptions(playbookId: string, identity: string
   })
 }
 
-export function generationStatusQueryOptions() {
+export function generationStatusQueryOptions(workspace: string | null | undefined) {
   return queryOptions<GenerationStatus, ApiError>({
-    queryKey: queryKeys.generation,
-    queryFn: getGenerationStatus,
+    queryKey: queryKeys.generation(workspace ?? null),
+    queryFn: () => getGenerationStatus(workspace ?? null),
+    enabled: workspace !== undefined,
     staleTime: 60_000,
   })
 }

@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useWorkspaceScope } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
@@ -67,7 +68,12 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
   const server = mode === 'edit' ? (query.data ?? null) : null
   const draft = usePlaybookDraft({ mode, playbookId: playbookId ?? null, server })
   const editor = usePlaybookEditor({ mode, playbookId: playbookId ?? null, draft })
-  const generation = useGeneration({ mode, draft })
+  const scope = useWorkspaceScope()
+  const generation = useGeneration({
+    mode,
+    draft,
+    workspace: mode === 'edit' ? query.data?.workspace_id : scope,
+  })
   const startCopy = useTranslations('playbooks.start')
   const [start, setStart] = useState<StartChoice | null>(null)
   const choosing = mode === 'create' && seedFrom === undefined && isEmptyDraft(draft.state)

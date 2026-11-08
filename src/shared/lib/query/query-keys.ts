@@ -49,9 +49,12 @@ export const queryKeys = {
   workspaceChannels: (id: string) => ['workspace-channels', id] as const,
   workspaceDeliveries: (id: string) => ['workspace-deliveries', id] as const,
   aiProviders: (workspaceId: string) => ['ai-providers', workspaceId] as const,
+  aiAssignments: (workspaceId: string) => ['ai-assignments', workspaceId] as const,
+  aiRoutes: (workspaceId: string) => ['ai-routes', workspaceId] as const,
   machineTimeline: (playbookId: string, identity: string) =>
     ['playbook-machine-timeline', playbookId, identity] as const,
-  generation: ['generation'] as const,
+  generationAll: ['generation'] as const,
+  generation: (workspace: string | null) => ['generation', workspace] as const,
   signingKey: ['signing-key'] as const,
   analysis: (versionId: string) => ['version-analysis', versionId] as const,
   target: (versionId: string, target: string) => ['version-target', versionId, target] as const,

@@ -13,6 +13,7 @@ import {
   withoutLastExchange,
 } from './chat'
 import { generatedState } from './generated-draft'
+import { withRemaining } from './generation-status'
 import { generationStatusQueryOptions } from './queries'
 import { validateEditorState } from './schemas'
 import type { EditorState } from './step-draft'
@@ -40,12 +41,16 @@ export type Generation = {
   newChat(): void
 }
 
-export function useGeneration(args: { mode: DraftMode; draft: PlaybookDraft }): Generation {
-  const { mode, draft } = args
+export function useGeneration(args: {
+  mode: DraftMode
+  draft: PlaybookDraft
+  workspace: string | null | undefined
+}): Generation {
+  const { mode, draft, workspace } = args
   const queryClient = useQueryClient()
   const [state, setState] = useState<GenerationState>({ status: 'idle' })
   const [chat, setChat] = useState<ChatTurn[]>([])
-  const status = useQuery(generationStatusQueryOptions()).data
+  const status = useQuery(generationStatusQueryOptions(workspace)).data
 
   const generate = useCallback(
     (description: string) => {
@@ -71,6 +76,7 @@ export function useGeneration(args: { mode: DraftMode; draft: PlaybookDraft }): 
         targets,
         ...(steps.length === 0 ? {} : { steps }),
         ...(chat.length === 0 ? {} : { history: historyRequest(chat) }),
+        ...(workspace === null || workspace === undefined ? {} : { workspace_id: workspace }),
       }).then(
         (answer) => {
           setChat(withExchange(chat, asked, assistantReply(answer.notes, answer.steps.length)))
@@ -81,17 +87,18 @@ export function useGeneration(args: { mode: DraftMode; draft: PlaybookDraft }): 
             findings: answer.ok ? [] : answer.findings,
             previous,
           })
-          queryClient.setQueryData<GenerationStatus>(queryKeys.generation, (known) =>
-            known === undefined ? known : { ...known, used: known.daily_limit - answer.remaining },
+          queryClient.setQueryData<GenerationStatus>(
+            queryKeys.generation(workspace ?? null),
+            (known) => withRemaining(known, answer.remaining),
           )
         },
         (cause: unknown) => {
           setState({ status: 'error', error: ApiError.is(cause) ? cause : normalizeThrown(cause) })
-          void queryClient.invalidateQueries({ queryKey: queryKeys.generation })
+          void queryClient.invalidateQueries({ queryKey: queryKeys.generation(workspace ?? null) })
         },
       )
     },
-    [chat, draft, mode, queryClient],
+    [chat, draft, mode, queryClient, workspace],
   )
 
   const undo = useCallback(() => {
