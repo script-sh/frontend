@@ -46,6 +46,8 @@ const assigned = {
   kind: 'openrouter' as const,
   model: 'openai/gpt-4o-mini',
   max_output_tokens: 4096,
+  input_usd_per_mtok: null,
+  output_usd_per_mtok: null,
   updated_at: '2026-11-08T00:00:00Z',
 }
 

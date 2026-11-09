@@ -1,4 +1,5 @@
 import type { TestOutcome } from '../api/providers'
+import { pricePair } from './money'
 import { testModel } from './provider-request'
 
 export const DEFAULT_TOKENS = 4096
@@ -15,12 +16,20 @@ const OUTCOMES: readonly TestOutcome[] = [
   'no_structured_output',
 ]
 
-export function assignmentRequest(providerId: string, model: string, tokens: string) {
+export function assignmentRequest(
+  providerId: string,
+  model: string,
+  tokens: string,
+  inputPrice = '',
+  outputPrice = '',
+) {
   const chosen = testModel(model)
   const parsed = Number(tokens)
   if (providerId === '' || chosen === null) return null
   if (!Number.isInteger(parsed) || parsed < MIN_TOKENS || parsed > MAX_TOKENS) return null
-  return { provider_id: providerId, model: chosen, max_output_tokens: parsed }
+  const prices = pricePair(inputPrice, outputPrice)
+  if (prices === null) return null
+  return { provider_id: providerId, model: chosen, max_output_tokens: parsed, ...prices }
 }
 
 export function failedOutcome(fields: readonly { field: string; code: string }[]) {

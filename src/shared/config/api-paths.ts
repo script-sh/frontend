@@ -174,6 +174,8 @@ export const apiPaths: {
   aiAssignments(workspaceId: string): ApiPath
   aiAssignment(workspaceId: string, purpose: string): ApiPath
   aiRoutes(workspaceId: string): ApiPath
+  aiBudget(workspaceId: string): ApiPath
+  aiUsage(workspaceId: string, days: number): ApiPath
   playbookMachineTimeline(id: string, identity: string): ApiPath
   invitationInspect: ApiPath
   invitationAccept: ApiPath
@@ -331,6 +333,9 @@ export const apiPaths: {
       `/workspaces/${encodeURIComponent(workspaceId)}/ai/assignments/${encodeURIComponent(purpose)}`,
     ),
   aiRoutes: (workspaceId) => path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/routes`),
+  aiBudget: (workspaceId) => path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/budget`),
+  aiUsage: (workspaceId, days) =>
+    path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/usage?days=${days}`),
   aiProviders: (workspaceId) => path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/providers`),
   aiProvider: (workspaceId, providerId) =>
     path(
