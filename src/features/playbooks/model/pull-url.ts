@@ -4,7 +4,13 @@ export type PullTarget =
   | { kind: 'pinned'; versionId: string }
   | { kind: 'latest'; playbookId: string }
 
-export type CommandOptions = { report: boolean }
+export type CommandOptions = { report: boolean; sudo?: boolean }
+
+const ROOT_MODULES: ReadonlySet<string> = new Set(['package', 'service', 'user', 'group', 'sysctl'])
+
+export function needsRoot(modules: readonly string[]): boolean {
+  return modules.some((module) => ROOT_MODULES.has(module))
+}
 
 const TOKEN_HEADER = ' -H "Authorization: Bearer $SCRIPTSH_TOKEN"'
 
@@ -14,9 +20,10 @@ export function pullUrl(target: PullTarget): string {
 }
 
 function shell(options: CommandOptions, forwardToken: boolean): string {
-  if (!options.report) return 'bash'
+  const sudo = options.sudo === true ? 'sudo ' : ''
+  if (!options.report) return `${sudo}bash`
   const token = forwardToken ? ' SCRIPTSH_TOKEN="$SCRIPTSH_TOKEN"' : ''
-  return `SCRIPTSH_REPORT=${env.apiUrl}${token} bash`
+  return `${sudo}SCRIPTSH_REPORT=${env.apiUrl}${token} bash`
 }
 
 export function pullCommand(

@@ -14,6 +14,7 @@ import { getSigningKey } from '../api/signing-key'
 import type { VisibilityValue } from '../api/types'
 import {
   checkCommand,
+  needsRoot,
   type PullTarget,
   pullCommand,
   pullCommandWithToken,
@@ -36,6 +37,7 @@ export type PullPanelProps = {
   latestLinkEnabled: boolean
   targets: readonly string[]
   requiredVariables: readonly string[]
+  modules: readonly string[]
 }
 
 function Notice({
@@ -238,6 +240,7 @@ export function PullPanel({
   latestLinkEnabled,
   targets,
   requiredVariables,
+  modules,
 }: PullPanelProps): ReactNode {
   const t = useTranslations('playbooks.delivery')
   const [kind, setKind] = useState<PullTarget['kind']>('pinned')
@@ -292,6 +295,14 @@ export function PullPanel({
       : ALPINE_PRECONDITION
     : null
   const exports = requiredVariables.map((name) => `export ${name}=`).join('\n')
+  const asRoot =
+    checking || !needsRoot(modules)
+      ? null
+      : verifying
+        ? verifiedCommand(target, publicKey, { report, token, sudo: true })
+        : token
+          ? pullCommandWithToken(target, { report, sudo: true })
+          : pullCommand(target, { report, sudo: true })
 
   return (
     <Panel as="div" className="overflow-hidden">
@@ -329,7 +340,7 @@ export function PullPanel({
           </div>
         </div>
 
-        {alpine !== null || requiredVariables.length > 0 || token ? (
+        {alpine !== null || requiredVariables.length > 0 || token || asRoot !== null ? (
           <div className="flex flex-col gap-1.5">
             <span className="text-body-small text-fg-default text-weight-medium">
               {t('before.title')}
@@ -356,6 +367,12 @@ export function PullPanel({
                     </code>
                   ))}
                   <CopyInline text={exports} label={t('before.copyExports')} />
+                </Prerequisite>
+              )}
+              {asRoot === null ? null : (
+                <Prerequisite>
+                  {t('before.root')}
+                  <CopyInline text={asRoot} label={t('before.copyRoot')} />
                 </Prerequisite>
               )}
               {token ? (
