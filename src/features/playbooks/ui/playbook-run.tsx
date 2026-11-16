@@ -39,6 +39,7 @@ export function PlaybookRun({ playbookId }: { playbookId: string }): ReactNode {
         latestLinkEnabled={playbook.latest_link_enabled}
         targets={version.targets}
         requiredVariables={version.required_variables}
+        modules={version.steps.map((step) => step.payload.module)}
       />
       {version.revoked_at === null && version.pullable ? (
         <DispatchSection

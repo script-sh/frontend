@@ -731,7 +731,9 @@
         "token": "Export one of your access tokens as SCRIPTSH_TOKEN.",
         "tokenLink": "Create a token",
         "copyInstall": "Copy the install command",
-        "copyExports": "Copy the export lines"
+        "copyExports": "Copy the export lines",
+        "root": "It changes packages, services, users or kernel settings, so it must run as root. On a regular account, put sudo before bash.",
+        "copyRoot": "Copy the command with sudo"
       },
       "options": "Command options",
       "tokenOption": "Use an access token",

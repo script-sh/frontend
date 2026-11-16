@@ -211,6 +211,12 @@ editor and version pages ask the playbook's workspace, and `workspace_id` goes w
 names the model. A provider's own failures have their own copy (`generationFailure`): its `429` is never the
 end of today's allowance.
 
+**`feature/root-hint`** (`script-sh/monolith` compiler v10): a script whose version changes packages, services,
+users, groups or kernel settings now stops at once when it is not root. The run command stays without `sudo`
+(minimal and root-only images have none), and **Before you run it** gains *must run as root* with **Copy the
+command with sudo** - the same command with `sudo` before the shell side of the pipe - when a step needs it
+(`needsRoot`, the backend's list), never for a drift check.
+
 **`feature/create-requests`** (`script-sh/monolith` `PROPOSE_PLAYBOOK_SPEC.md`): a change request has a
 `kind`; a **create** (`propose_playbook`) has no playbook until approved (`playbook_id`, `base_version_id`
 null), so the row and the request page show its `title` with a **New playbook** badge and no link, every

@@ -206,6 +206,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
                 latestLinkEnabled={false}
                 targets={version.targets}
                 requiredVariables={version.required_variables}
+                modules={version.steps.map((step) => step.payload.module)}
               />
 
               <LinkPolicyPanel versionId={version.id} workspaceId={playbook.data?.workspace_id} />

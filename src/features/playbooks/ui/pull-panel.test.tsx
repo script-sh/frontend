@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { PullPanel, type PullPanelProps } from './pull-panel'
@@ -13,6 +13,7 @@ const BASE: PullPanelProps = {
   latestLinkEnabled: false,
   targets: ['ubuntu'],
   requiredVariables: [],
+  modules: ['directory'],
 }
 
 function show(overrides: Partial<PullPanelProps> = {}): void {
@@ -146,6 +147,24 @@ describe('a private playbook', () => {
 
     expect(commandText()).toMatch(
       /\| SCRIPTSH_REPORT=http:\/\/localhost:8000 SCRIPTSH_TOKEN="\$SCRIPTSH_TOKEN" bash$/,
+    )
+  })
+})
+
+describe('running as root', () => {
+  it('offers a sudo form beside the command only when a step needs root', async () => {
+    localStorage.clear()
+    const user = userEvent.setup()
+    show()
+    expect(screen.queryByText(/must run as root/)).not.toBeInTheDocument()
+
+    cleanup()
+    show({ modules: ['directory', 'package'] })
+    expect(screen.getByText(/must run as root/)).toBeInTheDocument()
+    expect(commandText()).toBe('curl -fsSL http://localhost:8000/pull/v-9 | bash')
+    await user.click(screen.getByRole('button', { name: 'Copy the command with sudo' }))
+    expect(await navigator.clipboard.readText()).toBe(
+      'curl -fsSL http://localhost:8000/pull/v-9 | sudo bash',
     )
   })
 })
