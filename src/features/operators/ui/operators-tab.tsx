@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { type FormEvent, type ReactNode, useState } from 'react'
+import { useAssistantState, useAssistantSwitch } from '@/features/assistant'
 import { routes } from '@/shared/config/routes'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { formatRelative } from '@/shared/lib/format/date'
@@ -39,6 +40,11 @@ const STATE_TONE: Record<OperatorState, 'success' | 'attention' | 'neutral'> = {
   active: 'success',
   paused: 'attention',
   revoked: 'neutral',
+}
+
+function rank(operator: Operator): number {
+  if (operator.state === 'revoked') return 2
+  return operator.kind === 'assistant' ? 0 : 1
 }
 
 function FreezeSection({
@@ -107,6 +113,7 @@ function OperatorRow({
   const summary = boundsSummary(operator)
   const used = lastUsed(operator)
   const revoked = operator.state === 'revoked'
+  const assistant = operator.kind === 'assistant'
 
   return (
     <li className={revoked ? 'px-4 py-3 opacity-60' : 'px-4 py-3'}>
@@ -117,6 +124,7 @@ function OperatorRow({
         >
           {operator.name}
         </Link>
+        {assistant ? <Badge tone="accent">{t('row.builtIn')}</Badge> : null}
         <Badge tone={STATE_TONE[operator.state]}>{t(`states.${operator.state}`)}</Badge>
         <Badge tone="accent">{t(`form.risks.${operator.risk_ceiling}`)}</Badge>
       </div>
@@ -135,10 +143,36 @@ function OperatorRow({
           ? t('row.allCapabilities')
           : t('row.capabilities', { count: summary.capabilities })}
         {' · '}
-        {used === null
-          ? t('row.neverUsed')
-          : t('row.lastUsed', { time: formatRelative(used, locale) })}
+        {assistant
+          ? t('row.worksInChats')
+          : used === null
+            ? t('row.neverUsed')
+            : t('row.lastUsed', { time: formatRelative(used, locale) })}
       </div>
+    </li>
+  )
+}
+
+function AssistantOff({ workspaceId }: { workspaceId: string }): ReactNode {
+  const t = useTranslations('operators.assistantOff')
+  const root = useTranslations()
+  const turnOn = useAssistantSwitch(workspaceId)
+  const error = asApiError(turnOn.error)
+
+  return (
+    <li className="flex flex-col gap-2 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-body-medium text-weight-medium">{t('title')}</span>
+          <span className="text-body-small text-fg-muted">{t('hint')}</span>
+        </div>
+        <Button variant="primary" loading={turnOn.isPending} onClick={() => turnOn.mutate(true)}>
+          {t('turnOn')}
+        </Button>
+      </div>
+      {error === null ? null : (
+        <Flash tone="danger">{translateKey(root, operatorErrorKey(error))}</Flash>
+      )}
     </li>
   )
 }
@@ -229,6 +263,7 @@ export function OperatorsTab({ workspaceId }: { workspaceId: string }): ReactNod
   const t = useTranslations('operators')
   const root = useTranslations()
   const operators = useOperators(workspaceId)
+  const assistant = useAssistantState(workspaceId)
   const error = asApiError(operators.error)
 
   if (operators.data === undefined) {
@@ -245,9 +280,8 @@ export function OperatorsTab({ workspaceId }: { workspaceId: string }): ReactNod
     return <Skeleton height={160} radius="medium" />
   }
 
-  const ordered = [...operators.data.items].sort(
-    (left, right) => Number(left.state === 'revoked') - Number(right.state === 'revoked'),
-  )
+  const ordered = [...operators.data.items].sort((left, right) => rank(left) - rank(right))
+  const assistantOff = assistant.data?.enabled === false
 
   return (
     <div className="flex flex-col gap-6">
@@ -258,10 +292,11 @@ export function OperatorsTab({ workspaceId }: { workspaceId: string }): ReactNod
           <p className="m-0 text-body-small text-fg-muted">{t('intro')}</p>
         </div>
         <NewOperator workspaceId={workspaceId} />
-        {ordered.length === 0 ? (
+        {ordered.length === 0 && !assistantOff ? (
           <p className="m-0 text-body-small text-fg-subtle">{t('empty')}</p>
         ) : (
           <ul className="m-0 flex list-none flex-col divide-y divide-[var(--borderColor-muted)] rounded-medium border border-border-default p-0">
+            {assistantOff ? <AssistantOff workspaceId={workspaceId} /> : null}
             {ordered.map((operator) => (
               <OperatorRow key={operator.id} workspaceId={workspaceId} operator={operator} />
             ))}

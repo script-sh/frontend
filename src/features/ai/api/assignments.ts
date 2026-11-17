@@ -2,12 +2,12 @@ import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson, apiVoid } from '@/shared/lib/http/client'
 import type { ProviderKind } from './providers'
 
-export const CONFIGURABLE_PURPOSES = ['generate', 'explain', 'analyze'] as const
+export const CONFIGURABLE_PURPOSES = ['generate', 'explain', 'analyze', 'agent'] as const
 
 export type Purpose = (typeof CONFIGURABLE_PURPOSES)[number]
 
 export type Assignment = {
-  purpose: Purpose | 'agent'
+  purpose: Purpose
   provider_id: string
   provider_name: string
   kind: ProviderKind
@@ -19,7 +19,7 @@ export type Assignment = {
 }
 
 export type Route = {
-  purpose: Purpose | 'agent'
+  purpose: Purpose
   source: 'workspace' | 'platform' | 'none'
   provider_kind: ProviderKind | null
   provider_name: string | null

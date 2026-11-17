@@ -2,6 +2,7 @@ import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson, apiVoid } from '@/shared/lib/http/client'
 
 export type Risk = 'read' | 'propose' | 'act'
+export type OperatorKind = 'external' | 'assistant'
 export type OperatorState = 'active' | 'paused' | 'revoked'
 
 export type Limits = {
@@ -21,6 +22,7 @@ export type OperatorKey = {
 
 export type Operator = {
   id: string
+  kind: OperatorKind
   name: string
   state: OperatorState
   risk_ceiling: Risk
@@ -56,6 +58,7 @@ export type OperatorEvent = {
   outcome: 'ok' | 'refused' | 'failed'
   code: string | null
   duration_ms: number
+  session_id: string | null
 }
 
 export type OperatorEventPage = { items: OperatorEvent[]; total: number }

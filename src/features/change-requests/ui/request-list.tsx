@@ -128,8 +128,6 @@ export function RequestList({ all, page }: { all: boolean; page: number }): Reac
       </header>
       {current === undefined ? (
         <Skeleton height={160} radius="medium" />
-      ) : current.kind !== 'organization' ? (
-        <Flash tone="info">{t('personal')}</Flash>
       ) : (
         <>
           <Segmented<'pending' | 'all'>

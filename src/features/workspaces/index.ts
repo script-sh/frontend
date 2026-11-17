@@ -2,6 +2,7 @@ export type { Workspace, WorkspaceRole } from './api/workspaces'
 export { allows } from './model/roles'
 export {
   useCurrentWorkspace,
+  useSwitchWorkspace,
   useWorkspaceRole,
   useWorkspaceScope,
   workspacesQueryOptions,

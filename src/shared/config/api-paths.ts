@@ -89,6 +89,7 @@ export const apiPaths: {
   job(id: string): ApiPath
   jobLog(id: string): ApiPath
   jobCancel(id: string): ApiPath
+  workspaceAssistant(workspaceId: string): ApiPath
   workspaceOperators(id: string): ApiPath
   workspaceOperatorsFrozen(id: string): ApiPath
   operator(id: string): ApiPath
@@ -234,6 +235,8 @@ export const apiPaths: {
   job: (id) => path(`/jobs/${encodeURIComponent(id)}`),
   jobLog: (id) => path(`/jobs/${encodeURIComponent(id)}/log`),
   jobCancel: (id) => path(`/jobs/${encodeURIComponent(id)}/cancel`),
+  workspaceAssistant: (workspaceId) =>
+    path(`/workspaces/${encodeURIComponent(workspaceId)}/assistant`),
   workspaceOperators: (id) => path(`/workspaces/${encodeURIComponent(id)}/operators`),
   workspaceOperatorsFrozen: (id) => path(`/workspaces/${encodeURIComponent(id)}/operators/frozen`),
   operator: (id) => path(`/operators/${encodeURIComponent(id)}`),
