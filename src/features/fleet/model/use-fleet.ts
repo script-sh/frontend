@@ -7,6 +7,7 @@ import {
   deleteMachine,
   getMachine,
   getMachines,
+  getPlaybookTitle,
   type Machine,
   type MachineChange,
   patchMachine,
@@ -22,6 +23,7 @@ export function useMachines(workspaceId: string | null, filter: FleetFilter) {
     q: filter.q,
     selector: filter.selector,
     status: filter.status,
+    playbook_id: filter.playbook,
   }
   return useQuery({
     queryKey: queryKeys.fleet(workspaceId ?? '', params),
@@ -29,6 +31,15 @@ export function useMachines(workspaceId: string | null, filter: FleetFilter) {
     enabled: workspaceId !== null,
     placeholderData: keepPreviousData,
     refetchInterval: REFRESH_MS,
+  })
+}
+
+export function useFilterPlaybook(id: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.fleetPlaybook(id ?? ''),
+    queryFn: () => getPlaybookTitle(id ?? ''),
+    enabled: id !== undefined,
+    retry: false,
   })
 }
 

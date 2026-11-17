@@ -6,6 +6,7 @@ export const queryKeys = {
   catalogEntry: (id: string) => ['catalog-entry', id] as const,
   fleet: (workspace: string, params: Record<string, string | number | undefined>) =>
     ['fleet', workspace, params] as const,
+  fleetPlaybook: (id: string) => ['fleet-playbook', id] as const,
   fleetMachine: (id: string) => ['fleet-machine', id] as const,
   playbookJobs: (playbookId: string, dispatchId: string | null, limit: number) =>
     ['jobs', 'playbook', playbookId, dispatchId, limit] as const,

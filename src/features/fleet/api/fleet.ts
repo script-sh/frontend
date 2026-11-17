@@ -51,6 +51,10 @@ export type MachinePage = { items: MachineSummary[]; total: number }
 
 export type MachineChange = { name?: string; labels?: string[] }
 
+export function getPlaybookTitle(id: string): Promise<{ title: string }> {
+  return apiJson<{ title: string }>({ path: apiPaths.playbook(id), auth: 'required' })
+}
+
 export function getMachines(workspaceId: string, params: FleetParams): Promise<MachinePage> {
   return apiJson<MachinePage>({
     path: apiPaths.workspaceMachines(workspaceId, params),
