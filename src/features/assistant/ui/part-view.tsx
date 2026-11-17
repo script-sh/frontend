@@ -1,0 +1,208 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
+import { useCurrentWorkspace, useSwitchWorkspace } from '@/features/workspaces'
+import { routes } from '@/shared/config/routes'
+import { useRouter } from '@/shared/i18n/navigation'
+import { translateKey } from '@/shared/i18n/translate-key'
+import { Button } from '@/shared/ui/button'
+import { IconArrowRight } from '@/shared/ui/icon'
+import { Link } from '@/shared/ui/link'
+import { interimOf } from '../model/cards'
+import type { HeldPart } from '../model/chat-parts'
+import { isDestination, resolveDestination } from '../model/destinations'
+import { knownAgent, knownCapability, toolInputText } from '../model/labels'
+import { errorCopyKeyFor, pauseCopyKey } from '../model/pause-copy'
+import { useAssistantState } from '../model/use-assistant'
+
+const MUTED = 'm-0 text-body-small text-fg-muted'
+
+export type PartViewProps = {
+  part: HeldPart
+  workspaceId: string
+  manager: boolean
+}
+
+export function PauseNotice({
+  reason,
+  workspaceId,
+  manager,
+}: {
+  reason: string
+  workspaceId: string
+  manager: boolean
+}): ReactNode {
+  const t = useTranslations('assistant')
+  const root = useTranslations()
+  const assistant = useAssistantState(workspaceId)
+  const { key, action } = pauseCopyKey(reason)
+  const operatorId = assistant.data?.operator_id ?? null
+  const target =
+    action === 'ai'
+      ? routes.workspace(workspaceId, { tab: 'ai' })
+      : action === 'operators'
+        ? routes.workspace(workspaceId, { tab: 'operators' })
+        : action === 'operator' && operatorId !== null
+          ? routes.operator(workspaceId, operatorId)
+          : null
+  return (
+    <div className="flex flex-col gap-1 rounded-large border border-[var(--borderColor-attention-muted)] bg-attention-muted px-4 py-3 text-body-medium">
+      <span>{translateKey(root, key, { code: reason })}</span>
+      {manager && action !== null && target !== null ? (
+        <Link href={target}>{t(`pauseAction.${action}`)}</Link>
+      ) : null}
+    </div>
+  )
+}
+
+function NavigateButton({
+  part,
+  workspaceId,
+}: {
+  part: Extract<HeldPart, { kind: 'navigate' }>
+  workspaceId: string
+}): ReactNode {
+  const t = useTranslations('assistant.parts')
+  const router = useRouter()
+  const { current, workspaces } = useCurrentWorkspace()
+  const switchWorkspace = useSwitchWorkspace()
+  const href = resolveDestination(part, workspaceId)
+  if (href === null) {
+    return (
+      <p className={MUTED}>
+        {part.label} · {t('cannotOpen')}
+      </p>
+    )
+  }
+  return (
+    <div>
+      <Button
+        size="small"
+        leadingIcon={<IconArrowRight />}
+        onClick={() => {
+          const member = workspaces?.some((workspace) => workspace.id === workspaceId) === true
+          if (member && current?.id !== workspaceId) switchWorkspace(workspaceId)
+          router.push(href)
+        }}
+      >
+        {part.label}
+      </Button>
+    </div>
+  )
+}
+
+function CardView({ part }: { part: Extract<HeldPart, { kind: 'card' }> }): ReactNode {
+  const t = useTranslations('assistant.cards')
+  const interim = interimOf(part.value)
+  if (interim.kind === 'text') {
+    return (
+      <p className={MUTED}>{t(interim.key as 'machinesCount', { count: interim.count ?? 0 })}</p>
+    )
+  }
+  if (interim.kind === 'selector') {
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-body-small">
+        <code className="rounded-medium bg-neutral-muted px-1.5 py-0.5 font-mono">
+          {interim.selector}
+        </code>
+        <Link href={interim.href}>{t(interim.key as 'seeOnFleet')}</Link>
+      </div>
+    )
+  }
+  return (
+    <div className="text-body-small">
+      <Link href={interim.href}>{t(interim.key as 'openPlaybook')}</Link>
+    </div>
+  )
+}
+
+function ToolLine({ part }: { part: Extract<HeldPart, { kind: 'tool' }> }): ReactNode {
+  const t = useTranslations('assistant.parts')
+  const root = useTranslations('assistant.capabilities')
+  const label = knownCapability(part.capability)
+    ? translateKey(root, part.capability)
+    : part.capability
+  return (
+    <details className="text-body-small text-fg-muted">
+      <summary className="cursor-pointer">
+        {label}
+        {part.outcome === 'refused'
+          ? ` · ${t('refused')}${part.code === null ? '' : ` (${part.code})`}`
+          : ''}
+      </summary>
+      <div className="mt-1 flex flex-col gap-1">
+        <span className="font-mono">{part.capability}</span>
+        <pre className="m-0 overflow-x-auto whitespace-pre-wrap break-words rounded-medium bg-neutral-muted p-2 font-mono">
+          {toolInputText(part.input)}
+        </pre>
+        <span>{part.outcome}</span>
+      </div>
+    </details>
+  )
+}
+
+function Handoff({ part }: { part: Extract<HeldPart, { kind: 'handoff' }> }): ReactNode {
+  const t = useTranslations('assistant')
+  const agents = useTranslations('assistant.agents')
+  const name = knownAgent(part.to) ? translateKey(agents, part.to) : part.to
+  return (
+    <details className="text-body-small text-fg-muted">
+      <summary className="cursor-pointer">{t('parts.answering', { agent: name })}</summary>
+      <p className="m-0 mt-1 whitespace-pre-wrap break-words">{part.task}</p>
+    </details>
+  )
+}
+
+function PersonText({ part }: { part: Extract<HeldPart, { kind: 'text' }> }): ReactNode {
+  const t = useTranslations('assistant')
+  const destinations = useTranslations('assistant.destinations')
+  const destination = part.context?.destination
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-large bg-selected px-4 py-2.5 text-body-medium">
+        {part.text}
+      </div>
+      {destination !== undefined && isDestination(destination) ? (
+        <span className="text-body-small text-fg-subtle">
+          {t('parts.onDestination', { destination: translateKey(destinations, destination) })}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+export function PartView({ part, workspaceId, manager }: PartViewProps): ReactNode {
+  const t = useTranslations('assistant')
+  const root = useTranslations()
+  switch (part.kind) {
+    case 'text':
+      return part.role === 'person' ? (
+        <PersonText part={part} />
+      ) : (
+        <p className="m-0 whitespace-pre-wrap break-words text-body-medium">{part.text}</p>
+      )
+    case 'handoff':
+      return <Handoff part={part} />
+    case 'tool':
+      return <ToolLine part={part} />
+    case 'card':
+      return <CardView part={part} />
+    case 'navigate':
+      return <NavigateButton part={part} workspaceId={workspaceId} />
+    case 'paused':
+      return <PauseNotice reason={part.reason} workspaceId={workspaceId} manager={manager} />
+    case 'stopped':
+      return <p className={MUTED}>{t('parts.stopped')}</p>
+    case 'error':
+      return (
+        <p className={MUTED}>
+          {translateKey(root, errorCopyKeyFor(part.code), { code: part.code })}
+        </p>
+      )
+    case 'done':
+      return null
+    case 'unknown':
+      return <p className={MUTED}>{t('parts.cannotShow')}</p>
+  }
+}

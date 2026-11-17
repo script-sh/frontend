@@ -90,6 +90,14 @@ export const apiPaths: {
   jobLog(id: string): ApiPath
   jobCancel(id: string): ApiPath
   workspaceAssistant(workspaceId: string): ApiPath
+  assistantSessions(
+    workspaceId: string,
+    q?: { limit: number; before?: string | undefined },
+  ): ApiPath
+  assistantSession(id: string): ApiPath
+  assistantMessages(id: string, q?: { after: number; limit: number }): ApiPath
+  assistantStream(id: string, after: number): ApiPath
+  assistantStop(id: string): ApiPath
   workspaceOperators(id: string): ApiPath
   workspaceOperatorsFrozen(id: string): ApiPath
   operator(id: string): ApiPath
@@ -237,6 +245,26 @@ export const apiPaths: {
   jobCancel: (id) => path(`/jobs/${encodeURIComponent(id)}/cancel`),
   workspaceAssistant: (workspaceId) =>
     path(`/workspaces/${encodeURIComponent(workspaceId)}/assistant`),
+  assistantSessions: (workspaceId, q) => {
+    const base = `/workspaces/${encodeURIComponent(workspaceId)}/assistant/sessions`
+    if (q === undefined) return path(base)
+    const search = new URLSearchParams({ limit: String(q.limit) })
+    if (q.before !== undefined) search.set('before', q.before)
+    return path(`${base}?${search.toString()}`)
+  },
+  assistantSession: (id) => path(`/assistant/sessions/${encodeURIComponent(id)}`),
+  assistantMessages: (id, q) => {
+    const base = `/assistant/sessions/${encodeURIComponent(id)}/messages`
+    if (q === undefined) return path(base)
+    return path(
+      `${base}?${new URLSearchParams({ after: String(q.after), limit: String(q.limit) }).toString()}`,
+    )
+  },
+  assistantStream: (id, after) =>
+    path(
+      `/assistant/sessions/${encodeURIComponent(id)}/stream?${new URLSearchParams({ after: String(after) }).toString()}`,
+    ),
+  assistantStop: (id) => path(`/assistant/sessions/${encodeURIComponent(id)}/stop`),
   workspaceOperators: (id) => path(`/workspaces/${encodeURIComponent(id)}/operators`),
   workspaceOperatorsFrozen: (id) => path(`/workspaces/${encodeURIComponent(id)}/operators/frozen`),
   operator: (id) => path(`/operators/${encodeURIComponent(id)}`),

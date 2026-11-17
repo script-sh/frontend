@@ -41,8 +41,10 @@ function mergeSignals(base: AbortSignal, extra: AbortSignal | undefined): AbortS
   return extra ? AbortSignal.any([base, extra]) : base
 }
 
-function buildHeaders(req: ApiRequest): Record<string, string> {
-  const headers: Record<string, string> = { Accept: 'application/json' }
+const EVENT_STREAM = 'text/event-stream'
+
+function buildHeaders(req: ApiRequest, accept = 'application/json'): Record<string, string> {
+  const headers: Record<string, string> = { Accept: accept }
   if (req.body !== undefined) headers['Content-Type'] = 'application/json'
   if (canSendRequestId()) headers['X-Request-ID'] = newRequestId()
   return headers
@@ -65,7 +67,12 @@ async function attachAuth(req: ApiRequest, headers: Record<string, string>): Pro
   headers.Authorization = `Bearer ${token.value}`
 }
 
-async function send(req: ApiRequest, headers: Record<string, string>): Promise<Response> {
+async function send(
+  req: ApiRequest,
+  headers: Record<string, string>,
+  streaming: boolean,
+): Promise<Response> {
+  if (streaming) return sendStreaming(req, headers)
   const timeoutSignal = AbortSignal.timeout(req.timeoutMs ?? DEFAULT_TIMEOUT_MS)
   const signal = mergeSignals(timeoutSignal, req.signal)
 
@@ -81,6 +88,24 @@ async function send(req: ApiRequest, headers: Record<string, string>): Promise<R
     return await fetch(`${env.apiBase}${req.path}`, init)
   } catch (cause) {
     throw normalizeThrown(cause)
+  }
+}
+
+async function sendStreaming(req: ApiRequest, headers: Record<string, string>): Promise<Response> {
+  const connect = new AbortController()
+  const timer = setTimeout(() => connect.abort(), req.timeoutMs ?? DEFAULT_TIMEOUT_MS)
+  const init: RequestInit = {
+    method: req.method ?? 'GET',
+    credentials: 'include',
+    headers,
+    signal: mergeSignals(connect.signal, req.signal),
+  }
+  try {
+    return await fetch(`${env.apiBase}${req.path}`, init)
+  } catch (cause) {
+    throw normalizeThrown(cause)
+  } finally {
+    clearTimeout(timer)
   }
 }
 
@@ -104,9 +129,10 @@ async function refreshForRetry(): Promise<AccessToken> {
   }
 }
 
-async function performRequest(req: ApiRequest): Promise<Response> {
+async function performRequest(req: ApiRequest, streaming = false): Promise<Response> {
   const mode = req.auth ?? 'none'
-  const headers = buildHeaders(req)
+  const accept = streaming ? EVENT_STREAM : undefined
+  const headers = buildHeaders(req, accept)
 
   if (mode === 'required') {
     try {
@@ -120,7 +146,7 @@ async function performRequest(req: ApiRequest): Promise<Response> {
     await attachAuth(req, headers)
   }
 
-  const response = await send(req, headers)
+  const response = await send(req, headers, streaming)
   if (response.ok) return response
 
   if (response.status !== 401 || mode !== 'required') {
@@ -134,10 +160,10 @@ async function performRequest(req: ApiRequest): Promise<Response> {
   }
 
   const refreshed = await refreshForRetry()
-  const retryHeaders = buildHeaders(req)
+  const retryHeaders = buildHeaders(req, accept)
   retryHeaders.Authorization = `Bearer ${refreshed.value}`
 
-  const retryResponse = await send(req, retryHeaders)
+  const retryResponse = await send(req, retryHeaders, streaming)
   if (retryResponse.ok) return retryResponse
 
   if (retryResponse.status === 401) notifyUnauthorized()
@@ -160,4 +186,12 @@ export async function apiVoid(req: ApiRequest): Promise<void> {
 export async function apiText(req: ApiRequest): Promise<string> {
   const response = await performRequest(req)
   return response.text()
+}
+
+export async function apiStream(req: ApiRequest): Promise<ReadableStream<Uint8Array>> {
+  const response = await performRequest(req, true)
+  if (response.body === null) {
+    throw new ApiError({ status: response.status, code: 'malformed_response', message: '' })
+  }
+  return response.body
 }

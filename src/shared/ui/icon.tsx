@@ -47,7 +47,9 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkle,
   Sparkles,
+  Square,
   SquareTerminal,
   Sun,
   Tag,
@@ -120,6 +122,8 @@ export const IconPackage = createIcon(Package)
 export const IconServer = createIcon(Server)
 export const IconInbox = createIcon(Inbox)
 export const IconShieldCheck = createIcon(ShieldCheck)
+export const IconSparkle = createIcon(Sparkle)
+export const IconStop = createIcon(Square)
 export const IconSparkles = createIcon(Sparkles)
 export const IconSquareTerminal = createIcon(SquareTerminal)
 export const IconTerminal = createIcon(Terminal)

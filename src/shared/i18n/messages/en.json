@@ -14,7 +14,8 @@
     "signUp": "Sign up",
     "explore": "Explore",
     "fleet": "Fleet",
-    "requests": "Requests"
+    "requests": "Requests",
+    "assistant": "Assistant"
   },
   "preferences": {
     "theme": {
@@ -1892,6 +1893,165 @@
         "agent": "Assistant",
         "test": "Connection tests"
       }
+    }
+  },
+  "assistant": {
+    "title": "Assistant",
+    "welcome": {
+      "title": "What do you want to do?",
+      "subtitle": "Describe it in your own words. The assistant looks things up, proposes changes and opens the right page."
+    },
+    "list": {
+      "label": "Chats",
+      "newChat": "New chat",
+      "empty": "No chats yet",
+      "loadMore": "Load more",
+      "loadFailed": "The chats could not be loaded.",
+      "paused": "Paused",
+      "ended": "Ended",
+      "menu": "Chat actions",
+      "rename": "Rename",
+      "renameLabel": "Chat title",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleteTitle": "Delete this chat?",
+      "deleteBody": "Its messages are removed. The record of what the assistant did stays in the activity and audit logs.",
+      "deleteConfirm": "Delete",
+      "deleteFailed": "The chat could not be deleted."
+    },
+    "composer": {
+      "label": "Message the assistant",
+      "placeholder": "Ask the assistant to do something",
+      "send": "Send",
+      "stop": "Stop",
+      "stopping": "Stopping…",
+      "working": "Working…",
+      "ended": "This chat has ended",
+      "newChat": "New chat",
+      "continues": "Your next message continues this chat",
+      "rateLimited": "Too many messages - try again in {seconds} s",
+      "unavailable": "The assistant is not available on this server",
+      "stateFailed": "The assistant's state could not be loaded."
+    },
+    "gate": {
+      "off": "The assistant is switched off in this workspace",
+      "turnOn": "Turn it on",
+      "no-model": "No model can answer here",
+      "allowance-spent": "Today's free allowance is used up. It renews at 00:00 UTC",
+      "workspace-model": "This workspace's model for the assistant cannot answer right now",
+      "aiTab": "Open the AI settings"
+    },
+    "status": {
+      "allowance": "Free today: {left} left of {limit} · renews at 00:00 UTC",
+      "ownModel": "Runs on this workspace's model {model}"
+    },
+    "state": {
+      "notFound": "This chat no longer exists",
+      "forbidden": "You are not a member of this workspace",
+      "error": "The chat could not be loaded.",
+      "newChat": "New chat"
+    },
+    "parts": {
+      "cannotShow": "This part cannot be shown",
+      "onDestination": "on {destination}",
+      "answering": "{agent} is answering",
+      "stopped": "Stopped.",
+      "refused": "refused",
+      "cannotOpen": "cannot be opened"
+    },
+    "agents": {
+      "supervisor": "Assistant",
+      "navigator": "Navigator",
+      "playbooks": "Playbooks",
+      "fleet": "Fleet",
+      "insights": "Insights"
+    },
+    "capabilities": {
+      "generate_steps": "Drafted steps",
+      "explain_version": "Explained a version",
+      "list_machines": "Looked at machines",
+      "get_machine": "Looked at a machine",
+      "list_playbooks": "Looked at playbooks",
+      "get_playbook": "Read a playbook",
+      "get_version": "Read a version",
+      "list_versions": "Looked at versions",
+      "get_playbook_stats": "Read playbook statistics",
+      "list_playbook_machines": "Looked at a playbook's machines",
+      "list_jobs": "Looked at jobs",
+      "get_job": "Read a job",
+      "list_vulnerabilities": "Looked at vulnerabilities",
+      "get_analysis": "Read a safety review",
+      "list_modules": "Looked at modules",
+      "validate_steps": "Checked steps",
+      "open_change_request": "Opened a change request",
+      "propose_playbook": "Proposed a playbook",
+      "propose_rollback": "Proposed a rollback",
+      "get_change_request": "Read a change request",
+      "list_change_requests": "Looked at change requests",
+      "withdraw_change_request": "Withdrew a change request",
+      "request_drift_check": "Asked for a drift check"
+    },
+    "destinations": {
+      "playbooks": "Playbooks",
+      "playbook": "a playbook",
+      "version": "a version",
+      "compare": "a comparison",
+      "new_playbook": "New playbook",
+      "fleet": "Fleet",
+      "machine": "a machine",
+      "requests": "Requests",
+      "request": "a request",
+      "workspace_settings": "workspace settings",
+      "operator": "an operator",
+      "account_settings": "account settings"
+    },
+    "pauseAction": {
+      "ai": "Open the AI settings",
+      "operators": "Open Operators",
+      "operator": "Open the assistant's settings"
+    },
+    "pause": {
+      "session_cap": "This chat used its allotment.",
+      "ai_allowance_spent": "Today's free allowance is used up; it renews at 00:00 UTC.",
+      "ai_budget_exceeded": "This workspace's AI budget is spent.",
+      "ai_insufficient_funds": "The AI provider account of this workspace is out of credit.",
+      "ai_cost_unknown": "This workspace's model has no price, so its budget cannot count it.",
+      "ai_invalid_key": "The AI provider refused this workspace's key.",
+      "ai_unassigned": "No model is set for the assistant here.",
+      "ai_provider_disabled": "The AI provider for the assistant is switched off.",
+      "ai_providers_disabled": "This server cannot use a workspace's own AI keys.",
+      "workspace_frozen": "Operators are frozen in this workspace.",
+      "operator_paused": "The assistant is paused in this workspace.",
+      "ai_rate_limited": "The AI provider is limiting requests.",
+      "ai_provider_down": "The AI provider is not answering.",
+      "ai_allowance_unavailable": "The free allowance cannot be checked right now.",
+      "tool_calls": "This answer reached 40 steps.",
+      "hops": "This answer passed between specialists 4 times.",
+      "failed": "This answer failed three times.",
+      "unknown": "The assistant paused ({code})."
+    },
+    "errors": {
+      "assistant_unavailable": "The assistant is not available on this server.",
+      "invalid_route": "The assistant could not reach a model.",
+      "tools_unavailable": "The assistant could not reach its tools.",
+      "session_ended": "This chat has ended.",
+      "operator_kind": "This chat is no longer allowed to act - you may have left the workspace, or the chat was stopped.",
+      "session_required": "This chat is no longer allowed to act - you may have left the workspace, or the chat was stopped.",
+      "failed": "This answer failed.",
+      "unknown": "The answer ended with an error ({code})."
+    },
+    "cards": {
+      "openMachine": "Open machine",
+      "machinesCount": "{count, plural, one {# machine} other {# machines}}",
+      "seeOnFleet": "See them on Fleet",
+      "openPlaybook": "Open playbook",
+      "version": "A version of a playbook",
+      "comparison": "A comparison of two versions",
+      "openRequest": "Open request",
+      "openMachineJobs": "Open the machine's jobs",
+      "openPlaybookActivity": "Open the playbook's activity",
+      "jobsCount": "{count, plural, one {# job} other {# jobs}}"
     }
   }
 }

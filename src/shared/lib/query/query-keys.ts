@@ -12,6 +12,9 @@ export const queryKeys = {
   machineJobs: (machineId: string, limit: number) => ['jobs', 'machine', machineId, limit] as const,
   jobLog: (jobId: string) => ['job-log', jobId] as const,
   assistant: (workspaceId: string) => ['assistant', workspaceId] as const,
+  assistantSessions: (workspaceId: string) => ['assistant-sessions', workspaceId] as const,
+  assistantSession: (id: string) => ['assistant-session', id] as const,
+  assistantParts: (id: string) => ['assistant-parts', id] as const,
   operators: (workspaceId: string) => ['operators', workspaceId] as const,
   operatorEvents: (operatorId: string, page: number) =>
     ['operator-events', operatorId, page] as const,

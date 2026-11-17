@@ -10,7 +10,15 @@ import { usePathname } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
 import { BrandMark } from '@/shared/ui/brand-mark'
 import { Button } from '@/shared/ui/button'
-import { IconGear, IconGlobe, IconInbox, IconLayers, IconPlus, IconServer } from '@/shared/ui/icon'
+import {
+  IconGear,
+  IconGlobe,
+  IconInbox,
+  IconLayers,
+  IconPlus,
+  IconServer,
+  IconSparkle,
+} from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { AccountMenu } from './account-menu'
 
@@ -87,6 +95,8 @@ function Sidebar(): ReactNode {
   const pathname = usePathname()
   const { current } = useCurrentWorkspace()
   const onHome = pathname === '/'
+  const onAssistant =
+    pathname === routes.assistant() || pathname.startsWith(`${routes.assistant()}/`)
   const onSettings = pathname === routes.settings()
   const account = useTranslations('account')
 
@@ -98,6 +108,9 @@ function Sidebar(): ReactNode {
       <WorkspaceSwitcher />
       <NewPlaybookButton compact={false} />
       <nav aria-label={t('primaryNav')} className="flex flex-col gap-0.5">
+        <NavItem href={routes.assistant()} active={onAssistant} icon={<IconSparkle />}>
+          {t('assistant')}
+        </NavItem>
         <NavItem href={routes.home()} active={onHome} icon={<IconLayers />}>
           {t('playbooks')}
         </NavItem>

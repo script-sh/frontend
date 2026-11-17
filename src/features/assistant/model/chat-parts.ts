@@ -1,0 +1,193 @@
+import { z } from 'zod'
+import type { ChatContext, RawPart } from '../api/assistant'
+import { type CardValue, parseCard } from './cards'
+import { isDestination, strictParams } from './destinations'
+
+export type Via = 'history' | 'stream'
+
+type PartBase = {
+  seq: number
+  turnId: string | null
+  role: 'person' | 'assistant'
+  agent: string | null
+}
+
+type PartBody =
+  | { kind: 'text'; text: string; context: ChatContext | null }
+  | { kind: 'handoff'; to: string; task: string }
+  | {
+      kind: 'tool'
+      capability: string
+      input: unknown
+      outcome: 'ok' | 'refused'
+      code: string | null
+    }
+  | { kind: 'card'; value: CardValue }
+  | { kind: 'navigate'; destination: unknown; params: unknown; label: string }
+  | { kind: 'paused'; reason: string }
+  | { kind: 'stopped' }
+  | { kind: 'error'; code: string }
+  | { kind: 'done' }
+  | { kind: 'unknown' }
+
+export type ParsedPart = PartBase & PartBody
+
+export type HeldPart = ParsedPart & { via: Via; optimistic: boolean; answersSeq: number | null }
+
+export type ChatParts = { parts: HeldPart[]; cursor: number }
+
+export const EMPTY_PARTS: ChatParts = { parts: [], cursor: 0 }
+
+const TERMINAL_KINDS: ReadonlySet<string> = new Set(['done', 'paused', 'stopped', 'error'])
+
+export function isTerminal(part: { kind: string; role: string }): boolean {
+  return part.role === 'assistant' && TERMINAL_KINDS.has(part.kind)
+}
+
+const schema1 = z.literal(1)
+
+const textBody = z.object({ schema: schema1, text: z.string(), context: z.unknown().optional() })
+const handoffBody = z.object({ schema: schema1, to: z.string(), task: z.string() })
+const toolBody = z.object({
+  schema: schema1,
+  capability: z.string(),
+  input: z.unknown(),
+  outcome: z.enum(['ok', 'refused']),
+  code: z.string().nullish(),
+})
+const cardBody = z.object({ schema: schema1, card: z.string(), params: z.unknown() })
+const navigateBody = z.object({
+  schema: schema1,
+  destination: z.unknown(),
+  params: z.unknown(),
+  label: z.string(),
+})
+const pausedBody = z.object({ schema: schema1, reason: z.string() })
+const errorBody = z.object({ schema: schema1, code: z.string() })
+const emptyBody = z.object({ schema: schema1 })
+
+function contextOf(raw: unknown): ChatContext | null {
+  if (typeof raw !== 'object' || raw === null) return null
+  const { destination, params } = raw as { destination?: unknown; params?: unknown }
+  if (!isDestination(destination)) return null
+  const checked = strictParams(destination, params)
+  return checked === null ? null : { destination, params: checked }
+}
+
+function parsedBody(raw: RawPart): PartBody | null {
+  const assistantOnly = raw.role === 'assistant'
+  if (raw.kind === 'text') {
+    const body = textBody.safeParse(raw.body)
+    return body.success
+      ? { kind: 'text', text: body.data.text, context: contextOf(body.data.context) }
+      : null
+  }
+  if (!assistantOnly) return null
+  switch (raw.kind) {
+    case 'handoff': {
+      const body = handoffBody.safeParse(raw.body)
+      return body.success ? { kind: 'handoff', to: body.data.to, task: body.data.task } : null
+    }
+    case 'tool': {
+      const body = toolBody.safeParse(raw.body)
+      return body.success
+        ? {
+            kind: 'tool',
+            capability: body.data.capability,
+            input: body.data.input,
+            outcome: body.data.outcome,
+            code: body.data.code ?? null,
+          }
+        : null
+    }
+    case 'card': {
+      const body = cardBody.safeParse(raw.body)
+      const value = body.success ? parseCard(body.data.card, body.data.params) : null
+      return value === null ? null : { kind: 'card', value }
+    }
+    case 'navigate': {
+      const body = navigateBody.safeParse(raw.body)
+      return body.success
+        ? {
+            kind: 'navigate',
+            destination: body.data.destination,
+            params: body.data.params,
+            label: body.data.label,
+          }
+        : null
+    }
+    case 'paused': {
+      const body = pausedBody.safeParse(raw.body)
+      return body.success ? { kind: 'paused', reason: body.data.reason } : null
+    }
+    case 'error': {
+      const body = errorBody.safeParse(raw.body)
+      return body.success ? { kind: 'error', code: body.data.code } : null
+    }
+    case 'stopped':
+      return emptyBody.safeParse(raw.body).success ? { kind: 'stopped' } : null
+    case 'done':
+      return emptyBody.safeParse(raw.body).success ? { kind: 'done' } : null
+    default:
+      return null
+  }
+}
+
+export function parsePart(raw: RawPart): ParsedPart {
+  const base: PartBase = {
+    seq: raw.seq,
+    turnId: raw.turn_id,
+    role: raw.role,
+    agent: raw.agent,
+  }
+  const body = parsedBody(raw)
+  return body === null ? { ...base, kind: 'unknown' } : { ...base, ...body }
+}
+
+function answersSeqOf(raw: RawPart): number | null {
+  return typeof raw.answers_seq === 'number' && Number.isInteger(raw.answers_seq)
+    ? raw.answers_seq
+    : null
+}
+
+export function mergeParts(current: ChatParts, incoming: readonly RawPart[], via: Via): ChatParts {
+  const bySeq = new Map<number, HeldPart>(current.parts.map((part) => [part.seq, part]))
+  let cursor = current.cursor
+  for (const raw of incoming) {
+    const existing = bySeq.get(raw.seq)
+    if (existing === undefined || existing.optimistic) {
+      bySeq.set(raw.seq, {
+        ...parsePart(raw),
+        via,
+        optimistic: false,
+        answersSeq: answersSeqOf(raw),
+      })
+    }
+    cursor = Math.max(cursor, raw.seq)
+  }
+  const parts = [...bySeq.values()].sort((a, b) => a.seq - b.seq)
+  return { parts, cursor }
+}
+
+export function mergeOptimistic(
+  current: ChatParts,
+  seq: number,
+  text: string,
+  context: ChatContext | null,
+): ChatParts {
+  if (current.parts.some((part) => part.seq === seq)) return current
+  const optimistic: HeldPart = {
+    seq,
+    turnId: null,
+    role: 'person',
+    agent: null,
+    kind: 'text',
+    text,
+    context,
+    via: 'history',
+    optimistic: true,
+    answersSeq: null,
+  }
+  const parts = [...current.parts, optimistic].sort((a, b) => a.seq - b.seq)
+  return { parts, cursor: current.cursor }
+}

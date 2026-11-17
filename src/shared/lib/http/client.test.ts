@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiPaths } from '@/shared/config/api-paths'
 import { ApiError } from './api-error'
-import { apiJson, apiVoid, registerUnauthorizedHandler } from './client'
+import { apiJson, apiStream, apiVoid, registerUnauthorizedHandler } from './client'
 import { __resetRefreshLockForTests, registerAccessTokenStore } from './refresh-lock'
 
 const liveToken = { value: 'live', expiresAt: Date.now() + 600_000 }
@@ -139,5 +139,49 @@ describe('api client', () => {
     }
 
     expect(signedOut).toBe(0)
+  })
+  it('does not abort a stream body that outlives the connect timeout once headers arrived', async () => {
+    registerStore(liveToken)
+    vi.useFakeTimers()
+    try {
+      let signal: AbortSignal | undefined
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((_url: string, init: RequestInit) => {
+          signal = init.signal as AbortSignal
+          return Promise.resolve(new Response('data: x\n\n', { status: 200 }))
+        }),
+      )
+      const body = await apiStream({ path: apiPaths.sessions, auth: 'required' })
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(signal?.aborted).toBe(false)
+      expect(body).toBeInstanceOf(ReadableStream)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('aborts a stream that never answers its headers', async () => {
+    registerStore(liveToken)
+    vi.useFakeTimers()
+    try {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(
+          (_url: string, init: RequestInit) =>
+            new Promise<Response>((_resolve, reject) => {
+              init.signal?.addEventListener('abort', () =>
+                reject(new DOMException('aborted', 'AbortError')),
+              )
+            }),
+        ),
+      )
+      const pending = apiStream({ path: apiPaths.sessions, auth: 'required' })
+      const settled = expect(pending).rejects.toBeInstanceOf(ApiError)
+      await vi.advanceTimersByTimeAsync(15_001)
+      await settled
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

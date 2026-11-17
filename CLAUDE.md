@@ -236,6 +236,17 @@ and **Turn off the assistant** in place of Revoke (`PUT …/assistant {enabled: 
 what* gains **Assistant** (`agent`). `features/assistant` holds only `getAssistant`, `putAssistant`,
 `useAssistantState` and `useAssistantSwitch`; `useSwitchWorkspace` is the one definition of switching.
 
+**`feature/assistant-chat`** (`docs/planning/CHAT_UI_SPEC.md` PR 3; `script-sh/monolith` 5b-5d): the chat page at
+`/assistant` and `/assistant/[sessionId]` - a list of the person's chats in the current workspace (rename, delete,
+load more), the conversation with typed parts rendered as plain text (never HTML, Markdown or links), a composer
+(Enter sends, errors keep the text, `429` waits out `Retry-After`, `422 invalid_context` is retried once without
+context), Stop, the pause and error sentences, and the free allowance floored to whole cents. Parts live in the
+QueryCache (`assistantParts`); `chat-stream.ts` catches up, then follows `GET .../stream` through the new
+`apiStream` (connect timeout only) and `parseEventStream`, with a 45 s silence watchdog, backoff and a cursor that
+only server parts move. *Working* is judged by `answers_seq` when the server sends it and per part without it.
+A `navigate` part is a button validated through one destinations table; `card` parts are interim links with no
+fetch. `usd()` moved to `shared/lib/format`. Live navigation, the panel and the context arrive in later PRs.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -255,6 +266,8 @@ and is used as `var(--…)`, never as a literal.
 | Route | Component | Chrome |
 |---|---|---|
 | `/?q=&tag=&page=` | `PlaybookList` — search, tag filter, cards | — |
+| `/assistant` | `AssistantPage` (`widgets/assistant`) — a new chat, the chat list on the left | — |
+| `/assistant/[sessionId]` | `AssistantPage` — one chat: parts, composer, Stop, allowance | — |
 | `/playbooks/new` | `PlaybookEditor mode="create"` | — |
 | `/playbooks/[id]` | `PlaybookView` — **read-first** | breadcrumb + tabs, Steps |
 | `/playbooks/[id]/edit` | `PlaybookEditor mode="edit"` | breadcrumb only |
