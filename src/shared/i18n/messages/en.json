@@ -1930,6 +1930,7 @@
     "composer": {
       "label": "Message the assistant",
       "placeholder": "Ask the assistant to do something",
+      "dictate": "Dictate a message",
       "send": "Send",
       "stop": "Stop",
       "stopping": "Stopping…",
@@ -1940,6 +1941,15 @@
       "rateLimited": "Too many messages - try again in {seconds} s",
       "unavailable": "The assistant is not available on this server",
       "stateFailed": "The assistant's state could not be loaded."
+    },
+    "steps": {
+      "summary": "{count, plural, one {# step} other {# steps}}",
+      "summaryTimed": "{count, plural, one {# step} other {# steps}} · {seconds} s",
+      "running": "In progress"
+    },
+    "jump": {
+      "label": "Scroll to the latest message",
+      "newBelow": "Scroll to the latest message, new messages below"
     },
     "gate": {
       "off": "The assistant is switched off in this workspace",

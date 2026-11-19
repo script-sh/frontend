@@ -95,4 +95,29 @@ describe('Composer', () => {
       'true',
     )
   })
+
+  it('keeps Send disabled for an empty or whitespace box and enables it on real text', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<Composer chat={chatWith({})} workspaceId="w" />)
+    const send = screen.getByRole('button', { name: 'Send' })
+    expect(send).toHaveAttribute('aria-disabled', 'true')
+    await user.type(screen.getByRole('textbox'), '  \n ')
+    expect(send).toHaveAttribute('aria-disabled', 'true')
+    await user.type(screen.getByRole('textbox'), 'x')
+    expect(send).toHaveAttribute('aria-disabled', 'false')
+  })
+
+  it('swaps Send for the microphone only when dictation is offered and the box is blank', async () => {
+    const user = userEvent.setup()
+    const onDictate = vi.fn()
+    renderWithProviders(<Composer chat={chatWith({})} workspaceId="w" onDictate={onDictate} />)
+    expect(screen.queryByRole('button', { name: 'Send' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Dictate a message' }))
+    expect(onDictate).toHaveBeenCalledTimes(1)
+    await user.type(screen.getByRole('textbox'), '  ')
+    expect(screen.queryByRole('button', { name: 'Send' })).toBeNull()
+    await user.type(screen.getByRole('textbox'), 'a')
+    expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Dictate a message' })).toBeNull()
+  })
 })

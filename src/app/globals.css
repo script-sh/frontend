@@ -2,6 +2,7 @@
 @import "../shared/styles/tokens.css";
 @import "../shared/styles/typography.css";
 @import "../shared/styles/primitives.css";
+@import "../shared/styles/motion.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

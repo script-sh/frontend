@@ -256,6 +256,22 @@ only server parts move. *Working* is judged by `answers_seq` when the server sen
 A `navigate` part is a button validated through one destinations table; `card` parts are interim links with no
 fetch. `usd()` moved to `shared/lib/format`. Live navigation, the panel and the context arrive in later PRs.
 
+**`feature/chat-composer`** (`.plans/CHAT_UX_PLAN.md` X1, U1-U4): the composer is one rounded box at the
+container width; its textarea grows with the text between one line and 40% of the viewport and then scrolls inside
+(`composerSize`), `resize: none`, and the one button sits inside the box at the bottom right: **Send**, or a
+**microphone** when the box is blank *and* `onDictate` is passed - nothing passes it yet (voice is X4/X5), so the
+box always shows Send, disabled while blank; X5 passes the prop and `composerAction` swaps the button. The
+conversation owns its scroller (`useFollowBottom`): pinned means within 80 px of the end (`isPinned`), new parts
+scroll only while pinned, a message the person just sent always scrolls and re-pins, typing never scrolls, and
+when unpinned a round arrow above the composer (with a dot for parts that arrived below) smooth-scrolls and
+re-pins. `handoff` and `tool` parts render as a timeline (`blocksOf`, `StepsTimeline`): an icon per capability
+family (`capabilityFamily`), the specialist, a plain description, `refused` in the attention colour; the newest
+step of a running turn shimmers with a pulsing dot, and once anything follows it the run folds to *N steps · T s*
+(T from the parts' `created_at`, at least 1) that expands on click. Keyframes live in `shared/styles/motion.css`
+on tokens only and switch off under `prefers-reduced-motion`. `PartView` still renders a lone `handoff` or `tool`
+part, but `Conversation` no longer routes them there. The stylesheet is not in a cascade layer, so a utility
+cannot override `textarea:focus-visible` from `primitives.css` without `!`.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
