@@ -7,6 +7,7 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 
 | Document | What it holds |
 |---|---|
+| [`docs/planning/CHAT_UI_SPEC.md`](./docs/planning/CHAT_UI_SPEC.md) | the assistant in the web app: chats, the panel, cards, navigation (stage 6); six PRs, `feature/assistant-operators` is the first |
 | [`docs/planning/INSIGHTS_UI_SPEC.md`](./docs/planning/INSIGHTS_UI_SPEC.md) | script view, compare, tags and search, IP rules, templates — this branch |
 | [`docs/planning/VISUAL_SPEC.md`](./docs/planning/VISUAL_SPEC.md) | the visual identity: tokens, type, the app shell, every surface. **Supersedes R2 and the visual half of R7** |
 | [`docs/planning/DELIVERY_SPEC.md`](./docs/planning/DELIVERY_SPEC.md) | the delivery surface — the pull command, `pullable`, visibility and the moving link. Shipped |
@@ -222,6 +223,18 @@ command with sudo** - the same command with `sudo` before the shell side of the 
 null), so the row and the request page show its `title` with a **New playbook** badge and no link, every
 proposed step reads as added with no missing-base warning, and the decision is **Approve and create**: a
 private playbook in the workspace with the approver as author.
+
+**`feature/assistant-operators`** (`docs/planning/CHAT_UI_SPEC.md` PR 1, C27 and C38-C43; `script-sh/monolith`
+5a): the first step of the assistant in the web app, with no chat yet. **Operators** and **AI** are tabs of a
+*personal* workspace too (`workspaceTabs(role, kind)`, default Operators; `useWorkspaceAdmin` asks for members
+and invitations only for an organisation), **Requests** is in the sidebar of every workspace, and the switcher
+links to settings for both kinds. `Operator.kind` is `external | assistant`: the assistant is listed first with
+*Built in*, a row *The assistant is off* with **Turn on** heads the list when `GET …/assistant` says so, and its
+page has no name field (`patchRequest(form, kind)` sends no `name` for it - the server refuses one), no Keys,
+and **Turn off the assistant** in place of Revoke (`PUT …/assistant {enabled: false}`, never
+`DELETE /operators/{id}`). The audit marks a call with a `session_id` *in a chat*. The AI tab's *Which model does
+what* gains **Assistant** (`agent`). `features/assistant` holds only `getAssistant`, `putAssistant`,
+`useAssistantState` and `useAssistantSwitch`; `useSwitchWorkspace` is the one definition of switching.
 
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.

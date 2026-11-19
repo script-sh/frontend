@@ -2,7 +2,9 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { type FormEvent, type ReactNode, useState } from 'react'
+import { useAssistantSwitch } from '@/features/assistant'
 import { routes } from '@/shared/config/routes'
+import { useRouter } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { formatRelative } from '@/shared/lib/format/date'
 import type { ApiError } from '@/shared/lib/http/api-error'
@@ -50,13 +52,15 @@ function Bounds({ workspaceId, operator }: { workspaceId: string; operator: Oper
   const capabilities = useCapabilities()
   const playbooks = usePlaybookChoices(workspaceId)
   const [form, setForm] = useState<OperatorForm>(() => formOf(operator))
+  const assistant = operator.kind === 'assistant'
+  const nameMissing = !assistant && form.name.trim() === ''
   const error = asApiError(actions.save.error)
   const errors = fieldErrors(error)
   const general = error !== null && Object.keys(errors).length === 0 ? text(error) : null
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
-    if (form.name.trim() === '' || !limitsValid(form.limits)) return
-    actions.save.mutate(patchRequest(form))
+    if (nameMissing || !limitsValid(form.limits)) return
+    actions.save.mutate(patchRequest(form, operator.kind))
   }
 
   return (
@@ -69,6 +73,7 @@ function Bounds({ workspaceId, operator }: { workspaceId: string; operator: Oper
         capabilities={capabilities.data}
         playbooks={playbooks.data?.items}
         errors={errors}
+        kind={operator.kind}
       />
       {general === null ? null : <Flash tone="danger">{general}</Flash>}
       {actions.save.isSuccess ? <Flash tone="success">{t('saved')}</Flash> : null}
@@ -77,7 +82,7 @@ function Bounds({ workspaceId, operator }: { workspaceId: string; operator: Oper
           type="submit"
           variant="primary"
           loading={actions.save.isPending}
-          disabled={form.name.trim() === '' || !limitsValid(form.limits)}
+          disabled={nameMissing || !limitsValid(form.limits)}
         >
           {t('save')}
         </Button>
@@ -96,12 +101,17 @@ function Controls({
   const t = useTranslations('operators.page')
   const root = useTranslations()
   const text = useErrorText()
+  const router = useRouter()
   const actions = useOperatorActions(workspaceId, operator.id)
+  const turnOff = useAssistantSwitch(workspaceId)
+  const assistant = operator.kind === 'assistant'
   const [confirming, setConfirming] = useState(false)
   const error =
     asApiError(actions.pause.error) ??
     asApiError(actions.resume.error) ??
-    asApiError(actions.revoke.error)
+    asApiError(actions.revoke.error) ??
+    asApiError(turnOff.error)
+  const removing = assistant ? turnOff.isPending : actions.revoke.isPending
 
   return (
     <section className={SECTION}>
@@ -116,12 +126,8 @@ function Controls({
             {t('resume')}
           </Button>
         )}
-        <Button
-          variant="danger"
-          loading={actions.revoke.isPending}
-          onClick={() => setConfirming(true)}
-        >
-          {t('revoke')}
+        <Button variant="danger" loading={removing} onClick={() => setConfirming(true)}>
+          {assistant ? t('turnOff') : t('revoke')}
         </Button>
       </div>
       {error === null ? null : (
@@ -130,13 +136,19 @@ function Controls({
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title={t('revokeTitle', { name: operator.name })}
-        description={t('revokeBody')}
-        confirmLabel={t('revoke')}
+        title={assistant ? t('turnOffTitle') : t('revokeTitle', { name: operator.name })}
+        description={assistant ? t('turnOffBody') : t('revokeBody')}
+        confirmLabel={assistant ? t('turnOff') : t('revoke')}
         cancelLabel={root('common.cancel')}
         onConfirm={() => {
           setConfirming(false)
-          actions.revoke.mutate()
+          if (!assistant) {
+            actions.revoke.mutate()
+            return
+          }
+          turnOff.mutate(false, {
+            onSuccess: () => router.push(routes.workspace(workspaceId, { tab: 'operators' })),
+          })
         }}
       />
     </section>
@@ -224,7 +236,14 @@ function Audit({ operatorId }: { operatorId: string }): ReactNode {
             {events.data.items.map((event) => (
               <tr key={event.id} className="border-t border-border-muted">
                 <td className="py-1.5">{formatRelative(event.created_at, locale)}</td>
-                <td className="py-1.5 font-mono">{event.capability}</td>
+                <td className="py-1.5">
+                  <span className="font-mono">{event.capability}</span>
+                  {event.session_id === null ? null : (
+                    <span className="ml-2">
+                      <Badge>{t('inChat')}</Badge>
+                    </span>
+                  )}
+                </td>
                 <td className="py-1.5">
                   <Badge
                     tone={
@@ -343,7 +362,9 @@ export function OperatorPage({
           <Bounds key={operator.id} workspaceId={workspaceId} operator={operator} />
         </>
       )}
-      <Keys workspaceId={workspaceId} operator={operator} />
+      {operator.kind === 'assistant' ? null : (
+        <Keys workspaceId={workspaceId} operator={operator} />
+      )}
       <Audit operatorId={operator.id} />
     </div>
   )
