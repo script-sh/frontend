@@ -218,6 +218,15 @@ users, groups or kernel settings now stops at once when it is not root. The run 
 command with sudo** - the same command with `sudo` before the shell side of the pipe - when a step needs it
 (`needsRoot`, the backend's list), never for a drift check.
 
+**`feature/fleet-playbook-filter`** (`CHAT_UI_SPEC.md` C44, C45; the backend's `playbook_id` filter, A45): Fleet
+takes `?playbook=<uuid>` (`FleetFilter`, `FleetQuery`, `routes.fleet`, and `playbook_id` in `FleetParams` and
+`apiPaths.workspaceMachines`). `parseFleetFilter` keeps it only when it is a UUID, since a malformed id would be a
+`422` for the whole list; `fleetQuery` carries it through every other change and resets the page. A chip above
+the list says *Playbook: <title>* with a clear button (*a playbook* while loading, *a playbook you cannot open* on
+any error), and the empty state names the 30-day window instead of the enrolment hint. The title comes from
+`getPlaybookTitle` in `features/fleet` under its own key `queryKeys.fleetPlaybook`, because `fleet` may not import
+`playbooks` (which reaches `fleet` through `jobs`).
+
 **`feature/create-requests`** (`script-sh/monolith` `PROPOSE_PLAYBOOK_SPEC.md`): a change request has a
 `kind`; a **create** (`propose_playbook`) has no playbook until approved (`playbook_id`, `base_version_id`
 null), so the row and the request page show its `title` with a **New playbook** badge and no link, every

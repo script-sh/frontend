@@ -47,6 +47,7 @@ export type FleetParams = {
   q?: string | undefined
   selector?: string | undefined
   status?: 'online' | 'offline' | 'revoked' | undefined
+  playbook_id?: string | undefined
 }
 
 export const apiPaths: {
@@ -230,7 +231,7 @@ export const apiPaths: {
   catalogEntry: (id) => path(`/catalog/${encodeURIComponent(id)}`),
   workspaceMachines: (workspaceId, q) => {
     const search = new URLSearchParams({ limit: String(q.limit), offset: String(q.offset) })
-    for (const key of ['q', 'selector', 'status'] as const) {
+    for (const key of ['q', 'selector', 'status', 'playbook_id'] as const) {
       const value = q[key]
       if (value !== undefined) search.set(key, value)
     }

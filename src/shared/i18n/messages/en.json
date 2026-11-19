@@ -1406,6 +1406,13 @@
     "count": "{count, plural, one {# machine} other {# machines}}",
     "empty": "No machines yet",
     "emptyHint": "A server appears here once its agent enrols with a machine token from the organisation settings.",
+    "playbookFilter": {
+      "chip": "Playbook: {title}",
+      "loading": "a playbook",
+      "unavailable": "a playbook you cannot open",
+      "clear": "Clear the playbook filter",
+      "empty": "No machine fetched or applied this playbook in the last 30 days"
+    },
     "noFacts": "No facts reported yet",
     "neverSeen": "Never checked in",
     "seen": "Seen {time}",
