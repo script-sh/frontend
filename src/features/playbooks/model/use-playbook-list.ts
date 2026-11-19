@@ -38,7 +38,7 @@ export function usePlaybookList(): PlaybookListView {
   const { q, tag } = filter
 
   useEffect(() => {
-    if (!canonical) router.replace(routes.home({ q, tag }))
+    if (!canonical) router.replace(routes.playbooks({ q, tag }))
   }, [canonical, router, q, tag])
 
   const query = useQuery(playbooksQueryOptions(useWorkspaceScope(), page, filter))

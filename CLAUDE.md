@@ -246,7 +246,7 @@ what* gains **Assistant** (`agent`). `features/assistant` holds only `getAssista
 `useAssistantState` and `useAssistantSwitch`; `useSwitchWorkspace` is the one definition of switching.
 
 **`feature/assistant-chat`** (`docs/planning/CHAT_UI_SPEC.md` PR 3; `script-sh/monolith` 5b-5d): the chat page at
-`/assistant` and `/assistant/[sessionId]` - a list of the person's chats in the current workspace (rename, delete,
+`/assistant/[sessionId]` (and, until `feature/assistant-home`, `/assistant`) - a list of the person's chats in the current workspace (rename, delete,
 load more), the conversation with typed parts rendered as plain text (never HTML, Markdown or links), a composer
 (Enter sends, errors keep the text, `429` waits out `Retry-After`, `422 invalid_context` is retried once without
 context), Stop, the pause and error sentences, and the free allowance floored to whole cents. Parts live in the
@@ -274,8 +274,9 @@ and is used as `var(--…)`, never as a literal.
 
 | Route | Component | Chrome |
 |---|---|---|
-| `/?q=&tag=&page=` | `PlaybookList` — search, tag filter, cards | — |
-| `/assistant` | `AssistantPage` (`widgets/assistant`) — a new chat; the chat list replaces Recent playbooks in the sidebar | — |
+| `/` | `AssistantPage` (`widgets/assistant`) — a new chat; the chat list replaces Recent playbooks in the sidebar. Old `/?q=&tag=&page=` bookmarks redirect (307) to `/playbooks` with the same query | — |
+| `/playbooks?q=&tag=&page=` | `PlaybookList` — search, tag filter, cards | — |
+| `/assistant` | redirects to `/` | — |
 | `/assistant/[sessionId]` | `AssistantPage` — one chat: parts, composer, Stop, allowance | — |
 | `/playbooks/new` | `PlaybookEditor mode="create"` | — |
 | `/playbooks/[id]` | `PlaybookView` — **read-first** | breadcrumb + tabs, Steps |
@@ -471,3 +472,11 @@ over SSH only when `DEPLOY_ENABLED` is `true` — the stack and the runbook are
 every environment (`app.script.sh` + `api.script.sh`). The refresh cookie is
 `SameSite=Strict`, so a preview URL pointed at the production API will never
 receive it.
+
+**`feature/assistant-home`** (`docs/planning/CHAT_UI_SPEC.md` PR 4, C46-C50): `/` opens the assistant and the
+playbook list lives at `/playbooks`. `routes.home()` takes no parameters and means *home / landing* (wordmark,
+not-found pages, sign-in landings, the switcher, *go home* links); `routes.playbooks({q, tag, page})` is the list
+and every link that carries or clears a filter uses it. `routes.assistant()` is gone. `legacyPlaybookList` in
+`shared/config/routes.ts` answers the `/playbooks` address for an old `/?q=&tag=&page=` bookmark and
+`app/(app)/page.tsx` redirects with 307; a bare `/` is the assistant. In the sidebar the Assistant item is active on
+`/` and `/assistant/*`, Playbooks on `/playbooks`.

@@ -23,7 +23,7 @@ export function PlaybookBreadcrumb({
     <nav aria-label={t('nav.breadcrumb')}>
       <ol className="m-0 flex list-none items-center gap-1.5 p-0 text-body-medium">
         <li>
-          <Link href={routes.home()} variant="muted">
+          <Link href={routes.playbooks()} variant="muted">
             {t('list.title')}
           </Link>
         </li>

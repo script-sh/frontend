@@ -9,6 +9,11 @@ const resolve = (destination: unknown, params: unknown) =>
   resolveDestination({ destination, params }, WORKSPACE)
 
 describe('resolveDestination', () => {
+  it('maps the playbooks destination to the list at /playbooks with its filter', () => {
+    expect(resolve('playbooks', {})).toBe('/playbooks')
+    expect(resolve('playbooks', { q: 'nginx', tag: 'web' })).toBe('/playbooks?q=nginx&tag=web')
+  })
+
   it('refuses what the server would never write', () => {
     expect(resolve('https://evil.example', {})).toBeNull()
     expect(resolve('__proto__', {})).toBeNull()

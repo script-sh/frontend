@@ -1,14 +1,6 @@
-import type { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
-import { AssistantPage } from '@/widgets/assistant'
+import { routes } from '@/shared/config/routes'
+import { redirect } from '@/shared/i18n/navigation'
 
-export const dynamic = 'force-dynamic'
-
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations()
-  return { title: `${t('assistant.title')} · ${t('common.appName')}` }
-}
-
-export default function NewChatPage() {
-  return <AssistantPage sessionId={null} />
+export default function AssistantIndexPage() {
+  redirect(routes.home())
 }

@@ -88,7 +88,7 @@ export function usePlaybookSettings(playbookId: string): PlaybookSettingsView {
       void queryClient.invalidateQueries({ queryKey: ['playbooks'] })
       clearDraft(playbookId, 'active')
       clearDraft(playbookId, 'deferred')
-      router.replace(routes.home())
+      router.replace(routes.playbooks())
     },
   })
 

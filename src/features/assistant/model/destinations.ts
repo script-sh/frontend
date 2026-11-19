@@ -82,7 +82,7 @@ export function strictParams(
 function route(destination: Destination, p: Record<string, string>, workspaceId: string): Href {
   switch (destination) {
     case 'playbooks':
-      return routes.home({ q: p.q, tag: p.tag })
+      return routes.playbooks({ q: p.q, tag: p.tag })
     case 'playbook':
       return playbookRoute(p.playbook_id ?? '', p.tab)
     case 'version':
