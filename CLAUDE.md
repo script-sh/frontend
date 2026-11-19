@@ -266,7 +266,7 @@ and is used as `var(--…)`, never as a literal.
 | Route | Component | Chrome |
 |---|---|---|
 | `/?q=&tag=&page=` | `PlaybookList` — search, tag filter, cards | — |
-| `/assistant` | `AssistantPage` (`widgets/assistant`) — a new chat, the chat list on the left | — |
+| `/assistant` | `AssistantPage` (`widgets/assistant`) — a new chat; the chat list replaces Recent playbooks in the sidebar | — |
 | `/assistant/[sessionId]` | `AssistantPage` — one chat: parts, composer, Stop, allowance | — |
 | `/playbooks/new` | `PlaybookEditor mode="create"` | — |
 | `/playbooks/[id]` | `PlaybookView` — **read-first** | breadcrumb + tabs, Steps |

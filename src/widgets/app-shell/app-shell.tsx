@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { ChatList } from '@/features/assistant'
 import { PendingRequestsBadge } from '@/features/change-requests'
 import { PlaybookNavList } from '@/features/playbooks'
 import { useCurrentWorkspace, WorkspaceSwitcher } from '@/features/workspaces'
@@ -90,6 +91,11 @@ function NavItem({
   )
 }
 
+function activeChat(pathname: string): string | null {
+  const prefix = `${routes.assistant()}/`
+  return pathname.startsWith(prefix) ? pathname.slice(prefix.length).split('/')[0] || null : null
+}
+
 function Sidebar(): ReactNode {
   const t = useTranslations('common')
   const pathname = usePathname()
@@ -143,7 +149,11 @@ function Sidebar(): ReactNode {
         </NavItem>
       </nav>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <PlaybookNavList />
+        {onAssistant ? (
+          <ChatList workspaceId={current?.id ?? null} activeId={activeChat(pathname)} />
+        ) : (
+          <PlaybookNavList />
+        )}
       </div>
       <AccountMenu variant="card" />
     </aside>

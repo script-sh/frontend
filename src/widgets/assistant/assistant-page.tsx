@@ -1,7 +1,7 @@
 'use client'
 
 import { type ReactNode, useEffect } from 'react'
-import { AssistantStatus, ChatList, Composer, Conversation, useChat } from '@/features/assistant'
+import { AssistantStatus, Composer, Conversation, useChat } from '@/features/assistant'
 import { useCurrentWorkspace, useSwitchWorkspace } from '@/features/workspaces'
 
 export function AssistantPage({ sessionId }: { sessionId: string | null }): ReactNode {
@@ -20,11 +20,8 @@ export function AssistantPage({ sessionId }: { sessionId: string | null }): Reac
   const workspaceId = chatWorkspaceId ?? current?.id ?? null
 
   return (
-    <div className="grid h-dvh grid-cols-[18rem_minmax(0,1fr)]">
-      <aside className="min-h-0 border-border-muted border-r px-3 py-4">
-        <ChatList workspaceId={current?.id ?? null} activeId={sessionId} />
-      </aside>
-      <section className="flex min-h-0 min-w-0 flex-col">
+    <div className="flex h-dvh flex-col">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto">
           <Conversation chat={chat} />
         </div>
