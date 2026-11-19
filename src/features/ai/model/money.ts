@@ -1,4 +1,7 @@
+import { usd } from '@/shared/lib/format/usd'
 import type { BudgetChange } from '../api/budget'
+
+export { usd }
 
 const MIN_CAP = 0.01
 const MAX_CAP = 1_000_000
@@ -19,13 +22,6 @@ export function budgetChange(monthly: string, daily: string): BudgetChange | nul
   const day = cap(daily)
   if (!month.valid || !day.valid) return null
   return { monthly_usd: month.value, daily_usd: day.value }
-}
-
-export function usd(amount: string | null): string {
-  if (amount === null) return '-'
-  const value = Number(amount)
-  if (value === 0) return '$0.00'
-  return value < 0.01 ? `$${value.toFixed(6).replace(/0+$/, '')}` : `$${value.toFixed(2)}`
 }
 
 export function pricePair(input: string, output: string) {

@@ -1,2 +1,7 @@
 export type { AssistantState } from './api/assistant'
 export { useAssistantState, useAssistantSwitch } from './model/use-assistant'
+export { type Chat, useChat } from './model/use-chat'
+export { AssistantStatus } from './ui/assistant-status'
+export { ChatList } from './ui/chat-list'
+export { Composer } from './ui/composer'
+export { Conversation } from './ui/conversation'

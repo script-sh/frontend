@@ -1,5 +1,5 @@
 import { apiPaths } from '@/shared/config/api-paths'
-import { apiJson } from '@/shared/lib/http/client'
+import { apiJson, apiStream, apiVoid } from '@/shared/lib/http/client'
 
 export type AssistantState = {
   enabled: boolean
@@ -24,4 +24,105 @@ export function putAssistant(workspaceId: string, enabled: boolean): Promise<Ass
     body: { enabled },
     auth: 'required',
   })
+}
+
+export type ChatState = 'active' | 'paused' | 'ended'
+
+export type Session = {
+  id: string
+  workspace_id: string
+  title: string
+  state: ChatState
+  pause_reason: string | null
+  spent_usd: string
+  created_at: string
+  last_activity_at: string
+}
+
+export type RawPart = {
+  seq: number
+  turn_id: string | null
+  role: 'person' | 'assistant'
+  agent: string | null
+  kind: string
+  body: Record<string, unknown>
+  created_at: string
+  answers_seq?: number | null
+}
+
+export type ChatContext = { destination: string; params: Record<string, string> }
+
+export const SESSIONS_PAGE = 30
+export const PARTS_PAGE = 200
+
+export function getSessions(
+  workspaceId: string,
+  before: string | undefined,
+): Promise<{ items: Session[] }> {
+  return apiJson<{ items: Session[] }>({
+    path: apiPaths.assistantSessions(workspaceId, { limit: SESSIONS_PAGE, before }),
+    auth: 'required',
+  })
+}
+
+export function postSession(
+  workspaceId: string,
+  text: string,
+  context: ChatContext | null,
+): Promise<Session> {
+  return apiJson<Session>({
+    path: apiPaths.assistantSessions(workspaceId),
+    method: 'POST',
+    body: context === null ? { text } : { text, context },
+    auth: 'required',
+  })
+}
+
+export function getSession(id: string): Promise<Session> {
+  return apiJson<Session>({ path: apiPaths.assistantSession(id), auth: 'required' })
+}
+
+export function renameSession(id: string, title: string): Promise<Session> {
+  return apiJson<Session>({
+    path: apiPaths.assistantSession(id),
+    method: 'PATCH',
+    body: { title },
+    auth: 'required',
+  })
+}
+
+export function deleteSession(id: string): Promise<void> {
+  return apiVoid({ path: apiPaths.assistantSession(id), method: 'DELETE', auth: 'required' })
+}
+
+export function postMessage(
+  id: string,
+  text: string,
+  context: ChatContext | null,
+): Promise<{ seq: number }> {
+  return apiJson<{ seq: number }>({
+    path: apiPaths.assistantMessages(id),
+    method: 'POST',
+    body: context === null ? { text } : { text, context },
+    auth: 'required',
+  })
+}
+
+export function stopSession(id: string): Promise<void> {
+  return apiVoid({ path: apiPaths.assistantStop(id), method: 'POST', auth: 'required' })
+}
+
+export function getParts(id: string, after: number): Promise<{ items: RawPart[] }> {
+  return apiJson<{ items: RawPart[] }>({
+    path: apiPaths.assistantMessages(id, { after, limit: PARTS_PAGE }),
+    auth: 'required',
+  })
+}
+
+export function openStream(
+  id: string,
+  after: number,
+  signal: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
+  return apiStream({ path: apiPaths.assistantStream(id, after), auth: 'required', signal })
 }

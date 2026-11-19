@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { ChatList } from '@/features/assistant'
 import { PendingRequestsBadge } from '@/features/change-requests'
 import { PlaybookNavList } from '@/features/playbooks'
 import { useCurrentWorkspace, WorkspaceSwitcher } from '@/features/workspaces'
@@ -10,7 +11,15 @@ import { usePathname } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
 import { BrandMark } from '@/shared/ui/brand-mark'
 import { Button } from '@/shared/ui/button'
-import { IconGear, IconGlobe, IconInbox, IconLayers, IconPlus, IconServer } from '@/shared/ui/icon'
+import {
+  IconGear,
+  IconGlobe,
+  IconInbox,
+  IconLayers,
+  IconPlus,
+  IconServer,
+  IconSparkle,
+} from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { AccountMenu } from './account-menu'
 
@@ -82,11 +91,18 @@ function NavItem({
   )
 }
 
+function activeChat(pathname: string): string | null {
+  const prefix = `${routes.assistant()}/`
+  return pathname.startsWith(prefix) ? pathname.slice(prefix.length).split('/')[0] || null : null
+}
+
 function Sidebar(): ReactNode {
   const t = useTranslations('common')
   const pathname = usePathname()
   const { current } = useCurrentWorkspace()
   const onHome = pathname === '/'
+  const onAssistant =
+    pathname === routes.assistant() || pathname.startsWith(`${routes.assistant()}/`)
   const onSettings = pathname === routes.settings()
   const account = useTranslations('account')
 
@@ -98,6 +114,9 @@ function Sidebar(): ReactNode {
       <WorkspaceSwitcher />
       <NewPlaybookButton compact={false} />
       <nav aria-label={t('primaryNav')} className="flex flex-col gap-0.5">
+        <NavItem href={routes.assistant()} active={onAssistant} icon={<IconSparkle />}>
+          {t('assistant')}
+        </NavItem>
         <NavItem href={routes.home()} active={onHome} icon={<IconLayers />}>
           {t('playbooks')}
         </NavItem>
@@ -130,7 +149,11 @@ function Sidebar(): ReactNode {
         </NavItem>
       </nav>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <PlaybookNavList />
+        {onAssistant ? (
+          <ChatList workspaceId={current?.id ?? null} activeId={activeChat(pathname)} />
+        ) : (
+          <PlaybookNavList />
+        )}
       </div>
       <AccountMenu variant="card" />
     </aside>

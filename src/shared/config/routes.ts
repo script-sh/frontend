@@ -35,6 +35,8 @@ export type ExploreQuery = {
 
 export const routes: {
   home(q?: { page?: number; q?: string | undefined; tag?: string | undefined }): Href
+  assistant(): Href
+  assistantChat(id: string): Href
   login(q?: { next?: string; notice?: LoginNotice }): Href
   loginCode(q?: { next?: string }): Href
   signup(): Href
@@ -69,6 +71,8 @@ export const routes: {
   invite(q: { token: string }): Href
 } = {
   home: (q) => withQuery('/', { q: q?.q, tag: q?.tag, page: pageParam(q?.page) }),
+  assistant: () => href('/assistant'),
+  assistantChat: (id) => href(`/assistant/${encodeURIComponent(id)}`),
   login: (q) => withQuery('/login', { next: q?.next, notice: q?.notice }),
   loginCode: (q) => withQuery('/login/code', { next: q?.next }),
   signup: () => href('/signup'),
