@@ -20,6 +20,7 @@ export type FleetQuery = {
   q?: string | undefined
   selector?: string | undefined
   status?: string | undefined
+  playbook?: string | undefined
   page?: number | undefined
 }
 
@@ -94,6 +95,7 @@ export const routes: {
       q: q?.q,
       selector: q?.selector,
       status: q?.status,
+      playbook: q?.playbook,
       page: pageParam(q?.page),
     }),
   fleetMachine: (id, q) => withQuery(`/fleet/${encodeURIComponent(id)}`, { tab: q?.tab }),

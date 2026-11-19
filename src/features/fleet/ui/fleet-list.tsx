@@ -12,6 +12,7 @@ import { formatRelative } from '@/shared/lib/format/date'
 import { ApiError } from '@/shared/lib/http/api-error'
 import { normalizeThrown } from '@/shared/lib/http/normalize-error'
 import { Flash } from '@/shared/ui/flash'
+import { IconClose } from '@/shared/ui/icon'
 import { Input } from '@/shared/ui/input'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
@@ -24,7 +25,7 @@ import {
   parseFleetFilter,
 } from '../model/fleet-filter'
 import { playbookSummary } from '../model/playbook-summary'
-import { useMachines } from '../model/use-fleet'
+import { useFilterPlaybook, useMachines } from '../model/use-fleet'
 import { LabelChips, OnlineDot } from './machine-bits'
 
 const SEARCH_DELAY_MS = 300
@@ -92,6 +93,7 @@ function Filters({ filter }: { filter: FleetFilter }): ReactNode {
           onChange={(event) => setSelector(event.target.value)}
         />
       </div>
+      <PlaybookFilterChip filter={filter} />
       <nav className="flex flex-wrap gap-1.5" aria-label={t('statusLabel')}>
         {statuses.map((status) => (
           <Link
@@ -105,6 +107,33 @@ function Filters({ filter }: { filter: FleetFilter }): ReactNode {
           </Link>
         ))}
       </nav>
+    </div>
+  )
+}
+
+function PlaybookFilterChip({ filter }: { filter: FleetFilter }): ReactNode {
+  const t = useTranslations('fleet.playbookFilter')
+  const playbook = useFilterPlaybook(filter.playbook)
+  if (filter.playbook === undefined) return null
+  const title =
+    playbook.data !== undefined
+      ? playbook.data.title
+      : playbook.error !== null
+        ? t('unavailable')
+        : t('loading')
+  return (
+    <div className="flex">
+      <span className={chipClass(true)}>
+        {t('chip', { title })}
+        <Link
+          href={routes.fleet(fleetQuery(filter, { playbook: undefined }))}
+          variant="plain"
+          aria-label={t('clear')}
+          className="inline-flex"
+        >
+          <IconClose size={16} />
+        </Link>
+      </span>
     </div>
   )
 }
@@ -192,11 +221,17 @@ export function FleetList(): ReactNode {
         </div>
       ) : machines.data.total === 0 ? (
         <div className="flex flex-col gap-2 rounded-large border border-border-default border-dashed px-6 py-10">
-          <p className="m-0 text-title-small">{t('empty')}</p>
-          <p className="m-0 text-body-medium text-fg-muted">{t('emptyHint')}</p>
-          <code className="w-fit rounded-medium bg-neutral-muted px-3 py-2 font-mono text-body-small">
-            sudo scriptsh agent install --server … --playbook … --label role=web
-          </code>
+          {filter.playbook !== undefined ? (
+            <p className="m-0 text-title-small">{t('playbookFilter.empty')}</p>
+          ) : (
+            <>
+              <p className="m-0 text-title-small">{t('empty')}</p>
+              <p className="m-0 text-body-medium text-fg-muted">{t('emptyHint')}</p>
+              <code className="w-fit rounded-medium bg-neutral-muted px-3 py-2 font-mono text-body-small">
+                sudo scriptsh agent install --server … --playbook … --label role=web
+              </code>
+            </>
+          )}
         </div>
       ) : (
         <>
