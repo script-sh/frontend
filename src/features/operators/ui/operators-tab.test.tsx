@@ -2,9 +2,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { apiPaths } from '@/shared/config/api-paths'
 import messages from '@/shared/i18n/messages/en.json'
-import { getCapabilities, getOperators, getPlaybookChoices, postOperator } from '../api/operators'
+import { apiJson } from '@/shared/lib/http/client'
+import {
+  getCapabilities,
+  getOperators,
+  getPlaybookChoices,
+  type Operator,
+  postOperator,
+} from '../api/operators'
 import { OperatorsTab } from './operators-tab'
 
 vi.mock('../api/operators', async (original) => ({
@@ -14,6 +22,24 @@ vi.mock('../api/operators', async (original) => ({
   getPlaybookChoices: vi.fn(),
   postOperator: vi.fn(),
 }))
+
+vi.mock('@/shared/lib/http/client', async (original) => ({
+  ...(await original<typeof import('@/shared/lib/http/client')>()),
+  apiJson: vi.fn(),
+}))
+
+const ASSISTANT_ON = {
+  enabled: true,
+  operator_id: 'op-a',
+  usable: true,
+  source: 'platform' as const,
+  model: 'm',
+  allowance: null,
+}
+
+beforeEach(() => {
+  vi.mocked(apiJson).mockResolvedValue(ASSISTANT_ON)
+})
 
 const SECRET = 'ssok_the-secret-that-must-not-linger'
 
@@ -37,6 +63,7 @@ async function createdOperator() {
     secret: SECRET,
     operator: {
       id: 'op-1',
+      kind: 'external',
       name: 'claude',
       state: 'active',
       risk_ceiling: 'read',
@@ -99,5 +126,78 @@ describe('a new operator key', () => {
     await tick()
 
     expect(held(client)).toBe(false)
+  })
+})
+
+function operatorOf(overrides: Partial<Operator>): Operator {
+  return {
+    id: 'op-x',
+    kind: 'external',
+    name: 'claude',
+    state: 'active',
+    risk_ceiling: 'read',
+    capabilities: null,
+    selector: null,
+    playbook_ids: null,
+    limits: { calls_per_minute: 60, max_machines: 20, open_change_requests: 5, checks_per_day: 50 },
+    created_by: null,
+    created_at: '2026-11-07T00:00:00Z',
+    revoked_at: null,
+    keys: [],
+    ...overrides,
+  }
+}
+
+function renderTab() {
+  vi.mocked(getCapabilities).mockResolvedValue([])
+  vi.mocked(getPlaybookChoices).mockResolvedValue({ items: [] })
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <QueryClientProvider client={client}>
+        <OperatorsTab workspaceId="ws-1" />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  )
+}
+
+describe('the assistant on the operators tab', () => {
+  it('lists the live assistant first and a revoked one among the revoked', async () => {
+    vi.mocked(getOperators).mockResolvedValue({
+      frozen: false,
+      items: [
+        operatorOf({ id: 'a', name: 'alpha' }),
+        operatorOf({ id: 'r', name: 'Assistant', kind: 'assistant', state: 'revoked' }),
+        operatorOf({ id: 'b', name: 'Assistant', kind: 'assistant' }),
+      ],
+    })
+    renderTab()
+
+    await screen.findAllByText(/works in chats/)
+    const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+
+    expect(links).toEqual([
+      expect.stringMatching(/operators\/b$/),
+      expect.stringMatching(/operators\/a$/),
+      expect.stringMatching(/operators\/r$/),
+    ])
+  })
+
+  it('heads the list with Turn on when the assistant is off, and turns it on', async () => {
+    vi.mocked(apiJson).mockResolvedValue({ ...ASSISTANT_ON, enabled: false })
+    vi.mocked(getOperators).mockResolvedValue({ frozen: false, items: [] })
+    renderTab()
+    const user = userEvent.setup()
+
+    await screen.findByText('The assistant is off')
+    expect(screen.queryByText('No operators yet.')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Turn on' }))
+
+    expect(apiJson).toHaveBeenCalledWith({
+      path: apiPaths.workspaceAssistant('ws-1'),
+      method: 'PUT',
+      body: { enabled: true },
+      auth: 'required',
+    })
   })
 })

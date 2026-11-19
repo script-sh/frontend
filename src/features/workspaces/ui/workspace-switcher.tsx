@@ -1,6 +1,5 @@
 'use client'
 
-import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 import { routes } from '@/shared/config/routes'
@@ -17,14 +16,14 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from '@/shared/ui/menu'
-import { useCurrentWorkspace } from '../model/use-workspaces'
+import { useCurrentWorkspace, useSwitchWorkspace } from '../model/use-workspaces'
 import { CreateOrganizationDialog } from './create-organization-dialog'
 
 export function WorkspaceSwitcher(): ReactNode {
   const t = useTranslations('workspaces')
   const router = useRouter()
-  const queryClient = useQueryClient()
-  const { workspaces, current, select } = useCurrentWorkspace()
+  const { workspaces, current } = useCurrentWorkspace()
+  const switchWorkspace = useSwitchWorkspace()
   const [creating, setCreating] = useState(false)
 
   const label = (kind: string, name: string): string => (kind === 'personal' ? t('personal') : name)
@@ -60,8 +59,7 @@ export function WorkspaceSwitcher(): ReactNode {
           <MenuRadioGroup
             value={current?.id ?? ''}
             onValueChange={(id) => {
-              select(id)
-              void queryClient.invalidateQueries({ queryKey: ['playbooks'] })
+              switchWorkspace(id)
               router.push(routes.home())
             }}
           >
@@ -72,12 +70,12 @@ export function WorkspaceSwitcher(): ReactNode {
             ))}
           </MenuRadioGroup>
           <MenuSeparator />
-          {current?.kind === 'organization' ? (
+          {current === undefined ? null : (
             <MenuItem onSelect={() => router.push(routes.workspace(current.id))}>
               <IconGear />
               {t('settingsLink')}
             </MenuItem>
-          ) : null}
+          )}
           <MenuItem onSelect={() => setCreating(true)}>
             <IconPlus />
             {t('create.open')}

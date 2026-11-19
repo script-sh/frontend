@@ -115,7 +115,7 @@ function Sidebar(): ReactNode {
         >
           {t('fleet')}
         </NavItem>
-        {current?.kind === 'organization' ? (
+        {current === undefined ? null : (
           <NavItem
             href={routes.requests()}
             active={pathname.startsWith(routes.requests())}
@@ -124,7 +124,7 @@ function Sidebar(): ReactNode {
             {t('requests')}
             <PendingRequestsBadge workspaceId={current.id} />
           </NavItem>
-        ) : null}
+        )}
         <NavItem href={routes.settings()} active={onSettings} icon={<IconGear />}>
           {account('nav')}
         </NavItem>

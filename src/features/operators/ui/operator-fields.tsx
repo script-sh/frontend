@@ -7,7 +7,7 @@ import { Field } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Segmented } from '@/shared/ui/segmented'
 import { Skeleton } from '@/shared/ui/skeleton'
-import type { Capability, Limits, PlaybookChoice, Risk } from '../api/operators'
+import type { Capability, Limits, OperatorKind, PlaybookChoice, Risk } from '../api/operators'
 import type { FormField } from '../model/error-key'
 import {
   capabilitiesUpTo,
@@ -62,6 +62,7 @@ export function OperatorFields({
   capabilities,
   playbooks,
   errors,
+  kind = 'external',
 }: {
   form: OperatorForm
   onChange(next: OperatorForm): void
@@ -69,6 +70,7 @@ export function OperatorFields({
   capabilities: Capability[] | undefined
   playbooks: PlaybookChoice[] | undefined
   errors: Partial<Record<FormField, string>>
+  kind?: OperatorKind
 }): ReactNode {
   const t = useTranslations('operators.form')
   const root = useTranslations()
@@ -84,14 +86,16 @@ export function OperatorFields({
 
   return (
     <div className="flex flex-col gap-4">
-      <Field label={t('name')} error={message(errors.name)}>
-        <Input
-          value={form.name}
-          maxLength={60}
-          autoComplete="off"
-          onChange={(event) => set({ name: event.target.value })}
-        />
-      </Field>
+      {kind === 'external' ? (
+        <Field label={t('name')} error={message(errors.name)}>
+          <Input
+            value={form.name}
+            maxLength={60}
+            autoComplete="off"
+            onChange={(event) => set({ name: event.target.value })}
+          />
+        </Field>
+      ) : null}
 
       <div className="flex flex-col gap-1.5">
         <span className="text-body-medium text-weight-medium">{t('risk')}</span>
@@ -247,6 +251,9 @@ export function OperatorFields({
               </span>
             )}
           </div>
+        ) : null}
+        {kind === 'assistant' ? (
+          <span className="text-body-small text-fg-muted">{t('assistantLimits')}</span>
         ) : null}
       </div>
     </div>

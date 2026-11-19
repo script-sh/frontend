@@ -1116,7 +1116,7 @@
     "switcher": "Switch workspace",
     "switcherLabel": "Workspaces",
     "personal": "Personal",
-    "settingsLink": "Organisation settings",
+    "settingsLink": "Workspace settings",
     "roles": {
       "owner": "Owner",
       "admin": "Admin",
@@ -1132,14 +1132,12 @@
       "confirm": "Create"
     },
     "settings": {
-      "title": "Organisation",
+      "title": "Workspace",
       "subtitle": "{count, plural, one {# member} other {# members}}",
       "renameSection": "Name",
       "name": "Organisation name",
       "rename": "Rename",
-      "notMember": "You are not a member of this organisation, or it no longer exists.",
-      "personal": "This is your personal workspace. It has no members, tokens or policies of its own - those belong to organisations. Your account is configured in Settings.",
-      "accountSettings": "Account settings"
+      "notMember": "You are not a member of this organisation, or it no longer exists."
     },
     "members": {
       "section": "Members",
@@ -1586,7 +1584,9 @@
       "allCapabilities": "all capabilities",
       "capabilities": "{count, plural, one {# capability} other {# capabilities}}",
       "neverUsed": "never used",
-      "lastUsed": "used {time}"
+      "lastUsed": "used {time}",
+      "builtIn": "Built in",
+      "worksInChats": "works in chats"
     },
     "form": {
       "name": "Name",
@@ -1620,7 +1620,8 @@
         "open_change_requests": "Open requests",
         "checks_per_day": "Drift checks a day"
       },
-      "between": "From {min} to {max}"
+      "between": "From {min} to {max}",
+      "assistantLimits": "Calls per minute and open change requests count per person."
     },
     "freeze": {
       "title": "Freeze",
@@ -1678,7 +1679,11 @@
       },
       "newer": "Newer",
       "older": "Older",
-      "pageOf": "Page {page} of {pages}"
+      "pageOf": "Page {page} of {pages}",
+      "turnOff": "Turn off the assistant",
+      "turnOffTitle": "Turn off the assistant?",
+      "turnOffBody": "Every chat in this workspace ends and nobody can use the assistant here until an admin turns it on again. Turning it on creates a new assistant with the default bounds.",
+      "inChat": "in a chat"
     },
     "errors": {
       "operator_name_taken": "Another operator here has this name.",
@@ -1689,13 +1694,17 @@
       "operator_not_found": "This operator no longer exists.",
       "operator_key_not_found": "This key no longer exists.",
       "forbidden": "Only admins of this workspace manage operators."
+    },
+    "assistantOff": {
+      "title": "The assistant is off",
+      "hint": "Nobody can use the assistant in this workspace until it is turned on.",
+      "turnOn": "Turn on"
     }
   },
   "changeRequests": {
     "list": {
       "title": "Requests",
       "subtitle": "Changes your operators propose. Nothing is published until an admin approves it.",
-      "personal": "Requests come from operators of an organisation. Switch to one to see its requests.",
       "filter": "Show",
       "pending": "Pending",
       "all": "All",
@@ -1842,12 +1851,14 @@
       "purposes": {
         "generate": "Writing playbooks",
         "explain": "Explaining versions",
-        "analyze": "Safety reviews"
+        "analyze": "Safety reviews",
+        "agent": "Assistant"
       },
       "sources": {
         "workspace": "Your provider {provider}: {model}",
         "platform": "The platform's model: {model}",
-        "none": "No model: this is off"
+        "none": "No model: this is off",
+        "platformAgent": "Platform's model, within each person's free daily allowance"
       },
       "notUsable": "Not working right now: check the provider below.",
       "provider": "Provider",

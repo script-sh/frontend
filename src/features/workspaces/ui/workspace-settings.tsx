@@ -18,7 +18,7 @@ import { Link } from '@/shared/ui/link'
 import { Select } from '@/shared/ui/select'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { UnderlineNav, UnderlineNavItem } from '@/shared/ui/underline-nav'
-import type { Member, Workspace, WorkspaceRole } from '../api/workspaces'
+import type { Member, Workspace, WorkspaceKind, WorkspaceRole } from '../api/workspaces'
 import { workspaceErrorKey } from '../model/error-message'
 import { allows, grantableRoles, invitableRoles, outranks } from '../model/roles'
 import { useWorkspaceAdmin, type WorkspaceAdmin } from '../model/use-workspace-admin'
@@ -375,9 +375,14 @@ type WorkspaceTab =
   | 'ai'
   | 'activity'
 
-const DEFAULT_TAB: WorkspaceTab = 'members'
+const PERSONAL_TABS: WorkspaceTab[] = ['operators', 'ai']
 
-export function workspaceTabs(role: WorkspaceRole): WorkspaceTab[] {
+function defaultTab(kind: WorkspaceKind): WorkspaceTab {
+  return kind === 'personal' ? 'operators' : 'members'
+}
+
+export function workspaceTabs(role: WorkspaceRole, kind: WorkspaceKind): WorkspaceTab[] {
+  if (kind === 'personal') return PERSONAL_TABS
   if (!allows(role, 'manage')) return ['members']
   return [
     'members',
@@ -402,12 +407,14 @@ function Loaded({
 }): ReactNode {
   const t = useTranslations('workspaces')
   const session = useSession()
-  const admin = useWorkspaceAdmin(workspace.id, allows(workspace.role, 'manage'))
+  const isOrganization = workspace.kind === 'organization'
+  const admin = useWorkspaceAdmin(workspace.id, allows(workspace.role, 'manage'), isOrganization)
   const selfId = session.status === 'authenticated' ? (session.user?.id ?? null) : null
   const manages = allows(workspace.role, 'manage')
-  const tabs = workspaceTabs(workspace.role)
+  const tabs = workspaceTabs(workspace.role, workspace.kind)
+  const fallback = defaultTab(workspace.kind)
   const requested = useSearchParams().get('tab')
-  const selected = tabs.find((tab) => tab === requested) ?? DEFAULT_TAB
+  const selected = tabs.find((tab) => tab === requested) ?? fallback
 
   if (admin.removed) return <Removed name={workspace.name} admin={admin} />
 
@@ -415,18 +422,20 @@ function Loaded({
     <>
       <header className="flex flex-col gap-1.5">
         <h1 className="m-0 flex items-center gap-3 text-title-page">
-          {workspace.name}
+          {isOrganization ? workspace.name : t('personal')}
           <Badge>{t(`roles.${workspace.role}`)}</Badge>
         </h1>
-        <p className="m-0 text-body-medium text-fg-muted">
-          {t('settings.subtitle', { count: workspace.member_count })}
-        </p>
+        {isOrganization ? (
+          <p className="m-0 text-body-medium text-fg-muted">
+            {t('settings.subtitle', { count: workspace.member_count })}
+          </p>
+        ) : null}
       </header>
       <UnderlineNav aria-label={t('tabs.label')}>
         {tabs.map((tab) => (
           <UnderlineNavItem
             key={tab}
-            href={routes.workspace(workspace.id, { tab: tab === DEFAULT_TAB ? undefined : tab })}
+            href={routes.workspace(workspace.id, { tab: tab === fallback ? undefined : tab })}
             selected={selected === tab}
           >
             {t(`tabs.${tab}`)}
@@ -483,18 +492,8 @@ export function WorkspaceSettings({
 
   return (
     <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
-      {workspace !== null && workspace.kind === 'organization' ? (
+      {workspace !== null ? (
         <Loaded workspace={workspace} operatorsTab={operatorsTab} aiTab={aiTab} />
-      ) : workspace !== null && workspace.kind === 'personal' ? (
-        <Flash tone="info">
-          <div className="flex flex-col items-start gap-3">
-            <span>{t('settings.personal')}</span>
-            <div className="flex gap-4">
-              <Link href={routes.settings()}>{t('settings.accountSettings')}</Link>
-              <Link href={routes.home()}>{t('danger.goHome')}</Link>
-            </div>
-          </div>
-        </Flash>
       ) : workspaces === undefined ? (
         <Skeleton height={160} radius="medium" />
       ) : (

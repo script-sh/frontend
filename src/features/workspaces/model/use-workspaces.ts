@@ -1,6 +1,6 @@
 'use client'
 
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSession } from '@/features/session'
 import type { ApiError } from '@/shared/lib/http/api-error'
 import { queryKeys } from '@/shared/lib/query/query-keys'
@@ -44,4 +44,13 @@ export function useWorkspaceRole(workspaceId: string | undefined): WorkspaceRole
   const query = useQuery(workspacesQueryOptions())
   if (workspaceId === undefined) return null
   return query.data?.items.find((workspace) => workspace.id === workspaceId)?.role ?? null
+}
+
+export function useSwitchWorkspace(): (id: string) => void {
+  const queryClient = useQueryClient()
+  const { select } = useCurrentWorkspace()
+  return (id) => {
+    select(id)
+    void queryClient.invalidateQueries({ queryKey: ['playbooks'] })
+  }
 }

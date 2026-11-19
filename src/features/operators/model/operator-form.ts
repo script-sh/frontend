@@ -85,8 +85,9 @@ export function createRequest(form: OperatorForm): OperatorSettings & { name: st
   }
 }
 
-export function patchRequest(form: OperatorForm): OperatorSettings {
-  return { name: form.name.trim(), risk_ceiling: form.risk, ...bounds(form) }
+export function patchRequest(form: OperatorForm, kind: Operator['kind']): OperatorSettings {
+  const settings = { risk_ceiling: form.risk, ...bounds(form) }
+  return kind === 'assistant' ? settings : { name: form.name.trim(), ...settings }
 }
 
 export function riskChoices(current: Risk | null): Risk[] {
