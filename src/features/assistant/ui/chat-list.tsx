@@ -163,7 +163,7 @@ export function ChatList({
 
   return (
     <nav aria-label={t('label')} className="flex h-full min-h-0 flex-col gap-3">
-      <Link href={routes.assistant()} variant="plain" tabIndex={-1}>
+      <Link href={routes.home()} variant="plain" tabIndex={-1}>
         <Button fullWidth leadingIcon={<IconPlus />}>
           {t('newChat')}
         </Button>

@@ -62,7 +62,7 @@ export function PlaybookNavList(): ReactNode {
           {query.data.total > RECENT ? (
             <li>
               <Link
-                href={routes.home()}
+                href={routes.playbooks()}
                 variant="plain"
                 className="block rounded-medium px-2.5 py-1.5 text-body-small text-fg-subtle hover:bg-hover hover:text-fg-default"
               >

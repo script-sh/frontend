@@ -42,7 +42,7 @@ test('a playbook is created, read, grown, republished, renamed and deleted', asy
     .getByRole('navigation', { name: 'Main navigation' })
     .getByRole('link', { name: 'Playbooks' })
     .click()
-  await page.waitForURL('/')
+  await page.waitForURL('/playbooks')
   await page.getByRole('main').getByRole('link', { name: new RegExp(TITLE) }).first().click()
   await page.waitForURL(readUrl)
 
@@ -128,6 +128,6 @@ test('a playbook is created, read, grown, republished, renamed and deleted', asy
   await expect(confirm).not.toHaveAttribute('aria-disabled', 'true')
   await confirm.click()
 
-  await page.waitForURL('/')
+  await page.waitForURL('/playbooks')
   await expect(page.getByText(EXPLAINER)).toBeVisible()
 })

@@ -17,7 +17,7 @@ export function TagList({ tags, limit, linked = true }: TagListProps): ReactNode
         <li key={tag}>
           {linked ? (
             <Link
-              href={routes.home({ tag })}
+              href={routes.playbooks({ tag })}
               variant="plain"
               className={`${CHIP} transition-colors duration-[var(--duration-fast)] hover:border-border-neutral-emphasis hover:text-fg-default`}
             >

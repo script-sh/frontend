@@ -36,7 +36,7 @@ export function PlaybookFilters({ filter }: { filter: PlaybookFilter }): ReactNo
     if (next === pushed.current) return
     const timer = setTimeout(() => {
       pushed.current = next
-      router.replace(routes.home({ q: next, tag }))
+      router.replace(routes.playbooks({ q: next, tag }))
     }, SEARCH_DELAY_MS)
     return () => clearTimeout(timer)
   }, [typed, tag, router])
@@ -71,7 +71,7 @@ export function PlaybookFilters({ filter }: { filter: PlaybookFilter }): ReactNo
                       type="button"
                       aria-pressed={active}
                       onClick={() =>
-                        router.replace(routes.home({ q, tag: active ? undefined : item.tag }))
+                        router.replace(routes.playbooks({ q, tag: active ? undefined : item.tag }))
                       }
                       className={cn(
                         CHIP,
@@ -94,7 +94,7 @@ export function PlaybookFilters({ filter }: { filter: PlaybookFilter }): ReactNo
               onClick={() => {
                 pushed.current = undefined
                 setTyped('')
-                router.replace(routes.home())
+                router.replace(routes.playbooks())
               }}
               className="inline-flex items-center gap-1 text-body-small text-fg-muted hover:text-fg-default"
             >

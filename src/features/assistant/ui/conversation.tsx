@@ -18,7 +18,7 @@ function Notice({ chat }: { chat: Chat }): ReactNode {
     return (
       <div className="flex flex-col items-start gap-3">
         <Flash tone="warning">{t('notFound')}</Flash>
-        <Link href={routes.assistant()}>{t('newChat')}</Link>
+        <Link href={routes.home()}>{t('newChat')}</Link>
       </div>
     )
   }

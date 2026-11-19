@@ -53,7 +53,7 @@ function BeyondLastPage(): ReactNode {
   return (
     <div className="flex flex-col items-start gap-3">
       <p className="text-body-medium text-fg-muted">{t('beyondLastPage')}</p>
-      <Link href={routes.home()}>{t('firstPage')}</Link>
+      <Link href={routes.playbooks()}>{t('firstPage')}</Link>
     </div>
   )
 }
@@ -65,7 +65,7 @@ function NoMatches(): ReactNode {
     <div className="flex flex-col items-start gap-2 rounded-large border border-border-default border-dashed px-6 py-10">
       <p className="m-0 text-title-small">{t('noMatches')}</p>
       <p className="m-0 text-body-medium text-fg-muted">{t('noMatchesHint')}</p>
-      <Link href={routes.home()}>{t('clear')}</Link>
+      <Link href={routes.playbooks()}>{t('clear')}</Link>
     </div>
   )
 }
@@ -91,7 +91,7 @@ function ListBody({ list }: { list: PlaybookListView }): ReactNode {
       <Pagination
         page={list.page}
         totalPages={list.totalPages}
-        hrefFor={(page) => routes.home({ page, ...list.filter })}
+        hrefFor={(page) => routes.playbooks({ page, ...list.filter })}
       />
     </>
   )

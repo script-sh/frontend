@@ -37,7 +37,7 @@ describe('the playbook search', () => {
     await act(() => vi.advanceTimersByTimeAsync(300))
 
     expect(replace).toHaveBeenCalledTimes(1)
-    expect(replace).toHaveBeenCalledWith('/?q=nginx&tag=web')
+    expect(replace).toHaveBeenCalledWith('/playbooks?q=nginx&tag=web')
   })
 
   it('never sends a blank query, which the API refuses with 422', async () => {

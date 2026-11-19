@@ -89,7 +89,7 @@ export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: strin
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 text-body-medium text-fg-muted">
         <span>{t('ended')}</span>
-        <Link href={routes.assistant()}>{t('newChat')}</Link>
+        <Link href={routes.home()}>{t('newChat')}</Link>
       </div>
     )
   }

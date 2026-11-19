@@ -87,7 +87,7 @@ export function useDeleteSession(workspaceId: string, activeId: string | null) {
       dropSession(client, workspaceId, id)
       if (id === activeId) {
         setPanelChat(userId, workspaceId, null)
-        router.push(routes.assistant())
+        router.push(routes.home())
       }
     },
     onError: (error, id) => {

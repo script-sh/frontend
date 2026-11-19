@@ -6,7 +6,7 @@ test('a chat is started, answered, renamed, found after a reload and deleted', a
 }) => {
   expect(account.username).not.toBe('')
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Assistant' }).click()
-  await page.waitForURL('/assistant')
+  await page.waitForURL('/')
 
   await page.getByRole('textbox', { name: 'Message the assistant' }).fill('hello there')
   await page.getByRole('button', { name: 'Send', exact: true }).click()
@@ -27,6 +27,6 @@ test('a chat is started, answered, renamed, found after a reload and deleted', a
   await chats.getByRole('button', { name: 'Chat actions' }).click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
-  await page.waitForURL('/assistant')
+  await page.waitForURL('/')
   await expect(chats.getByText('Nginx plan')).toHaveCount(0)
 })

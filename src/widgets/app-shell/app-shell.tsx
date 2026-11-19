@@ -92,7 +92,7 @@ function NavItem({
 }
 
 function activeChat(pathname: string): string | null {
-  const prefix = `${routes.assistant()}/`
+  const prefix = '/assistant/'
   return pathname.startsWith(prefix) ? pathname.slice(prefix.length).split('/')[0] || null : null
 }
 
@@ -100,9 +100,8 @@ function Sidebar(): ReactNode {
   const t = useTranslations('common')
   const pathname = usePathname()
   const { current } = useCurrentWorkspace()
-  const onHome = pathname === '/'
-  const onAssistant =
-    pathname === routes.assistant() || pathname.startsWith(`${routes.assistant()}/`)
+  const onPlaybooks = pathname === routes.playbooks()
+  const onAssistant = pathname === routes.home() || pathname.startsWith('/assistant/')
   const onSettings = pathname === routes.settings()
   const account = useTranslations('account')
 
@@ -114,10 +113,10 @@ function Sidebar(): ReactNode {
       <WorkspaceSwitcher />
       <NewPlaybookButton compact={false} />
       <nav aria-label={t('primaryNav')} className="flex flex-col gap-0.5">
-        <NavItem href={routes.assistant()} active={onAssistant} icon={<IconSparkle />}>
+        <NavItem href={routes.home()} active={onAssistant} icon={<IconSparkle />}>
           {t('assistant')}
         </NavItem>
-        <NavItem href={routes.home()} active={onHome} icon={<IconLayers />}>
+        <NavItem href={routes.playbooks()} active={onPlaybooks} icon={<IconLayers />}>
           {t('playbooks')}
         </NavItem>
         <NavItem

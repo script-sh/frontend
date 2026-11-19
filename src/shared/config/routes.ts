@@ -34,8 +34,12 @@ export type ExploreQuery = {
 }
 
 export const routes: {
-  home(q?: { page?: number; q?: string | undefined; tag?: string | undefined }): Href
-  assistant(): Href
+  home(): Href
+  playbooks(q?: {
+    page?: number | undefined
+    q?: string | undefined
+    tag?: string | undefined
+  }): Href
   assistantChat(id: string): Href
   login(q?: { next?: string; notice?: LoginNotice }): Href
   loginCode(q?: { next?: string }): Href
@@ -70,8 +74,8 @@ export const routes: {
   request(id: string): Href
   invite(q: { token: string }): Href
 } = {
-  home: (q) => withQuery('/', { q: q?.q, tag: q?.tag, page: pageParam(q?.page) }),
-  assistant: () => href('/assistant'),
+  home: () => href('/'),
+  playbooks: (q) => withQuery('/playbooks', { q: q?.q, tag: q?.tag, page: pageParam(q?.page) }),
   assistantChat: (id) => href(`/assistant/${encodeURIComponent(id)}`),
   login: (q) => withQuery('/login', { next: q?.next, notice: q?.notice }),
   loginCode: (q) => withQuery('/login/code', { next: q?.next }),
@@ -126,4 +130,17 @@ export const routes: {
     withQuery(`/playbooks/${encodeURIComponent(id)}/compare`, { base: q?.base, head: q?.head }),
   workspace: (id, q) => withQuery(`/workspaces/${encodeURIComponent(id)}`, { tab: q?.tab }),
   invite: (q) => withQuery('/invite', { token: q.token }),
+}
+
+export const legacyPlaybookList = (search: URLSearchParams): Href | null => {
+  const q = search.get('q')
+  const tag = search.get('tag')
+  const page = search.get('page')
+  if (q === null && tag === null && page === null) return null
+  const pageNumber = page === null ? undefined : Number.parseInt(page, 10)
+  return routes.playbooks({
+    q: q ?? undefined,
+    tag: tag ?? undefined,
+    page: pageNumber !== undefined && Number.isFinite(pageNumber) ? pageNumber : undefined,
+  })
 }
