@@ -1,7 +1,15 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { type KeyboardEvent, type ReactNode, useEffect, useState } from 'react'
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { translateKey } from '@/shared/i18n/translate-key'
@@ -9,11 +17,12 @@ import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import type { ApiError } from '@/shared/lib/http/api-error'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
-import { IconArrowUp, IconStop } from '@/shared/ui/icon'
+import { IconArrowUp, IconMic, IconStop } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { Textarea } from '@/shared/ui/textarea'
+import { Spinner } from '@/shared/ui/spinner'
 import { composerGate } from '../model/allowance'
+import { composerAction, composerSize } from '../model/composer-layout'
 import { useAssistantState, useAssistantSwitch } from '../model/use-assistant'
 import type { Chat } from '../model/use-chat'
 
@@ -75,10 +84,40 @@ function SendError({ error, cooldown }: { error: ApiError; cooldown: number }): 
   return <Flash tone="danger">{translateKey(root, errorCopyKey(error, 'generic'))}</Flash>
 }
 
-export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: string }): ReactNode {
+const ACTION_BUTTON =
+  'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 transition-colors duration-[var(--duration-fast)] ease-[var(--easing)] aria-disabled:cursor-not-allowed'
+
+function useAutoHeight(text: string): RefObject<HTMLTextAreaElement | null> {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => {
+    const box = ref.current
+    if (!box) return
+    box.style.height = 'auto'
+    if (text.length === 0) {
+      box.style.height = ''
+      box.style.overflowY = 'hidden'
+      return
+    }
+    const size = composerSize(box.scrollHeight, window.innerHeight)
+    box.style.height = `${size.height}px`
+    box.style.overflowY = size.scrolls ? 'auto' : 'hidden'
+  }, [text])
+  return ref
+}
+
+export function Composer({
+  chat,
+  workspaceId,
+  onDictate,
+}: {
+  chat: Chat
+  workspaceId: string
+  onDictate?: () => void
+}): ReactNode {
   const t = useTranslations('assistant.composer')
   const state = useAssistantState(workspaceId)
   const [text, setText] = useState('')
+  const boxRef = useAutoHeight(text)
   const cooldown = useCooldown(chat.sendError)
   const ended = chat.session?.state === 'ended'
   const unavailable = chat.sendError?.code === 'assistant_unavailable'
@@ -108,6 +147,7 @@ export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: strin
 
   const trimmed = text.trim()
   const canSend = trimmed.length > 0 && !chat.sending && cooldown === 0
+  const action = composerAction(text, onDictate !== undefined)
 
   const submit = async (): Promise<void> => {
     if (!canSend) return
@@ -127,33 +167,52 @@ export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: strin
         <p className="m-0 text-body-small text-fg-muted">{t('continues')}</p>
       ) : null}
       {chat.sendError === null ? null : <SendError error={chat.sendError} cooldown={cooldown} />}
-      <div className="flex items-end gap-2">
-        <div className="min-w-0 flex-1">
-          <Textarea
-            aria-label={t('label')}
-            placeholder={t('placeholder')}
-            minRows={2}
-            maxLength={MAX_MESSAGE}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={onKeyDown}
-            className="max-h-60 resize-none"
-          />
-        </div>
+      <div className="flex items-end gap-2 rounded-xlarge border border-border-default bg-control p-2 shadow-[var(--shadow-resting-medium)] transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--easing)] focus-within:border-[var(--borderColor-accent-emphasis)] focus-within:shadow-[0_0_0_3px_var(--focus-ringColor)]">
+        <textarea
+          ref={boxRef}
+          rows={1}
+          aria-label={t('label')}
+          placeholder={t('placeholder')}
+          maxLength={MAX_MESSAGE}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={onKeyDown}
+          className="block min-w-0 flex-1 resize-none self-stretch border-0 bg-transparent px-2 py-1 text-body-medium text-fg-default placeholder:text-fg-subtle focus:outline-none focus-visible:border-transparent focus-visible:shadow-none!"
+        />
         {chat.working ? (
-          <Button leadingIcon={<IconStop />} disabled={chat.stopping} onClick={chat.stop}>
+          <Button
+            size="small"
+            leadingIcon={<IconStop />}
+            disabled={chat.stopping}
+            onClick={chat.stop}
+          >
             {chat.stopping ? t('stopping') : t('stop')}
           </Button>
         ) : null}
-        <Button
-          variant="primary"
-          leadingIcon={<IconArrowUp />}
-          loading={chat.sending}
-          disabled={!canSend}
-          onClick={() => void submit()}
-        >
-          {t('send')}
-        </Button>
+        {action === 'dictate' ? (
+          <button
+            type="button"
+            aria-label={t('dictate')}
+            onClick={onDictate}
+            className={`${ACTION_BUTTON} bg-transparent text-fg-muted hover:bg-hover hover:text-fg-default`}
+          >
+            <IconMic />
+          </button>
+        ) : (
+          <button
+            type="button"
+            aria-label={t('send')}
+            aria-disabled={!canSend}
+            onClick={() => void submit()}
+            className={`${ACTION_BUTTON} ${
+              canSend
+                ? 'bg-[var(--button-primary-bgColor-rest)] text-[var(--button-primary-fgColor)] hover:bg-[var(--button-primary-bgColor-hover)]'
+                : 'bg-[var(--control-bgColor-disabled)] text-fg-disabled'
+            }`}
+          >
+            {chat.sending ? <Spinner /> : <IconArrowUp />}
+          </button>
+        )}
       </div>
     </div>
   )

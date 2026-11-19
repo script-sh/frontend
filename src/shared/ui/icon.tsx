@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowUp,
   Box,
+  ChartColumn,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -34,6 +35,7 @@ import {
   Lock,
   LogOut,
   type LucideIcon,
+  Mic,
   Monitor,
   Moon,
   MoreHorizontal,
@@ -159,3 +161,5 @@ export function IconGoogle({ size = DEFAULT_SIZE, ...props }: IconProps): ReactN
     </svg>
   )
 }
+export const IconMic = createIcon(Mic)
+export const IconChart = createIcon(ChartColumn)

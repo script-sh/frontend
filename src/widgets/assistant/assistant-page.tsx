@@ -22,9 +22,7 @@ export function AssistantPage({ sessionId }: { sessionId: string | null }): Reac
   return (
     <div className="flex h-dvh flex-col">
       <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <Conversation chat={chat} />
-        </div>
+        <Conversation chat={chat} />
         {workspaceId === null ? null : (
           <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-2 px-6 pt-2 pb-5">
             <Composer chat={chat} workspaceId={workspaceId} />

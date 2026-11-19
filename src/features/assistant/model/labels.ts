@@ -40,3 +40,35 @@ export function toolInputText(input: unknown): string {
   const text = JSON.stringify(input, null, 2) ?? ''
   return text.length > TOOL_INPUT_LIMIT ? text.slice(0, TOOL_INPUT_LIMIT) : text
 }
+
+export type StepFamily = 'playbooks' | 'machines' | 'jobs' | 'requests' | 'insights' | 'other'
+
+const FAMILIES: Record<(typeof CAPABILITY_NAMES)[number], StepFamily> = {
+  generate_steps: 'playbooks',
+  explain_version: 'playbooks',
+  list_machines: 'machines',
+  get_machine: 'machines',
+  list_playbooks: 'playbooks',
+  get_playbook: 'playbooks',
+  get_version: 'playbooks',
+  list_versions: 'playbooks',
+  get_playbook_stats: 'insights',
+  list_playbook_machines: 'machines',
+  list_jobs: 'jobs',
+  get_job: 'jobs',
+  list_vulnerabilities: 'insights',
+  get_analysis: 'insights',
+  list_modules: 'playbooks',
+  validate_steps: 'playbooks',
+  open_change_request: 'requests',
+  propose_playbook: 'requests',
+  propose_rollback: 'requests',
+  get_change_request: 'requests',
+  list_change_requests: 'requests',
+  withdraw_change_request: 'requests',
+  request_drift_check: 'jobs',
+}
+
+export function capabilityFamily(name: string): StepFamily {
+  return knownCapability(name) ? FAMILIES[name as keyof typeof FAMILIES] : 'other'
+}

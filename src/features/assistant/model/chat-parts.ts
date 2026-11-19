@@ -10,6 +10,7 @@ type PartBase = {
   turnId: string | null
   role: 'person' | 'assistant'
   agent: string | null
+  createdAt: number | null
 }
 
 type PartBody =
@@ -133,12 +134,19 @@ function parsedBody(raw: RawPart): PartBody | null {
   }
 }
 
+function timestampOf(value: unknown): number | null {
+  if (typeof value !== 'string') return null
+  const time = Date.parse(value)
+  return Number.isFinite(time) ? time : null
+}
+
 export function parsePart(raw: RawPart): ParsedPart {
   const base: PartBase = {
     seq: raw.seq,
     turnId: raw.turn_id,
     role: raw.role,
     agent: raw.agent,
+    createdAt: timestampOf(raw.created_at),
   }
   const body = parsedBody(raw)
   return body === null ? { ...base, kind: 'unknown' } : { ...base, ...body }
@@ -181,6 +189,7 @@ export function mergeOptimistic(
     turnId: null,
     role: 'person',
     agent: null,
+    createdAt: null,
     kind: 'text',
     text,
     context,

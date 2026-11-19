@@ -1,16 +1,20 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useRef } from 'react'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { Flash } from '@/shared/ui/flash'
+import { IconArrowDown } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
+import { blocksOf } from '../model/timeline'
 import { silentPause } from '../model/turns'
 import type { Chat } from '../model/use-chat'
+import { useFollowBottom } from '../model/use-follow-bottom'
 import { PartView, PauseNotice } from './part-view'
+import { StepsTimeline } from './steps-timeline'
 
 function Notice({ chat }: { chat: Chat }): ReactNode {
   const t = useTranslations('assistant.state')
@@ -28,16 +32,41 @@ function Notice({ chat }: { chat: Chat }): ReactNode {
 
 export function Conversation({ chat }: { chat: Chat }): ReactNode {
   const t = useTranslations('assistant')
+  const scroller = useRef<HTMLDivElement>(null)
+  const follow = useFollowBottom(scroller, chat.parts?.parts ?? [], chat.sessionId, chat.working)
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={scroller} onScroll={follow.onScroll} className="min-h-0 flex-1 overflow-y-auto">
+        <ConversationBody chat={chat} />
+      </div>
+      {follow.pinned ? null : (
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+          <button
+            type="button"
+            aria-label={follow.unseen ? t('jump.newBelow') : t('jump.label')}
+            onClick={follow.jump}
+            className="step-arrive pointer-events-auto relative flex size-9 cursor-pointer items-center justify-center rounded-full border border-border-default bg-control text-fg-default shadow-[var(--shadow-resting-medium)] transition-colors duration-[var(--duration-fast)] ease-[var(--easing)] hover:bg-muted"
+          >
+            <IconArrowDown />
+            {follow.unseen ? (
+              <span
+                aria-hidden="true"
+                className="absolute top-0 right-0 size-2.5 rounded-full border-2 border-[var(--bgColor-default)] bg-accent-emphasis"
+              />
+            ) : null}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ConversationBody({ chat }: { chat: Chat }): ReactNode {
+  const t = useTranslations('assistant')
   const { session, parts } = chat
   const workspaceId = session?.workspace_id ?? ''
   const role = useWorkspaceRole(session?.workspace_id)
   const manager = allows(role, 'manage')
-  const endRef = useRef<HTMLDivElement>(null)
-  const count = parts?.parts.length ?? 0
-
-  useEffect(() => {
-    if (count > 0) endRef.current?.scrollIntoView?.({ block: 'end' })
-  }, [count])
 
   if (chat.sessionId === null) return <Welcome />
 
@@ -63,12 +92,27 @@ export function Conversation({ chat }: { chat: Chat }): ReactNode {
   }
 
   const silent = session !== undefined && parts !== undefined ? silentPause(parts, session) : null
+  const blocks = blocksOf(parts?.parts ?? [], chat.working)
 
   return (
     <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-4 px-6 py-8">
-      {(parts?.parts ?? []).map((part) => (
-        <PartView key={part.seq} part={part} workspaceId={workspaceId} manager={manager} />
-      ))}
+      {blocks.map((block) =>
+        block.type === 'part' ? (
+          <PartView
+            key={block.part.seq}
+            part={block.part}
+            workspaceId={workspaceId}
+            manager={manager}
+          />
+        ) : (
+          <StepsTimeline
+            key={`steps-${block.steps[0]?.seq}`}
+            steps={block.steps}
+            live={block.live}
+            seconds={block.seconds}
+          />
+        ),
+      )}
       {silent === null ? null : (
         <PauseNotice reason={silent} workspaceId={workspaceId} manager={manager} />
       )}
@@ -78,7 +122,6 @@ export function Conversation({ chat }: { chat: Chat }): ReactNode {
           {t('composer.working')}
         </p>
       ) : null}
-      <div ref={endRef} />
     </div>
   )
 }
