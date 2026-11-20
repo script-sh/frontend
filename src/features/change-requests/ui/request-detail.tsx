@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 import { isLive, jobBadge, type StepStatus, stepSummary } from '@/features/jobs'
-import { diffParts, VersionChanges } from '@/features/playbooks'
+import { VersionChanges } from '@/features/playbooks'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { notFound } from '@/shared/i18n/navigation'
@@ -21,7 +21,13 @@ import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Textarea } from '@/shared/ui/textarea'
 import type { ChangeRequestDetail } from '../api/change-requests'
-import { canDecide, type Labelled, rolloutReason, skipReason } from '../model/request-view'
+import {
+  canDecide,
+  changesOf,
+  type Labelled,
+  rolloutReason,
+  skipReason,
+} from '../model/request-view'
 import {
   useChangeRequest,
   useDecision,
@@ -40,7 +46,7 @@ function useLabel(): (label: Labelled) => string {
   return (label) => ('key' in label ? translateKey(root, label.key) : label.text)
 }
 
-function Rationale({ text }: { text: string }): ReactNode {
+export function Rationale({ text }: { text: string }): ReactNode {
   const t = useTranslations('changeRequests.detail')
   return (
     <section className={SECTION}>
@@ -51,17 +57,9 @@ function Rationale({ text }: { text: string }): ReactNode {
   )
 }
 
-function Changes({ detail }: { detail: ChangeRequestDetail }): ReactNode {
+export function Changes({ detail }: { detail: ChangeRequestDetail }): ReactNode {
   const t = useTranslations('changeRequests.detail')
-  const baseTargets = detail.baseTargets ?? detail.targets
-  const diff = diffParts(
-    { steps: detail.baseSteps ?? [], targets: baseTargets, context: detail.baseContext },
-    {
-      steps: detail.proposedSteps,
-      targets: detail.targets,
-      context: detail.context ?? detail.baseContext,
-    },
-  )
+  const diff = changesOf(detail)
   return (
     <section className="flex flex-col gap-3">
       <h2 className="m-0 text-title-small">{t('changes')}</h2>
@@ -73,7 +71,7 @@ function Changes({ detail }: { detail: ChangeRequestDetail }): ReactNode {
   )
 }
 
-function Machines({ detail }: { detail: ChangeRequestDetail }): ReactNode {
+export function Machines({ detail }: { detail: ChangeRequestDetail }): ReactNode {
   const t = useTranslations('changeRequests.detail')
   const ids = detail.rollout?.machine_ids ?? []
   const names = useMachineNames(detail.workspace_id, ids)
@@ -108,7 +106,7 @@ function Machines({ detail }: { detail: ChangeRequestDetail }): ReactNode {
   )
 }
 
-function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode {
+export function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode {
   const t = useTranslations('changeRequests.decision')
   const root = useTranslations()
   const decide = useDecision(detail.id, detail.workspace_id)
@@ -187,7 +185,7 @@ function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode {
   )
 }
 
-function Outcome({ detail }: { detail: ChangeRequestDetail }): ReactNode {
+export function Outcome({ detail }: { detail: ChangeRequestDetail }): ReactNode {
   const t = useTranslations('changeRequests.detail')
   const locale = useLocale()
   if (detail.state === 'pending') return null

@@ -32,14 +32,20 @@ function Notice({ chat }: { chat: Chat }): ReactNode {
   return <Flash tone="danger">{t('error')}</Flash>
 }
 
-export function Conversation({ chat }: { chat: Chat }): ReactNode {
+export function Conversation({
+  chat,
+  compact = false,
+}: {
+  chat: Chat
+  compact?: boolean
+}): ReactNode {
   const t = useTranslations('assistant')
   const scroller = useRef<HTMLDivElement>(null)
   const follow = useFollowBottom(scroller, chat.parts?.parts ?? [], chat.sessionId, chat.working)
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div ref={scroller} onScroll={follow.onScroll} className="min-h-0 flex-1 overflow-y-auto">
-        <ConversationBody chat={chat} />
+        <ConversationBody chat={chat} compact={compact} />
       </div>
       {follow.pinned ? null : (
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
@@ -63,7 +69,7 @@ export function Conversation({ chat }: { chat: Chat }): ReactNode {
   )
 }
 
-function ConversationBody({ chat }: { chat: Chat }): ReactNode {
+function ConversationBody({ chat, compact }: { chat: Chat; compact: boolean }): ReactNode {
   const t = useTranslations('assistant')
   const { session, parts } = chat
   const workspaceId = session?.workspace_id ?? ''
@@ -115,6 +121,7 @@ function ConversationBody({ chat }: { chat: Chat }): ReactNode {
             part={block.part}
             workspaceId={workspaceId}
             manager={manager}
+            compact={compact}
           />
         ) : (
           <StepsTimeline
