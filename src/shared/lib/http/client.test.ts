@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiPaths } from '@/shared/config/api-paths'
 import { ApiError } from './api-error'
-import { apiJson, apiStream, apiVoid, registerUnauthorizedHandler } from './client'
+import { apiJson, apiStream, apiUpload, apiVoid, registerUnauthorizedHandler } from './client'
 import { __resetRefreshLockForTests, registerAccessTokenStore } from './refresh-lock'
 
 const liveToken = { value: 'live', expiresAt: Date.now() + 600_000 }
@@ -183,5 +183,67 @@ describe('api client', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('uploads a form without a Content-Type of its own and re-sends the same body after a refresh', async () => {
+    registerStore(liveToken)
+    const fetchMock = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockImplementationOnce(() => Promise.resolve(unauthorized()))
+      .mockImplementationOnce(() =>
+        Promise.resolve(json({ access_token: 'fresh', expires_in: 900 })),
+      )
+      .mockImplementationOnce(() => Promise.resolve(json({ text: 'hi', seconds: 1 })))
+    vi.stubGlobal('fetch', fetchMock)
+    const form = new FormData()
+    form.append('audio', new Blob(['x']), 'dictation.webm')
+
+    const result = await apiUpload<{ text: string }>({
+      path: apiPaths.sessions,
+      form,
+      auth: 'required',
+    })
+
+    expect(result.text).toBe('hi')
+    const uploads = fetchMock.mock.calls.filter((call) => pathOf(call).endsWith(apiPaths.sessions))
+    expect(uploads).toHaveLength(2)
+    for (const [, init] of uploads) {
+      expect(init.body).toBe(form)
+      expect((init.headers as Record<string, string>)['Content-Type']).toBeUndefined()
+    }
+  })
+
+  it('tells an upload that ran out of time from a network failure and from the caller giving up', async () => {
+    registerStore(liveToken)
+    const hang = (_url: string, init: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        const abort = () => reject(new DOMException('aborted', 'AbortError'))
+        if (init.signal?.aborted) abort()
+        init.signal?.addEventListener('abort', abort)
+      })
+    vi.stubGlobal('fetch', vi.fn(hang))
+    const form = new FormData()
+
+    await expect(
+      apiUpload({ path: apiPaths.sessions, form, auth: 'required', timeoutMs: 5 }),
+    ).rejects.toMatchObject({ code: 'client_timeout' })
+
+    const caller = new AbortController()
+    const pending = apiUpload({
+      path: apiPaths.sessions,
+      form,
+      auth: 'required',
+      signal: caller.signal,
+    })
+    caller.abort()
+    await expect(pending).rejects.toMatchObject({ code: 'timeout' })
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
+    )
+    await expect(
+      apiUpload({ path: apiPaths.sessions, form, auth: 'required' }),
+    ).rejects.toMatchObject({ code: 'network' })
   })
 })

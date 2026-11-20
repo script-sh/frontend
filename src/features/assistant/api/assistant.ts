@@ -1,5 +1,5 @@
 import { apiPaths } from '@/shared/config/api-paths'
-import { apiJson, apiStream, apiVoid } from '@/shared/lib/http/client'
+import { apiJson, apiStream, apiUpload, apiVoid } from '@/shared/lib/http/client'
 
 export type AssistantState = {
   enabled: boolean
@@ -8,6 +8,34 @@ export type AssistantState = {
   source: 'workspace' | 'platform' | 'none'
   model: string | null
   allowance: { limit_usd: number; spent_usd: number } | null
+  dictation?: Dictation
+}
+
+export type Dictation = {
+  usable: boolean
+  source: 'workspace' | 'platform' | 'none'
+  max_seconds: number
+  max_bytes: number
+}
+
+export const TRANSCRIPTION_TIMEOUT_MS = 90_000
+
+export type Transcription = { text: string; seconds: number }
+
+export function postTranscription(
+  workspaceId: string,
+  clip: Blob,
+  signal: AbortSignal,
+): Promise<Transcription> {
+  const form = new FormData()
+  form.append('audio', clip, 'dictation.webm')
+  return apiUpload<Transcription>({
+    path: apiPaths.assistantTranscribe(workspaceId),
+    form,
+    auth: 'required',
+    timeoutMs: TRANSCRIPTION_TIMEOUT_MS,
+    signal,
+  })
 }
 
 export function getAssistant(workspaceId: string): Promise<AssistantState> {

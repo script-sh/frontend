@@ -24,6 +24,7 @@ import {
   type Purpose,
   putAssignment,
   type Route,
+  TRANSCRIBING_KINDS,
 } from '../api/assignments'
 import { getProviders, type Provider } from '../api/providers'
 import {
@@ -32,6 +33,7 @@ import {
   failedOutcome,
   MAX_TOKENS,
   MIN_TOKENS,
+  transcriptionRequest,
 } from '../model/assignment-request'
 import { MAX_MODEL } from '../model/provider-request'
 
@@ -109,7 +111,11 @@ function PurposeRow({
 }): ReactNode {
   const t = useTranslations('ai.assignments')
   const failureText = useFailureText()
-  const enabled = providers.filter((provider) => !provider.disabled)
+  const dictation = purpose === 'transcribe'
+  const enabled = providers.filter(
+    (provider) => !provider.disabled && (!dictation || TRANSCRIBING_KINDS.includes(provider.kind)),
+  )
+  const [usdPerMinute, setUsdPerMinute] = useState(assignment?.usd_per_minute ?? '')
   const [providerId, setProviderId] = useState(assignment?.provider_id ?? enabled[0]?.id ?? '')
   const [model, setModel] = useState(assignment?.model ?? '')
   const [tokens, setTokens] = useState(String(assignment?.max_output_tokens ?? DEFAULT_TOKENS))
@@ -126,7 +132,9 @@ function PurposeRow({
   const chosen = enabled.some((provider) => provider.id === providerId)
     ? providerId
     : (enabled[0]?.id ?? '')
-  const request = assignmentRequest(chosen, model, tokens, inputPrice, outputPrice)
+  const request = dictation
+    ? transcriptionRequest(chosen, model, usdPerMinute)
+    : assignmentRequest(chosen, model, tokens, inputPrice, outputPrice)
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
     if (request !== null) save.mutate(request)
@@ -142,6 +150,9 @@ function PurposeRow({
           <p className="m-0 text-body-small text-fg-danger">{t('notUsable')}</p>
         ) : null}
       </div>
+      {dictation && enabled.length === 0 ? (
+        <p className="m-0 text-body-small text-fg-subtle">{t('dictation.noProvider')}</p>
+      ) : null}
       {enabled.length === 0 ? null : (
         <form onSubmit={submit} className="flex flex-wrap items-start gap-2">
           <div className="w-44">
@@ -161,6 +172,7 @@ function PurposeRow({
               <Input
                 value={model}
                 maxLength={MAX_MODEL}
+                placeholder={dictation ? t('dictation.modelPlaceholder') : undefined}
                 monospace
                 autoComplete="off"
                 spellCheck={false}
@@ -168,35 +180,53 @@ function PurposeRow({
               />
             </Field>
           </div>
-          <div className="w-32">
-            <Field label={t('tokens')}>
-              <Input
-                type="number"
-                value={tokens}
-                min={MIN_TOKENS}
-                max={MAX_TOKENS}
-                onChange={(event) => setTokens(event.target.value)}
-              />
-            </Field>
-          </div>
-          <div className="grid w-full gap-2 sm:grid-cols-2">
-            <Field label={t('inputPrice')} description={t('priceHint')}>
-              <Input
-                inputMode="decimal"
-                value={inputPrice}
-                autoComplete="off"
-                onChange={(event) => setInputPrice(event.target.value)}
-              />
-            </Field>
-            <Field label={t('outputPrice')}>
-              <Input
-                inputMode="decimal"
-                value={outputPrice}
-                autoComplete="off"
-                onChange={(event) => setOutputPrice(event.target.value)}
-              />
-            </Field>
-          </div>
+          {dictation ? (
+            <div className="w-full">
+              <Field label={t('dictation.price')} description={t('dictation.priceHint')}>
+                <Input
+                  inputMode="decimal"
+                  value={usdPerMinute}
+                  autoComplete="off"
+                  onChange={(event) => setUsdPerMinute(event.target.value)}
+                />
+              </Field>
+            </div>
+          ) : (
+            <>
+              <div className="w-32">
+                <Field label={t('tokens')}>
+                  <Input
+                    type="number"
+                    value={tokens}
+                    min={MIN_TOKENS}
+                    max={MAX_TOKENS}
+                    onChange={(event) => setTokens(event.target.value)}
+                  />
+                </Field>
+              </div>
+              <div className="grid w-full gap-2 sm:grid-cols-2">
+                <Field label={t('inputPrice')} description={t('priceHint')}>
+                  <Input
+                    inputMode="decimal"
+                    value={inputPrice}
+                    autoComplete="off"
+                    onChange={(event) => setInputPrice(event.target.value)}
+                  />
+                </Field>
+                <Field label={t('outputPrice')}>
+                  <Input
+                    inputMode="decimal"
+                    value={outputPrice}
+                    autoComplete="off"
+                    onChange={(event) => setOutputPrice(event.target.value)}
+                  />
+                </Field>
+              </div>
+            </>
+          )}
+          {dictation ? (
+            <p className="m-0 w-full text-body-small text-fg-muted">{t('dictation.privacy')}</p>
+          ) : null}
           <div className="w-full">
             <Button type="submit" loading={save.isPending} disabled={request === null}>
               {t('save')}

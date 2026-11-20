@@ -1853,7 +1853,8 @@
         "generate": "Writing playbooks",
         "explain": "Explaining versions",
         "analyze": "Safety reviews",
-        "agent": "Assistant"
+        "agent": "Assistant",
+        "transcribe": "Dictation"
       },
       "sources": {
         "workspace": "Your provider {provider}: {model}",
@@ -1871,7 +1872,14 @@
       "testFailed": "The model did not pass the test: {outcome}",
       "inputPrice": "Input price per million tokens, USD",
       "outputPrice": "Output price per million tokens, USD",
-      "priceHint": "Optional; needed for a budget unless the provider is OpenRouter."
+      "priceHint": "Optional; needed for a budget unless the provider is OpenRouter.",
+      "dictation": {
+        "noProvider": "Dictation needs an OpenAI or OpenAI-compatible provider. Add one below.",
+        "modelPlaceholder": "gpt-4o-mini-transcribe",
+        "price": "Price per audio minute, USD",
+        "priceHint": "Optional; needed for a budget. Charged by the length script.sh measures, rounded up to the second.",
+        "privacy": "Audio goes to this provider; script.sh keeps none of it."
+      }
     },
     "budget": {
       "section": "Budget and usage",
@@ -1887,6 +1895,7 @@
       "total": "Total: {amount}",
       "platform": "platform",
       "unknownCost": "{count, plural, one {# call} other {# calls}} with no known cost",
+      "audioMinutes": "{minutes} min of audio",
       "columns": {
         "purpose": "For",
         "model": "Model",
@@ -1898,7 +1907,8 @@
         "explain": "Explaining versions",
         "analyze": "Safety reviews",
         "agent": "Assistant",
-        "test": "Connection tests"
+        "test": "Connection tests",
+        "transcribe": "Dictation"
       }
     }
   },
@@ -1949,6 +1959,46 @@
       "rateLimited": "Too many messages - try again in {seconds} s",
       "unavailable": "The assistant is not available on this server",
       "stateFailed": "The assistant's state could not be loaded."
+    },
+    "dictation": {
+      "starting": "Waiting for the microphone",
+      "recording": "Recording",
+      "timer": "{elapsed} of {max}",
+      "tenSeconds": "Ten seconds left",
+      "stop": "Stop and transcribe",
+      "cancel": "Cancel recording",
+      "cancelUpload": "Cancel transcription",
+      "transcribing": "Transcribing",
+      "dismiss": "Dismiss",
+      "retry": "Try again",
+      "retryIn": "Try again in {seconds} s",
+      "inserted": "Dictated text added to the message",
+      "nothingHeard": "Nothing was heard",
+      "truncated": "Part of the dictation did not fit in the message and was left out",
+      "errors": {
+        "tooShort": "That was too short to transcribe",
+        "permission": "Allow the microphone for this site in the browser's settings",
+        "noDevice": "No microphone was found",
+        "deviceBusy": "The microphone is in use by another program",
+        "recorder": "The recording could not be made",
+        "rateLimited": "Too many dictations; try again in {seconds} s",
+        "busy": "Dictation is busy; try again",
+        "uploadSlow": "The upload was too slow",
+        "providerBusy": "The provider is busy; try again in {seconds} s",
+        "providerDown": "The transcription service did not answer",
+        "allowanceUnavailable": "The free allowance could not be checked; try again",
+        "network": "The recording could not be sent; check the connection",
+        "didNotReturn": "The transcription did not come back; please dictate again",
+        "tooLarge": "The recording is too large",
+        "unreadable": "The recording could not be read",
+        "tooLong": "Recordings are limited to 2 minutes",
+        "budget": "The workspace's budget for model calls does not allow this",
+        "allowanceSpent": "Today's free allowance is spent",
+        "modelNotWorking": "The workspace's dictation model is not working; an admin can fix it on the AI tab",
+        "unavailable": "Dictation is not available here",
+        "disabled": "The assistant is switched off in this workspace",
+        "generic": "Dictation failed"
+      }
     },
     "steps": {
       "summary": "{count, plural, one {# step} other {# steps}}",

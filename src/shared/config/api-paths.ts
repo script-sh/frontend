@@ -91,6 +91,7 @@ export const apiPaths: {
   jobLog(id: string): ApiPath
   jobCancel(id: string): ApiPath
   workspaceAssistant(workspaceId: string): ApiPath
+  assistantTranscribe(workspaceId: string): ApiPath
   assistantSessions(
     workspaceId: string,
     q?: { limit: number; before?: string | undefined },
@@ -246,6 +247,8 @@ export const apiPaths: {
   jobCancel: (id) => path(`/jobs/${encodeURIComponent(id)}/cancel`),
   workspaceAssistant: (workspaceId) =>
     path(`/workspaces/${encodeURIComponent(workspaceId)}/assistant`),
+  assistantTranscribe: (workspaceId) =>
+    path(`/assistant/transcribe?${new URLSearchParams({ workspace_id: workspaceId }).toString()}`),
   assistantSessions: (workspaceId, q) => {
     const base = `/workspaces/${encodeURIComponent(workspaceId)}/assistant/sessions`
     if (q === undefined) return path(base)
