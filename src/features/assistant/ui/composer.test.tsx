@@ -12,6 +12,10 @@ vi.mock('@/features/workspaces', () => ({
   allows: () => true,
 }))
 
+const page = vi.hoisted(() => ({ context: null as { destination: string; params: object } | null }))
+
+vi.mock('../model/use-page-context', () => ({ usePageContext: () => page.context }))
+
 vi.mock('../model/use-assistant', () => ({
   useAssistantState: () => ({
     data: {
@@ -44,6 +48,16 @@ function chatWith(overrides: Partial<Chat>): Chat {
 }
 
 describe('Composer', () => {
+  it('sends the page the person is on with the message', async () => {
+    const user = userEvent.setup()
+    const send = vi.fn().mockResolvedValue(true)
+    page.context = { destination: 'playbook', params: { playbook_id: 'p' } }
+    renderWithProviders(<Composer chat={chatWith({ send })} workspaceId="w" />)
+    await user.type(screen.getByRole('textbox'), 'add a step{Enter}')
+    expect(send).toHaveBeenCalledWith('add a step', page.context)
+    page.context = null
+  })
+
   it('keeps the typed text when the send fails and clears it when it succeeds', async () => {
     const user = userEvent.setup()
     const send = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true)

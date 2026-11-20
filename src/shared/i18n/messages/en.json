@@ -1908,6 +1908,14 @@
       "title": "What do you want to do?",
       "subtitle": "Describe it in your own words. The assistant looks things up, proposes changes and opens the right page."
     },
+    "window": {
+      "label": "Assistant",
+      "newChat": "New chat",
+      "open": "Open the assistant",
+      "expand": "Open the full page",
+      "close": "Close the assistant",
+      "move": "Drag the header or use the arrow keys to move the window"
+    },
     "list": {
       "label": "Chats",
       "newChat": "New chat",

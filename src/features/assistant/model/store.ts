@@ -86,14 +86,24 @@ export function setPanelChat(
   writePrefs(userId, { ...current, panelChat })
 }
 
-type ChatMarks = { ownSeqs: Set<number>; createdHere: boolean; executedSeqs: Set<number> }
+type ChatMarks = {
+  ownSeqs: Set<number>
+  createdHere: boolean
+  executedSeqs: Set<number>
+  pushedFor: Set<number>
+}
 
 const marks = new Map<string, ChatMarks>()
 
 function marksOf(sessionId: string): ChatMarks {
   let found = marks.get(sessionId)
   if (found === undefined) {
-    found = { ownSeqs: new Set(), createdHere: false, executedSeqs: new Set() }
+    found = {
+      ownSeqs: new Set(),
+      createdHere: false,
+      executedSeqs: new Set(),
+      pushedFor: new Set(),
+    }
     marks.set(sessionId, found)
   }
   return found
@@ -109,6 +119,13 @@ export function markCreatedHere(sessionId: string): void {
 
 export function markExecuted(sessionId: string, seq: number): void {
   marksOf(sessionId).executedSeqs.add(seq)
+}
+
+export function markPushed(sessionId: string, personSeq: number): boolean {
+  const pushed = marksOf(sessionId).pushedFor
+  const first = !pushed.has(personSeq)
+  pushed.add(personSeq)
+  return first
 }
 
 export function chatMarks(sessionId: string): Readonly<ChatMarks> {

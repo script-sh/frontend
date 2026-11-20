@@ -7,7 +7,7 @@ Next.js web client for the script.sh platform. The API lives in the sibling
 
 | Document | What it holds |
 |---|---|
-| [`docs/planning/CHAT_UI_SPEC.md`](./docs/planning/CHAT_UI_SPEC.md) | the assistant in the web app: chats, the panel, cards, navigation (stage 6); six PRs, `feature/assistant-operators` is the first |
+| [`docs/planning/CHAT_UI_SPEC.md`](./docs/planning/CHAT_UI_SPEC.md) | the assistant in the web app: chats, the panel, cards, navigation (stage 6); six PRs, `feature/assistant-operators` is the first. PR 5's panel is replaced by the floating window (`feature/assistant-float`) |
 | [`docs/planning/INSIGHTS_UI_SPEC.md`](./docs/planning/INSIGHTS_UI_SPEC.md) | script view, compare, tags and search, IP rules, templates — this branch |
 | [`docs/planning/VISUAL_SPEC.md`](./docs/planning/VISUAL_SPEC.md) | the visual identity: tokens, type, the app shell, every surface. **Supersedes R2 and the visual half of R7** |
 | [`docs/planning/DELIVERY_SPEC.md`](./docs/planning/DELIVERY_SPEC.md) | the delivery surface — the pull command, `pullable`, visibility and the moving link. Shipped |
@@ -286,6 +286,25 @@ composer would not take input (`composerOpen`, `useComposerOpen`, with `useCoold
 the `sources` through the capability labels. Assistant `text` renders through `shared/lib/markdown` (a hand-written
 parser to React elements, no dependency, renderer `shared/ui/markdown.tsx`): bold, italics (`*` only, `_` is never emphasis), inline code, fenced code, nested lists, paragraphs, line breaks;
 headings become bold lines; a link or image shows only its text; HTML is characters. Person messages stay plain text.
+
+**`feature/assistant-float`** (`.plans/ASSISTANT_FLOAT_PLAN.md` N1, F1, F2, F5-F8; **supersedes PR 5 of
+`docs/planning/CHAT_UI_SPEC.md`**, the side panel, and keeps its rules C25, C26, C29/C4, C30 and CP1). Every message
+from the page or the window carries `contextOf(pathname, search)` (`usePageContext`): the route read back through the
+destinations table, a failing optional param dropped, a failing required one dropping the whole context, `null` on
+`/`, `/assistant*`, `/explore*` and unknown routes; a workspace page without `?tab=` says `members`. A live
+`navigate` executes (`shouldExecute`, `executeLive` in `model/navigation.ts`) only when it came over the stream, answers
+this tab's newest own message (`answers_seq >=` its seq, never null), has not run, passes the allow-list and the chat's
+workspace is one the person belongs to; it switches workspace first, the first navigation of a message `push`es and
+later ones `replace`. The executor and the floating window are `AssistantFloat` (`widgets/assistant`), passed to
+`AppShell`/`ExploreShell` as the `floating` slot by `app/(app)/layout.tsx` and `app/explore/layout.tsx` (widgets may
+not import widgets), mounted once on every signed-in route: it watches the chat of the page, else
+`panelChat[current workspace]`, through the shared stream controller and QueryCache - no second stream. A navigation
+that leaves `/` or `/assistant/*` opens the window (`panelOpen`); arriving on `/` or `/assistant/*` closes it, and
+off those pages a round Assistant button reopens it. The window (380x520, bottom-right) is dragged by its header with
+pointer events, clamped inside the viewport (`window-position.ts`, re-clamped on resize), remembered in
+`localStorage` `sh:assistant:window`, and moves 16 px per arrow key on the header's title button; Expand goes to the
+full page of the chat, the cross closes. A first message sent from the window creates the chat in place
+(`useChat(…, {onCreated})` sets `panelChat` instead of replacing the route). The context chip of C13 is not built.
 
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.

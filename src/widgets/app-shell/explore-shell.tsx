@@ -44,11 +44,17 @@ function PublicShell({ children }: { children: ReactNode }): ReactNode {
   )
 }
 
-export function ExploreShell({ children }: { children: ReactNode }): ReactNode {
+export function ExploreShell({
+  children,
+  floating,
+}: {
+  children: ReactNode
+  floating?: ReactNode
+}): ReactNode {
   const session = useSession()
   if (session.status === 'authenticated') {
     return (
-      <AppShell>
+      <AppShell floating={floating}>
         <Content>{children}</Content>
       </AppShell>
     )

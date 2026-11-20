@@ -100,7 +100,9 @@ export function useSessionPoll(sessionId: string | null, active: boolean): void 
   })
 }
 
-export function useChat(sessionId: string | null): Chat {
+export type ChatOptions = { onCreated?: (created: Session) => void }
+
+export function useChat(sessionId: string | null, options: ChatOptions = {}): Chat {
   const client = useQueryClient()
   const router = useRouter()
   const { current } = useCurrentWorkspace()
@@ -166,7 +168,8 @@ export function useChat(sessionId: string | null): Chat {
       markCreatedHere(created.id)
       client.setQueryData<Session>(queryKeys.assistantSession(created.id), created)
       void client.invalidateQueries({ queryKey: queryKeys.assistantSessions(current.id) })
-      router.replace(routes.assistantChat(created.id))
+      if (options.onCreated === undefined) router.replace(routes.assistantChat(created.id))
+      else options.onCreated(created)
       return
     }
     const { seq } = await withoutContextOnRefusal(context, (sent) =>
