@@ -9,12 +9,14 @@ import { translateKey } from '@/shared/i18n/translate-key'
 import { Button } from '@/shared/ui/button'
 import { IconArrowRight } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
+import { Markdown } from '@/shared/ui/markdown'
 import { interimOf } from '../model/cards'
 import type { HeldPart } from '../model/chat-parts'
 import { isDestination, resolveDestination } from '../model/destinations'
 import { knownAgent, knownCapability, toolInputText } from '../model/labels'
 import { errorCopyKeyFor, pauseCopyKey } from '../model/pause-copy'
 import { useAssistantState } from '../model/use-assistant'
+import { ChartView, TableView } from './displays'
 
 const MUTED = 'm-0 text-body-small text-fg-muted'
 
@@ -177,11 +179,7 @@ export function PartView({ part, workspaceId, manager }: PartViewProps): ReactNo
   const root = useTranslations()
   switch (part.kind) {
     case 'text':
-      return part.role === 'person' ? (
-        <PersonText part={part} />
-      ) : (
-        <p className="m-0 whitespace-pre-wrap break-words text-body-medium">{part.text}</p>
-      )
+      return part.role === 'person' ? <PersonText part={part} /> : <Markdown text={part.text} />
     case 'handoff':
       return <Handoff part={part} />
     case 'tool':
@@ -190,6 +188,12 @@ export function PartView({ part, workspaceId, manager }: PartViewProps): ReactNo
       return <CardView part={part} />
     case 'navigate':
       return <NavigateButton part={part} workspaceId={workspaceId} />
+    case 'chart':
+      return <ChartView chart={part.chart} />
+    case 'table':
+      return <TableView table={part.table} />
+    case 'suggestions':
+      return null
     case 'paused':
       return <PauseNotice reason={part.reason} workspaceId={workspaceId} manager={manager} />
     case 'stopped':

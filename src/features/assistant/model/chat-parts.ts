@@ -2,6 +2,13 @@ import { z } from 'zod'
 import type { ChatContext, RawPart } from '../api/assistant'
 import { type CardValue, parseCard } from './cards'
 import { isDestination, strictParams } from './destinations'
+import {
+  type ChartValue,
+  parseChart,
+  parseTable,
+  suggestionsBody,
+  type TableValue,
+} from './display-parts'
 
 export type Via = 'history' | 'stream'
 
@@ -25,6 +32,9 @@ type PartBody =
     }
   | { kind: 'card'; value: CardValue }
   | { kind: 'navigate'; destination: unknown; params: unknown; label: string }
+  | { kind: 'suggestions'; items: string[] }
+  | { kind: 'chart'; chart: ChartValue }
+  | { kind: 'table'; table: TableValue }
   | { kind: 'paused'; reason: string }
   | { kind: 'stopped' }
   | { kind: 'error'; code: string }
@@ -116,6 +126,18 @@ function parsedBody(raw: RawPart): PartBody | null {
             label: body.data.label,
           }
         : null
+    }
+    case 'suggestions': {
+      const body = suggestionsBody.safeParse(raw.body)
+      return body.success ? { kind: 'suggestions', items: body.data.items } : null
+    }
+    case 'chart': {
+      const chart = parseChart(raw.body)
+      return chart === null ? null : { kind: 'chart', chart }
+    }
+    case 'table': {
+      const table = parseTable(raw.body)
+      return table === null ? null : { kind: 'table', table }
     }
     case 'paused': {
       const body = pausedBody.safeParse(raw.body)
