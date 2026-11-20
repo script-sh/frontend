@@ -1951,6 +1951,15 @@
       "label": "Scroll to the latest message",
       "newBelow": "Scroll to the latest message, new messages below"
     },
+    "suggestions": {
+      "label": "Suggested follow-ups"
+    },
+    "displays": {
+      "drawnFrom": "Drawn by the assistant from: {sources}",
+      "showTable": "Show as table",
+      "hideTable": "Show as chart",
+      "category": "Label"
+    },
     "gate": {
       "off": "The assistant is switched off in this workspace",
       "turnOn": "Turn it on",

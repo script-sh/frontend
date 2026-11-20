@@ -9,12 +9,14 @@ import { IconArrowDown } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
+import { liveSuggestions } from '../model/suggestions'
 import { blocksOf } from '../model/timeline'
 import { silentPause } from '../model/turns'
 import type { Chat } from '../model/use-chat'
 import { useFollowBottom } from '../model/use-follow-bottom'
 import { PartView, PauseNotice } from './part-view'
 import { StepsTimeline } from './steps-timeline'
+import { SuggestionChips } from './suggestion-chips'
 
 function Notice({ chat }: { chat: Chat }): ReactNode {
   const t = useTranslations('assistant.state')
@@ -93,11 +95,21 @@ function ConversationBody({ chat }: { chat: Chat }): ReactNode {
 
   const silent = session !== undefined && parts !== undefined ? silentPause(parts, session) : null
   const blocks = blocksOf(parts?.parts ?? [], chat.working)
+  const live = liveSuggestions(parts?.parts ?? [])
 
   return (
     <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-4 px-6 py-8">
       {blocks.map((block) =>
-        block.type === 'part' ? (
+        block.type === 'part' && block.part.kind === 'suggestions' ? (
+          block.part.seq === live?.seq ? (
+            <SuggestionChips
+              key={block.part.seq}
+              items={block.part.items}
+              chat={chat}
+              workspaceId={workspaceId}
+            />
+          ) : null
+        ) : block.type === 'part' ? (
           <PartView
             key={block.part.seq}
             part={block.part}

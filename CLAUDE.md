@@ -272,6 +272,21 @@ on tokens only and switch off under `prefers-reduced-motion`. `PartView` still r
 part, but `Conversation` no longer routes them there. The stylesheet is not in a cascade layer, so a utility
 cannot override `textarea:focus-visible` from `primitives.css` without `!`.
 
+**`feature/chat-displays`** (`.plans/CHAT_UX_PLAN.md` X3, U6, U8, U11; the backend's `suggestions`, `chart` and `table`
+parts): three new part kinds, each validated client-side in `model/display-parts.ts` and shown as *This part cannot be
+shown* when malformed (a pie with two series, a series whose length differs from `x`, a non-finite number, a row whose
+width differs from the columns, more than 3 suggestions, any bound exceeded). **Suggestions** are chips under the newest
+answer only (`liveSuggestions`: gone once a person part or a part of another turn follows, an unconfirmed message
+included); a click is `chat.send(text, null)`, the composer's own path, disabled while working, sending, or whenever the
+composer would not take input (`composerOpen`, `useComposerOpen`, with `useCooldown` moved to `model/`). **Charts** are
+`shared/ui/chart/series-chart.tsx` on **Recharts 3.11.0** (pinned; its peers accept React 19): colours are
+`--chart-cat-1..6` in `tokens.css` for both themes and cycle, the draw animation is off under `prefers-reduced-motion`
+(`useReducedMotion`), Recharts is called as a function (`plot()`) so `ResponsiveContainer` sees the chart element, and
+*Show as table* swaps to `DataTable` (numbers right-aligned, scrolls inside). Both carry *Drawn by the assistant from:*
+the `sources` through the capability labels. Assistant `text` renders through `shared/lib/markdown` (a hand-written
+parser to React elements, no dependency, renderer `shared/ui/markdown.tsx`): bold, italics (`*` only, `_` is never emphasis), inline code, fenced code, nested lists, paragraphs, line breaks;
+headings become bold lines; a link or image shows only its text; HTML is characters. Person messages stay plain text.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
