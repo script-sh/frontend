@@ -171,7 +171,13 @@ function MobileBar(): ReactNode {
   )
 }
 
-export function AppShell({ children }: { children: ReactNode }): ReactNode {
+export function AppShell({
+  children,
+  floating,
+}: {
+  children: ReactNode
+  floating?: ReactNode
+}): ReactNode {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
       <Sidebar />
@@ -186,6 +192,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactNode {
           {children}
         </main>
       </div>
+      {floating}
     </div>
   )
 }

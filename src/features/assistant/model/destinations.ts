@@ -54,6 +54,15 @@ function acceptable(spec: ParamSpec, value: unknown): value is string {
   return spec.kind === 'choice' ? spec.choices.includes(value) : true
 }
 
+export function acceptableParam(
+  destination: Destination,
+  name: string,
+  value: unknown,
+): value is string {
+  const spec: ParamSpec | undefined = (DESTINATIONS[destination] as Record<string, ParamSpec>)[name]
+  return spec !== undefined && acceptable(spec, value)
+}
+
 function plainObject(value: unknown): Record<string, unknown> | null {
   if (value === undefined || value === null) return {}
   if (typeof value !== 'object' || Array.isArray(value)) return null

@@ -25,6 +25,7 @@ import { composerAction, composerSize } from '../model/composer-layout'
 import { useAssistantState, useAssistantSwitch } from '../model/use-assistant'
 import type { Chat } from '../model/use-chat'
 import { useCooldown } from '../model/use-cooldown'
+import { usePageContext } from '../model/use-page-context'
 
 export const MAX_MESSAGE = 4000
 
@@ -99,6 +100,7 @@ export function Composer({
   const [text, setText] = useState('')
   const boxRef = useAutoHeight(text)
   const cooldown = useCooldown(chat.sendError)
+  const pageContext = usePageContext()
   const ended = chat.session?.state === 'ended'
   const unavailable = chat.sendError?.code === 'assistant_unavailable'
 
@@ -131,7 +133,7 @@ export function Composer({
 
   const submit = async (): Promise<void> => {
     if (!canSend) return
-    const sent = await chat.send(trimmed, null)
+    const sent = await chat.send(trimmed, pageContext)
     if (sent) setText('')
   }
 

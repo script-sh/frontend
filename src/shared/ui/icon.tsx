@@ -35,6 +35,7 @@ import {
   Lock,
   LogOut,
   type LucideIcon,
+  Maximize2,
   Mic,
   Monitor,
   Moon,
@@ -136,6 +137,7 @@ export const IconCompare = createIcon(GitCompare)
 export const IconSearch = createIcon(Search)
 export const IconTag = createIcon(Tag)
 export const IconClose = createIcon(X)
+export const IconExpand = createIcon(Maximize2)
 export const IconFileText = createIcon(FileText)
 export const IconLineInFile = createIcon(TextCursorInput)
 export const IconPower = createIcon(Power)

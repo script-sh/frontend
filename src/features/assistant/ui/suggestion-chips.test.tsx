@@ -6,6 +6,10 @@ import { session } from '../model/part-fixtures'
 import type { Chat } from '../model/use-chat'
 import { SuggestionChips } from './suggestion-chips'
 
+const page = vi.hoisted(() => ({ context: null as { destination: string; params: object } | null }))
+
+vi.mock('../model/use-page-context', () => ({ usePageContext: () => page.context }))
+
 vi.mock('../model/use-assistant', () => ({
   useAssistantState: () => ({
     data: {
@@ -48,6 +52,15 @@ describe('SuggestionChips', () => {
     show(chat)
     await userEvent.click(screen.getByRole('button', { name: 'Show me the fleet' }))
     expect(chat.send).toHaveBeenCalledWith('Show me the fleet', null)
+  })
+
+  it('sends the page the person is on with the chip text', async () => {
+    const chat = chatWith({})
+    page.context = { destination: 'fleet', params: {} }
+    show(chat)
+    await userEvent.click(screen.getByRole('button', { name: 'Show me the fleet' }))
+    expect(chat.send).toHaveBeenCalledWith('Show me the fleet', page.context)
+    page.context = null
   })
 
   it.each([
