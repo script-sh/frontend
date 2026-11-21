@@ -1,4 +1,5 @@
 export type { StepContextJson, StepResponse } from './api/types'
+export { describeStep } from './model/describe-step'
 export { type DiffSide, diffParts, type VersionDiff } from './model/version-diff'
 export { CatalogBrowser } from './ui/catalog-browser'
 export { CatalogEntry } from './ui/catalog-entry'

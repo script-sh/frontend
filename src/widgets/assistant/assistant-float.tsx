@@ -85,7 +85,7 @@ function FloatingWindow({
           <IconClose />
         </button>
       </div>
-      <Conversation chat={chat} />
+      <Conversation chat={chat} compact />
       <div className="flex shrink-0 flex-col gap-2 px-3 pt-2 pb-3">
         <Composer chat={chat} workspaceId={workspaceId} />
       </div>

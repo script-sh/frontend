@@ -1,3 +1,4 @@
+import { diffParts, type VersionDiff } from '@/features/playbooks'
 import type { ChangeRequest, ChangeRequestDetail, RequestJob } from '../api/change-requests'
 
 export const ROLLOUT_REASONS = {
@@ -62,3 +63,26 @@ export function pollInterval(
 }
 
 export const DIFF_SUMMARY_OVER = 30
+
+export function changesOf(detail: ChangeRequestDetail): VersionDiff {
+  const baseTargets = detail.baseTargets ?? detail.targets
+  return diffParts(
+    { steps: detail.baseSteps ?? [], targets: baseTargets, context: detail.baseContext },
+    {
+      steps: detail.proposedSteps,
+      targets: detail.targets,
+      context: detail.context ?? detail.baseContext,
+    },
+  )
+}
+
+export function exceedsInlineDiff(
+  detail: Pick<ChangeRequestDetail, 'baseSteps' | 'proposedSteps'>,
+): boolean {
+  const larger = Math.max(detail.baseSteps?.length ?? 0, detail.proposedSteps.length)
+  return larger > DIFF_SUMMARY_OVER
+}
+
+export function canDecideInCard(manages: boolean, detail: ChangeRequestDetail): boolean {
+  return canDecide(manages, detail) && !exceedsInlineDiff(detail)
+}
