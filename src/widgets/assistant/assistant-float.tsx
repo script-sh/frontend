@@ -19,6 +19,7 @@ import { useSession } from '@/features/session'
 import { useCurrentWorkspace } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { usePathname, useRouter } from '@/shared/i18n/navigation'
+import { useSpotlightHost } from '@/shared/lib/spotlight/use-spotlight-host'
 import { IconClose, IconExpand, IconSparkle } from '@/shared/ui/icon'
 
 const HEADER_BUTTON =
@@ -108,6 +109,7 @@ function ReopenButton({ onOpen }: { onOpen: () => void }): ReactNode {
 }
 
 export function AssistantFloat(): ReactNode {
+  useSpotlightHost()
   const pathname = usePathname()
   const session = useSession()
   const { current } = useCurrentWorkspace()

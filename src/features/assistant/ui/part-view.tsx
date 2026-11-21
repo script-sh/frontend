@@ -7,13 +7,14 @@ import { useCurrentWorkspace, useSwitchWorkspace } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { useRouter } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
+import { requestSpotlight } from '@/shared/lib/spotlight/spotlight'
 import { Button } from '@/shared/ui/button'
 import { IconArrowRight } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Markdown } from '@/shared/ui/markdown'
 import { interimOf } from '../model/cards'
 import type { HeldPart } from '../model/chat-parts'
-import { isDestination, resolveDestination } from '../model/destinations'
+import { focusOf, isDestination, resolveDestination } from '../model/destinations'
 import { knownAgent, knownCapability, toolInputText } from '../model/labels'
 import { errorCopyKeyFor, pauseCopyKey } from '../model/pause-copy'
 import { useAssistantState } from '../model/use-assistant'
@@ -88,9 +89,13 @@ function NavigateButton({
           const member = workspaces?.some((workspace) => workspace.id === workspaceId) === true
           if (member && current?.id !== workspaceId) switchWorkspace(workspaceId)
           router.push(href)
+          const focus = focusOf(part)
+          if (focus !== null) requestSpotlight(focus, href)
         }}
+        className="max-w-full"
+        title={part.label}
       >
-        {part.label}
+        <span className="block max-w-[16rem] truncate">{part.label}</span>
       </Button>
     </div>
   )

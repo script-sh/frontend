@@ -1,6 +1,6 @@
 import type { Href } from '@/shared/config/routes'
 import type { HeldPart } from './chat-parts'
-import { resolveDestination } from './destinations'
+import { focusOf, resolveDestination } from './destinations'
 import { chatMarks, markExecuted, markPushed } from './store'
 
 type NavigatePart = Extract<HeldPart, { kind: 'navigate' }>
@@ -53,6 +53,7 @@ export type LiveDeps = {
   reveal(): void
   push(href: Href): void
   replace(href: Href): void
+  spotlight(key: string, href: Href): void
 }
 
 export function executeLive(
@@ -85,5 +86,7 @@ export function executeLive(
     deps.reveal()
     if (markPushed(sessionId, person.seq)) deps.push(href)
     else deps.replace(href)
+    const focus = focusOf(part)
+    if (focus !== null) deps.spotlight(focus, href)
   }
 }

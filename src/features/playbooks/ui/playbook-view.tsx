@@ -2,15 +2,17 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { routes } from '@/shared/config/routes'
 import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
+import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
 import { IconCopy, IconDownload, IconFork } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { useArrivals } from '../model/arrivals'
 import { exportFileName, exportPlaybook } from '../model/playbook-export'
 import { playbookQueryOptions } from '../model/queries'
 import { saveJson } from '../model/save-json'
@@ -46,7 +48,20 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
   const [drafts, setDrafts] = useState<StoredDrafts | null>(null)
   const [forking, setForking] = useState(false)
 
+  const steps = query.data?.current_version.steps ?? []
+  const landing = useArrivals(
+    query.data?.current_version.id,
+    steps.map((step) => step.hash_id),
+  )
+  const list = useRef<HTMLOListElement>(null)
   const currentVersionNumber = query.data?.current_version.version_number ?? null
+
+  useEffect(() => {
+    if (landing.arrived.size === 0) return
+    list.current
+      ?.querySelector('[data-landed="true"]')
+      ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [landing.arrived])
   const explanation = useExplanation(query.data?.current_version.id ?? '', query.data?.workspace_id)
 
   useEffect(() => {
@@ -93,7 +108,12 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
       <header className="flex items-center gap-3">
         <h2 className="m-0 text-title-small">
           {t('list.steps', { count: version.steps.length })}
-          <span className="ml-2 text-body-medium text-fg-subtle text-weight-medium">
+          <span
+            className={cn(
+              'ml-2 text-body-medium text-fg-subtle text-weight-medium',
+              landing.bumped && 'version-bump',
+            )}
+          >
             {t('versions.version', { number: version.version_number })}
           </span>
         </h2>
@@ -124,18 +144,23 @@ export function PlaybookView({ playbookId }: { playbookId: string }): ReactNode 
       {playbook.forked_from_version_id ? (
         <ForkedFrom versionId={playbook.forked_from_version_id} />
       ) : null}
-      <ExplainPanel explanation={explanation} />
-      <ol className="m-0 flex list-none flex-col gap-2 p-0">
-        {version.steps.map((step) => (
+      <div data-spotlight="explain">
+        <ExplainPanel explanation={explanation} />
+      </div>
+      <ol ref={list} data-spotlight="steps" className="m-0 flex list-none flex-col gap-2 p-0">
+        {version.steps.map((step, position) => (
           <ReadOnlyStep
             key={step.hash_id + String(step.index)}
             step={step}
             disclosure="collapsible"
             explanation={explanation.stepText.get(step.index)}
+            landed={landing.arrived.has(position)}
           />
         ))}
       </ol>
-      <AnalysisPanel versionId={version.id} />
+      <div data-spotlight="safety_review">
+        <AnalysisPanel versionId={version.id} />
+      </div>
     </div>
   )
 }

@@ -44,6 +44,13 @@ function partsOf(client: QueryClient, sessionId: string): ChatParts {
   return client.getQueryData<ChatParts>(queryKeys.assistantParts(sessionId)) ?? EMPTY_PARTS
 }
 
+export function refreshOpenPage(client: QueryClient): void {
+  void client.invalidateQueries({
+    type: 'active',
+    predicate: (query) => !String(query.queryKey[0]).startsWith('assistant'),
+  })
+}
+
 function streamDeps(client: QueryClient, sessionId: string, follow: boolean): StreamDeps {
   const settle = () => {
     const workspaceId = client.getQueryData<Session>(
@@ -65,7 +72,9 @@ function streamDeps(client: QueryClient, sessionId: string, follow: boolean): St
       client.setQueryData<ChatParts>(queryKeys.assistantParts(sessionId), (current) =>
         mergeParts(current ?? EMPTY_PARTS, items, via),
       )
-      if (items.some((raw) => isTerminal(raw))) settle()
+      if (!items.some((raw) => isTerminal(raw))) return
+      settle()
+      if (via === 'stream') refreshOpenPage(client)
     },
     setStatus: (status) => setStreamStatus(sessionId, status),
     onClosed: () =>

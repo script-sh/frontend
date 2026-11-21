@@ -31,7 +31,7 @@ type PartBody =
       code: string | null
     }
   | { kind: 'card'; value: CardValue }
-  | { kind: 'navigate'; destination: unknown; params: unknown; label: string }
+  | { kind: 'navigate'; destination: unknown; params: unknown; label: string; focus: unknown }
   | { kind: 'suggestions'; items: string[] }
   | { kind: 'chart'; chart: ChartValue }
   | { kind: 'table'; table: TableValue }
@@ -72,6 +72,7 @@ const navigateBody = z.object({
   destination: z.unknown(),
   params: z.unknown(),
   label: z.string(),
+  focus: z.unknown().optional(),
 })
 const pausedBody = z.object({ schema: schema1, reason: z.string() })
 const errorBody = z.object({ schema: schema1, code: z.string() })
@@ -124,6 +125,7 @@ function parsedBody(raw: RawPart): PartBody | null {
             destination: body.data.destination,
             params: body.data.params,
             label: body.data.label,
+            focus: body.data.focus,
           }
         : null
     }

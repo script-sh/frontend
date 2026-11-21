@@ -28,15 +28,25 @@ export function AccountSettings(): ReactNode {
       <SectionLayout label={t('groups.label')} sections={sections}>
         {choosesUsername ? (
           <SectionGroup id="profile" title={t('groups.profile')}>
-            <UsernameSection user={user} />
+            <div data-spotlight="username">
+              <UsernameSection user={user} />
+            </div>
           </SectionGroup>
         ) : null}
         <SectionGroup id="sign-in" title={t('groups.signIn')}>
-          {user === null ? null : <SignInMethodsSection user={user} />}
-          <MfaSection />
+          {user === null ? null : (
+            <div data-spotlight="sign_in_methods">
+              <SignInMethodsSection user={user} />
+            </div>
+          )}
+          <div data-spotlight="two_factor">
+            <MfaSection />
+          </div>
         </SectionGroup>
         <SectionGroup id="tokens" title={t('groups.tokens')}>
-          <AccessTokensSection />
+          <div data-spotlight="access_tokens">
+            <AccessTokensSection />
+          </div>
         </SectionGroup>
       </SectionLayout>
     </div>

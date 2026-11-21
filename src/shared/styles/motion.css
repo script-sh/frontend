@@ -112,6 +112,71 @@
   animation: dictation-pulse 1.4s var(--easing) infinite;
 }
 
+@keyframes spotlight-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--borderColor-accent-emphasis);
+  }
+  40% {
+    box-shadow: 0 0 0 8px var(--borderColor-accent-muted);
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+.spotlight {
+  border-radius: var(--borderRadius-large);
+  outline: 2px solid var(--borderColor-accent-emphasis);
+  outline-offset: 4px;
+  animation: spotlight-ring 1.1s var(--easing) 2;
+}
+
+[data-spotlight] {
+  scroll-margin: 96px;
+}
+
+[data-spotlight]:empty {
+  display: none;
+}
+
+@keyframes step-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+    background-color: var(--bgColor-success-muted);
+    box-shadow: 0 0 0 2px var(--borderColor-success-muted);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70% {
+    background-color: var(--bgColor-success-muted);
+    box-shadow: 0 0 0 2px var(--borderColor-success-muted);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.step-land {
+  border-radius: var(--borderRadius-large);
+  animation: step-land 3s var(--easing) both;
+}
+
+@keyframes version-bump {
+  0% {
+    color: var(--fgColor-success);
+  }
+  100% {
+    color: inherit;
+  }
+}
+
+.version-bump {
+  animation: version-bump 3s var(--easing) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dictation-dot {
     animation: none;
@@ -124,7 +189,13 @@
   .step-dot-running,
   .step-check-in,
   .step-unfold,
-  .step-arrive {
+  .step-arrive,
+  .spotlight,
+  .version-bump {
     animation: none;
+  }
+  .step-land {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--borderColor-success-muted);
   }
 }
