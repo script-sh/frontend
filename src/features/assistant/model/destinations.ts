@@ -41,6 +41,43 @@ export const DESTINATIONS = {
 
 export type Destination = keyof typeof DESTINATIONS
 
+const FOCUS: Partial<Record<Destination, ReadonlySet<string>>> = {
+  account_settings: new Set(['username', 'sign_in_methods', 'two_factor', 'access_tokens']),
+  workspace_settings: new Set([
+    'members',
+    'invitations',
+    'rename',
+    'danger_zone',
+    'machine_tokens',
+    'pending_approvals',
+    'policy',
+    'network_rules',
+    'notifications',
+    'activity',
+  ]),
+  playbook: new Set([
+    'steps',
+    'explain',
+    'safety_review',
+    'run_command',
+    'dispatch',
+    'link',
+    'rename',
+    'tags',
+    'access',
+    'listing',
+    'ip_rules',
+    'move',
+    'danger_zone',
+  ]),
+  machine: new Set(['playbooks', 'system', 'packages', 'services']),
+}
+
+export function focusOf(body: { destination: unknown; focus: unknown }): string | null {
+  if (!isDestination(body.destination) || typeof body.focus !== 'string') return null
+  return FOCUS[body.destination]?.has(body.focus) === true ? body.focus : null
+}
+
 const FLEET_STATUSES: ReadonlySet<string> = new Set(['online', 'offline', 'revoked'])
 
 export function isDestination(value: unknown): value is Destination {

@@ -363,13 +363,21 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
       ) : machine.facts === null ? (
         <Flash tone="info">{t('noFacts')}</Flash>
       ) : selected === 'packages' ? (
-        <PackagesPanel facts={machine.facts} />
+        <div data-spotlight="packages">
+          <PackagesPanel facts={machine.facts} />
+        </div>
       ) : selected === 'services' ? (
-        <ServicesPanel facts={machine.facts} />
+        <div data-spotlight="services">
+          <ServicesPanel facts={machine.facts} />
+        </div>
       ) : (
         <>
-          <PlaybooksPanel playbooks={machine.playbooks} />
-          <SystemPanel facts={machine.facts} />
+          <div data-spotlight="playbooks">
+            <PlaybooksPanel playbooks={machine.playbooks} />
+          </div>
+          <div data-spotlight="system">
+            <SystemPanel facts={machine.facts} />
+          </div>
         </>
       )}
 

@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useSession } from '@/features/session'
 import { useCurrentWorkspace, useSwitchWorkspace } from '@/features/workspaces'
 import { usePathname, useRouter } from '@/shared/i18n/navigation'
+import { requestSpotlight } from '@/shared/lib/spotlight/spotlight'
 import { executeLive, isAssistantPath } from './navigation'
 import { setPanelChat, setPanelOpen } from './store'
 import type { Chat } from './use-chat'
@@ -37,6 +38,7 @@ export function useLiveNavigation(chat: Chat): void {
         },
         push: (href) => router.push(href),
         replace: (href) => router.replace(href),
+        spotlight: requestSpotlight,
       },
     )
   }, [

@@ -444,32 +444,60 @@ function Loaded({
       </UnderlineNav>
       {selected === 'members' ? (
         <>
-          <MembersSection workspace={workspace} admin={admin} selfId={selfId} />
-          {manages ? <InvitationsSection workspace={workspace} admin={admin} /> : null}
+          <div data-spotlight="members">
+            <MembersSection workspace={workspace} admin={admin} selfId={selfId} />
+          </div>
+          {manages ? (
+            <div data-spotlight="invitations">
+              <InvitationsSection workspace={workspace} admin={admin} />
+            </div>
+          ) : null}
         </>
       ) : null}
       {selected === 'general' ? (
         <>
           {manages ? (
-            <RenameSection key={workspace.name} workspace={workspace} admin={admin} />
+            <div data-spotlight="rename">
+              <RenameSection key={workspace.name} workspace={workspace} admin={admin} />
+            </div>
           ) : null}
           {allows(workspace.role, 'own') ? (
-            <DangerSection workspace={workspace} admin={admin} />
+            <div data-spotlight="danger_zone">
+              <DangerSection workspace={workspace} admin={admin} />
+            </div>
           ) : null}
         </>
       ) : null}
-      {selected === 'machines' ? <MachineTokensSection workspaceId={workspace.id} /> : null}
+      {selected === 'machines' ? (
+        <div data-spotlight="machine_tokens">
+          <MachineTokensSection workspaceId={workspace.id} />
+        </div>
+      ) : null}
       {selected === 'operators' ? operatorsTab(workspace.id) : null}
       {selected === 'policy' ? (
         <>
-          <PendingApprovalsSection workspaceId={workspace.id} />
-          <PolicySection workspaceId={workspace.id} />
-          <NetworkRulesSection workspaceId={workspace.id} />
+          <div data-spotlight="pending_approvals">
+            <PendingApprovalsSection workspaceId={workspace.id} />
+          </div>
+          <div data-spotlight="policy">
+            <PolicySection workspaceId={workspace.id} />
+          </div>
+          <div data-spotlight="network_rules">
+            <NetworkRulesSection workspaceId={workspace.id} />
+          </div>
         </>
       ) : null}
-      {selected === 'notifications' ? <NotificationsSection workspaceId={workspace.id} /> : null}
+      {selected === 'notifications' ? (
+        <div data-spotlight="notifications">
+          <NotificationsSection workspaceId={workspace.id} />
+        </div>
+      ) : null}
       {selected === 'ai' ? aiTab(workspace.id) : null}
-      {selected === 'activity' ? <ActivitySection workspaceId={workspace.id} /> : null}
+      {selected === 'activity' ? (
+        <div data-spotlight="activity">
+          <ActivitySection workspaceId={workspace.id} />
+        </div>
+      ) : null}
     </>
   )
 }

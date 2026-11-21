@@ -33,6 +33,7 @@ function run(parts: ChatParts, overrides: Partial<LiveDeps> = {}, members = [WOR
     reveal: vi.fn(),
     push: vi.fn(),
     replace: vi.fn(),
+    spotlight: vi.fn(),
     ...overrides,
   }
   executeLive(CHAT, parts.parts, WORKSPACE, members, deps)
@@ -46,6 +47,23 @@ describe('live navigation', () => {
     markOwnSeq(CHAT, 1)
     const deps = run(held([person(1)], [navigate(3, 1)]))
     expect(deps.push).toHaveBeenCalledExactlyOnceWith(`/playbooks/${ID}`)
+  })
+
+  it('spotlights a focus of that page after moving, and drops one the page does not have', () => {
+    markOwnSeq(CHAT, 1)
+    const settings = { destination: 'account_settings', params: {} }
+    const deps = run(
+      held(
+        [person(1)],
+        [
+          navigate(3, 1, { ...settings, focus: 'two_factor' }),
+          navigate(4, 1, { ...settings, focus: 'members' }),
+        ],
+      ),
+    )
+    expect(deps.push).toHaveBeenCalledOnce()
+    expect(deps.replace).toHaveBeenCalledOnce()
+    expect(deps.spotlight).toHaveBeenCalledExactlyOnceWith('two_factor', '/settings')
   })
 
   it('never moves for a part read back from history', () => {

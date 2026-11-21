@@ -342,6 +342,17 @@ transcribing and the outcome. `apiUpload` in `shared/lib/http` posts a `FormData
 it after a refresh and reports its deadline as `client_timeout`. The pulsing dot is `.dictation-dot` in `motion.css` and
 stops under `prefers-reduced-motion`.
 
+**`feature/assistant-spotlight`** (`.plans/ASSISTANT_SPOTLIGHT_PLAN.md` S1, S2; `script-sh/monolith#87`): a `navigate` part may carry
+`focus`, one section of its page (`FOCUS` in `model/destinations.ts`, the backend's table; `focusOf` drops one the page does not
+have and the part still navigates). After moving, `requestSpotlight(key, href)` (`shared/lib/spotlight`) waits up to 8 s for
+`[data-spotlight="key"]` **on the target pathname** - the page being left may have a section of the same name - scrolls it to the
+centre and rings it (`.spotlight`, 2.4 s); `useSpotlightHost` is mounted once by `AssistantFloat`. Sections are marked at their
+composition sites with a wrapper `div` (`[data-spotlight]:empty` is hidden, so a section that renders nothing adds no gap). The open
+page shows a change: approving a request invalidates its playbook and versions, and a turn ending over the stream invalidates every
+active query outside the assistant's own keys. The Steps tab marks steps new to a version that arrived while it was open
+(`arrivedIndices`, a multiset difference of `hash_id`s, so a reorder marks nothing) with `.step-land`, scrolls to the first and
+pulses the version number.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 

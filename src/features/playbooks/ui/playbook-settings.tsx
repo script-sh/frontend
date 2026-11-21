@@ -118,39 +118,53 @@ export function PlaybookSettings({ playbookId }: { playbookId: string }): ReactN
   return (
     <SectionLayout label={root('playbooks.settings.groups.label')} sections={groups}>
       <SectionGroup id="general" title={groups[0]?.title ?? ''}>
-        <RenameSection
-          loadedTitle={view.title}
-          renaming={view.renaming}
-          error={messageOf(root, view.renameError)}
-          onRename={view.rename}
-        />
-        <TagsSection key={view.tags.join(',')} playbookId={playbookId} savedTags={view.tags} />
+        <div data-spotlight="rename">
+          <RenameSection
+            loadedTitle={view.title}
+            renaming={view.renaming}
+            error={messageOf(root, view.renameError)}
+            onRename={view.rename}
+          />
+        </div>
+        <div data-spotlight="tags">
+          <TagsSection key={view.tags.join(',')} playbookId={playbookId} savedTags={view.tags} />
+        </div>
       </SectionGroup>
       {manages ? (
         <SectionGroup id="access" title={root('playbooks.settings.groups.access')}>
-          <AccessSection
-            visibility={view.visibility}
-            latestLinkEnabled={view.latestLinkEnabled}
-            saving={view.savingAccess}
-            error={messageOf(root, view.accessError)}
-            onVisibilityChange={(visibility) => view.setAccess({ visibility })}
-            onLatestLinkChange={(enabled) => view.setAccess({ latest_link_enabled: enabled })}
-          />
-          <ListingSection playbookId={playbookId} visibility={view.visibility} />
-          <IpRulesSection playbookId={playbookId} visibility={view.visibility} />
+          <div data-spotlight="access">
+            <AccessSection
+              visibility={view.visibility}
+              latestLinkEnabled={view.latestLinkEnabled}
+              saving={view.savingAccess}
+              error={messageOf(root, view.accessError)}
+              onVisibilityChange={(visibility) => view.setAccess({ visibility })}
+              onLatestLinkChange={(enabled) => view.setAccess({ latest_link_enabled: enabled })}
+            />
+          </div>
+          <div data-spotlight="listing">
+            <ListingSection playbookId={playbookId} visibility={view.visibility} />
+          </div>
+          <div data-spotlight="ip_rules">
+            <IpRulesSection playbookId={playbookId} visibility={view.visibility} />
+          </div>
         </SectionGroup>
       ) : null}
       {manages ? (
         <SectionGroup id="danger" title={root('playbooks.settings.groups.danger')}>
           {view.workspaceId === undefined ? null : (
-            <MoveSection playbookId={playbookId} workspaceId={view.workspaceId} />
+            <div data-spotlight="move">
+              <MoveSection playbookId={playbookId} workspaceId={view.workspaceId} />
+            </div>
           )}
-          <DangerZone
-            title={view.title}
-            deleting={view.deleting}
-            error={messageOf(root, view.deleteError)}
-            onDelete={view.remove}
-          />
+          <div data-spotlight="danger_zone">
+            <DangerZone
+              title={view.title}
+              deleting={view.deleting}
+              error={messageOf(root, view.deleteError)}
+              onDelete={view.remove}
+            />
+          </div>
         </SectionGroup>
       ) : null}
     </SectionLayout>

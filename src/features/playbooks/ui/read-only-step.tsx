@@ -189,6 +189,7 @@ export type ReadOnlyStepProps = {
   disclosure: 'expanded' | 'collapsible'
   change?: StepChangeTone | undefined
   explanation?: string | undefined
+  landed?: boolean
 }
 
 const CHANGE_CLASSES: Record<StepChangeTone, string> = {
@@ -206,6 +207,7 @@ export function ReadOnlyStep({
   disclosure,
   change,
   explanation,
+  landed = false,
 }: ReadOnlyStepProps): ReactNode {
   const t = useTranslations('playbooks')
   const context = Object.entries(step.context)
@@ -234,9 +236,11 @@ export function ReadOnlyStep({
 
   return (
     <li
+      data-landed={landed ? 'true' : undefined}
       className={cn(
         'overflow-hidden rounded-large border shadow-[var(--shadow-resting-small)]',
         change === undefined ? 'border-border-default bg-default' : CHANGE_CLASSES[change],
+        landed && 'step-land',
       )}
     >
       <div

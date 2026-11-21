@@ -76,7 +76,12 @@ export function useDecision(id: string, workspaceId: string | undefined) {
   return useMutation({
     mutationFn: ({ decision, reason }: { decision: 'approve' | 'reject'; reason: string }) =>
       decideChangeRequest(id, decision, reason),
-    onSuccess: (detail) => queryClient.setQueryData(queryKeys.changeRequest(id), detail),
+    onSuccess: (detail) => {
+      queryClient.setQueryData(queryKeys.changeRequest(id), detail)
+      if (detail.playbook_id === null) return
+      void queryClient.invalidateQueries({ queryKey: queryKeys.playbook(detail.playbook_id) })
+      void queryClient.invalidateQueries({ queryKey: ['playbook-versions', detail.playbook_id] })
+    },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.changeRequest(id) })
       if (workspaceId !== undefined) {

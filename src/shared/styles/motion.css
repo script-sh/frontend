@@ -112,6 +112,83 @@
   animation: dictation-pulse 1.4s var(--easing) infinite;
 }
 
+@keyframes spotlight-glow {
+  0% {
+    outline-color: transparent;
+    outline-offset: 10px;
+    box-shadow: 0 0 0 0 transparent;
+  }
+  18% {
+    outline-color: var(--borderColor-accent-emphasis);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 6px var(--borderColor-accent-muted);
+  }
+  50% {
+    outline-color: var(--borderColor-accent-emphasis);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 12px transparent;
+  }
+  70% {
+    outline-color: var(--borderColor-accent-emphasis);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 6px var(--borderColor-accent-muted);
+  }
+  100% {
+    outline-color: transparent;
+    outline-offset: 4px;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.spotlight {
+  border-radius: var(--borderRadius-large);
+  outline: 2px solid transparent;
+  animation: spotlight-glow 2.6s var(--easing-in-out) both;
+}
+
+[data-spotlight] {
+  scroll-margin: 96px;
+}
+
+[data-spotlight]:empty {
+  display: none;
+}
+
+@keyframes step-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+    background-color: var(--bgColor-success-muted);
+    box-shadow: 0 0 0 0 transparent;
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    background-color: var(--bgColor-success-muted);
+    box-shadow: 0 0 0 2px var(--borderColor-success-muted);
+  }
+  65% {
+    background-color: var(--bgColor-success-muted);
+    box-shadow: 0 0 0 2px var(--borderColor-success-muted);
+  }
+}
+
+.step-land {
+  border-radius: var(--borderRadius-large);
+  animation: step-land 3s var(--easing-in-out) both;
+}
+
+@keyframes version-bump {
+  0%,
+  50% {
+    color: var(--fgColor-success);
+  }
+}
+
+.version-bump {
+  animation: version-bump 3s var(--easing-in-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dictation-dot {
     animation: none;
@@ -124,7 +201,17 @@
   .step-dot-running,
   .step-check-in,
   .step-unfold,
-  .step-arrive {
+  .step-arrive,
+  .version-bump {
     animation: none;
+  }
+  .spotlight {
+    animation: none;
+    outline-color: var(--borderColor-accent-emphasis);
+    outline-offset: 4px;
+  }
+  .step-land {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--borderColor-success-muted);
   }
 }
