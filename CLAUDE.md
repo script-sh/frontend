@@ -306,6 +306,20 @@ pointer events, clamped inside the viewport (`window-position.ts`, re-clamped on
 full page of the chat, the cross closes. A first message sent from the window creates the chat in place
 (`useChat(…, {onCreated})` sets `panelChat` instead of replacing the route). The context chip of C13 is not built.
 
+**`feature/assistant-cr-card`** (`.plans/ASSISTANT_FLOAT_PLAN.md` N2; `CHAT_UI_SPEC.md` C36g, CP8, S3): a `card` part
+`{card: "change_request", params: {change_request_id}}` renders `ChangeRequestCard` (`features/change-requests`,
+imported by `part-view.tsx` through its `index.ts`) instead of C51's interim link; other kinds keep theirs. The card
+reads the request itself (`useChangeRequest`) and is built from the request page's own `Rationale`, `Changes`,
+`Machines`, `Decision` (one implementation of Approve / Approve and create / Reject, its confirmation copy and its
+409 handling) and `Outcome` (decided state, link to the new version). **Approve and Reject show only when
+`canDecideInCard`**: the person manages the request's workspace (`useWorkspaceRole`), the state is `pending`, and the
+larger of the base and proposed sides has at most 30 steps (`exceedsInlineDiff`, `DIFF_SUMMARY_OVER`); over 30 the card
+shows the added / removed counts and **Open request**, never the buttons. Decisions are the person's own
+`POST /change-requests/{id}/approve|reject`, never the assistant. `Conversation` and `PartView` take `compact`, which
+the floating window sets: the diff becomes one line per added or removed step (`describeStep`, exported from
+`features/playbooks`) instead of the expandable step cards. The diff counts only added and removed steps: the API's
+identity diff has no "changed" kind, an edited step is a removal plus an addition.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 

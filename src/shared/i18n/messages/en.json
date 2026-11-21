@@ -1791,6 +1791,14 @@
       "revoked": "revoked",
       "noJobChannel": "its agent does not take jobs yet",
       "alreadyQueued": "a job was already queued"
+    },
+    "card": {
+      "askedBy": "Asked by {name}",
+      "passedChecks": "Passed the checks when proposed",
+      "tooLong": "Too long to decide here. Review the full diff on the request page.",
+      "noStepChanges": "No step changes.",
+      "openRequest": "Open request",
+      "unavailable": "This request is no longer available."
     }
   },
   "ai": {

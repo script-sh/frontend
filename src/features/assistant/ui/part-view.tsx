@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { ChangeRequestCard } from '@/features/change-requests'
 import { useCurrentWorkspace, useSwitchWorkspace } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { useRouter } from '@/shared/i18n/navigation'
@@ -24,6 +25,7 @@ export type PartViewProps = {
   part: HeldPart
   workspaceId: string
   manager: boolean
+  compact?: boolean
 }
 
 export function PauseNotice({
@@ -94,8 +96,17 @@ function NavigateButton({
   )
 }
 
-function CardView({ part }: { part: Extract<HeldPart, { kind: 'card' }> }): ReactNode {
+function CardView({
+  part,
+  compact,
+}: {
+  part: Extract<HeldPart, { kind: 'card' }>
+  compact: boolean
+}): ReactNode {
   const t = useTranslations('assistant.cards')
+  if (part.value.card === 'change_request') {
+    return <ChangeRequestCard id={part.value.changeRequestId} compact={compact} />
+  }
   const interim = interimOf(part.value)
   if (interim.kind === 'text') {
     return (
@@ -174,7 +185,12 @@ function PersonText({ part }: { part: Extract<HeldPart, { kind: 'text' }> }): Re
   )
 }
 
-export function PartView({ part, workspaceId, manager }: PartViewProps): ReactNode {
+export function PartView({
+  part,
+  workspaceId,
+  manager,
+  compact = false,
+}: PartViewProps): ReactNode {
   const t = useTranslations('assistant')
   const root = useTranslations()
   switch (part.kind) {
@@ -185,7 +201,7 @@ export function PartView({ part, workspaceId, manager }: PartViewProps): ReactNo
     case 'tool':
       return <ToolLine part={part} />
     case 'card':
-      return <CardView part={part} />
+      return <CardView part={part} compact={compact} />
     case 'navigate':
       return <NavigateButton part={part} workspaceId={workspaceId} />
     case 'chart':
