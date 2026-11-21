@@ -13,7 +13,7 @@ export type Budget = {
 export type BudgetChange = { monthly_usd: string | null; daily_usd: string | null }
 
 export type UsageRow = {
-  purpose: 'generate' | 'explain' | 'analyze' | 'agent' | 'test'
+  purpose: 'generate' | 'explain' | 'analyze' | 'agent' | 'test' | 'transcribe'
   source: 'workspace' | 'platform'
   provider_id: string | null
   provider_kind: ProviderKind | null
@@ -23,6 +23,7 @@ export type UsageRow = {
   output_tokens: number
   cost_usd: string | null
   unknown_cost_calls: number
+  audio_seconds: number
 }
 
 export type Usage = { items: UsageRow[]; total_cost_usd: string }

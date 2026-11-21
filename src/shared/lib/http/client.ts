@@ -12,6 +12,7 @@ export type ApiRequest = {
   path: ApiPath
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
+  form?: FormData
   auth?: AuthMode
   signal?: AbortSignal
   retryOn401?: boolean
@@ -45,7 +46,7 @@ const EVENT_STREAM = 'text/event-stream'
 
 function buildHeaders(req: ApiRequest, accept = 'application/json'): Record<string, string> {
   const headers: Record<string, string> = { Accept: accept }
-  if (req.body !== undefined) headers['Content-Type'] = 'application/json'
+  if (req.body !== undefined && req.form === undefined) headers['Content-Type'] = 'application/json'
   if (canSendRequestId()) headers['X-Request-ID'] = newRequestId()
   return headers
 }
@@ -81,12 +82,19 @@ async function send(
     credentials: 'include',
     headers,
     signal,
-    ...(req.body !== undefined ? { body: JSON.stringify(req.body) } : {}),
+    ...(req.form !== undefined
+      ? { body: req.form }
+      : req.body !== undefined
+        ? { body: JSON.stringify(req.body) }
+        : {}),
   }
 
   try {
     return await fetch(`${env.apiBase}${req.path}`, init)
   } catch (cause) {
+    if (req.form !== undefined && timeoutSignal.aborted && req.signal?.aborted !== true) {
+      throw new ApiError({ status: 0, code: 'client_timeout', message: '' })
+    }
     throw normalizeThrown(cause)
   }
 }
@@ -172,6 +180,23 @@ async function performRequest(req: ApiRequest, streaming = false): Promise<Respo
 
 export async function apiJson<T>(req: ApiRequest): Promise<T> {
   const response = await performRequest(req)
+  try {
+    return (await response.json()) as T
+  } catch {
+    throw new ApiError({ status: response.status, code: 'malformed_response', message: '' })
+  }
+}
+
+export type UploadRequest = {
+  path: ApiPath
+  form: FormData
+  auth: 'required'
+  timeoutMs?: number
+  signal?: AbortSignal
+}
+
+export async function apiUpload<T>(req: UploadRequest): Promise<T> {
+  const response = await performRequest({ ...req, method: 'POST' })
   try {
     return (await response.json()) as T
   } catch {

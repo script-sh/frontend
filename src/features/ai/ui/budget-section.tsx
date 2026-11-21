@@ -21,7 +21,7 @@ import {
   USAGE_DAYS,
   type UsageRow,
 } from '../api/budget'
-import { budgetChange, usd } from '../model/money'
+import { audioMinutes, budgetChange, usd } from '../model/money'
 
 const SECTION =
   'flex flex-col gap-4 rounded-large border border-border-default bg-default p-5 shadow-[var(--shadow-resting-medium)] sm:p-6'
@@ -120,7 +120,14 @@ function UsageTable({ rows }: { rows: readonly UsageRow[] }): ReactNode {
                 <span className="text-fg-muted"> · {t('platform')}</span>
               ) : null}
             </td>
-            <td className="py-1.5 pr-3 text-right">{row.calls}</td>
+            <td className="py-1.5 pr-3 text-right">
+              {row.calls}
+              {row.audio_seconds > 0 ? (
+                <span className="block text-fg-muted">
+                  {t('audioMinutes', { minutes: audioMinutes(row.audio_seconds) })}
+                </span>
+              ) : null}
+            </td>
             <td className="py-1.5 text-right">
               {usd(row.cost_usd)}
               {row.unknown_cost_calls > 0 ? (

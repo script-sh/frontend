@@ -89,7 +89,33 @@
   animation: step-arrive var(--duration-medium) var(--easing) both;
 }
 
+@keyframes dictation-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--borderColor-danger-muted);
+    opacity: 1;
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+    opacity: 0.6;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    opacity: 1;
+  }
+}
+
+.dictation-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--borderRadius-full);
+  background-color: var(--button-danger-bgColor-rest);
+  animation: dictation-pulse 1.4s var(--easing) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .dictation-dot {
+    animation: none;
+  }
   .step-label-running {
     animation: none;
     background-image: none;

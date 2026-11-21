@@ -53,6 +53,7 @@ const assigned = {
   max_output_tokens: 4096,
   input_usd_per_mtok: null,
   output_usd_per_mtok: null,
+  usd_per_minute: null,
   updated_at: '2026-11-08T00:00:00Z',
 }
 
@@ -142,5 +143,34 @@ describe('choosing a model per purpose', () => {
     await screen.findByText('Assistant')
     await waitFor(() => expect(apiJson).toHaveBeenCalled())
     expect(screen.queryByText(/free daily allowance/)).toBeNull()
+  })
+
+  it('offers dictation only providers that can transcribe, and says so when there is none', async () => {
+    renderWithProviders(<AssignmentsSection workspaceId="ws-1" />)
+
+    await screen.findByText(/Dictation needs an OpenAI or OpenAI-compatible provider/)
+    expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(4)
+    expect(screen.queryByPlaceholderText('gpt-4o-mini-transcribe')).toBeNull()
+  })
+
+  it('saves dictation with a price per audio minute and no token fields', async () => {
+    vi.mocked(getProviders).mockResolvedValue({
+      items: [provider({ id: 'p-2', kind: 'openai', name: 'OpenAI' })],
+    })
+    vi.mocked(putAssignment).mockResolvedValue({ ...assigned, purpose: 'transcribe' })
+    renderWithProviders(<AssignmentsSection workspaceId="ws-1" />)
+
+    await userEvent.type(await screen.findByPlaceholderText('gpt-4o-mini-transcribe'), 'whisper-1')
+    await userEvent.type(screen.getByLabelText('Price per audio minute, USD'), '0.006')
+    const saves = screen.getAllByRole('button', { name: 'Save' })
+    await userEvent.click(saves[saves.length - 1] as HTMLElement)
+
+    await waitFor(() =>
+      expect(putAssignment).toHaveBeenCalledWith('ws-1', 'transcribe', {
+        provider_id: 'p-2',
+        model: 'whisper-1',
+        usd_per_minute: '0.006',
+      }),
+    )
   })
 })

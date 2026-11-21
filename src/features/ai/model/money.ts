@@ -32,3 +32,19 @@ export function pricePair(input: string, output: string) {
   if (!valid(first) || !valid(second)) return null
   return { input_usd_per_mtok: first, output_usd_per_mtok: second }
 }
+
+const MAX_PRICE = 999_999.9999
+const PER_MINUTE = /^\d+(\.\d{1,4})?$/
+
+export function priceOfMinute(raw: string): { valid: boolean; value: string | null } {
+  const trimmed = raw.trim()
+  if (trimmed === '') return { valid: true, value: null }
+  return {
+    valid: PER_MINUTE.test(trimmed) && Number(trimmed) <= MAX_PRICE,
+    value: trimmed,
+  }
+}
+
+export function audioMinutes(seconds: number): string {
+  return String(Math.ceil(seconds / 6) / 10)
+}

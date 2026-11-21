@@ -2,7 +2,15 @@ import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson, apiVoid } from '@/shared/lib/http/client'
 import type { ProviderKind } from './providers'
 
-export const CONFIGURABLE_PURPOSES = ['generate', 'explain', 'analyze', 'agent'] as const
+export const TRANSCRIBING_KINDS: readonly ProviderKind[] = ['openai', 'openai_compatible']
+
+export const CONFIGURABLE_PURPOSES = [
+  'generate',
+  'explain',
+  'analyze',
+  'agent',
+  'transcribe',
+] as const
 
 export type Purpose = (typeof CONFIGURABLE_PURPOSES)[number]
 
@@ -15,6 +23,7 @@ export type Assignment = {
   max_output_tokens: number
   input_usd_per_mtok: string | null
   output_usd_per_mtok: string | null
+  usd_per_minute: string | null
   updated_at: string
 }
 
@@ -30,9 +39,10 @@ export type Route = {
 export type NewAssignment = {
   provider_id: string
   model: string
-  max_output_tokens: number
+  max_output_tokens?: number
   input_usd_per_mtok?: string
   output_usd_per_mtok?: string
+  usd_per_minute?: string
 }
 
 export function getAssignments(workspaceId: string): Promise<{ items: Assignment[] }> {

@@ -320,6 +320,28 @@ the floating window sets: the diff becomes one line per added or removed step (`
 `features/playbooks`) instead of the expandable step cards. The diff counts only added and removed steps: the API's
 identity diff has no "changed" kind, an edited step is a removal plus an addition.
 
+**`feature/assistant-dictation`** (`.plans/VOICE_SPEC.md` X5a, X5b; the backend's `POST /assistant/transcribe`, the
+`transcribe` purpose and `dictation` in `GET …/assistant`): the AI tab's *Which model does what* gains **Dictation**
+(`transcribe`) - only `openai` and `openai_compatible` providers in its select (none: one line, no form), a price per
+audio minute (`transcriptionRequest`: at most four decimals, empty is omitted, no token fields) and a line that audio
+goes to the provider and script.sh keeps none; usage lines name the purpose and show audio minutes. The composer's
+**microphone** replaces Send only for a blank box when `state.dictation?.usable` is true **and** `canRecord()` (secure
+context, `getUserMedia`, `MediaRecorder.isTypeSupported('audio/webm;codecs=opus')`; `audio/mp4` waits for the backend's
+X4c); `Composer` no longer takes `onDictate` and calls `useDictation` itself. `recorder.ts` is the one place that touches
+the browser (`recordingMime`, `canRecord`, `openRecording` with `startedAt`, `ended`, `stop`, `cancel`; every exit stops
+every track), `use-dictation.ts` the state machine (`idle | starting | recording | uploading | failed`, an epoch counter so
+a late answer after Cancel, unmount, or a workspace change is dropped, one upload when Stop and the auto-stop at
+`dictation.max_seconds` coincide, nothing under 0.5 s or with no audio). The clip lives in a ref only - never storage or
+an object URL - until success, Cancel or unmount; **Retry** re-posts the same `Blob` for `dictation_rate_limited`,
+`dictation_busy`, `audio_upload_timeout`, `ai_rate_limited`, `ai_provider_down`, `ai_allowance_unavailable` and a network
+error, and every other code and a `client_timeout` (90 s, longer than the server's worst case, so the request may have
+been billed) discards it (`dictationCopy`). The text goes in through `insertAtCaret` at the textarea's selection with one
+separating space and a cut at 4000 characters, never into `chat.send`; while recording or uploading the action slot is the
+timer, Stop and Cancel (Escape too), Enter sends nothing, and a hidden live region announces recording, ten seconds left,
+transcribing and the outcome. `apiUpload` in `shared/lib/http` posts a `FormData` with no `Content-Type` of its own, replays
+it after a refresh and reports its deadline as `client_timeout`. The pulsing dot is `.dictation-dot` in `motion.css` and
+stops under `prefers-reduced-motion`.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 

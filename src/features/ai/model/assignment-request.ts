@@ -1,5 +1,6 @@
+import type { NewAssignment } from '../api/assignments'
 import type { TestOutcome } from '../api/providers'
-import { pricePair } from './money'
+import { priceOfMinute, pricePair } from './money'
 import { testModel } from './provider-request'
 
 export const DEFAULT_TOKENS = 4096
@@ -30,6 +31,21 @@ export function assignmentRequest(
   const prices = pricePair(inputPrice, outputPrice)
   if (prices === null) return null
   return { provider_id: providerId, model: chosen, max_output_tokens: parsed, ...prices }
+}
+
+export function transcriptionRequest(
+  providerId: string,
+  model: string,
+  usdPerMinute: string,
+): NewAssignment | null {
+  const chosen = testModel(model)
+  const price = priceOfMinute(usdPerMinute)
+  if (providerId === '' || chosen === null || !price.valid) return null
+  return {
+    provider_id: providerId,
+    model: chosen,
+    ...(price.value === null ? {} : { usd_per_minute: price.value }),
+  }
 }
 
 export function failedOutcome(fields: readonly { field: string; code: string }[]) {
