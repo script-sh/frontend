@@ -112,23 +112,38 @@
   animation: dictation-pulse 1.4s var(--easing) infinite;
 }
 
-@keyframes spotlight-ring {
+@keyframes spotlight-glow {
   0% {
-    box-shadow: 0 0 0 0 var(--borderColor-accent-emphasis);
+    outline-color: transparent;
+    outline-offset: 10px;
+    box-shadow: 0 0 0 0 transparent;
   }
-  40% {
-    box-shadow: 0 0 0 8px var(--borderColor-accent-muted);
+  18% {
+    outline-color: var(--borderColor-accent-emphasis);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 6px var(--borderColor-accent-muted);
+  }
+  50% {
+    outline-color: var(--borderColor-accent-emphasis);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 12px transparent;
+  }
+  70% {
+    outline-color: var(--borderColor-accent-emphasis);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 6px var(--borderColor-accent-muted);
   }
   100% {
-    box-shadow: 0 0 0 14px transparent;
+    outline-color: transparent;
+    outline-offset: 4px;
+    box-shadow: 0 0 0 0 transparent;
   }
 }
 
 .spotlight {
   border-radius: var(--borderRadius-large);
-  outline: 2px solid var(--borderColor-accent-emphasis);
-  outline-offset: 4px;
-  animation: spotlight-ring 1.1s var(--easing) 2;
+  outline: 2px solid transparent;
+  animation: spotlight-glow 2.6s var(--easing-in-out) both;
 }
 
 [data-spotlight] {
@@ -144,37 +159,34 @@
     opacity: 0;
     transform: translateY(-6px) scale(0.98);
     background-color: var(--bgColor-success-muted);
-    box-shadow: 0 0 0 2px var(--borderColor-success-muted);
+    box-shadow: 0 0 0 0 transparent;
   }
-  20% {
+  18% {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-  70% {
     background-color: var(--bgColor-success-muted);
     box-shadow: 0 0 0 2px var(--borderColor-success-muted);
   }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
+  65% {
+    background-color: var(--bgColor-success-muted);
+    box-shadow: 0 0 0 2px var(--borderColor-success-muted);
   }
 }
 
 .step-land {
   border-radius: var(--borderRadius-large);
-  animation: step-land 3s var(--easing) both;
+  animation: step-land 3s var(--easing-in-out) both;
 }
 
 @keyframes version-bump {
-  0% {
+  0%,
+  50% {
     color: var(--fgColor-success);
-  }
-  100% {
-    color: inherit;
   }
 }
 
 .version-bump {
-  animation: version-bump 3s var(--easing) both;
+  animation: version-bump 3s var(--easing-in-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -190,9 +202,13 @@
   .step-check-in,
   .step-unfold,
   .step-arrive,
-  .spotlight,
   .version-bump {
     animation: none;
+  }
+  .spotlight {
+    animation: none;
+    outline-color: var(--borderColor-accent-emphasis);
+    outline-offset: 4px;
   }
   .step-land {
     animation: none;

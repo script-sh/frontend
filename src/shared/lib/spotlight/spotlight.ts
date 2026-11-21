@@ -1,7 +1,7 @@
 export const SPOTLIGHT_ATTRIBUTE = 'data-spotlight'
 export const SPOTLIGHT_CLASS = 'spotlight'
 export const SPOTLIGHT_WAIT_MS = 8000
-export const SPOTLIGHT_SHOW_MS = 2400
+export const SPOTLIGHT_SHOW_MS = 2700
 
 export type SpotlightRequest = { key: string; pathname: string }
 
