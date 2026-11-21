@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useEffect } from 'react'
 import {
+  CardRendererProvider,
   type Chat,
   Composer,
   Conversation,
@@ -21,6 +22,7 @@ import { routes } from '@/shared/config/routes'
 import { usePathname, useRouter } from '@/shared/i18n/navigation'
 import { useSpotlightHost } from '@/shared/lib/spotlight/use-spotlight-host'
 import { IconClose, IconExpand, IconSparkle } from '@/shared/ui/icon'
+import { renderCard } from './cards'
 
 const HEADER_BUTTON =
   'flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-medium border-0 bg-transparent text-fg-muted transition-colors duration-[var(--duration-fast)] ease-[var(--easing)] hover:bg-hover hover:text-fg-default'
@@ -86,7 +88,9 @@ function FloatingWindow({
           <IconClose />
         </button>
       </div>
-      <Conversation chat={chat} compact />
+      <CardRendererProvider value={renderCard}>
+        <Conversation chat={chat} compact />
+      </CardRendererProvider>
       <div className="flex shrink-0 flex-col gap-2 px-3 pt-2 pb-3">
         <Composer chat={chat} workspaceId={workspaceId} />
       </div>

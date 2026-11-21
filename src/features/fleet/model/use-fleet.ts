@@ -13,6 +13,7 @@ import {
   patchMachine,
 } from '../api/fleet'
 import { FLEET_PAGE_SIZE, type FleetFilter } from './fleet-filter'
+import { MACHINE_LOOKUP_PAGE, resolveMachines } from './machines-by-ids'
 
 const REFRESH_MS = 30_000
 
@@ -80,5 +81,37 @@ export function useRevokeMachine(id: string) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.fleetMachine(id) })
       void queryClient.invalidateQueries({ queryKey: ['fleet'] })
     },
+  })
+}
+
+export function useMachinesByIds(workspaceId: string | undefined, ids: readonly string[]) {
+  return useQuery({
+    queryKey: queryKeys.fleetByIds(workspaceId ?? '', [...ids].sort()),
+    queryFn: () =>
+      resolveMachines(
+        ids,
+        (page) =>
+          getMachines(workspaceId ?? '', {
+            limit: MACHINE_LOOKUP_PAGE,
+            offset: page * MACHINE_LOOKUP_PAGE,
+          }),
+        MACHINE_LOOKUP_PAGE,
+      ),
+    enabled: workspaceId !== undefined && ids.length > 0,
+    staleTime: 60_000,
+  })
+}
+
+export function useMachinesBySelector(
+  workspaceId: string | undefined,
+  selector: string,
+  limit: number,
+) {
+  const params = { limit, offset: 0, selector }
+  return useQuery({
+    queryKey: queryKeys.fleet(workspaceId ?? '', params),
+    queryFn: () => getMachines(workspaceId ?? '', params),
+    enabled: workspaceId !== undefined,
+    refetchInterval: REFRESH_MS,
   })
 }

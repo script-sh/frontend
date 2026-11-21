@@ -2,62 +2,19 @@
 
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
-import { describeStep } from '@/features/playbooks'
+import { CompactChanges, StepCounts, VersionChanges } from '@/features/playbooks'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
-import { cn } from '@/shared/lib/cn'
 import { Badge } from '@/shared/ui/badge'
+import { CardPanel, CardUnavailable } from '@/shared/ui/card-panel'
 import { Flash } from '@/shared/ui/flash'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import type { ChangeRequestDetail } from '../api/change-requests'
 import { canDecideInCard, changesOf, exceedsInlineDiff } from '../model/request-view'
 import { useChangeRequest } from '../model/use-change-requests'
-import { Changes, Decision, Machines, Outcome, Rationale } from './request-detail'
+import { Changes, Decision, Machines, Outcome, Rationale, RequestJobs } from './request-detail'
 import { RequestStateBadge } from './state-badges'
-
-const COMPACT_LINE = 'flex items-baseline gap-2 font-mono text-body-small'
-
-function StepCounts({ detail }: { detail: ChangeRequestDetail }): ReactNode {
-  const compare = useTranslations('playbooks.versions.compare')
-  const diff = changesOf(detail)
-  return (
-    <p className="m-0 flex flex-wrap gap-x-3 text-body-medium">
-      <span className="text-fg-success">{compare('added', { count: diff.added })}</span>
-      <span className="text-fg-danger">{compare('removed', { count: diff.removed })}</span>
-    </p>
-  )
-}
-
-function CompactChanges({ detail }: { detail: ChangeRequestDetail }): ReactNode {
-  const t = useTranslations('changeRequests.card')
-  const diff = changesOf(detail)
-  const changed = diff.steps.filter((change) => change.kind !== 'kept')
-  return (
-    <section className="flex flex-col gap-2">
-      <StepCounts detail={detail} />
-      <ul className="m-0 flex list-none flex-col gap-1 p-0">
-        {changed.map((change) => (
-          <li
-            key={`${change.kind}:${'baseIndex' in change ? change.baseIndex : ''}:${'headIndex' in change ? change.headIndex : ''}`}
-            className={cn(
-              COMPACT_LINE,
-              change.kind === 'added' ? 'text-fg-success' : 'text-fg-danger',
-            )}
-          >
-            <span aria-hidden="true">{change.kind === 'added' ? '+' : '−'}</span>
-            <span className="min-w-0 truncate text-fg-default">
-              {change.step.payload.module} · {describeStep(change.step)}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {changed.length === 0 ? (
-        <p className="m-0 text-body-small text-fg-muted">{t('noStepChanges')}</p>
-      ) : null}
-    </section>
-  )
-}
 
 function CardBody({
   detail,
@@ -100,11 +57,11 @@ function CardBody({
       <Rationale text={detail.rationale} />
       {over ? (
         <section className="flex flex-col gap-2">
-          <StepCounts detail={detail} />
+          <StepCounts diff={changesOf(detail)} />
           <p className="m-0 text-body-small text-fg-muted">{t('tooLong')}</p>
         </section>
       ) : compact ? (
-        <CompactChanges detail={detail} />
+        <CompactChanges diff={changesOf(detail)} />
       ) : (
         <Changes detail={detail} />
       )}
@@ -135,4 +92,82 @@ export function ChangeRequestCard({
   if (request.error !== null)
     return <p className="m-0 text-body-small text-fg-muted">{t('unavailable')}</p>
   return <Skeleton height={120} radius="medium" />
+}
+
+const CARD_JOBS_LIMIT = 10
+const COMPACT_STEP_LIMIT = 10
+
+function titleOf(detail: ChangeRequestDetail): string {
+  return detail.kind === 'create' ? (detail.title ?? detail.playbook_title) : detail.playbook_title
+}
+
+export function ChangeRequestDiffCard({
+  id,
+  compact = false,
+}: {
+  id: string
+  compact?: boolean
+}): ReactNode {
+  const t = useTranslations('changeRequests.card')
+  const request = useChangeRequest(id, false)
+  if (request.error !== null) return <CardUnavailable error={request.error} />
+  if (request.data === undefined) return <Skeleton height={120} radius="medium" />
+  const detail = request.data
+  const diff = changesOf(detail)
+  return (
+    <CardPanel
+      title={
+        <Link href={routes.request(detail.id)} variant="plain">
+          {t('diffTitle', { title: titleOf(detail) })}
+        </Link>
+      }
+    >
+      {exceedsInlineDiff(detail) ? (
+        <>
+          <StepCounts diff={diff} />
+          <p className="m-0 text-body-small text-fg-muted">{t('tooLong')}</p>
+        </>
+      ) : compact ? (
+        <CompactChanges diff={diff} limit={COMPACT_STEP_LIMIT} />
+      ) : (
+        <VersionChanges diff={diff} />
+      )}
+      <div>
+        <Link href={routes.request(detail.id)}>{t('openRequest')}</Link>
+      </div>
+    </CardPanel>
+  )
+}
+
+export function ChangeRequestJobsCard({ id }: { id: string }): ReactNode {
+  const t = useTranslations('changeRequests.card')
+  const jobsCopy = useTranslations('jobs.list')
+  const request = useChangeRequest(id, false)
+  if (request.error !== null) return <CardUnavailable error={request.error} />
+  if (request.data === undefined) return <Skeleton height={120} radius="medium" />
+  const detail = request.data
+  const shown = detail.jobs.slice(0, CARD_JOBS_LIMIT)
+  return (
+    <CardPanel
+      title={
+        <Link href={routes.request(detail.id)} variant="plain">
+          {t('jobsTitle', { title: titleOf(detail) })}
+        </Link>
+      }
+    >
+      {shown.length === 0 ? (
+        <p className="m-0 text-body-small text-fg-muted">{jobsCopy('empty')}</p>
+      ) : (
+        <RequestJobs jobs={shown} />
+      )}
+      {detail.jobs.length > shown.length ? (
+        <p className="m-0 text-body-small text-fg-muted">
+          {t('moreJobs', { count: detail.jobs.length - shown.length })}
+        </p>
+      ) : null}
+      <div>
+        <Link href={routes.request(detail.id)}>{t('openRequest')}</Link>
+      </div>
+    </CardPanel>
+  )
 }

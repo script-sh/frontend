@@ -17,12 +17,16 @@ vi.mock('@/features/workspaces', async (original) => ({
   useWorkspaceRole: vi.fn(),
 }))
 
+vi.mock('@/features/fleet', async (original) => ({
+  ...(await original<typeof import('@/features/fleet')>()),
+  useMachinesByIds: () => ({ data: { found: new Map(), missing: [] } }),
+}))
+
 vi.mock('../api/change-requests', async (original) => ({
   ...(await original<typeof import('../api/change-requests')>()),
   getChangeRequest: vi.fn(),
   getVersionWait: vi.fn(),
   decideChangeRequest: vi.fn(),
-  getMachineNamePage: vi.fn(async () => ({ items: [], total: 0 })),
 }))
 
 const step = { index: 0, hash_id: 'h1', payload: { module: 'package', name: 'nginx' }, context: {} }

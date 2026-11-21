@@ -7,13 +7,10 @@ import {
   decideChangeRequest,
   getChangeRequest,
   getChangeRequests,
-  getMachineNamePage,
   getPendingCount,
   getVersionWait,
-  MACHINE_PAGE,
   type RequestState,
 } from '../api/change-requests'
-import { resolveNames } from './machine-names'
 import { pollInterval } from './request-view'
 
 export function useChangeRequests(
@@ -58,16 +55,6 @@ export function useChangeRequest(id: string, awaitingSecondAdmin: boolean) {
     queryFn: () => getChangeRequest(id),
     refetchInterval: (query) =>
       query.state.data === undefined ? false : pollInterval(query.state.data, awaitingSecondAdmin),
-  })
-}
-
-export function useMachineNames(workspaceId: string | undefined, ids: readonly string[]) {
-  return useQuery({
-    queryKey: ['change-request-machines', workspaceId, [...ids].sort()],
-    queryFn: () =>
-      resolveNames(ids, (page) => getMachineNamePage(workspaceId ?? '', page), MACHINE_PAGE),
-    enabled: workspaceId !== undefined && ids.length > 0,
-    staleTime: 60000,
   })
 }
 
