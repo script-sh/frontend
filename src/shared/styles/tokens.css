@@ -21,6 +21,8 @@
   --fgColor-danger: #d2214a;
   --fgColor-disabled: #a1a1ab;
   --borderColor-default: #e4e4ea;
+  --scrollbar-thumb: rgba(24, 24, 27, 0.2);
+  --scrollbar-thumb-hover: rgba(24, 24, 27, 0.36);
   --borderColor-muted: #ececf1;
   --borderColor-neutral-emphasis: #c9c9d2;
   --borderColor-accent-emphasis: #5b4ff5;
@@ -149,6 +151,8 @@
   --fgColor-danger: #fb7190;
   --fgColor-disabled: #5b5b66;
   --borderColor-default: rgba(255, 255, 255, 0.09);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
   --borderColor-muted: rgba(255, 255, 255, 0.06);
   --borderColor-neutral-emphasis: rgba(255, 255, 255, 0.2);
   --borderColor-accent-emphasis: #8c7eff;

@@ -3,9 +3,14 @@ import {
   clampPosition,
   defaultPosition,
   dragTo,
+  grow,
+  MIN_HEIGHT,
+  MIN_WIDTH,
   NUDGE_STEP,
   nudge,
   parseStoredPosition,
+  parseStoredSize,
+  resizeFrom,
   windowSize,
 } from './window-position'
 
@@ -65,5 +70,54 @@ describe('window position', () => {
     expect(parseStoredPosition('{"x":10}')).toBeNull()
     expect(parseStoredPosition('{"x":1e999,"y":0}')).toBeNull()
     expect(parseStoredPosition('[1,2]')).toBeNull()
+  })
+
+  it('resizes from any edge but never below the minimum nor past the viewport', () => {
+    const start = { x: 400, y: 200, width: 380, height: 520 }
+    const none = { left: false, right: false, top: false, bottom: false }
+    expect(resizeFrom(start, { ...none, left: true }, { x: -100, y: 0 }, viewport)).toEqual({
+      x: 300,
+      y: 200,
+      width: 480,
+      height: 520,
+    })
+    const shrunk = resizeFrom(
+      start,
+      { ...none, top: true, left: true },
+      { x: 900, y: 900 },
+      viewport,
+    )
+    expect(shrunk).toEqual({
+      x: 400 + 380 - MIN_WIDTH,
+      y: 200 + 520 - MIN_HEIGHT,
+      width: MIN_WIDTH,
+      height: MIN_HEIGHT,
+    })
+    const stretched = resizeFrom(
+      start,
+      { ...none, right: true, bottom: true },
+      { x: 5000, y: 5000 },
+      viewport,
+    )
+    expect(stretched.x + stretched.width).toBe(viewport.width)
+    expect(stretched.y + stretched.height).toBe(viewport.height)
+    expect(resizeFrom(start, { ...none, left: true }, { x: -9000, y: 0 }, viewport).x).toBe(0)
+  })
+
+  it('grows with shift and the arrows, keeping the window inside, and ignores other keys', () => {
+    const frame = { x: 0, y: 0, width: 400, height: 500 }
+    expect(grow(frame, 'ArrowRight', viewport)?.width).toBe(416)
+    expect(grow({ ...frame, width: MIN_WIDTH }, 'ArrowLeft', viewport)?.width).toBe(MIN_WIDTH)
+    expect(grow(frame, 'Enter', viewport)).toBeNull()
+  })
+
+  it('keeps a remembered size within the viewport and refuses a broken one', () => {
+    expect(windowSize(viewport, { width: 5000, height: 100 })).toEqual({
+      width: viewport.width,
+      height: MIN_HEIGHT,
+    })
+    expect(parseStoredSize('{"width":500,"height":600}')).toEqual({ width: 500, height: 600 })
+    expect(parseStoredSize('{"width":-1,"height":600}')).toBeNull()
+    expect(parseStoredSize('{"width":500}')).toBeNull()
   })
 })
