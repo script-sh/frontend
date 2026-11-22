@@ -1,4 +1,5 @@
 export type { AssistantState } from './api/assistant'
+export type { CardValue } from './model/cards'
 export { chatIdOfPath, isAssistantPath } from './model/navigation'
 export { setPanelChat, setPanelOpen, useAssistantPrefs } from './model/store'
 export { useAssistantState, useAssistantSwitch } from './model/use-assistant'
@@ -7,6 +8,11 @@ export { useLiveNavigation } from './model/use-live-navigation'
 export { useWindowPosition } from './model/use-window-position'
 export type { Edges } from './model/window-position'
 export { AssistantStatus } from './ui/assistant-status'
+export {
+  type CardRenderContext,
+  type CardRenderer,
+  CardRendererProvider,
+} from './ui/card-renderer'
 export { ChatList } from './ui/chat-list'
 export { ChatPicker } from './ui/chat-picker'
 export { Composer } from './ui/composer'

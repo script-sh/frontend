@@ -25,7 +25,7 @@ import { type JobSource, useCancelJob, useJobLog, useJobs } from '../model/use-j
 export type JobListProps = {
   source: JobSource
   workspaceId: string
-  title: string
+  title: ReactNode
   description?: string | undefined
   limit?: number | undefined
   actions?: ReactNode

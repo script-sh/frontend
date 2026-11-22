@@ -15,7 +15,12 @@
     "explore": "Каталог",
     "fleet": "Парк",
     "requests": "Запросы",
-    "assistant": "Ассистент"
+    "assistant": "Ассистент",
+    "cards": {
+      "forbidden": "Недоступно вам",
+      "notFound": "Больше не существует",
+      "failed": "Не удалось загрузить."
+    }
   },
   "preferences": {
     "theme": {
@@ -256,7 +261,9 @@
           "added": "Добавлен",
           "removed": "Удалён",
           "kept": "Без изменений"
-        }
+        },
+        "noStepChanges": "Шаги не меняются.",
+        "moreChanges": "{count, plural, one {и ещё # изменение} few {и ещё # изменения} many {и ещё # изменений} other {и ещё # изменения}}"
       },
       "restore": "Восстановить эту версию",
       "restoreTitle": "Восстановить версию {number}?",
@@ -597,7 +604,8 @@
         "fetchesTitle": "Скачивания по дням",
         "fetchesSubtitle": "Каждое учтённое скачивание любой версии, по дням в вашем часовом поясе.",
         "fetchesSeries": "Скачивания",
-        "fetchesEmpty": "За последние 30 дней его не скачивали."
+        "fetchesEmpty": "За последние 30 дней его не скачивали.",
+        "cardTitle": "Активность {title}"
       },
       "title": "Запустить плейбук",
       "copy": "Копировать",
@@ -1565,6 +1573,10 @@
     "section": {
       "title": "Запустить на своих машинах",
       "description": "Примените эту версию на подключённых машинах или проверьте их на дрейф; результат каждого шага вернётся сюда."
+    },
+    "card": {
+      "seeAll": "Показать все",
+      "more": "{count, plural, one {и ещё # задание} few {и ещё # задания} many {и ещё # заданий} other {и ещё # задания}}"
     }
   },
   "operators": {
@@ -1796,9 +1808,11 @@
       "askedBy": "Предложил {name}",
       "passedChecks": "Прошёл проверки при предложении",
       "tooLong": "Слишком длинно, чтобы решать здесь. Посмотрите полный diff на странице запроса.",
-      "noStepChanges": "Шаги не меняются.",
       "openRequest": "Открыть запрос",
-      "unavailable": "Этот запрос больше недоступен."
+      "unavailable": "Этот запрос больше недоступен.",
+      "diffTitle": "Изменения в {title}",
+      "jobsTitle": "Раскатка {title}",
+      "moreJobs": "{count, plural, one {и ещё # задание} few {и ещё # задания} many {и ещё # заданий} other {и ещё # задания}}"
     }
   },
   "ai": {
@@ -2144,7 +2158,22 @@
       "openRequest": "Открыть запрос",
       "openMachineJobs": "Открыть задания машины",
       "openPlaybookActivity": "Открыть активность плейбука",
-      "jobsCount": "{count, plural, one {# задание} few {# задания} many {# заданий} other {# задания}}"
+      "jobsCount": "{count, plural, one {# задание} few {# задания} many {# заданий} other {# задания}}",
+      "notEnrolled": "Больше не подключена",
+      "moreMachines": "{count, plural, one {и ещё # машина} few {и ещё # машины} many {и ещё # машин} other {и ещё # машины}}",
+      "seeAllOnFleet": "Показать все в парке машин",
+      "currentVersion": "Версия {number}",
+      "versionNumber": "Версия {number}",
+      "versionTitle": "{title} v{number}",
+      "revoked": "Отозвана",
+      "stepCount": "{count, plural, one {# шаг} few {# шага} many {# шагов} other {# шага}}",
+      "created": "создана {when}",
+      "versionsDiffTitle": "Версия {base} → {head}",
+      "tooLong": "Слишком длинно, чтобы читать здесь. Откройте полное сравнение.",
+      "openCompare": "Открыть сравнение",
+      "jobsOfMachine": "Задания на этой машине",
+      "jobsOfPlaybook": "Задания этого плейбука",
+      "jobsTitle": "Задания"
     }
   }
 }

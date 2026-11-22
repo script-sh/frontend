@@ -18,6 +18,7 @@ import { focusOf, isDestination, resolveDestination } from '../model/destination
 import { knownAgent, knownCapability, toolInputText } from '../model/labels'
 import { errorCopyKeyFor, pauseCopyKey } from '../model/pause-copy'
 import { useAssistantState } from '../model/use-assistant'
+import { useCardRenderer } from './card-renderer'
 import { ChartView, TableView } from './displays'
 
 const MUTED = 'm-0 text-body-small text-fg-muted'
@@ -103,15 +104,20 @@ function NavigateButton({
 
 function CardView({
   part,
+  workspaceId,
   compact,
 }: {
   part: Extract<HeldPart, { kind: 'card' }>
+  workspaceId: string
   compact: boolean
 }): ReactNode {
   const t = useTranslations('assistant.cards')
+  const renderCard = useCardRenderer()
   if (part.value.card === 'change_request') {
     return <ChangeRequestCard id={part.value.changeRequestId} compact={compact} />
   }
+  const rendered = renderCard === null ? null : renderCard(part.value, { workspaceId, compact })
+  if (rendered !== null && rendered !== undefined) return rendered
   const interim = interimOf(part.value)
   if (interim.kind === 'text') {
     return (
@@ -206,7 +212,7 @@ export function PartView({
     case 'tool':
       return <ToolLine part={part} />
     case 'card':
-      return <CardView part={part} compact={compact} />
+      return <CardView part={part} workspaceId={workspaceId} compact={compact} />
     case 'navigate':
       return <NavigateButton part={part} workspaceId={workspaceId} />
     case 'chart':

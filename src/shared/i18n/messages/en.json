@@ -15,7 +15,12 @@
     "explore": "Explore",
     "fleet": "Fleet",
     "requests": "Requests",
-    "assistant": "Assistant"
+    "assistant": "Assistant",
+    "cards": {
+      "forbidden": "Not available to you",
+      "notFound": "No longer exists",
+      "failed": "This could not be loaded."
+    }
   },
   "preferences": {
     "theme": {
@@ -256,7 +261,9 @@
           "added": "Added",
           "removed": "Removed",
           "kept": "Unchanged"
-        }
+        },
+        "noStepChanges": "No step changes.",
+        "moreChanges": "{count, plural, one {and # more change} other {and # more changes}}"
       },
       "restore": "Restore this version",
       "restoreTitle": "Restore version {number}?",
@@ -597,7 +604,8 @@
         "fetchesTitle": "Fetches per day",
         "fetchesSubtitle": "Every counted fetch of any version, by day in your time zone.",
         "fetchesSeries": "Fetches",
-        "fetchesEmpty": "Nothing fetched it in the last 30 days."
+        "fetchesEmpty": "Nothing fetched it in the last 30 days.",
+        "cardTitle": "Activity of {title}"
       },
       "title": "Run this playbook",
       "copy": "Copy",
@@ -1565,6 +1573,10 @@
     "section": {
       "title": "Run it on your machines",
       "description": "Apply this version on enrolled machines or check them for drift; every step is reported back."
+    },
+    "card": {
+      "seeAll": "See all",
+      "more": "{count, plural, one {and # more job} other {and # more jobs}}"
     }
   },
   "operators": {
@@ -1796,9 +1808,11 @@
       "askedBy": "Asked by {name}",
       "passedChecks": "Passed the checks when proposed",
       "tooLong": "Too long to decide here. Review the full diff on the request page.",
-      "noStepChanges": "No step changes.",
       "openRequest": "Open request",
-      "unavailable": "This request is no longer available."
+      "unavailable": "This request is no longer available.",
+      "diffTitle": "Changes to {title}",
+      "jobsTitle": "Rollout of {title}",
+      "moreJobs": "{count, plural, one {and # more job} other {and # more jobs}}"
     }
   },
   "ai": {
@@ -2144,7 +2158,22 @@
       "openRequest": "Open request",
       "openMachineJobs": "Open the machine's jobs",
       "openPlaybookActivity": "Open the playbook's activity",
-      "jobsCount": "{count, plural, one {# job} other {# jobs}}"
+      "jobsCount": "{count, plural, one {# job} other {# jobs}}",
+      "notEnrolled": "No longer enrolled",
+      "moreMachines": "{count, plural, one {and # more machine} other {and # more machines}}",
+      "seeAllOnFleet": "See all on Fleet",
+      "currentVersion": "Version {number}",
+      "versionNumber": "Version {number}",
+      "versionTitle": "{title} v{number}",
+      "revoked": "Revoked",
+      "stepCount": "{count, plural, one {# step} other {# steps}}",
+      "created": "created {when}",
+      "versionsDiffTitle": "Version {base} to {head}",
+      "tooLong": "Too long to read here. Open the full comparison.",
+      "openCompare": "Open compare",
+      "jobsOfMachine": "Jobs on this machine",
+      "jobsOfPlaybook": "Jobs of this playbook",
+      "jobsTitle": "Jobs"
     }
   }
 }

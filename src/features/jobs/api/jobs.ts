@@ -66,6 +66,10 @@ export function getMachineJobs(machineId: string, params: JobListParams): Promis
   return apiJson<JobPage>({ path: apiPaths.machineJobs(machineId, params), auth: 'required' })
 }
 
+export function getJob(jobId: string): Promise<Job> {
+  return apiJson<Job>({ path: apiPaths.job(jobId), auth: 'required' })
+}
+
 export function getJobLog(jobId: string): Promise<string> {
   return apiText({ path: apiPaths.jobLog(jobId), auth: 'required' })
 }

@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
+import { useMachinesByIds } from '@/features/fleet'
 import { isLive, jobBadge, type StepStatus, stepSummary } from '@/features/jobs'
 import { VersionChanges } from '@/features/playbooks'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
@@ -20,7 +21,7 @@ import { IconChevronLeft } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Textarea } from '@/shared/ui/textarea'
-import type { ChangeRequestDetail } from '../api/change-requests'
+import type { ChangeRequestDetail, RequestJob } from '../api/change-requests'
 import {
   canDecide,
   changesOf,
@@ -28,12 +29,7 @@ import {
   rolloutReason,
   skipReason,
 } from '../model/request-view'
-import {
-  useChangeRequest,
-  useDecision,
-  useMachineNames,
-  useVersionWait,
-} from '../model/use-change-requests'
+import { useChangeRequest, useDecision, useVersionWait } from '../model/use-change-requests'
 import { RequestStateBadge, RolloutStateBadge } from './state-badges'
 
 const SECTION =
@@ -74,7 +70,7 @@ export function Changes({ detail }: { detail: ChangeRequestDetail }): ReactNode 
 export function Machines({ detail }: { detail: ChangeRequestDetail }): ReactNode {
   const t = useTranslations('changeRequests.detail')
   const ids = detail.rollout?.machine_ids ?? []
-  const names = useMachineNames(detail.workspace_id, ids)
+  const names = useMachinesByIds(detail.workspace_id, ids)
 
   return (
     <section className={SECTION}>
@@ -84,7 +80,7 @@ export function Machines({ detail }: { detail: ChangeRequestDetail }): ReactNode
       ) : (
         <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
           {ids.map((id) => {
-            const name = names.data?.get(id)
+            const name = names.data?.found.get(id)?.name
             return (
               <li key={id}>
                 {name === undefined ? (
@@ -224,6 +220,46 @@ export function Outcome({ detail }: { detail: ChangeRequestDetail }): ReactNode 
   )
 }
 
+export function RequestJobs({ jobs }: { jobs: readonly RequestJob[] }): ReactNode {
+  const root = useTranslations()
+  return (
+    <ul className="m-0 flex list-none flex-col divide-y divide-[var(--borderColor-muted)] rounded-medium border border-border-default p-0">
+      {jobs.map((job) => {
+        const badge = jobBadge(job)
+        const steps = (job.steps ?? []) as { status: StepStatus }[]
+        const summary = stepSummary(steps)
+        return (
+          <li key={job.job_id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+            <Badge tone={badge.tone}>{translateKey(root, `jobs.${badge.key}`)}</Badge>
+            <Link
+              href={routes.fleetMachine(job.machine_id, { tab: 'jobs' })}
+              className="text-body-small"
+            >
+              {job.machine_name}
+            </Link>
+            {job.steps === null ? null : (
+              <span className="text-body-small text-fg-muted">
+                {summary.length === 0
+                  ? translateKey(root, 'jobs.list.unchanged')
+                  : summary
+                      .map((part) =>
+                        translateKey(root, `jobs.list.parts.${part.key}`, {
+                          count: String(part.count),
+                        }),
+                      )
+                      .join(' · ')}
+              </span>
+            )}
+            {job.error === null ? null : (
+              <span className="text-body-small text-fg-danger">{job.error}</span>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function Rollout({
   detail,
   awaiting,
@@ -232,9 +268,8 @@ function Rollout({
   awaiting: { awaitingApproval: boolean; versionNumber: number } | undefined
 }): ReactNode {
   const t = useTranslations('changeRequests.detail')
-  const root = useTranslations()
   const label = useLabel()
-  const names = useMachineNames(
+  const names = useMachinesByIds(
     detail.workspace_id,
     detail.rollout?.skipped.map((item) => item.machine_id) ?? [],
   )
@@ -262,49 +297,14 @@ function Rollout({
           <ul className="m-0 flex list-none flex-col gap-0.5 p-0 text-body-small text-fg-muted">
             {detail.rollout.skipped.map((item) => (
               <li key={item.machine_id}>
-                {names.data?.get(item.machine_id) ?? item.machine_id} ·{' '}
+                {names.data?.found.get(item.machine_id)?.name ?? item.machine_id} ·{' '}
                 {label(skipReason(item.reason))}
               </li>
             ))}
           </ul>
         </div>
       )}
-      {detail.jobs.length === 0 ? null : (
-        <ul className="m-0 flex list-none flex-col divide-y divide-[var(--borderColor-muted)] rounded-medium border border-border-default p-0">
-          {detail.jobs.map((job) => {
-            const badge = jobBadge(job)
-            const steps = (job.steps ?? []) as { status: StepStatus }[]
-            const summary = stepSummary(steps)
-            return (
-              <li key={job.job_id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
-                <Badge tone={badge.tone}>{translateKey(root, `jobs.${badge.key}`)}</Badge>
-                <Link
-                  href={routes.fleetMachine(job.machine_id, { tab: 'jobs' })}
-                  className="text-body-small"
-                >
-                  {job.machine_name}
-                </Link>
-                {job.steps === null ? null : (
-                  <span className="text-body-small text-fg-muted">
-                    {summary.length === 0
-                      ? translateKey(root, 'jobs.list.unchanged')
-                      : summary
-                          .map((part) =>
-                            translateKey(root, `jobs.list.parts.${part.key}`, {
-                              count: String(part.count),
-                            }),
-                          )
-                          .join(' · ')}
-                  </span>
-                )}
-                {job.error === null ? null : (
-                  <span className="text-body-small text-fg-danger">{job.error}</span>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      {detail.jobs.length === 0 ? null : <RequestJobs jobs={detail.jobs} />}
     </section>
   )
 }

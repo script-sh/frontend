@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { routes } from '@/shared/config/routes'
 import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
+import { cn } from '@/shared/lib/cn'
 import { formatRelative } from '@/shared/lib/format/date'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
@@ -87,7 +88,7 @@ export function PlaybookOverview({ playbookId }: { playbookId: string }): ReactN
           currentVersionNumber={playbook.current_version.version_number}
         />
       )}
-      <Indicators playbook={playbook} />
+      <Indicators playbookId={playbook.id} />
       <div className={RAIL}>
         <div className="flex min-w-0 flex-col gap-6">
           <RunCharts playbookId={playbookId} playbook={playbook} />
@@ -119,37 +120,45 @@ function share(totals: PeriodTotals): number | null {
   return totals.runs === 0 ? null : Math.round((totals.finished / totals.runs) * 100)
 }
 
-function Indicators({ playbook }: { playbook: PlaybookResponse }): ReactNode {
+export function Indicators({
+  playbookId,
+  days = DAYS,
+  compact = false,
+}: {
+  playbookId: string
+  days?: number
+  compact?: boolean
+}): ReactNode {
   const t = useTranslations('playbooks.delivery.dashboard')
   const runsCopy = useTranslations('playbooks.delivery.runs')
   const locale = useLocale()
-  const stats = useQuery(statsQueryOptions(playbook.id, DAYS)).data
-  const last: RunResponse | undefined = useQuery(runsQueryOptions(playbook.id)).data?.items[0]
+  const stats = useQuery(statsQueryOptions(playbookId, days)).data
+  const last: RunResponse | undefined = useQuery(runsQueryOptions(playbookId)).data?.items[0]
   const current = stats?.current
   const previous = stats?.previous
   const finished = current === undefined ? null : share(current)
   const before = previous === undefined ? null : share(previous)
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className={cn('grid grid-cols-2 gap-3', compact ? null : 'lg:grid-cols-4')}>
       <StatTile
-        label={t('fetches', { days: DAYS })}
+        label={t('fetches', { days })}
         value={current === undefined ? '–' : current.fetches.toLocaleString(locale)}
         detail={
           current === undefined || previous === undefined
             ? undefined
-            : t('versus', { delta: signed(current.fetches - previous.fetches, locale), days: DAYS })
+            : t('versus', { delta: signed(current.fetches - previous.fetches, locale), days })
         }
       />
       <StatTile
-        label={t('machines', { days: DAYS })}
+        label={t('machines', { days })}
         value={current === undefined ? '–' : current.identities.toLocaleString(locale)}
         detail={
           current === undefined || previous === undefined
             ? undefined
             : t('versus', {
                 delta: signed(current.identities - previous.identities, locale),
-                days: DAYS,
+                days,
               })
         }
       />
@@ -161,7 +170,7 @@ function Indicators({ playbook }: { playbook: PlaybookResponse }): ReactNode {
             ? t('noRuns')
             : before === null || finished === null
               ? t('finishedDetail', { finished: current.finished, total: current.runs })
-              : t('versusShare', { delta: signed(finished - before, locale), days: DAYS })
+              : t('versusShare', { delta: signed(finished - before, locale), days })
         }
       />
       <StatTile

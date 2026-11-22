@@ -353,6 +353,22 @@ active query outside the assistant's own keys. The Steps tab marks steps new to 
 (`arrivedIndices`, a multiset difference of `hash_id`s, so a reorder marks nothing) with `.step-land`, scrolls to the first and
 pulses the version number.
 
+**`feature/assistant-cards`** (`CHAT_UI_SPEC.md` PR 6, C36a-C36f, C37): `card` parts render real cards instead of C51's interim
+link. `widgets/assistant/cards.tsx` is the registry (`renderCard(value, {workspaceId, compact})`, one switch over `CardValue`),
+provided by `AssistantPage` and `AssistantFloat` through `CardRendererProvider` (`features/assistant/ui/card-renderer.ts`) and
+read by `PartView`; with no provider, or a renderer returning `null`, the interim stays. `change_request` is still rendered by
+`PartView` itself. Every card fetches with the person's own endpoints and a `403` / `404` shows only *Not available to you* /
+*No longer exists* (`CardUnavailable`, any other failure *This could not be loaded*; `CardPanel` is the shared bordered frame,
+both in `shared/ui/card-panel.tsx`, copy under `common.cards`). `machines`: `useMachinesByIds` (moved from change-requests as
+`resolveMachines` in `features/fleet`: pages of 200 until every id is found or the list ends, answers `{found, missing}`; a
+missing id reads *No longer enrolled*) over the first 10 ids, or `useMachinesBySelector` with `limit` 10 and **See all on
+Fleet**. `playbook` and `version` read `playbookQueryOptions` / `versionQueryOptions`; `diff` of two versions is `diffParts`
+with `VersionChanges`, or `CompactChanges` (the request card's compact list, moved to `features/playbooks` with `StepCounts`)
+when compact, and above `DIFF_SUMMARY_OVER` (30) steps only the counts and **Open compare**; `diff` of a request is
+`ChangeRequestDiffCard`. `stats` is `PlaybookStatsCard` over the overview's own `Indicators` (`days` default 30). `jobs`:
+`JobsCard` in `features/jobs` (`JobList` with `limit` 5 and **See all**) for a machine or playbook, `JobSource {jobIds}` for
+`job_ids` (`getJobsByIds`: the first 10 through `GET /jobs/{id}`, `allSettled` so one gone job keeps the rest and only a total
+failure is the card's error), and `ChangeRequestJobsCard` with the request page's `RequestJobs` for a request.
 **`feature/float-resize`**: the floating window resizes from every edge and corner (`resizeFrom`: never below 320x360, never
 past the viewport; Shift + arrows on the title grow it from the bottom-right, `grow`), and its size is remembered apart from its
 position (`sh:assistant:window-size`). A chevron beside the title (`ChatPicker`) lists the person's chats in the workspace and
