@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { ChatList } from '@/features/assistant'
 import { PendingRequestsBadge } from '@/features/change-requests'
+import { GettingStarted, TOUR_ATTRIBUTE, type TourStep } from '@/features/onboarding'
 import { PlaybookNavList } from '@/features/playbooks'
+import { useSession } from '@/features/session'
 import { useCurrentWorkspace, WorkspaceSwitcher } from '@/features/workspaces'
 import { type Href, routes } from '@/shared/config/routes'
 import { usePathname } from '@/shared/i18n/navigation'
@@ -22,6 +24,7 @@ import {
 } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { AccountMenu } from './account-menu'
+import { useChecklistFacts } from './use-checklist-facts'
 
 export function Wordmark(): ReactNode {
   const t = useTranslations('common')
@@ -66,11 +69,13 @@ function NavItem({
   href,
   active,
   icon,
+  tour,
   children,
 }: {
   href: Href
   active: boolean
   icon: ReactNode
+  tour: TourStep
   children: ReactNode
 }): ReactNode {
   return (
@@ -78,6 +83,7 @@ function NavItem({
       href={href}
       variant="plain"
       aria-current={active ? 'page' : undefined}
+      {...{ [TOUR_ATTRIBUTE]: tour }}
       className={cn(
         'flex items-center gap-2.5 rounded-medium px-2.5 py-2 text-body-medium text-weight-medium transition-colors duration-[var(--duration-fast)]',
         active
@@ -99,7 +105,10 @@ function activeChat(pathname: string): string | null {
 function Sidebar(): ReactNode {
   const t = useTranslations('common')
   const pathname = usePathname()
-  const { current } = useCurrentWorkspace()
+  const { current, scope } = useCurrentWorkspace()
+  const session = useSession()
+  const userId = session.status === 'authenticated' ? (session.user?.id ?? null) : null
+  const facts = useChecklistFacts(current, scope)
   const onPlaybooks = pathname === routes.playbooks()
   const onAssistant = pathname === routes.home() || pathname.startsWith('/assistant/')
   const onSettings = pathname === routes.settings()
@@ -113,16 +122,22 @@ function Sidebar(): ReactNode {
       <WorkspaceSwitcher />
       <NewPlaybookButton compact={false} />
       <nav aria-label={t('primaryNav')} className="flex flex-col gap-0.5">
-        <NavItem href={routes.home()} active={onAssistant} icon={<IconSparkle />}>
+        <NavItem href={routes.home()} active={onAssistant} icon={<IconSparkle />} tour="assistant">
           {t('assistant')}
         </NavItem>
-        <NavItem href={routes.playbooks()} active={onPlaybooks} icon={<IconLayers />}>
+        <NavItem
+          href={routes.playbooks()}
+          active={onPlaybooks}
+          icon={<IconLayers />}
+          tour="playbooks"
+        >
           {t('playbooks')}
         </NavItem>
         <NavItem
           href={routes.explore()}
           active={pathname.startsWith(routes.explore())}
           icon={<IconGlobe />}
+          tour="explore"
         >
           {t('explore')}
         </NavItem>
@@ -130,6 +145,7 @@ function Sidebar(): ReactNode {
           href={routes.fleet()}
           active={pathname.startsWith(routes.fleet())}
           icon={<IconServer />}
+          tour="fleet"
         >
           {t('fleet')}
         </NavItem>
@@ -138,12 +154,13 @@ function Sidebar(): ReactNode {
             href={routes.requests()}
             active={pathname.startsWith(routes.requests())}
             icon={<IconInbox />}
+            tour="requests"
           >
             {t('requests')}
             <PendingRequestsBadge workspaceId={current.id} />
           </NavItem>
         )}
-        <NavItem href={routes.settings()} active={onSettings} icon={<IconGear />}>
+        <NavItem href={routes.settings()} active={onSettings} icon={<IconGear />} tour="settings">
           {account('nav')}
         </NavItem>
       </nav>
@@ -154,6 +171,7 @@ function Sidebar(): ReactNode {
           <PlaybookNavList />
         )}
       </div>
+      <GettingStarted userId={userId} facts={facts} ready={current !== undefined} />
       <AccountMenu variant="card" />
     </aside>
   )

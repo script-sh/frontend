@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { useCurrentWorkspace } from '@/features/workspaces'
+import { allows, useCurrentWorkspace, type Workspace } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { useRouter, useSearchParams } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
@@ -11,6 +11,7 @@ import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { formatRelative } from '@/shared/lib/format/date'
 import { ApiError } from '@/shared/lib/http/api-error'
 import { normalizeThrown } from '@/shared/lib/http/normalize-error'
+import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
 import { IconClose } from '@/shared/ui/icon'
 import { Input } from '@/shared/ui/input'
@@ -29,6 +30,24 @@ import { useFilterPlaybook, useMachines } from '../model/use-fleet'
 import { LabelChips, OnlineDot } from './machine-bits'
 
 const SEARCH_DELAY_MS = 300
+
+function EnrolAction({ workspace }: { workspace: Workspace | undefined }): ReactNode {
+  const t = useTranslations('fleet')
+  if (workspace === undefined) return null
+  if (workspace.kind === 'organization' && allows(workspace.role, 'manage')) {
+    return (
+      <Link
+        href={routes.workspace(workspace.id, { tab: 'machines' })}
+        variant="plain"
+        tabIndex={-1}
+        className="mt-2 w-fit"
+      >
+        <Button variant="primary">{t('emptyAction')}</Button>
+      </Link>
+    )
+  }
+  return <p className="m-0 text-body-small text-fg-muted">{t('emptyWho')}</p>
+}
 
 const CHIP =
   'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-body-small transition-colors duration-[var(--duration-fast)]'
@@ -230,6 +249,7 @@ export function FleetList(): ReactNode {
               <code className="w-fit rounded-medium bg-neutral-muted px-3 py-2 font-mono text-body-small">
                 sudo scriptsh agent install --server … --playbook … --label role=web
               </code>
+              <EnrolAction workspace={workspace} />
             </>
           )}
         </div>

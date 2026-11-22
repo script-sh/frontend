@@ -150,6 +150,26 @@
   scroll-margin: 96px;
 }
 
+@keyframes spotlight-in {
+  0% {
+    outline-color: transparent;
+    outline-offset: 10px;
+    box-shadow: 0 0 0 0 transparent;
+  }
+  100% {
+    outline-color: var(--borderColor-accent-emphasis);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--borderColor-accent-muted);
+  }
+}
+
+[data-tour-active] {
+  outline: 2px solid var(--borderColor-accent-emphasis);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--borderColor-accent-muted);
+  animation: spotlight-in 0.5s var(--easing-in-out) both;
+}
+
 [data-spotlight]:empty {
   display: none;
 }
@@ -203,6 +223,9 @@
   .step-unfold,
   .step-arrive,
   .version-bump {
+    animation: none;
+  }
+  [data-tour-active] {
     animation: none;
   }
   .spotlight {

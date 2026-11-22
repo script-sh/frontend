@@ -425,11 +425,11 @@ function Loaded({
           {isOrganization ? workspace.name : t('personal')}
           <Badge>{t(`roles.${workspace.role}`)}</Badge>
         </h1>
-        {isOrganization ? (
-          <p className="m-0 text-body-medium text-fg-muted">
-            {t('settings.subtitle', { count: workspace.member_count })}
-          </p>
-        ) : null}
+        <p className="m-0 text-body-medium text-fg-muted">
+          {isOrganization
+            ? t('settings.subtitle', { count: workspace.member_count })
+            : t('personalSubtitle')}
+        </p>
       </header>
       <UnderlineNav aria-label={t('tabs.label')}>
         {tabs.map((tab) => (
@@ -442,6 +442,7 @@ function Loaded({
           </UnderlineNavItem>
         ))}
       </UnderlineNav>
+      <p className="m-0 -mt-2 text-body-medium text-fg-muted">{t(`tabIntro.${selected}`)}</p>
       {selected === 'members' ? (
         <>
           <div data-spotlight="members">

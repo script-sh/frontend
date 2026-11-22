@@ -303,7 +303,10 @@ export function ProvidersSection({ workspaceId }: { workspaceId: string }): Reac
       {providers.error !== null ? (
         <Flash tone="danger">{errorText(providers.error)}</Flash>
       ) : providers.data === undefined || providers.data.items.length === 0 ? (
-        <p className="m-0 text-body-small text-fg-subtle">{t('empty')}</p>
+        <div className="flex flex-col gap-1">
+          <p className="m-0 text-body-small text-fg-default">{t('empty')}</p>
+          <p className="m-0 text-body-small text-fg-muted">{t('emptyHint')}</p>
+        </div>
       ) : (
         <ul className="m-0 flex list-none flex-col divide-y divide-[var(--borderColor-muted)] rounded-medium border border-border-default p-0">
           {providers.data.items.map((provider) => (

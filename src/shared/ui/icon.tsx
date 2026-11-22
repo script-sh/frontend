@@ -12,7 +12,9 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ChevronsUpDown,
+  Circle,
   CircleCheck,
+  CircleHelp,
   Clock,
   CloudDownload,
   Copy,
@@ -113,7 +115,9 @@ export const IconGlobe = createIcon(Globe)
 export const IconArrowRight = createIcon(ArrowRight)
 export const IconBox = createIcon(Box)
 export const IconChevronsUpDown = createIcon(ChevronsUpDown)
+export const IconCircle = createIcon(Circle)
 export const IconCircleCheck = createIcon(CircleCheck)
+export const IconHelp = createIcon(CircleHelp)
 export const IconClock = createIcon(Clock)
 export const IconFileCode = createIcon(FileCode)
 export const IconFolder = createIcon(Folder)

@@ -87,9 +87,13 @@ function Listing({
 
   if (requests.data.items.length === 0) {
     return (
-      <p className="m-0 text-body-medium text-fg-muted">
-        {all ? t('emptyAll') : t('emptyPending')}
-      </p>
+      <div className="flex flex-col items-start gap-2 rounded-large border border-border-default border-dashed px-6 py-10">
+        <p className="m-0 text-title-small">{all ? t('emptyAll') : t('emptyPending')}</p>
+        <p className="m-0 max-w-2xl text-body-medium text-fg-muted">{t('emptyHint')}</p>
+        <Link href={routes.home()} variant="plain" tabIndex={-1} className="mt-2">
+          <Button variant="primary">{t('emptyAction')}</Button>
+        </Link>
+      </div>
     )
   }
 

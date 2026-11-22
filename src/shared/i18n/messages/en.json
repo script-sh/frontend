@@ -43,7 +43,7 @@
       "signUpLink": "Sign up",
       "useCode": "Email me a sign-in code instead",
       "heading": "Welcome back",
-      "lead": "Sign in to manage your playbooks and the links that run them."
+      "lead": "An AI that changes your servers only through typed, checked, approved and signed steps — never with SSH."
     },
     "signup": {
       "title": "Create your account",
@@ -54,7 +54,7 @@
       "emailExists": "An account with this email already exists.",
       "haveAccount": "Existing user?",
       "signInLink": "Log in",
-      "lead": "Your first playbook is two minutes away."
+      "lead": "For teams who want AI on their servers without handing anyone a shell: every change is a typed step, checked, approved by a person and signed."
     },
     "forgot": {
       "title": "Reset your password",
@@ -116,13 +116,13 @@
       "firstVerification": "If this address was never verified, signing in with a code verifies it and removes what was set up before: connected accounts, access tokens, two-factor, your password and your other sessions."
     },
     "showcase": {
-      "eyebrow": "Infrastructure as a URL",
-      "headlineStart": "Describe a server once.",
-      "headlineAccent": "Run it anywhere.",
-      "lead": "Typed, versioned steps compiled into safe, idempotent Bash — checked before it ships, served from one immutable link.",
-      "pointOne": "One line on any box: no agent, no inventory",
-      "pointTwo": "Every version checked by a blocking safety gate",
-      "pointThree": "Run it twice — the second run changes nothing"
+      "eyebrow": "A control plane for AI on servers",
+      "headlineStart": "Let AI change your servers.",
+      "headlineAccent": "Never hand it a shell.",
+      "lead": "Every change is a typed step: checked by the safety gate, approved by a person, signed, and applied by the agent — with a report for each step.",
+      "pointOne": "Nobody gets a shell: the agent applies only signed, approved steps",
+      "pointTwo": "Every version checked by a blocking safety gate, then approved by a person",
+      "pointThree": "Apply it twice — the second time changes nothing"
     },
     "mfa": {
       "heading": "Two-factor sign-in",
@@ -215,10 +215,10 @@
       "firstPage": "Go to the first page",
       "empty": {
         "title": "No playbooks yet.",
-        "body": "A playbook is an ordered list of typed steps describing how a server should be set up: packages, directories, commands and shell snippets. Every time you publish, the list is stored as an immutable version you can come back to.",
+        "body": "A playbook describes what a server should end up with — packages, files, services — as typed steps. Each publish is checked by the safety gate and kept as a version you can return to. Start from a template, describe it to the AI, or add the steps yourself.",
         "cta": "New playbook"
       },
-      "subtitle": "Each one is a versioned recipe for a server.",
+      "subtitle": "Recipes for your servers: typed steps, checked before publishing and kept as versions.",
       "search": {
         "label": "Search playbooks",
         "placeholder": "Search by title…",
@@ -1047,7 +1047,7 @@
       "tokens": "Access tokens"
     },
     "title": "Settings",
-    "subtitle": "Your account and how servers reach your private playbooks.",
+    "subtitle": "Your account: how you sign in, two-factor, and the access tokens servers use for your private playbooks.",
     "nav": "Settings",
     "tokens": {
       "section": "Access tokens",
@@ -1271,12 +1271,13 @@
       "expires": "expires {time}",
       "revoke": "Revoke",
       "revokeTitle": "Revoke {name}?",
-      "revokeBody": "Machines using it stop fetching private playbooks on their next run."
+      "revokeBody": "Machines using it stop fetching private playbooks on their next run.",
+      "emptyHint": "Create one above and pass it to scriptsh agent install on a server to connect it to Fleet."
     },
     "policy": {
       "section": "Policy",
       "intro": "Rules every playbook in this organisation follows. A banned step is refused at publish, and a version published before the ban stops being served until the ban is lifted.",
-      "emptyDenylist": "Nothing is banned.",
+      "emptyDenylist": "Nothing is banned. Add a step type, package or program to refuse it in every playbook here.",
       "kind": "Ban",
       "value": "Name",
       "addRule": "Add",
@@ -1405,6 +1406,17 @@
       },
       "retry": "retry {time}",
       "attempts": "{count, plural, =0 {not tried yet} one {# attempt} other {# attempts}}"
+    },
+    "personalSubtitle": "Your own workspace: the AI clients and the models that act for you alone.",
+    "tabIntro": {
+      "members": "Who is in this organisation and what each role may do.",
+      "general": "The organisation's name, and deleting it.",
+      "machines": "Machine tokens: how servers connect to this organisation and fetch its private playbooks.",
+      "operators": "The assistant and the AI clients that may propose changes here, with their limits.",
+      "policy": "Rules every playbook here follows: banned steps, four-eyes approval and network rules.",
+      "notifications": "Where events go: webhooks and members’ email.",
+      "ai": "Your own model providers, which model does what, and the budget.",
+      "activity": "A year of changes to members, tokens and rules."
     }
   },
   "fleet": {
@@ -1417,7 +1429,7 @@
     },
     "title": "Fleet",
     "machine": "Machine",
-    "subtitle": "The servers of this workspace that run the agent: whether they are alive, what they are, and how they are labelled.",
+    "subtitle": "Your servers that run the script.sh agent: whether they are online, what they are, and what was applied to them.",
     "search": "Search by name",
     "selector": "Labels",
     "selectorPlaceholder": "role=web,env=prod",
@@ -1433,7 +1445,7 @@
     },
     "count": "{count, plural, one {# machine} other {# machines}}",
     "empty": "No machines yet",
-    "emptyHint": "A server appears here once its agent enrols with a machine token from the organisation settings.",
+    "emptyHint": "A machine is a server running the scriptsh agent. It reports its facts and applies or checks only the playbooks a person approves — nobody gets SSH. A server enrols with a machine token:",
     "playbookFilter": {
       "chip": "Playbook: {title}",
       "loading": "a playbook",
@@ -1486,7 +1498,9 @@
       "fetched": "version {number} · fetched {time}",
       "applied": "version {number} · applied {time}",
       "notLatest": "not the latest"
-    }
+    },
+    "emptyAction": "Create a machine token",
+    "emptyWho": "Machine tokens are created by an organisation admin, under Machines in the organisation settings."
   },
   "jobs": {
     "kind": {
@@ -1587,7 +1601,7 @@
         "changed": "{count} changed",
         "ran": "{count, plural, one {# command} other {# commands}}"
       },
-      "byAgent": "by {name} (agent)",
+      "byAgent": "by {name} (operator)",
       "changeRequest": "change request"
     },
     "section": {
@@ -1601,7 +1615,7 @@
   },
   "operators": {
     "title": "Operators",
-    "intro": "AI agents with their own keys. They read the fleet and propose changes over MCP; a person approves every change before anything is published or run.",
+    "intro": "AI clients with their own keys, such as Claude or Cursor. They read the fleet and propose changes over MCP; a person approves every change before anything is published or applied.",
     "empty": "No operators yet.",
     "create": "New operator",
     "createSubmit": "Create operator",
@@ -1670,7 +1684,7 @@
       "title": "Key for {name}",
       "once": "Copy it now: it is not shown again. Anyone holding it acts as this operator.",
       "keyLabel": "Key",
-      "connect": "Connect an agent",
+      "connect": "Connect an AI client",
       "askAddress": "Replace the address with your platform's MCP address; ask whoever runs the platform if you do not know it.",
       "claudeCode": "Claude Code",
       "desktop": "Claude Desktop (claude_desktop_config.json)",
@@ -1732,12 +1746,13 @@
       "title": "The assistant is off",
       "hint": "Nobody can use the assistant in this workspace until it is turned on.",
       "turnOn": "Turn on"
-    }
+    },
+    "emptyHint": "Use New operator to give an MCP client its own key and limits; what it proposes arrives in Requests."
   },
   "changeRequests": {
     "list": {
       "title": "Requests",
-      "subtitle": "Changes your operators propose. Nothing is published until an admin approves it.",
+      "subtitle": "Changes the assistant and your operators propose. Nothing is published or applied until an admin approves it.",
       "filter": "Show",
       "pending": "Pending",
       "all": "All",
@@ -1747,7 +1762,9 @@
       "previous": "Previous",
       "next": "Next",
       "pageOf": "Page {page} of {pages}",
-      "newPlaybook": "New playbook"
+      "newPlaybook": "New playbook",
+      "emptyHint": "A change request is a change an AI proposes: you see the diff and the machines it targets, and nothing happens until an admin approves it. Ask the assistant for a change and it lands here.",
+      "emptyAction": "Ask the assistant"
     },
     "states": {
       "pending": "Pending",
@@ -1769,7 +1786,7 @@
       "opened": "Opened {time} by",
       "rollback": "a rollback to an earlier version",
       "rationale": "Why",
-      "writtenByAgent": "Written by the agent. Judge the steps, not the wording.",
+      "writtenByAgent": "Written by the operator. Judge the steps, not the wording.",
       "changes": "What changes",
       "baseGone": "The version it was proposed against is gone; these are the proposed steps alone.",
       "where": "Where it runs",
@@ -1779,7 +1796,7 @@
       "outcome": "Decision",
       "supersededBy": "Replaced by",
       "newerRequest": "a newer request",
-      "withdrawn": "Withdrawn: by the agent, or because its operator was revoked or its playbook deleted or moved.",
+      "withdrawn": "Withdrawn: by the operator, or because the operator was revoked or its playbook deleted or moved.",
       "approvedBy": "Approved by {name} {time}",
       "rejectedBy": "Rejected by {name} {time}",
       "someone": "someone",
@@ -1793,8 +1810,8 @@
     "decision": {
       "title": "Decide",
       "note": "Note",
-      "noteHint": "Optional; the agent sees it.",
-      "stale": "The playbook got a newer version since this was proposed. Reject it and let the agent propose again against the current version.",
+      "noteHint": "Optional; the operator sees it.",
+      "stale": "The playbook got a newer version since this was proposed. Reject it and let the operator propose again against the current version.",
       "decided": "Someone has already decided this request.",
       "approve": "Approve and publish",
       "reject": "Reject",
@@ -1888,7 +1905,8 @@
       "baseUrlHint": "https only, and it must resolve to public addresses.",
       "addButton": "Add provider",
       "changeConnection": "Change address or key",
-      "addressChangeNeedsKey": "A new address needs the key entered again: it is sealed for the address it was saved with."
+      "addressChangeNeedsKey": "A new address needs the key entered again: it is sealed for the address it was saved with.",
+      "emptyHint": "Without one, the assistant and generation use the platform's model where this deployment offers it. Add your own key to use your account and choose the models."
     },
     "assignments": {
       "section": "Which model does what",
@@ -1960,7 +1978,7 @@
     "title": "Assistant",
     "welcome": {
       "title": "What do you want to do?",
-      "subtitle": "Describe it in your own words. The assistant looks things up, proposes changes and opens the right page."
+      "subtitle": "Describe it in your own words. The assistant looks things up, builds playbooks and proposes changes; nothing reaches a server until a person approves it."
     },
     "window": {
       "label": "Assistant",
@@ -1988,7 +2006,8 @@
       "deleteTitle": "Delete this chat?",
       "deleteBody": "Its messages are removed. The record of what the assistant did stays in the activity and audit logs.",
       "deleteConfirm": "Delete",
-      "deleteFailed": "The chat could not be deleted."
+      "deleteFailed": "The chat could not be deleted.",
+      "emptyHint": "Your conversations with the assistant in this workspace appear here."
     },
     "composer": {
       "label": "Message the assistant",
@@ -2196,6 +2215,78 @@
       "jobsOfMachine": "Jobs on this machine",
       "jobsOfPlaybook": "Jobs of this playbook",
       "jobsTitle": "Jobs"
+    }
+  },
+  "onboarding": {
+    "tour": {
+      "progress": "Step {step} of {total}",
+      "next": "Next",
+      "back": "Back",
+      "skip": "Skip tour",
+      "finish": "Finish",
+      "steps": {
+        "assistant": {
+          "title": "Assistant",
+          "body": "Ask for what you need in plain words: it looks things up, builds playbooks and proposes changes for a person to approve."
+        },
+        "playbooks": {
+          "title": "Playbooks",
+          "body": "Recipes for your servers as typed steps, checked before publishing and kept as versions you can go back to."
+        },
+        "explore": {
+          "title": "Explore",
+          "body": "Playbooks other people chose to share. Read the steps, then fork one into your workspace."
+        },
+        "fleet": {
+          "title": "Fleet",
+          "body": "Your connected servers: what they are, whether they are online, and what was applied to them."
+        },
+        "requests": {
+          "title": "Requests",
+          "body": "Changes the assistant or an operator proposes wait here until a person approves them."
+        },
+        "settings": {
+          "title": "Settings",
+          "body": "Your account: how you sign in, two-factor, and access tokens. Getting started, just below, lists what to do first."
+        }
+      }
+    },
+    "checklist": {
+      "title": "Getting started",
+      "help": "Help",
+      "intro": "A few first steps that show what script.sh does. Most tick themselves off once done.",
+      "allDone": "All done. You can hide this and reopen it from Help any time.",
+      "progress": "{done} of {total} done",
+      "close": "Close",
+      "hide": "Hide from the sidebar",
+      "show": "Show in the sidebar",
+      "tour": "Take the tour again",
+      "done": "Done",
+      "notDone": "Not done yet",
+      "markDone": "Mark as done",
+      "markUndone": "Mark as not done",
+      "items": {
+        "server": {
+          "title": "Connect a server",
+          "body": "Install the agent on a server so it appears in Fleet and reports what it is."
+        },
+        "playbook": {
+          "title": "Create a playbook",
+          "body": "Start from a template, describe it to the AI, or add the steps yourself."
+        },
+        "drift": {
+          "title": "Check a server for drift",
+          "body": "On a playbook version, choose Check for drift to see what it would change, without changing anything."
+        },
+        "assistant": {
+          "title": "Ask the assistant",
+          "body": "Ask anything about your servers or playbooks, in your own words."
+        },
+        "invite": {
+          "title": "Invite a teammate",
+          "body": "Invite people to this organisation with the role they need."
+        }
+      }
     }
   }
 }

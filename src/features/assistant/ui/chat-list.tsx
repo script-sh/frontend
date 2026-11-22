@@ -174,7 +174,10 @@ export function ChatList({
         ) : query.isError ? (
           <Flash tone="danger">{t('loadFailed')}</Flash>
         ) : sessions === undefined || sessions.length === 0 ? (
-          <p className="m-0 px-2.5 text-body-small text-fg-muted">{t('empty')}</p>
+          <div className="flex flex-col gap-1 px-2.5">
+            <p className="m-0 text-body-small text-fg-default">{t('empty')}</p>
+            <p className="m-0 text-body-small text-fg-muted">{t('emptyHint')}</p>
+          </div>
         ) : (
           <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
             {sessions.map((session) => (
