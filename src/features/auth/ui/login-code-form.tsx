@@ -122,6 +122,7 @@ export function LoginCodeForm(): ReactNode {
             className="font-mono tracking-[0.3em]"
           />
         </Field>
+        <p className="m-0 text-body-small text-fg-muted">{t('auth.code.firstVerification')}</p>
         {errorFlash}
         <Button
           type="submit"

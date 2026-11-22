@@ -1,5 +1,6 @@
 import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson } from '@/shared/lib/http/client'
+import type { Proof } from '@/shared/lib/http/proof'
 import type { SignInResponse } from './types'
 
 export const OAUTH_PROVIDERS = ['github', 'google'] as const
@@ -48,11 +49,13 @@ export function postOAuthCallback(
   })
 }
 
-export async function postOAuthLinkStart(provider: OAuthProvider): Promise<string> {
+export async function postOAuthLinkStart(provider: OAuthProvider, proof: Proof): Promise<string> {
   const body = await apiJson<Started>({
     path: apiPaths.oauthLinkStart(provider),
     method: 'POST',
+    body: proof,
     auth: 'required',
+    retryOn401: false,
   })
   return body.authorize_url
 }

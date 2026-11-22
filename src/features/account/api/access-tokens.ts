@@ -1,5 +1,6 @@
 import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson, apiVoid } from '@/shared/lib/http/client'
+import type { Proof } from '@/shared/lib/http/proof'
 
 export type AccessToken = {
   id: number
@@ -16,12 +17,13 @@ export function getAccessTokens(): Promise<{ items: AccessToken[] }> {
   return apiJson<{ items: AccessToken[] }>({ path: apiPaths.accessTokens, auth: 'required' })
 }
 
-export function postAccessToken(name: string): Promise<CreatedAccessToken> {
+export function postAccessToken(name: string, proof: Proof): Promise<CreatedAccessToken> {
   return apiJson<CreatedAccessToken>({
     path: apiPaths.accessTokens,
     method: 'POST',
-    body: { name },
+    body: { name, ...proof },
     auth: 'required',
+    retryOn401: false,
   })
 }
 

@@ -39,14 +39,18 @@ export function AccountSettings(): ReactNode {
               <SignInMethodsSection user={user} />
             </div>
           )}
-          <div data-spotlight="two_factor">
-            <MfaSection />
-          </div>
+          {user === null ? null : (
+            <div data-spotlight="two_factor">
+              <MfaSection user={user} />
+            </div>
+          )}
         </SectionGroup>
         <SectionGroup id="tokens" title={t('groups.tokens')}>
-          <div data-spotlight="access_tokens">
-            <AccessTokensSection />
-          </div>
+          {user === null ? null : (
+            <div data-spotlight="access_tokens">
+              <AccessTokensSection user={user} />
+            </div>
+          )}
         </SectionGroup>
       </SectionLayout>
     </div>

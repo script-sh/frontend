@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
-import { PROVIDER_NAME, ProviderIcon } from '@/features/auth'
+import { PROVIDER_NAME, ProviderIcon, ResendVerification } from '@/features/auth'
 import type { UserResponse } from '@/features/session'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
@@ -13,6 +13,7 @@ import { Flash } from '@/shared/ui/flash'
 import { IconLock } from '@/shared/ui/icon'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useSignInMethods } from '../model/use-sign-in-methods'
+import { ProofDialog } from './proof-dialog'
 
 const SECTION =
   'flex flex-col gap-4 rounded-large border border-border-default bg-default p-5 shadow-[var(--shadow-resting-medium)] sm:p-6'
@@ -23,7 +24,7 @@ const ROW =
 export function SignInMethodsSection({ user }: { user: UserResponse }): ReactNode {
   const t = useTranslations()
   const locale = useLocale()
-  const view = useSignInMethods()
+  const view = useSignInMethods(user)
 
   return (
     <section className={SECTION}>
@@ -32,7 +33,14 @@ export function SignInMethodsSection({ user }: { user: UserResponse }): ReactNod
         <p className="m-0 text-body-small text-fg-muted">{t('account.signIn.intro')}</p>
       </div>
 
-      {view.actionError === null ? null : (
+      {view.actionError === null ? null : view.actionError.code === 'email_unverified' ? (
+        <Flash tone="danger">
+          <div className="flex flex-col items-start gap-3">
+            <span>{t('account.signIn.unverified')}</span>
+            <ResendVerification />
+          </div>
+        </Flash>
+      ) : (
         <Flash tone="danger">{translateKey(t, errorCopyKey(view.actionError, 'oauth'))}</Flash>
       )}
 
@@ -88,20 +96,11 @@ export function SignInMethodsSection({ user }: { user: UserResponse }): ReactNod
                 )}
               </div>
               {view.identities === undefined ? null : identity === undefined ? (
-                <Button
-                  size="small"
-                  loading={view.connecting === provider}
-                  disabled={view.connecting !== undefined}
-                  onClick={() => view.connect(provider)}
-                >
+                <Button size="small" onClick={() => view.connect(provider)}>
                   {t('account.signIn.connect')}
                 </Button>
               ) : (
-                <Button
-                  size="small"
-                  loading={view.disconnecting === provider}
-                  onClick={() => view.disconnect(provider)}
-                >
+                <Button size="small" onClick={() => view.disconnect(provider)}>
                   {t('account.signIn.disconnect')}
                 </Button>
               )}
@@ -113,6 +112,7 @@ export function SignInMethodsSection({ user }: { user: UserResponse }): ReactNod
       {view.loadError === null ? null : (
         <Flash tone="danger">{t('account.signIn.loadFailed')}</Flash>
       )}
+      <ProofDialog gate={view.gate} user={user} />
     </section>
   )
 }

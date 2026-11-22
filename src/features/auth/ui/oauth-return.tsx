@@ -20,6 +20,7 @@ import { completeAuthentication } from '../model/session-sync'
 import { AuthCard } from './auth-card'
 import { MfaStep } from './mfa-step'
 import { PROVIDER_NAME } from './provider-icon'
+import { ResendVerification } from './resend-verification'
 
 type Outcome =
   | { kind: 'working' }
@@ -108,6 +109,9 @@ export function OAuthReturn({ provider }: { provider: OAuthProvider }): ReactNod
                   errorFlashValues(outcome.error, locale),
                 )}
           </Flash>
+          {outcome.kind === 'failed' && outcome.error.code === 'email_unverified' ? (
+            <ResendVerification />
+          ) : null}
           <Link href={back} variant="accent">
             {backToSettings ? t('auth.oauth.backToSettings') : t('auth.oauth.backToSignIn')}
           </Link>

@@ -83,7 +83,8 @@
       "invalidHeading": "Link no longer valid",
       "resend": "Resend confirmation email",
       "resendSent": "Sent. Check your inbox.",
-      "signInToResend": "Sign in and request a new link from Settings."
+      "signInToResend": "Sign in and request a new link from Settings.",
+      "firstVerification": "Verifying an address for the first time removes the connected accounts, access tokens and two-factor sign-in that were set up before it."
     },
     "reactivate": {
       "title": "Restoring your account",
@@ -111,7 +112,8 @@
       "resend": "Send a new code",
       "resendIn": "Send a new code in {seconds, plural, one {# second} other {# seconds}}",
       "changeEmail": "Use a different email",
-      "usePassword": "Sign in with a password instead"
+      "usePassword": "Sign in with a password instead",
+      "firstVerification": "If this address was never verified, signing in with a code verifies it and removes what was set up before: connected accounts, access tokens, two-factor, your password and your other sessions."
     },
     "showcase": {
       "eyebrow": "Infrastructure as a URL",
@@ -197,7 +199,10 @@
     "oauth_provider_not_found": "Signing in with this provider is not set up here.",
     "username_already_claimed": "Your username is already chosen and cannot be changed.",
     "listing_requires_public": "Only a public playbook can be listed.",
-    "catalog_entry_not_found": "This playbook is no longer in the catalog."
+    "catalog_entry_not_found": "This playbook is no longer in the catalog.",
+    "reauthentication_required": "Confirm it is you first, then try again.",
+    "email_unverified": "Verify your email address first.",
+    "ai_key_required": "Changing the address needs the key entered again."
   },
   "playbooks": {
     "list": {
@@ -1101,13 +1106,28 @@
       "connectedAs": "{login}, connected {when}",
       "connect": "Connect",
       "disconnect": "Disconnect",
-      "loadFailed": "Connected accounts could not be loaded."
+      "loadFailed": "Connected accounts could not be loaded.",
+      "unverified": "Verify your email address before connecting an account. We can send the link again."
     },
     "username": {
       "section": "Username",
       "intro": "We made up @{username} for you. You can choose your own once; after that it cannot change.",
       "label": "Username",
       "save": "Save"
+    },
+    "proof": {
+      "title": "Confirm it is you",
+      "passwordBody": "This changes how you sign in or what can reach your account. Enter your current password.",
+      "appBody": "This changes how you sign in or what can reach your account. Enter a code from your authenticator app, or a recovery code.",
+      "emailBody": "This changes how you sign in or what can reach your account. Your account has no password, so we will email you a code.",
+      "confirm": "Confirm",
+      "passwordLabel": "Current password",
+      "wrongPassword": "That password is not correct.",
+      "appCodeLabel": "Code from the app or a recovery code",
+      "emailCodeLabel": "Code from the email",
+      "wrongCode": "That code is wrong, expired or already used.",
+      "emailMeCode": "Email me a code",
+      "codeSent": "A code is on its way to {email}. It works once and expires in 10 minutes."
     }
   },
   "workspaces": {
@@ -1866,7 +1886,9 @@
       "keyHint": "Stored encrypted; only its last four characters are shown afterwards.",
       "baseUrl": "Base URL",
       "baseUrlHint": "https only, and it must resolve to public addresses.",
-      "addButton": "Add provider"
+      "addButton": "Add provider",
+      "changeConnection": "Change address or key",
+      "addressChangeNeedsKey": "A new address needs the key entered again: it is sealed for the address it was saved with."
     },
     "assignments": {
       "section": "Which model does what",

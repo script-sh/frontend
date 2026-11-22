@@ -14,6 +14,7 @@ import {
   postMfaSetup,
   postRecoveryCodes,
 } from '../api/mfa'
+import { useProofGate } from './use-proof-gate'
 
 export type MfaAction = 'enable' | 'disable' | 'replace'
 
@@ -34,7 +35,8 @@ export function useMfa() {
     void queryClient.invalidateQueries({ queryKey: queryKeys.mfa })
   }
 
-  const start = useMutation({ mutationFn: postMfaSetup, onSuccess: setSetup })
+  const [startError, setStartError] = useState<ApiError | null>(null)
+  const gate = useProofGate(setStartError)
 
   const act = useMutation({
     mutationFn: async ({ action, code }: { action: MfaAction; code: string }) => {
@@ -59,11 +61,14 @@ export function useMfa() {
     loadError: asApiError(status.error),
     setup,
     recoveryCodes,
-    starting: start.isPending,
-    startError: asApiError(start.error),
+    gate,
+    startError,
     pendingAction,
     actionError: asApiError(act.error),
-    begin: () => start.mutate(),
+    begin: () => {
+      setStartError(null)
+      gate.ask(async (proof) => setSetup(await postMfaSetup(proof)))
+    },
     cancelSetup: () => {
       setSetup(null)
       act.reset()

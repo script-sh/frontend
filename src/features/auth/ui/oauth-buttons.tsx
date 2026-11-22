@@ -20,7 +20,7 @@ export function OAuthButtons({ next }: { next: Href | null }): ReactNode {
   const locale = useLocale()
   const providers = useOAuthProviders()
   const leave = useMutation({
-    mutationFn: (provider: OAuthProvider) => leaveForProvider(provider, 'sign_in', next),
+    mutationFn: (provider: OAuthProvider) => leaveForProvider(provider, next),
   })
 
   const enabled = providers.data ?? []

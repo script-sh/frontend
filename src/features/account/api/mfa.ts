@@ -1,5 +1,6 @@
 import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson, apiVoid } from '@/shared/lib/http/client'
+import type { Proof } from '@/shared/lib/http/proof'
 
 export type MfaStatus = {
   enabled: boolean
@@ -15,8 +16,14 @@ export function getMfaStatus(): Promise<MfaStatus> {
   return apiJson<MfaStatus>({ path: apiPaths.mfa, auth: 'required' })
 }
 
-export function postMfaSetup(): Promise<MfaSetup> {
-  return apiJson<MfaSetup>({ path: apiPaths.mfaSetup, method: 'POST', auth: 'required' })
+export function postMfaSetup(proof: Proof): Promise<MfaSetup> {
+  return apiJson<MfaSetup>({
+    path: apiPaths.mfaSetup,
+    method: 'POST',
+    body: proof,
+    auth: 'required',
+    retryOn401: false,
+  })
 }
 
 export async function postMfaEnable(code: string): Promise<string[]> {

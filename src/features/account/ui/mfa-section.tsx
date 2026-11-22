@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import QRCode from 'qrcode'
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import type { UserResponse } from '@/features/session'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { formatRelative } from '@/shared/lib/format/date'
@@ -18,6 +19,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import type { MfaSetup } from '../api/mfa'
 import { recoveryCodesFile, saveText } from '../model/recovery-codes'
 import { type MfaAction, useMfa } from '../model/use-mfa'
+import { ProofDialog } from './proof-dialog'
 
 const SECTION =
   'flex flex-col gap-4 rounded-large border border-border-default bg-default p-5 shadow-[var(--shadow-resting-medium)] sm:p-6'
@@ -197,7 +199,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone(): void }): 
   )
 }
 
-export function MfaSection(): ReactNode {
+export function MfaSection({ user }: { user: UserResponse }): ReactNode {
   const t = useTranslations('account.mfa')
   const locale = useLocale()
   const view = useMfa()
@@ -226,7 +228,7 @@ export function MfaSection(): ReactNode {
         <div className="flex flex-col gap-2">
           {startError === undefined ? null : <Flash tone="danger">{startError}</Flash>}
           <div>
-            <Button variant="primary" loading={view.starting} onClick={view.begin}>
+            <Button variant="primary" onClick={view.begin}>
               {t('setUp')}
             </Button>
           </div>
@@ -266,6 +268,7 @@ export function MfaSection(): ReactNode {
           />
         </div>
       ) : null}
+      <ProofDialog gate={view.gate} user={user} />
     </section>
   )
 }
