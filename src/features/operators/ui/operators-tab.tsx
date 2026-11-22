@@ -293,7 +293,10 @@ export function OperatorsTab({ workspaceId }: { workspaceId: string }): ReactNod
         </div>
         <NewOperator workspaceId={workspaceId} />
         {ordered.length === 0 && !assistantOff ? (
-          <p className="m-0 text-body-small text-fg-subtle">{t('empty')}</p>
+          <div className="flex flex-col gap-1">
+            <p className="m-0 text-body-small text-fg-default">{t('empty')}</p>
+            <p className="m-0 text-body-small text-fg-muted">{t('emptyHint')}</p>
+          </div>
         ) : (
           <ul className="m-0 flex list-none flex-col divide-y divide-[var(--borderColor-muted)] rounded-medium border border-border-default p-0">
             {assistantOff ? <AssistantOff workspaceId={workspaceId} /> : null}
