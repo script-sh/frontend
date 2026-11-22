@@ -353,6 +353,15 @@ active query outside the assistant's own keys. The Steps tab marks steps new to 
 (`arrivedIndices`, a multiset difference of `hash_id`s, so a reorder marks nothing) with `.step-land`, scrolls to the first and
 pulses the version number.
 
+**`feature/float-resize`**: the floating window resizes from every edge and corner (`resizeFrom`: never below 320x360, never
+past the viewport; Shift + arrows on the title grow it from the bottom-right, `grow`), and its size is remembered apart from its
+position (`sh:assistant:window-size`). A chevron beside the title (`ChatPicker`) lists the person's chats in the workspace and
+**New chat**, and sets `panelChat`. The header starts a drag only for a pointer that went down inside its own DOM: a menu is
+portalled out of the header but its React events still bubble through it, and capturing them swallowed every click on the menu.
+Scrollbars everywhere are a thin rounded thumb on no track and no arrow buttons (`::-webkit-scrollbar` in `primitives.css`,
+`--scrollbar-thumb` tokens); the standard `scrollbar-width` / `scrollbar-color` apply only where `::-webkit-scrollbar` is not
+supported, because in Chrome they switch the pseudo-elements off and bring the arrows back.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 

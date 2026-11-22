@@ -1932,6 +1932,7 @@
       "open": "Open the assistant",
       "expand": "Open the full page",
       "close": "Close the assistant",
+      "pick": "Switch chat",
       "move": "Drag the header or use the arrow keys to move the window"
     },
     "list": {

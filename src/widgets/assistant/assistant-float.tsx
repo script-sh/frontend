@@ -4,9 +4,11 @@ import { useTranslations } from 'next-intl'
 import { type ReactNode, useEffect } from 'react'
 import {
   type Chat,
+  ChatPicker,
   Composer,
   Conversation,
   chatIdOfPath,
+  type Edges,
   isAssistantPath,
   setPanelChat,
   setPanelOpen,
@@ -19,6 +21,7 @@ import { useSession } from '@/features/session'
 import { useCurrentWorkspace } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { usePathname, useRouter } from '@/shared/i18n/navigation'
+import { cn } from '@/shared/lib/cn'
 import { useSpotlightHost } from '@/shared/lib/spotlight/use-spotlight-host'
 import { IconClose, IconExpand, IconSparkle } from '@/shared/ui/icon'
 
@@ -29,22 +32,35 @@ function FloatingWindow({
   chat,
   workspaceId,
   onClose,
+  onPick,
 }: {
   chat: Chat
   workspaceId: string
   onClose: () => void
+  onPick: (sessionId: string | null) => void
 }): ReactNode {
   const t = useTranslations('assistant.window')
   const router = useRouter()
-  const { position, size, handle } = useWindowPosition()
+  const { position, size, resizing, handle, resizer } = useWindowPosition()
   const title = chat.session?.title ?? t('newChat')
 
   return (
     <section
       aria-label={t('label')}
       style={{ left: position.x, top: position.y, width: size.width, height: size.height }}
-      className="fixed z-40 flex flex-col overflow-hidden rounded-xlarge border border-border-default bg-default shadow-[var(--shadow-floating-small)]"
+      className={cn(
+        'fixed z-40 flex flex-col overflow-hidden rounded-xlarge border border-border-default bg-default shadow-[var(--shadow-floating-small)]',
+        resizing && 'select-none',
+      )}
     >
+      {RESIZE_HANDLES.map(({ edges, className }) => (
+        <div
+          key={className}
+          aria-hidden="true"
+          {...resizer(edges)}
+          className={cn('absolute z-10 touch-none', className)}
+        />
+      ))}
       <div
         onPointerDown={handle.onPointerDown}
         onPointerMove={handle.onPointerMove}
@@ -63,6 +79,12 @@ function FloatingWindow({
             {title}
           </span>
         </button>
+        <ChatPicker
+          workspaceId={workspaceId}
+          currentId={chat.sessionId}
+          onPick={onPick}
+          className={HEADER_BUTTON}
+        />
         <button
           type="button"
           data-no-drag
@@ -93,6 +115,31 @@ function FloatingWindow({
     </section>
   )
 }
+
+const EDGE = { left: false, right: false, top: false, bottom: false }
+
+const RESIZE_HANDLES: readonly { edges: Edges; className: string }[] = [
+  { edges: { ...EDGE, top: true }, className: 'inset-x-3 top-0 h-1.5 cursor-ns-resize' },
+  { edges: { ...EDGE, bottom: true }, className: 'inset-x-3 bottom-0 h-1.5 cursor-ns-resize' },
+  { edges: { ...EDGE, left: true }, className: 'inset-y-3 left-0 w-1.5 cursor-ew-resize' },
+  { edges: { ...EDGE, right: true }, className: 'inset-y-3 right-0 w-1.5 cursor-ew-resize' },
+  {
+    edges: { ...EDGE, top: true, left: true },
+    className: 'top-0 left-0 size-3 cursor-nwse-resize',
+  },
+  {
+    edges: { ...EDGE, top: true, right: true },
+    className: 'top-0 right-0 size-3 cursor-nesw-resize',
+  },
+  {
+    edges: { ...EDGE, bottom: true, left: true },
+    className: 'bottom-0 left-0 size-3 cursor-nesw-resize',
+  },
+  {
+    edges: { ...EDGE, bottom: true, right: true },
+    className: 'right-0 bottom-0 size-3 cursor-nwse-resize',
+  },
+]
 
 function ReopenButton({ onOpen }: { onOpen: () => void }): ReactNode {
   const t = useTranslations('assistant.window')
@@ -140,6 +187,7 @@ export function AssistantFloat(): ReactNode {
       chat={chat}
       workspaceId={chat.session?.workspace_id ?? workspaceId}
       onClose={() => setPanelOpen(userId, false)}
+      onPick={(sessionId) => setPanelChat(userId, workspaceId, sessionId)}
     />
   )
 }
