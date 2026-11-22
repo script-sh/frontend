@@ -155,18 +155,3 @@ export async function getVersionWait(versionId: string): Promise<VersionWait> {
     versionNumber: version.version_number,
   }
 }
-
-export function getMachineNamePage(
-  workspaceId: string,
-  page: number,
-): Promise<{ items: { id: string; name: string }[]; total: number }> {
-  return apiJson<{ items: { id: string; name: string }[]; total: number }>({
-    path: apiPaths.workspaceMachines(workspaceId, {
-      limit: MACHINE_PAGE,
-      offset: page * MACHINE_PAGE,
-    }),
-    auth: 'required',
-  })
-}
-
-export const MACHINE_PAGE = 200
