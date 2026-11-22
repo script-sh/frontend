@@ -1,4 +1,5 @@
 import type { Href } from '@/shared/config/routes'
+import type { Proof } from '@/shared/lib/http/proof'
 import { safeNext } from '@/shared/lib/safe-next'
 import {
   isOAuthProvider,
@@ -61,13 +62,20 @@ export function takePendingOAuth(provider: string): PendingOAuth | null {
   }
 }
 
-export async function leaveForProvider(
+async function leave(
   provider: OAuthProvider,
   intent: OAuthIntent,
   next: Href | null,
+  authorizeUrl: string,
 ): Promise<void> {
-  const url =
-    intent === 'link' ? await postOAuthLinkStart(provider) : await postOAuthStart(provider)
   rememberOAuth({ provider, intent, next })
-  window.location.assign(url)
+  window.location.assign(authorizeUrl)
+}
+
+export async function leaveForProvider(provider: OAuthProvider, next: Href | null): Promise<void> {
+  await leave(provider, 'sign_in', next, await postOAuthStart(provider))
+}
+
+export async function leaveToLinkProvider(provider: OAuthProvider, proof: Proof): Promise<void> {
+  await leave(provider, 'link', null, await postOAuthLinkStart(provider, proof))
 }

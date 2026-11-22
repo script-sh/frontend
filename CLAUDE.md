@@ -378,6 +378,20 @@ Scrollbars everywhere are a thin rounded thumb on no track and no arrow buttons 
 `--scrollbar-thumb` tokens); the standard `scrollbar-width` / `scrollbar-color` apply only where `::-webkit-scrollbar` is not
 supported, because in Chrome they switch the pseudo-elements off and bring the arrows back.
 
+**`feature/reauth`** (`script-sh/monolith#94`, `AUTH_HARDENING.md` D22-D26): the four calls that now need a proof of
+ownership - `POST /auth/oauth/{p}/link/start`, `POST /auth/mfa/setup`, `DELETE /users/me/identities/{p}` (a JSON body on
+`DELETE`) and `POST /users/me/tokens` - go through one `useProofGate` (`features/account/model`) and `ProofDialog`: the
+dialog opens *before* the call, asks for the current password (`has_password`), or for a code - the authenticator or a
+recovery code when two-factor is on, else **Email me a code** (`POST /auth/otp/request`) and then the field - and the
+call carries `{password}` or `{code}`. Each of the four is `retryOn401: false`: a `401 invalid_credentials` is the wrong
+proof, shown on the field, and never a refresh or a sign-out; `429` shows the wait, `403 reauthentication_required` keeps
+the same dialog open, any other error closes it and lands on the section. `403 email_unverified` (checked up front for
+link start, and read from the server for link start and finish) says to verify first with `ResendVerification`
+(`features/auth`). `leaveForProvider(provider, next)` is sign-in only; `leaveToLinkProvider(provider, proof)` links. An
+`openai_compatible` provider's form edits `base_url`, and a changed address makes the key required (`422 ai_key_required`
+lands on the key field). The verify-email page and the code step of `/login/code` say that a first verification removes
+providers, tokens and two-factor (and by code the password and other sessions).
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 

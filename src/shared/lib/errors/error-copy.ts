@@ -62,6 +62,9 @@ const CODE_KEYS: Readonly<Record<string, string>> = {
   username_already_claimed: 'errors.username_already_claimed',
   listing_requires_public: 'errors.listing_requires_public',
   catalog_entry_not_found: 'errors.catalog_entry_not_found',
+  reauthentication_required: 'errors.reauthentication_required',
+  email_unverified: 'errors.email_unverified',
+  ai_key_required: 'errors.ai_key_required',
 }
 
 export function errorCopyKey(error: ApiError, context: ErrorContext): string {

@@ -107,6 +107,7 @@ function ProviderRow({
   const [model, setModel] = useState('')
   const [key, setKey] = useState('')
   const [replacing, setReplacing] = useState(false)
+  const [baseUrl, setBaseUrl] = useState(provider.base_url ?? '')
   const test = useMutation({
     mutationFn: (chosen: string) => postProviderTest(workspaceId, provider.id, chosen),
     onSettled: refresh,
@@ -126,13 +127,19 @@ function ProviderRow({
   })
   const chosen = testModel(model)
   const newKey = key.trim()
+  const editsAddress = provider.kind === 'openai_compatible'
+  const newBaseUrl = baseUrl.trim()
+  const addressChanged = editsAddress && newBaseUrl !== (provider.base_url ?? '')
+  const addressValid =
+    !addressChanged || (newBaseUrl.startsWith('https://') && newBaseUrl.length <= MAX_BASE_URL)
   const runTest = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
     if (chosen !== null) test.mutate(chosen)
   }
   const saveKey = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
-    if (newKey !== '' && !/\s/.test(newKey)) change.mutate({ api_key: newKey })
+    if (newKey === '' || /\s/.test(newKey) || !addressValid) return
+    change.mutate(addressChanged ? { api_key: newKey, base_url: newBaseUrl } : { api_key: newKey })
   }
 
   return (
@@ -197,8 +204,25 @@ function ProviderRow({
       {remove.error === null ? null : <Flash tone="danger">{errorText(remove.error)}</Flash>}
       {replacing ? (
         <form onSubmit={saveKey} className="flex flex-wrap items-end gap-2">
+          {editsAddress ? (
+            <div className="min-w-0 basis-full">
+              <Field
+                label={t('baseUrl')}
+                description={addressChanged ? t('addressChangeNeedsKey') : t('baseUrlHint')}
+              >
+                <Input
+                  value={baseUrl}
+                  maxLength={MAX_BASE_URL}
+                  monospace
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={(event) => setBaseUrl(event.target.value)}
+                />
+              </Field>
+            </div>
+          ) : null}
           <div className="min-w-0 flex-1">
-            <Field label={t('newKey')} error={errorText(change.error)}>
+            <Field label={t('newKey')} required={addressChanged} error={errorText(change.error)}>
               <Input
                 type="password"
                 value={key}
@@ -208,17 +232,27 @@ function ProviderRow({
               />
             </Field>
           </div>
-          <Button type="submit" loading={change.isPending} disabled={newKey === ''}>
+          <Button
+            type="submit"
+            loading={change.isPending}
+            disabled={newKey === '' || !addressValid}
+          >
             {t('saveKey')}
           </Button>
-          <Button variant="invisible" onClick={() => setReplacing(false)}>
+          <Button
+            variant="invisible"
+            onClick={() => {
+              setReplacing(false)
+              setBaseUrl(provider.base_url ?? '')
+            }}
+          >
             {t('cancel')}
           </Button>
         </form>
       ) : (
         <div>
           <Button size="small" variant="invisible" onClick={() => setReplacing(true)}>
-            {t('replaceKey')}
+            {editsAddress ? t('changeConnection') : t('replaceKey')}
           </Button>
         </div>
       )}

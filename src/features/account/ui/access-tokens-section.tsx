@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { type FormEvent, type ReactNode, useState } from 'react'
+import type { UserResponse } from '@/features/session'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { formatRelative } from '@/shared/lib/format/date'
@@ -16,6 +17,7 @@ import { Input } from '@/shared/ui/input'
 import { Skeleton } from '@/shared/ui/skeleton'
 import type { AccessToken } from '../api/access-tokens'
 import { useAccessTokens } from '../model/use-access-tokens'
+import { ProofDialog } from './proof-dialog'
 
 function useClipboard(): { copied: boolean; copy(text: string): void } {
   const [copied, setCopied] = useState(false)
@@ -137,7 +139,7 @@ function TokenRow({
   )
 }
 
-export function AccessTokensSection(): ReactNode {
+export function AccessTokensSection({ user }: { user: UserResponse }): ReactNode {
   const t = useTranslations('account.tokens')
   const root = useTranslations()
   const view = useAccessTokens()
@@ -186,7 +188,7 @@ export function AccessTokensSection(): ReactNode {
           <span aria-hidden="true" className="invisible mb-1.5 hidden text-body-medium sm:block">
             {t('create')}
           </span>
-          <Button type="submit" size="large" loading={view.creating} disabled={name.trim() === ''}>
+          <Button type="submit" size="large" disabled={name.trim() === ''}>
             {t('create')}
           </Button>
         </div>
@@ -215,6 +217,7 @@ export function AccessTokensSection(): ReactNode {
           ))}
         </ul>
       )}
+      <ProofDialog gate={view.gate} user={user} />
     </section>
   )
 }

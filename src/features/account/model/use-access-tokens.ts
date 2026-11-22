@@ -11,11 +11,12 @@ import {
   getAccessTokens,
   postAccessToken,
 } from '../api/access-tokens'
+import { type ProofGate, useProofGate } from './use-proof-gate'
 
 export type AccessTokensView = {
   tokens: AccessToken[] | undefined
   loadError: ApiError | null
-  creating: boolean
+  gate: ProofGate
   createError: ApiError | null
   revealed: { name: string; secret: string } | null
   revokingId: number | null
@@ -35,13 +36,8 @@ export function useAccessTokens(): AccessTokensView {
   const query = useQuery({ queryKey: queryKeys.accessTokens, queryFn: getAccessTokens })
   const [revealed, setRevealed] = useState<{ name: string; secret: string } | null>(null)
 
-  const createMutation = useMutation({
-    mutationFn: postAccessToken,
-    onSuccess: (created) => {
-      setRevealed({ name: created.name, secret: created.token })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.accessTokens })
-    },
-  })
+  const [createError, setCreateError] = useState<ApiError | null>(null)
+  const gate = useProofGate(setCreateError)
 
   const revokeMutation = useMutation({
     mutationFn: deleteAccessToken,
@@ -51,11 +47,19 @@ export function useAccessTokens(): AccessTokensView {
   return {
     tokens: query.data?.items,
     loadError: query.data === undefined ? asApiError(query.error) : null,
-    creating: createMutation.isPending,
-    createError: asApiError(createMutation.error),
+    gate,
+    createError,
     revealed,
     revokingId: revokeMutation.isPending ? (revokeMutation.variables ?? null) : null,
-    create: (name, onCreated) => createMutation.mutate(name, { onSuccess: onCreated }),
+    create: (name, onCreated) => {
+      setCreateError(null)
+      gate.ask(async (proof) => {
+        const created = await postAccessToken(name, proof)
+        setRevealed({ name: created.name, secret: created.token })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.accessTokens })
+        onCreated()
+      })
+    },
     dismissRevealed: () => setRevealed(null),
     revoke: (id) => revokeMutation.mutate(id),
     retry: () => void query.refetch(),
