@@ -17,9 +17,9 @@ vi.mock('../api/workspaces', async (original) => ({
 }))
 
 function wrapperFor(client: QueryClient) {
-  return function Wrapper({ children }: { children: ReactNode }): ReactNode {
-    return <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  }
+  return ({ children }: { children: ReactNode }): ReactNode => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  )
 }
 
 afterEach(() => {
