@@ -31,9 +31,9 @@ vi.mock('@/shared/i18n/navigation', () => ({
 const chat = session()
 
 function wrapperFor(client: QueryClient) {
-  return function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  }
+  return ({ children }: { children: ReactNode }): ReactNode => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  )
 }
 
 function newClient(): QueryClient {

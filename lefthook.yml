@@ -2,7 +2,7 @@ pre-commit:
   parallel: false
   commands:
     biome:
-      glob: '*.{js,jsx,ts,tsx,json,jsonc,css}'
+      glob: "*.{js,jsx,ts,tsx,json,jsonc,css}"
       run: pnpm exec biome check --staged
     typecheck:
       run: pnpm typecheck
