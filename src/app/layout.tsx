@@ -15,13 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('common')
   return {
     title: t('appName'),
-    icons: {
-      icon: [
-        { url: '/api/logo/light', media: '(prefers-color-scheme: light)', type: 'image/png' },
-        { url: '/api/logo/dark', media: '(prefers-color-scheme: dark)', type: 'image/png' },
-      ],
-      apple: { url: '/api/logo/light', type: 'image/png' },
-    },
+    icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }] },
   }
 }
 

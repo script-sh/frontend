@@ -1,5 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <title>script.sh</title>
-  <rect width="16" height="16" rx="3" fill="#0969da"/>
-  <text x="8" y="11.5" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#ffffff">s</text>
+  <style>
+    .tile { fill: #17171c; }
+    .glyph { stroke: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #f2f2f6; }
+      .glyph { stroke: #0b0b0f; }
+    }
+  </style>
+  <rect class="tile" width="32" height="32" rx="9"/>
+  <path class="glyph" d="M9.5 11.5 14 16l-4.5 4.5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="glyph" d="M16.5 21h6" fill="none" stroke-width="2.6" stroke-linecap="round"/>
 </svg>
