@@ -10,6 +10,7 @@ export type AuthMode = 'none' | 'optional' | 'required'
 
 export type ApiRequest = {
   path: ApiPath
+  from?: 'api' | 'origin'
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   form?: FormData
@@ -43,6 +44,9 @@ function mergeSignals(base: AbortSignal, extra: AbortSignal | undefined): AbortS
 }
 
 const EVENT_STREAM = 'text/event-stream'
+
+const urlOf = (req: ApiRequest): string =>
+  `${req.from === 'origin' ? env.apiUrl : env.apiBase}${req.path}`
 
 function buildHeaders(req: ApiRequest, accept = 'application/json'): Record<string, string> {
   const headers: Record<string, string> = { Accept: accept }
@@ -90,7 +94,7 @@ async function send(
   }
 
   try {
-    return await fetch(`${env.apiBase}${req.path}`, init)
+    return await fetch(urlOf(req), init)
   } catch (cause) {
     if (req.form !== undefined && timeoutSignal.aborted && req.signal?.aborted !== true) {
       throw new ApiError({ status: 0, code: 'client_timeout', message: '' })
@@ -109,7 +113,7 @@ async function sendStreaming(req: ApiRequest, headers: Record<string, string>): 
     signal: mergeSignals(connect.signal, req.signal),
   }
   try {
-    return await fetch(`${env.apiBase}${req.path}`, init)
+    return await fetch(urlOf(req), init)
   } catch (cause) {
     throw normalizeThrown(cause)
   } finally {

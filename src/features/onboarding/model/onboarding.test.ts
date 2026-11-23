@@ -20,7 +20,7 @@ describe('onboarding store', () => {
     finishTour(7)
 
     const stored = parseOnboarding(localStorage.getItem('sh:onboarding:7'))
-    expect(stored).toEqual({ tourDone: true, dismissed: false, ticks: ['drift'] })
+    expect(stored).toEqual({ tourDone: true, dismissed: false, ticks: ['drift'], connect: null })
     expect(readOnboarding(8).tourDone).toBe(false)
   })
 

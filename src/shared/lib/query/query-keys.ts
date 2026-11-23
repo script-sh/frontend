@@ -65,6 +65,7 @@ export const queryKeys = {
   generationAll: ['generation'] as const,
   generation: (workspace: string | null) => ['generation', workspace] as const,
   signingKey: ['signing-key'] as const,
+  installScript: ['install-script'] as const,
   analysis: (versionId: string) => ['version-analysis', versionId] as const,
   target: (versionId: string, target: string) => ['version-target', versionId, target] as const,
   runs: (playbookId: string) => ['playbook-runs', playbookId] as const,

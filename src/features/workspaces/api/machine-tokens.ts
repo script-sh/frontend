@@ -12,6 +12,9 @@ export type MachineToken = {
   expires_at: string | null
   last_used_at: string | null
   revoked_at: string | null
+  enroll_until: string | null
+  enrollments_left: number | null
+  purpose: 'manual' | 'onboarding'
 }
 
 export type CreatedMachineToken = MachineToken & { token: string }
@@ -41,6 +44,14 @@ export function postMachineToken(
     path: apiPaths.workspaceMachineTokens(workspaceId),
     method: 'POST',
     body,
+    auth: 'required',
+  })
+}
+
+export function postOnboardingToken(workspaceId: string): Promise<CreatedMachineToken> {
+  return apiJson<CreatedMachineToken>({
+    path: apiPaths.workspaceOnboardingToken(workspaceId),
+    method: 'POST',
     auth: 'required',
   })
 }

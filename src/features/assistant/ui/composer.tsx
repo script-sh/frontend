@@ -22,6 +22,7 @@ import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
 import { composerGate } from '../model/allowance'
+import { clearComposerDraft, peekComposerDraft } from '../model/composer-draft'
 import { composerAction, composerSize } from '../model/composer-layout'
 import { insertAtCaret } from '../model/insert-at-caret'
 import { canRecord } from '../model/recorder'
@@ -103,7 +104,7 @@ export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: strin
   const t = useTranslations('assistant.composer')
   const dt = useTranslations('assistant.dictation')
   const state = useAssistantState(workspaceId)
-  const [text, setText] = useState('')
+  const [text, setText] = useState(() => peekComposerDraft() ?? '')
   const boxRef = useAutoHeight(text)
   const cooldown = useCooldown(chat.sendError)
   const pageContext = usePageContext()
@@ -134,6 +135,10 @@ export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: strin
     !unavailable &&
     state.data !== undefined &&
     composerGate(state.data) === null
+
+  useEffect(() => {
+    clearComposerDraft()
+  }, [])
 
   useEffect(() => {
     if (!shown) cancelDictation()

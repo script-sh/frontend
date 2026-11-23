@@ -1,5 +1,6 @@
 export type { Workspace, WorkspaceRole } from './api/workspaces'
 export { allows } from './model/roles'
+export { type OnboardingToken, useOnboardingToken } from './model/use-onboarding-token'
 export {
   useCurrentWorkspace,
   useSwitchWorkspace,
