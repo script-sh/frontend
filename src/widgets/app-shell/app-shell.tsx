@@ -24,6 +24,7 @@ import {
 } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { AccountMenu } from './account-menu'
+import { FirstServerOffer } from './first-server-offer'
 import { useChecklistFacts } from './use-checklist-facts'
 
 export function Wordmark(): ReactNode {
@@ -171,7 +172,12 @@ function Sidebar(): ReactNode {
           <PlaybookNavList />
         )}
       </div>
-      <GettingStarted userId={userId} facts={facts} ready={current !== undefined} />
+      <GettingStarted
+        userId={userId}
+        facts={facts}
+        ready={current !== undefined && pathname !== routes.connect()}
+      />
+      <FirstServerOffer userId={userId} machines={facts.machines} />
       <AccountMenu variant="card" />
     </aside>
   )

@@ -18,7 +18,7 @@ export type ChecklistItem = {
   manual: boolean
 }
 
-export const connectServerHref = (): Href => routes.fleet()
+export const connectServerHref = (): Href => routes.connect()
 
 export function checklistItems(
   facts: ChecklistFacts,

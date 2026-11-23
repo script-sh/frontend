@@ -44,21 +44,28 @@ export function useFilterPlaybook(id: string | undefined) {
   })
 }
 
-export function useWorkspaceMachines(workspaceId: string | null) {
+export function useWorkspaceMachines(
+  workspaceId: string | null,
+  refetchMs: number | false = false,
+) {
   const params = { limit: 200, offset: 0 }
   return useQuery({
     queryKey: queryKeys.fleet(workspaceId ?? '', params),
     queryFn: () => getMachines(workspaceId ?? '', params),
     enabled: workspaceId !== null,
+    refetchInterval: refetchMs,
   })
 }
 
-export function useMachine(id: string) {
+export function useMachine(
+  id: string,
+  refetchMs: (machine: Machine | undefined) => number | false = () => REFRESH_MS,
+) {
   return useQuery({
     queryKey: queryKeys.fleetMachine(id),
     queryFn: () => getMachine(id),
     retry: false,
-    refetchInterval: REFRESH_MS,
+    refetchInterval: (query) => refetchMs(query.state.data),
   })
 }
 

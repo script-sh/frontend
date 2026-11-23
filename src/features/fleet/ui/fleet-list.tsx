@@ -34,16 +34,22 @@ const SEARCH_DELAY_MS = 300
 function EnrolAction({ workspace }: { workspace: Workspace | undefined }): ReactNode {
   const t = useTranslations('fleet')
   if (workspace === undefined) return null
-  if (workspace.kind === 'organization' && allows(workspace.role, 'manage')) {
+  if (allows(workspace.role, 'manage')) {
     return (
-      <Link
-        href={routes.workspace(workspace.id, { tab: 'machines' })}
-        variant="plain"
-        tabIndex={-1}
-        className="mt-2 w-fit"
-      >
-        <Button variant="primary">{t('emptyAction')}</Button>
-      </Link>
+      <div className="mt-2 flex items-center gap-2">
+        <Link href={routes.connect()} variant="plain" tabIndex={-1}>
+          <Button variant="primary">{t('emptyConnect')}</Button>
+        </Link>
+        {workspace.kind === 'organization' ? (
+          <Link
+            href={routes.workspace(workspace.id, { tab: 'machines' })}
+            variant="plain"
+            tabIndex={-1}
+          >
+            <Button>{t('emptyAction')}</Button>
+          </Link>
+        ) : null}
+      </div>
     )
   }
   return <p className="m-0 text-body-small text-fg-muted">{t('emptyWho')}</p>

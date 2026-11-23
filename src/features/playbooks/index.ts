@@ -1,3 +1,4 @@
+export { getSigningKey } from './api/signing-key'
 export type { StepContextJson, StepResponse } from './api/types'
 export { describeStep } from './model/describe-step'
 export { playbookQueryOptions, playbooksQueryOptions, versionQueryOptions } from './model/queries'

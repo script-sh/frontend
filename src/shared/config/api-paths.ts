@@ -164,6 +164,7 @@ export const apiPaths: {
   workspaceInvitation(id: string, invitationId: number): ApiPath
   workspaceMachineTokens(id: string): ApiPath
   workspaceMachineToken(id: string, tokenId: number): ApiPath
+  workspaceOnboardingToken(id: string): ApiPath
   playbookMachines(id: string): ApiPath
   playbookVulnerabilities(id: string): ApiPath
   workspacePolicy(id: string): ApiPath
@@ -340,6 +341,8 @@ export const apiPaths: {
     path(
       `/workspaces/${encodeURIComponent(id)}/machine-tokens/${encodeURIComponent(String(tokenId))}`,
     ),
+  workspaceOnboardingToken: (id) =>
+    path(`/workspaces/${encodeURIComponent(id)}/machine-tokens/onboarding`),
   playbookMachines: (id) => path(`/playbooks/${encodeURIComponent(id)}/machines`),
   playbookVulnerabilities: (id) => path(`/playbooks/${encodeURIComponent(id)}/vulnerabilities`),
   workspacePolicy: (id) => path(`/workspaces/${encodeURIComponent(id)}/policy`),
@@ -386,4 +389,8 @@ export const apiPaths: {
     ),
   invitationInspect: path('/invitations/inspect'),
   invitationAccept: path('/invitations/accept'),
+}
+
+export const originPaths: { installScript: ApiPath } = {
+  installScript: path('/install.sh'),
 }

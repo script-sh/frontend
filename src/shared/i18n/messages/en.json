@@ -1500,7 +1500,8 @@
       "notLatest": "not the latest"
     },
     "emptyAction": "Create a machine token",
-    "emptyWho": "Machine tokens are created by an organisation admin, under Machines in the organisation settings."
+    "emptyWho": "Machine tokens are created by an organisation admin, under Machines in the organisation settings.",
+    "emptyConnect": "Connect a server"
   },
   "jobs": {
     "kind": {
@@ -2285,6 +2286,67 @@
         "invite": {
           "title": "Invite a teammate",
           "body": "Invite people to this organisation with the role they need."
+        }
+      }
+    },
+    "connect": {
+      "title": "Connect your first server",
+      "lead": "Install the script.sh agent on a server you own. It reports what the server is and applies changes that a person approved - nothing else.",
+      "skip": "Skip for now",
+      "can": {
+        "title": "What the agent does",
+        "facts": "Reports the server's facts: system, disks, services and packages.",
+        "signed": "Runs only approved scripts signed by script.sh, and checks the signature before it runs anything."
+      },
+      "cannot": {
+        "title": "What it never does",
+        "ssh": "Never gets SSH and never gives anyone a shell on your server.",
+        "port": "Never opens a port: it calls script.sh, nothing calls it."
+      },
+      "workspace": "The server joins {name}.",
+      "noManage": {
+        "title": "You cannot connect servers to {name}",
+        "body": "Only an admin of this organisation can. Your personal workspace is yours to connect servers to.",
+        "switch": "Use my personal workspace",
+        "nobody": "Ask an admin of this organisation to connect it."
+      },
+      "command": {
+        "title": "Run this on the server",
+        "oneLiner": "As root, or with sudo. It downloads the agent, checks its checksum, installs it and connects the server.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "token": "The command holds a token that works for {hours, plural, one {1 hour} other {# hours}} and connects up to {servers} servers. Reopening this page makes a new one, and an unused earlier one stops working.",
+        "connected": "On a server that is already connected the agent refuses and names the machine. Move it with <code>scriptsh agent enroll --replace</code>.",
+        "mintFailed": "No token could be made for this page.",
+        "retry": "Try again"
+      },
+      "manual": {
+        "title": "Connect it by hand",
+        "why": "This script.sh server does not offer the one-line installer, so the agent goes on in two steps.",
+        "binary": "Put the <code>scriptsh</code> binary on the server: download it from the CLI's releases, or build it from its source with <code>go build ./cmd/scriptsh</code>.",
+        "install": "Then, on the server, connect it. The token goes in on standard input, never as an argument:",
+        "unsigned": "This script.sh server does not sign scripts, and the agent runs nothing unsigned, so no server can be connected to it yet.",
+        "keyFailed": "The server's signing key could not be read. Reload the page to try again."
+      },
+      "waiting": "Waiting for your server…",
+      "waitingHint": "This page notices it by itself a few seconds after the agent connects.",
+      "arrived": {
+        "title": "{name} is connected",
+        "noOs": "System not reported yet",
+        "machine": "Go to the machine",
+        "assistant": "Back to the assistant"
+      },
+      "action": {
+        "title": "A first thing to ask",
+        "open": "Ask the assistant",
+        "hint": "Opens the assistant with this written in. Nothing is sent or run until you choose to.",
+        "firewall": {
+          "body": "No firewall service is running on {name}.",
+          "prompt": "Set up a firewall on {name}: allow the ports its services use now and deny other incoming traffic."
+        },
+        "autoUpdates": {
+          "body": "{name} does not install security updates on its own.",
+          "prompt": "Turn on automatic security updates on {name}."
         }
       }
     }

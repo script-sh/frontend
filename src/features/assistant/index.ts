@@ -1,5 +1,6 @@
 export type { AssistantState } from './api/assistant'
 export type { CardValue } from './model/cards'
+export { offerComposerDraft } from './model/composer-draft'
 export { chatIdOfPath, isAssistantPath } from './model/navigation'
 export { setPanelChat, setPanelOpen, useAssistantPrefs } from './model/store'
 export { useAssistantState, useAssistantSwitch } from './model/use-assistant'
