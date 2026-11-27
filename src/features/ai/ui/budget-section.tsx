@@ -16,12 +16,23 @@ import {
   type Budget,
   type BudgetChange,
   getBudget,
+  getPersonLimit,
   getUsage,
+  type PersonLimit,
+  type PersonUsage,
   putBudget,
+  putPersonLimit,
   USAGE_DAYS,
   type UsageRow,
 } from '../api/budget'
-import { audioMinutes, budgetChange, usd } from '../model/money'
+import {
+  audioMinutes,
+  budgetChange,
+  type PersonLimitForm as LimitForm,
+  personLimitChange,
+  personLimitForm,
+  usd,
+} from '../model/money'
 
 const SECTION =
   'flex flex-col gap-4 rounded-large border border-border-default bg-default p-5 shadow-[var(--shadow-resting-medium)] sm:p-6'
@@ -95,6 +106,108 @@ function BudgetForm({
   )
 }
 
+function PersonLimitForm({
+  workspaceId,
+  limit,
+  onSaved,
+}: {
+  workspaceId: string
+  limit: PersonLimit
+  onSaved: (saved: PersonLimit) => void
+}): ReactNode {
+  const t = useTranslations('ai.budget.personLimit')
+  const root = useTranslations()
+  const [form, setForm] = useState<LimitForm>(() => personLimitForm(limit))
+  const save = useMutation({
+    mutationFn: (body: PersonLimit) => putPersonLimit(workspaceId, body),
+    onSuccess: onSaved,
+  })
+  const change = personLimitChange(form)
+  const submit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault()
+    if (change !== null) save.mutate(change)
+  }
+  const error =
+    save.error === null ? null : ApiError.is(save.error) ? save.error : normalizeThrown(save.error)
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <h3 className="m-0 text-body-medium text-weight-medium">{t('title')}</h3>
+        <p className="m-0 text-body-small text-fg-muted">{t('intro')}</p>
+      </div>
+      <label className="flex cursor-pointer items-start gap-3">
+        <input
+          type="checkbox"
+          className="mt-1 size-4 accent-[var(--fgColor-default)]"
+          checked={form.on}
+          onChange={(event) => setForm({ ...form, on: event.target.checked })}
+        />
+        <span className="text-body-medium">{t('enabled')}</span>
+      </label>
+      {form.on ? (
+        <div className="max-w-xs">
+          <Field label={t('amount')}>
+            <Input
+              inputMode="decimal"
+              value={form.amount}
+              autoComplete="off"
+              onChange={(event) => setForm({ ...form, amount: event.target.value })}
+            />
+          </Field>
+        </div>
+      ) : (
+        <p className="m-0 text-body-small text-fg-muted">{t('off')}</p>
+      )}
+      {error === null ? null : (
+        <Flash tone="danger">{translateKey(root, errorCopyKey(error, 'generic'))}</Flash>
+      )}
+      <div>
+        <Button type="submit" loading={save.isPending} disabled={change === null}>
+          {t('save')}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+function PeopleTable({ people }: { people: readonly PersonUsage[] }): ReactNode {
+  const t = useTranslations('ai.budget')
+  return (
+    <table className="w-full border-collapse text-body-small">
+      <thead>
+        <tr className="text-left text-fg-muted">
+          <th className="py-1.5 pr-3 font-normal">{t('people.person')}</th>
+          <th className="py-1.5 pr-3 text-right font-normal">{t('columns.calls')}</th>
+          <th className="py-1.5 text-right font-normal">{t('columns.cost')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {people.map((person) => (
+          <tr key={person.user_id} className="border-border-muted border-t">
+            <td className="py-1.5 pr-3">
+              {person.username === null ? (
+                <span className="text-fg-muted">{t('people.removed')}</span>
+              ) : (
+                `@${person.username}`
+              )}
+            </td>
+            <td className="py-1.5 pr-3 text-right">{person.calls}</td>
+            <td className="py-1.5 text-right">
+              {usd(person.cost_usd)}
+              {person.unknown_cost_calls > 0 ? (
+                <span className="block text-fg-muted">
+                  {t('unknownCost', { count: person.unknown_cost_calls })}
+                </span>
+              ) : null}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 function UsageTable({ rows }: { rows: readonly UsageRow[] }): ReactNode {
   const t = useTranslations('ai.budget')
   return (
@@ -154,6 +267,10 @@ export function BudgetSection({ workspaceId }: { workspaceId: string }): ReactNo
     queryKey: queryKeys.aiUsage(workspaceId),
     queryFn: () => getUsage(workspaceId),
   })
+  const personLimit = useQuery({
+    queryKey: queryKeys.aiPersonLimit(workspaceId),
+    queryFn: () => getPersonLimit(workspaceId),
+  })
   const refresh = (): void => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.aiBudget(workspaceId) })
   }
@@ -172,6 +289,14 @@ export function BudgetSection({ workspaceId }: { workspaceId: string }): ReactNo
           onSaved={refresh}
         />
       )}
+      {personLimit.data === undefined ? null : (
+        <PersonLimitForm
+          key={personLimit.data.daily_usd}
+          workspaceId={workspaceId}
+          limit={personLimit.data}
+          onSaved={(saved) => queryClient.setQueryData(queryKeys.aiPersonLimit(workspaceId), saved)}
+        />
+      )}
       <div className="flex flex-col gap-2">
         <h3 className="m-0 text-body-medium text-weight-medium">
           {t('usageTitle', { days: USAGE_DAYS })}
@@ -187,6 +312,14 @@ export function BudgetSection({ workspaceId }: { workspaceId: string }): ReactNo
           </>
         )}
       </div>
+      {usage.data === undefined || usage.data.people.length === 0 ? null : (
+        <div className="flex flex-col gap-2">
+          <h3 className="m-0 text-body-medium text-weight-medium">
+            {t('people.title', { days: USAGE_DAYS })}
+          </h3>
+          <PeopleTable people={usage.data.people} />
+        </div>
+      )}
     </section>
   )
 }

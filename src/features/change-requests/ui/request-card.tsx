@@ -13,7 +13,15 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import type { ChangeRequestDetail } from '../api/change-requests'
 import { canDecideInCard, changesOf, exceedsInlineDiff } from '../model/request-view'
 import { useChangeRequest } from '../model/use-change-requests'
-import { Changes, Decision, Machines, Outcome, Rationale, RequestJobs } from './request-detail'
+import {
+  Changes,
+  Decision,
+  Machines,
+  Outcome,
+  ProvenanceBanner,
+  Rationale,
+  RequestJobs,
+} from './request-detail'
 import { RequestStateBadge } from './state-badges'
 
 function CardBody({
@@ -54,6 +62,7 @@ function CardBody({
           {detail.state === 'pending' ? ` · ${t('passedChecks')}` : ''}
         </p>
       </header>
+      <ProvenanceBanner detail={detail} />
       <Rationale text={detail.rationale} />
       {over ? (
         <section className="flex flex-col gap-2">

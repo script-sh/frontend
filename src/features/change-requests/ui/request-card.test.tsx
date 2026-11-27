@@ -81,6 +81,9 @@ function detail(overrides: Partial<ChangeRequestDetail> = {}): ChangeRequestDeta
       },
     ],
     jobs: [],
+    requested_for: null,
+    confirm_phrase: null,
+    provenance: null,
     ...overrides,
   } as ChangeRequestDetail
 }

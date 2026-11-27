@@ -1,10 +1,13 @@
 export type FieldIssue = { field: string; code: string; message: string }
 
+export type ErrorDetails = { expected?: string | undefined }
+
 export type ApiErrorInit = {
   status: number
   code: string
   message: string
   fields?: FieldIssue[]
+  details?: ErrorDetails | null
   retryAfterSeconds?: number | null
   requestId?: string | null
 }
@@ -13,6 +16,7 @@ export class ApiError extends Error {
   readonly status: number
   readonly code: string
   readonly fields: readonly FieldIssue[]
+  readonly details: ErrorDetails | null
   readonly retryAfterSeconds: number | null
   readonly requestId: string | null
   readonly isApiError = true as const
@@ -23,6 +27,7 @@ export class ApiError extends Error {
     this.status = init.status
     this.code = init.code
     this.fields = init.fields ?? []
+    this.details = init.details ?? null
     this.retryAfterSeconds = init.retryAfterSeconds ?? null
     this.requestId = init.requestId ?? null
   }

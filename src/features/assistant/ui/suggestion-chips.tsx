@@ -20,19 +20,22 @@ export function SuggestionChips({
   const pageContext = usePageContext()
   const disabled = !open || chat.working || chat.sending
   return (
-    <ul aria-label={t('label')} className="step-arrive m-0 flex list-none flex-wrap gap-2 p-0">
-      {items.map((item) => (
-        <li key={item}>
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => void chat.send(item, pageContext)}
-            className="cursor-pointer rounded-full border border-border-default bg-control px-3 py-1.5 text-left text-body-small text-fg-default transition-colors duration-[var(--duration-fast)] ease-[var(--easing)] hover:bg-muted disabled:cursor-not-allowed disabled:text-fg-disabled"
-          >
-            {item}
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div className="step-arrive flex flex-col gap-1.5">
+      <span className="text-body-small text-fg-subtle">{t('caption')}</span>
+      <ul aria-label={t('label')} className="m-0 flex list-none flex-wrap gap-2 p-0">
+        {items.map((item) => (
+          <li key={item}>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => void chat.send(item, pageContext)}
+              className="cursor-pointer rounded-full border border-border-default bg-control px-3 py-1.5 text-left text-body-small text-fg-default transition-colors duration-[var(--duration-fast)] ease-[var(--easing)] hover:bg-muted disabled:cursor-not-allowed disabled:text-fg-disabled"
+            >
+              {item}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

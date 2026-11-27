@@ -16,14 +16,9 @@ import {
   IconTerminal,
   IconZap,
 } from '@/shared/ui/icon'
-import {
-  capabilityFamily,
-  knownAgent,
-  knownCapability,
-  type StepFamily,
-  toolInputText,
-} from '../model/labels'
+import { capabilityFamily, knownAgent, type StepFamily, toolInputText } from '../model/labels'
 import type { StepPart } from '../model/timeline'
+import { useToolText } from './use-tool-text'
 
 const FAMILY_ICONS: Record<StepFamily, () => ReactNode> = {
   playbooks: () => <IconFileCode />,
@@ -37,7 +32,7 @@ const FAMILY_ICONS: Record<StepFamily, () => ReactNode> = {
 type Status = 'running' | 'done' | 'refused'
 
 function statusOf(step: StepPart, running: boolean): Status {
-  if (step.kind === 'tool' && step.outcome === 'refused') return 'refused'
+  if (step.kind === 'tool' && (step.outcome === 'refused' || step.local)) return 'refused'
   return running ? 'running' : 'done'
 }
 
@@ -71,18 +66,16 @@ function StepRow({
 }): ReactNode {
   const t = useTranslations('assistant.parts')
   const agents = useTranslations('assistant.agents')
-  const capabilities = useTranslations('assistant.capabilities')
+  const steps = useTranslations('assistant.local')
+  const toolText = useToolText()
   const agentName = (name: string): string => (knownAgent(name) ? translateKey(agents, name) : name)
   const refused = status === 'refused'
   const family = step.kind === 'tool' ? capabilityFamily(step.capability) : 'other'
   const icon = step.kind === 'handoff' ? <IconSparkles /> : FAMILY_ICONS[family]()
   const specialist = step.kind === 'handoff' ? agentName(step.to) : agentName(step.agent ?? '')
+  const tool = step.kind === 'tool' ? toolText(step) : null
   const description =
-    step.kind === 'handoff'
-      ? t('answering', { agent: agentName(step.to) })
-      : knownCapability(step.capability)
-        ? translateKey(capabilities, step.capability)
-        : step.capability
+    step.kind === 'handoff' ? t('answering', { agent: agentName(step.to) }) : (tool?.label ?? '')
 
   return (
     <li className="step-arrive relative flex gap-3 pb-3 last:pb-0">
@@ -115,9 +108,7 @@ function StepRow({
               )}
             >
               {description}
-              {refused
-                ? ` · ${t('refused')}${step.kind === 'tool' && step.code !== null ? ` (${step.code})` : ''}`
-                : ''}
+              {tool === null || tool.outcome === null ? '' : ` · ${tool.outcome}`}
             </span>
           </span>
           <StatusMark status={status} />
@@ -126,6 +117,9 @@ function StepRow({
           <p className="m-0 mt-1 whitespace-pre-wrap break-words text-fg-muted">{step.task}</p>
         ) : (
           <div className="mt-1 flex flex-col gap-1 text-fg-muted">
+            {tool?.steered === true ? (
+              <p className="m-0 text-fg-attention">{steps('steered')}</p>
+            ) : null}
             <span className="font-mono">{step.capability}</span>
             <pre className="m-0 overflow-x-auto whitespace-pre-wrap break-words rounded-medium bg-neutral-muted p-2 font-mono">
               {toolInputText(step.input)}

@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react'
+import { act, cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useWorkspaceRole } from '@/features/workspaces'
@@ -64,6 +64,9 @@ function detail(overrides: Partial<ChangeRequestDetail> = {}): ChangeRequestDeta
       { ...step, index: 1, hash_id: 'h2', payload: { module: 'package', name: 'jq' } },
     ],
     jobs: [],
+    requested_for: null,
+    confirm_phrase: null,
+    provenance: null,
     ...overrides,
   } as ChangeRequestDetail
 }
@@ -153,5 +156,81 @@ describe('a change request', () => {
     expect(screen.getByText('<b>x</b> see https://evil.example')).toBeTruthy()
     expect(container.querySelector('b')).toBeNull()
     expect(container.querySelector('a[href*="evil.example"]')).toBeNull()
+  })
+
+  it('keeps Approve off until the phrase is typed, then sends it as confirm', async () => {
+    await shown(
+      'admin',
+      detail({
+        confirm_phrase: '7 machines',
+        rollout: { kind: 'apply', machine_ids: ['m-1'], skipped: [] },
+      }),
+    )
+    vi.mocked(decideChangeRequest).mockResolvedValue(detail({ state: 'approved' }))
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: 'Approve and publish' }))
+    const dialog = await screen.findByRole('alertdialog')
+    const confirm = within(dialog).getByRole('button', { name: 'Approve and publish' })
+    const phrase = within(dialog).getByRole('textbox', { name: 'To approve, type: 7 machines' })
+    await user.click(confirm)
+    await user.type(phrase, '7 machine')
+    await user.click(confirm)
+    expect(confirm.getAttribute('aria-disabled')).toBe('true')
+    expect(decideChangeRequest).not.toHaveBeenCalled()
+    await user.type(phrase, 's')
+    expect(confirm.getAttribute('aria-disabled')).toBeNull()
+    await user.click(confirm)
+
+    expect(decideChangeRequest).toHaveBeenCalledExactlyOnceWith('cr-1', 'approve', '', '7 machines')
+  })
+
+  it('keeps the dialog open on a refused phrase and asks for the one the server expects', async () => {
+    await shown('admin', detail({ confirm_phrase: 'Nginx' }))
+    vi.mocked(decideChangeRequest).mockRejectedValue(
+      new ApiError({
+        status: 409,
+        code: 'confirmation_required',
+        message: 'confirm',
+        details: { expected: 'Nginx prod' },
+      }),
+    )
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: 'Approve and publish' }))
+    const dialog = await screen.findByRole('alertdialog')
+    await user.type(within(dialog).getByRole('textbox'), 'Nginx')
+    await user.click(within(dialog).getByRole('button', { name: 'Approve and publish' }))
+
+    expect(await within(dialog).findByText(/That is not the phrase/)).toBeTruthy()
+    expect(screen.getByRole('alertdialog')).toBe(dialog)
+    expect(
+      within(dialog).getByRole('textbox', { name: 'To approve, type: Nginx prod' }),
+    ).toBeTruthy()
+  })
+
+  it('shows where an assistant request came from, and nothing for an operator request', async () => {
+    await shown('admin', detail())
+    expect(screen.queryByRole('region', { name: 'Where this request came from' })).toBeNull()
+    cleanup()
+
+    await shown(
+      'admin',
+      detail({
+        provenance: {
+          capabilities: ['get_machine', 'generate_steps'],
+          machines: [{ id: 'm-3', name: 'web-3' }],
+          more_machines: 2,
+        },
+      }),
+    )
+    const banner = screen.getByRole('region', { name: 'Where this request came from' })
+    expect(
+      within(banner).getByText(/after reading: a machine's facts, generated steps/),
+    ).toBeTruthy()
+    expect(within(banner).getByRole('link', { name: 'web-3' }).getAttribute('href')).toBe(
+      '/fleet/m-3',
+    )
+    expect(within(banner).getByText(/\(\+2 more\)/)).toBeTruthy()
   })
 })

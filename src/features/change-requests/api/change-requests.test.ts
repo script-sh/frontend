@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { diffParts } from '@/features/playbooks'
-import { fromWire } from './change-requests'
+import { apiJson } from '@/shared/lib/http/client'
+import { decideChangeRequest, fromWire } from './change-requests'
+
+vi.mock('@/shared/lib/http/client', () => ({ apiJson: vi.fn() }))
 
 function wire(base: object[], proposed: object[]) {
   return fromWire({
@@ -32,5 +35,15 @@ describe('a change request diff on the stored canonical shape', () => {
       { steps: detail.proposedSteps, targets: ['ubuntu'], context: {} },
     )
     expect(diff.steps.map((change) => change.kind).sort()).toEqual(['added', 'removed'])
+  })
+})
+
+describe('a decision', () => {
+  it('sends the typed phrase with an approval and never with a rejection', async () => {
+    vi.mocked(apiJson).mockResolvedValue({ base_steps: null, proposed_steps: [] })
+    await decideChangeRequest('cr-1', 'approve', '', '7 machines')
+    await decideChangeRequest('cr-1', 'reject', 'no', '7 machines')
+    const bodies = vi.mocked(apiJson).mock.calls.map(([request]) => request.body)
+    expect(bodies).toEqual([{ confirm: '7 machines' }, { reason: 'no' }])
   })
 })

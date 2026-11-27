@@ -23,6 +23,7 @@ const COPY: Readonly<Record<string, DictationCopy>> = {
   audio_too_long: DISCARD('errors.tooLong'),
   ai_budget_exceeded: DISCARD('errors.budget'),
   ai_cost_unknown: DISCARD('errors.budget'),
+  ai_person_limit_reached: DISCARD('errors.personLimit'),
   ai_allowance_spent: REFETCH('errors.allowanceSpent'),
   ai_provider_disabled: REFETCH('errors.modelNotWorking'),
   ai_providers_disabled: REFETCH('errors.modelNotWorking'),

@@ -60,7 +60,7 @@ function show(operator: Operator) {
 beforeEach(() => {
   vi.mocked(getCapabilities).mockResolvedValue([])
   vi.mocked(getPlaybookChoices).mockResolvedValue({ items: [] })
-  vi.mocked(getOperatorEvents).mockResolvedValue({ items: [], total: 0 })
+  vi.mocked(getOperatorEvents).mockResolvedValue({ items: [], total: 0, chats: [] })
   vi.mocked(apiJson).mockResolvedValue({
     enabled: true,
     operator_id: 'op-1',

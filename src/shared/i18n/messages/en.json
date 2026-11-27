@@ -20,6 +20,31 @@
       "forbidden": "Not available to you",
       "notFound": "No longer exists",
       "failed": "This could not be loaded."
+    },
+    "capabilitySources": {
+      "generate_steps": "generated steps",
+      "explain_version": "a version explanation",
+      "list_machines": "the machine list",
+      "get_machine": "a machine's facts",
+      "list_playbooks": "the playbook list",
+      "get_playbook": "a playbook",
+      "get_version": "a version",
+      "list_versions": "the version list",
+      "get_playbook_stats": "playbook statistics",
+      "list_playbook_machines": "a playbook's machines",
+      "list_jobs": "the job list",
+      "get_job": "a job and its output",
+      "list_vulnerabilities": "vulnerabilities",
+      "get_analysis": "a safety review",
+      "list_modules": "the module list",
+      "validate_steps": "a check of the steps",
+      "open_change_request": "a change request it opened",
+      "propose_playbook": "a proposed playbook",
+      "propose_rollback": "a proposed rollback",
+      "get_change_request": "a change request",
+      "list_change_requests": "the change request list",
+      "withdraw_change_request": "a withdrawn change request",
+      "request_drift_check": "a drift check"
     }
   },
   "preferences": {
@@ -202,7 +227,8 @@
     "catalog_entry_not_found": "This playbook is no longer in the catalog.",
     "reauthentication_required": "Confirm it is you first, then try again.",
     "email_unverified": "Verify your email address first.",
-    "ai_key_required": "Changing the address needs the key entered again."
+    "ai_key_required": "Changing the address needs the key entered again.",
+    "ai_person_limit_reached": "You have spent your share of this workspace's AI budget for today; it renews at midnight UTC."
   },
   "playbooks": {
     "list": {
@@ -1731,7 +1757,14 @@
       "turnOff": "Turn off the assistant",
       "turnOffTitle": "Turn off the assistant?",
       "turnOffBody": "Every chat in this workspace ends and nobody can use the assistant here until an admin turns it on again. Turning it on creates a new assistant with the default bounds.",
-      "inChat": "in a chat"
+      "inChat": "in a chat",
+      "idNotSeen": "{count, plural, one {# id it was not shown} other {# ids it was not shown}}",
+      "unseen": {
+        "title": "Ids it was not shown",
+        "intro": "Chats where the assistant asked for a card or a page with an id that no tool had given it. That may mean text it read was trying to steer it.",
+        "chat": "Chat {id}",
+        "count": "{count, plural, one {# time} other {# times}}"
+      }
     },
     "errors": {
       "operator_name_taken": "Another operator here has this name.",
@@ -1822,7 +1855,10 @@
       "approveCreate": "Approve and create",
       "confirmCreateTitle": "Create the playbook {title}?",
       "confirmCreate": "The proposed steps become a new private playbook in this workspace with you as its author, through the usual checks and approval.",
-      "confirmCreateRollout": "The proposed steps become a new private playbook in this workspace with you as its author, through the usual checks and approval. Then the worker applies it to {count, plural, one {# machine} other {# machines}} as {operator}."
+      "confirmCreateRollout": "The proposed steps become a new private playbook in this workspace with you as its author, through the usual checks and approval. Then the worker applies it to {count, plural, one {# machine} other {# machines}} as {operator}.",
+      "highImpact": "This request is high impact: it runs commands, downloads files, changes users, touches SSH or sudo access, or reaches more than five machines.",
+      "typePhrase": "To approve, type: {phrase}",
+      "phraseMismatch": "That is not the phrase. Type it exactly as shown above."
     },
     "rolloutReasons": {
       "versionRevoked": "The version was revoked.",
@@ -1851,6 +1887,14 @@
       "diffTitle": "Changes to {title}",
       "jobsTitle": "Rollout of {title}",
       "moreJobs": "{count, plural, one {and # more job} other {and # more jobs}}"
+    },
+    "provenance": {
+      "label": "Where this request came from",
+      "read": "Drafted by the assistant after reading: {sources}.",
+      "readNothing": "Drafted by the assistant.",
+      "machines": "Includes facts reported by",
+      "more": "(+{count} more)",
+      "lowerTrust": "Machines report these facts about themselves, and a compromised machine can report anything. Judge the steps against what you know, not against these facts."
     }
   },
   "ai": {
@@ -1972,6 +2016,19 @@
         "agent": "Assistant",
         "test": "Connection tests",
         "transcribe": "Dictation"
+      },
+      "personLimit": {
+        "title": "Per person",
+        "intro": "What one person may spend in a UTC day on the assistant and dictation through your own providers.",
+        "enabled": "Limit what one person may spend per day",
+        "amount": "Daily cap per person, USD",
+        "off": "Off: one person may spend up to the caps above.",
+        "save": "Save limit"
+      },
+      "people": {
+        "title": "By person, last {days} days",
+        "person": "Person",
+        "removed": "a removed account"
       }
     }
   },
@@ -2062,7 +2119,8 @@
         "modelNotWorking": "The workspace's dictation model is not working; an admin can fix it on the AI tab",
         "unavailable": "Dictation is not available here",
         "disabled": "The assistant is switched off in this workspace",
-        "generic": "Dictation failed"
+        "generic": "Dictation failed",
+        "personLimit": "You have spent your share of this workspace's AI budget for today"
       }
     },
     "steps": {
@@ -2075,10 +2133,11 @@
       "newBelow": "Scroll to the latest message, new messages below"
     },
     "suggestions": {
-      "label": "Suggested follow-ups"
+      "label": "Suggested follow-ups",
+      "caption": "Suggested by the assistant"
     },
     "displays": {
-      "drawnFrom": "Drawn by the assistant from: {sources}",
+      "drawnFrom": "Written by the assistant after reading: {sources}",
       "showTable": "Show as table",
       "hideTable": "Show as chart",
       "category": "Label"
@@ -2178,7 +2237,8 @@
       "tool_calls": "This answer reached 40 steps.",
       "hops": "This answer passed between specialists 4 times.",
       "failed": "This answer failed three times.",
-      "unknown": "The assistant paused ({code})."
+      "unknown": "The assistant paused ({code}).",
+      "ai_person_limit_reached": "You have spent your share of this workspace's AI budget for today. A new message tomorrow (UTC) continues the chat."
     },
     "errors": {
       "assistant_unavailable": "The assistant is not available on this server.",
@@ -2188,7 +2248,8 @@
       "operator_kind": "This chat is no longer allowed to act - you may have left the workspace, or the chat was stopped.",
       "session_required": "This chat is no longer allowed to act - you may have left the workspace, or the chat was stopped.",
       "failed": "This answer failed.",
-      "unknown": "The answer ended with an error ({code})."
+      "unknown": "The answer ended with an error ({code}).",
+      "ai_person_limit_reached": "You have spent your share of this workspace's AI budget for today; it renews at midnight UTC."
     },
     "cards": {
       "openMachine": "Open machine",
@@ -2216,6 +2277,24 @@
       "jobsOfMachine": "Jobs on this machine",
       "jobsOfPlaybook": "Jobs of this playbook",
       "jobsTitle": "Jobs"
+    },
+    "local": {
+      "capabilities": {
+        "show": "Show a card",
+        "navigate": "Open a page",
+        "chart": "Draw a chart",
+        "table": "Show a table"
+      },
+      "codes": {
+        "id_not_seen": "tried to use an id it was not shown",
+        "invalid_params": "gave details that do not fit",
+        "invalid_card": "asked for a card that does not exist",
+        "unknown_destination": "asked for a page that does not exist",
+        "invalid_display": "the chart or table was malformed",
+        "no_data_read": "had read no data to show",
+        "unknown": "refused ({code})"
+      },
+      "steered": "The assistant was never shown this id. It may come from text it read that was trying to steer it."
     }
   },
   "onboarding": {

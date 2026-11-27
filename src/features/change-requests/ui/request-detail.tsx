@@ -7,8 +7,10 @@ import { isLive, jobBadge, type StepStatus, stepSummary } from '@/features/jobs'
 import { VersionChanges } from '@/features/playbooks'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
+import { useCapabilitySources } from '@/shared/i18n/capability-sources'
 import { notFound } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
+import { cn } from '@/shared/lib/cn'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { formatRelative } from '@/shared/lib/format/date'
 import { ApiError } from '@/shared/lib/http/api-error'
@@ -17,7 +19,8 @@ import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
-import { IconChevronLeft } from '@/shared/ui/icon'
+import { IconAlert, IconChevronLeft, IconSparkles } from '@/shared/ui/icon'
+import { Input } from '@/shared/ui/input'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Textarea } from '@/shared/ui/textarea'
@@ -26,6 +29,7 @@ import {
   canDecide,
   changesOf,
   type Labelled,
+  phraseMatches,
   rolloutReason,
   skipReason,
 } from '../model/request-view'
@@ -36,6 +40,8 @@ const SECTION =
   'flex flex-col gap-3 rounded-large border border-border-default bg-default p-5 shadow-[var(--shadow-resting-medium)]'
 
 const MAX_NOTE = 500
+
+const PROVENANCE_MACHINES = 5
 
 function useLabel(): (label: Labelled) => string {
   const root = useTranslations()
@@ -108,10 +114,39 @@ export function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode
   const decide = useDecision(detail.id, detail.workspace_id)
   const [note, setNote] = useState('')
   const [confirming, setConfirming] = useState(false)
+  const [typed, setTyped] = useState('')
+  const [expectedByServer, setExpectedByServer] = useState<string | null>(null)
   const error = ApiError.is(decide.error) ? decide.error : null
+  const refusedPhrase = error?.code === 'confirmation_required'
   const stale = error?.code === 'change_request_stale'
   const machines = detail.rollout?.machine_ids.length ?? 0
   const creates = detail.kind === 'create'
+  const phrase = expectedByServer ?? detail.confirm_phrase
+  const approving = decide.isPending && decide.variables?.decision === 'approve'
+
+  const open = (): void => {
+    setTyped('')
+    setConfirming(true)
+  }
+  const approve = (): void => {
+    decide.mutate(
+      { decision: 'approve', reason: note, confirm: phrase === null ? null : typed.trim() },
+      {
+        onSuccess: () => setConfirming(false),
+        onError: (cause) => {
+          const expected =
+            ApiError.is(cause) && cause.code === 'confirmation_required'
+              ? cause.details?.expected
+              : undefined
+          if (expected === undefined) {
+            setConfirming(false)
+            return
+          }
+          setExpectedByServer(expected)
+        },
+      },
+    )
+  }
 
   return (
     <section className={SECTION}>
@@ -124,7 +159,7 @@ export function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode
           onChange={(event) => setNote(event.target.value)}
         />
       </Field>
-      {error === null ? null : stale ? (
+      {error === null || refusedPhrase ? null : stale ? (
         <Flash tone="warning">{t('stale')}</Flash>
       ) : error.code === 'change_request_decided' ? (
         <Flash tone="info">{t('decided')}</Flash>
@@ -139,11 +174,7 @@ export function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode
       )}
       <div className="flex flex-wrap gap-2">
         {stale ? null : (
-          <Button
-            variant="primary"
-            loading={decide.isPending && decide.variables?.decision === 'approve'}
-            onClick={() => setConfirming(true)}
-          >
+          <Button variant="primary" loading={approving} onClick={open}>
             {t(creates ? 'approveCreate' : 'approve')}
           </Button>
         )}
@@ -172,11 +203,75 @@ export function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode
         }
         confirmLabel={t(creates ? 'approveCreate' : 'approve')}
         cancelLabel={root('common.cancel')}
-        onConfirm={() => {
-          setConfirming(false)
-          decide.mutate({ decision: 'approve', reason: note })
-        }}
-      />
+        busy={approving}
+        confirmDisabled={phrase !== null && !phraseMatches(typed, phrase)}
+        error={refusedPhrase ? t('phraseMismatch') : undefined}
+        onConfirm={approve}
+      >
+        {phrase === null ? null : (
+          <div className="flex flex-col gap-3">
+            <p className="m-0 text-body-medium">{t('highImpact')}</p>
+            <Field label={t('typePhrase', { phrase })}>
+              <Input
+                value={typed}
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(event) => setTyped(event.target.value)}
+              />
+            </Field>
+          </div>
+        )}
+      </ConfirmDialog>
+    </section>
+  )
+}
+
+export function ProvenanceBanner({ detail }: { detail: ChangeRequestDetail }): ReactNode {
+  const t = useTranslations('changeRequests.provenance')
+  const sourcesOf = useCapabilitySources()
+  const provenance = detail.provenance
+  if (provenance === null) return null
+  const shown = provenance.machines.slice(0, PROVENANCE_MACHINES)
+  const more = provenance.machines.length - shown.length + provenance.more_machines
+  const fromMachines = shown.length > 0 || more > 0
+  return (
+    <section
+      aria-label={t('label')}
+      className={cn(
+        'flex gap-3 rounded-large border px-4 py-3 text-body-medium',
+        fromMachines
+          ? 'border-[var(--borderColor-attention-muted)] bg-attention-muted'
+          : 'border-border-default bg-muted',
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn('mt-0.5 shrink-0', fromMachines ? 'text-fg-attention' : 'text-fg-muted')}
+      >
+        {fromMachines ? <IconAlert /> : <IconSparkles />}
+      </span>
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="m-0">
+          {provenance.capabilities.length === 0
+            ? t('readNothing')
+            : t('read', { sources: sourcesOf(provenance.capabilities) })}
+        </p>
+        {fromMachines ? (
+          <>
+            <p className="m-0 break-words">
+              {t('machines')}{' '}
+              {shown.map((machine, index) => (
+                <span key={machine.id}>
+                  {index === 0 ? '' : ', '}
+                  <Link href={routes.fleetMachine(machine.id)}>{machine.name}</Link>
+                </span>
+              ))}
+              {more > 0 ? ` ${t('more', { count: more })}` : ''}
+            </p>
+            <p className="m-0 text-body-small text-fg-muted">{t('lowerTrust')}</p>
+          </>
+        ) : null}
+      </div>
     </section>
   )
 }
@@ -389,6 +484,7 @@ export function RequestDetail({ id }: { id: string }): ReactNode {
           {detail.restored_from_version_id === null ? null : ` · ${t('rollback')}`}
         </p>
       </header>
+      <ProvenanceBanner detail={detail} />
       <Rationale text={detail.rationale} />
       <Changes detail={detail} />
       <Machines detail={detail} />

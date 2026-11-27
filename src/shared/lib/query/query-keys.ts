@@ -60,6 +60,7 @@ export const queryKeys = {
   aiRoutes: (workspaceId: string) => ['ai-routes', workspaceId] as const,
   aiBudget: (workspaceId: string) => ['ai-budget', workspaceId] as const,
   aiUsage: (workspaceId: string) => ['ai-usage', workspaceId] as const,
+  aiPersonLimit: (workspaceId: string) => ['ai-person-limit', workspaceId] as const,
   machineTimeline: (playbookId: string, identity: string) =>
     ['playbook-machine-timeline', playbookId, identity] as const,
   generationAll: ['generation'] as const,
