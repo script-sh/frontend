@@ -9,6 +9,7 @@ import { formatRelative } from '@/shared/lib/format/date'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
+import { CopyText } from '@/shared/ui/copy-block'
 import { Flash } from '@/shared/ui/flash'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
@@ -109,6 +110,7 @@ function OperatorRow({
   operator: Operator
 }): ReactNode {
   const t = useTranslations('operators')
+  const copy = useTranslations('common.copy')
   const locale = useLocale()
   const summary = boundsSummary(operator)
   const used = lastUsed(operator)
@@ -132,7 +134,11 @@ function OperatorRow({
         {summary.machines === null ? (
           t('row.allMachines')
         ) : (
-          <code className="font-mono">{summary.machines}</code>
+          <CopyText
+            value={summary.machines}
+            label={copy('value', { value: summary.machines })}
+            className="align-middle"
+          />
         )}
         {' · '}
         {summary.playbooks === null

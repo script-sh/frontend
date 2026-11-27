@@ -10,26 +10,14 @@ import type { ApiError } from '@/shared/lib/http/api-error'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
+import { CopyBlock } from '@/shared/ui/copy-block'
 import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
-import { IconCheck, IconCopy } from '@/shared/ui/icon'
 import { Input } from '@/shared/ui/input'
 import { Skeleton } from '@/shared/ui/skeleton'
 import type { AccessToken } from '../api/access-tokens'
 import { useAccessTokens } from '../model/use-access-tokens'
 import { ProofDialog } from './proof-dialog'
-
-function useClipboard(): { copied: boolean; copy(text: string): void } {
-  const [copied, setCopied] = useState(false)
-  return {
-    copied,
-    copy: (text) => {
-      const clipboard: Clipboard | undefined = navigator.clipboard
-      if (clipboard === undefined) return
-      void clipboard.writeText(text).then(() => setCopied(true))
-    },
-  }
-}
 
 function Revealed({
   name,
@@ -41,7 +29,7 @@ function Revealed({
   onDone(): void
 }): ReactNode {
   const t = useTranslations('account.tokens')
-  const { copied, copy } = useClipboard()
+  const copy = useTranslations('common.copy')
 
   return (
     <div
@@ -54,23 +42,7 @@ function Revealed({
         </span>
         <span className="text-body-small text-fg-muted">{t('revealBody')}</span>
       </div>
-      <div
-        className="flex items-center gap-3 rounded-medium border py-2 pr-2 pl-3 font-mono text-[13px]"
-        style={{
-          backgroundColor: 'var(--terminal-bgColor)',
-          borderColor: 'var(--terminal-borderColor)',
-          color: 'var(--terminal-fgColor)',
-        }}
-      >
-        <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">{secret}</code>
-        <Button
-          size="small"
-          onClick={() => copy(secret)}
-          leadingIcon={copied ? <IconCheck /> : <IconCopy />}
-        >
-          {copied ? t('copied') : t('copy')}
-        </Button>
-      </div>
+      <CopyBlock value={secret} label={copy('token')} />
       <div>
         <Button size="small" onClick={onDone}>
           {t('done')}

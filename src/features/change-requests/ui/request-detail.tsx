@@ -17,6 +17,7 @@ import { ApiError } from '@/shared/lib/http/api-error'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
+import { CopyText } from '@/shared/ui/copy-block'
 import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
 import { IconAlert, IconChevronLeft, IconSparkles } from '@/shared/ui/icon'
@@ -75,6 +76,7 @@ export function Changes({ detail }: { detail: ChangeRequestDetail }): ReactNode 
 
 export function Machines({ detail }: { detail: ChangeRequestDetail }): ReactNode {
   const t = useTranslations('changeRequests.detail')
+  const copy = useTranslations('common.copy')
   const ids = detail.rollout?.machine_ids ?? []
   const names = useMachinesByIds(detail.workspace_id, ids)
 
@@ -91,7 +93,7 @@ export function Machines({ detail }: { detail: ChangeRequestDetail }): ReactNode
               <li key={id}>
                 {name === undefined ? (
                   <span className="text-body-small text-fg-muted">
-                    <code className="font-mono">{id}</code>
+                    <CopyText value={id} label={copy('machineId')} />
                     {names.data === undefined ? null : ` · ${t('notEnrolled')}`}
                   </span>
                 ) : (

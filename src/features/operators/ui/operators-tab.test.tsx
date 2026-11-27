@@ -119,6 +119,17 @@ describe('a new operator key', () => {
     expect(held(client)).toBe(false)
   })
 
+  it('is copyable whole while its panel is open, alone and inside the snippet', async () => {
+    const { user } = await createdOperator()
+    await tick()
+
+    await user.click(screen.getByRole('button', { name: 'Copy the key' }))
+    expect(await navigator.clipboard.readText()).toBe(SECRET)
+
+    await user.click(screen.getByRole('button', { name: 'Copy the Claude Code command' }))
+    expect(await navigator.clipboard.readText()).toContain(`Bearer ${SECRET}"`)
+  })
+
   it('is gone from every cache when the page is left without closing the panel', async () => {
     const { client, view } = await createdOperator()
 

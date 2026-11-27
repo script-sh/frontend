@@ -5,12 +5,14 @@ import { type ReactNode, useState } from 'react'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { Button } from '@/shared/ui/button'
+import { CopyCorner } from '@/shared/ui/copy-block'
 import { Flash } from '@/shared/ui/flash'
 import type { CheckState } from '../model/use-playbook-editor'
 
 export function CheckPanel({ state }: { state: CheckState }): ReactNode {
   const t = useTranslations('playbooks.check')
   const root = useTranslations()
+  const copy = useTranslations('common.copy')
   const [scriptOpen, setScriptOpen] = useState(false)
 
   if (state.status === 'idle' || state.status === 'checking') return null
@@ -72,16 +74,18 @@ export function CheckPanel({ state }: { state: CheckState }): ReactNode {
         </div>
       </Flash>
       {scriptOpen ? (
-        <pre
-          className="m-0 max-h-[60vh] overflow-auto rounded-large border p-4 font-mono text-[13px] leading-relaxed"
-          style={{
-            backgroundColor: 'var(--terminal-bgColor)',
-            borderColor: 'var(--terminal-borderColor)',
-            color: 'var(--terminal-fgColor)',
-          }}
-        >
-          {state.script}
-        </pre>
+        <CopyCorner value={state.script} label={copy('script')} tone="terminal">
+          <pre
+            className="m-0 max-h-[60vh] overflow-auto rounded-large border py-4 pr-12 pl-4 font-mono text-[13px] leading-relaxed"
+            style={{
+              backgroundColor: 'var(--terminal-bgColor)',
+              borderColor: 'var(--terminal-borderColor)',
+              color: 'var(--terminal-fgColor)',
+            }}
+          >
+            {state.script}
+          </pre>
+        </CopyCorner>
       ) : null}
     </div>
   )

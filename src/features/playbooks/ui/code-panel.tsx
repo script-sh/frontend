@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
-import { IconCheck, IconCopy, IconDownload } from '@/shared/ui/icon'
+import { CopyButton } from '@/shared/ui/copy-button'
+import { IconDownload } from '@/shared/ui/icon'
 import { saveScript } from '../model/save-script'
-import { useCopy } from '../model/use-copy'
 
 export type CodePanelProps = {
   fileName: string
@@ -14,7 +14,7 @@ export type CodePanelProps = {
 
 export function CodePanel({ fileName, content, details }: CodePanelProps): ReactNode {
   const t = useTranslations('playbooks.delivery.script')
-  const { copied, copy } = useCopy()
+  const copyT = useTranslations('common.copy')
   const lines = content
     .replace(/\n$/, '')
     .split('\n')
@@ -41,19 +41,8 @@ export function CodePanel({ fileName, content, details }: CodePanelProps): React
           <span>{t('lines', { count: lines.length })}</span>
           {details}
         </span>
-        <span className="inline-flex gap-2">
-          <button
-            type="button"
-            onClick={() => copy(content)}
-            className="inline-flex items-center gap-1.5 rounded-medium px-2.5 py-1 font-sans text-body-small text-weight-medium"
-            style={{
-              color: copied ? 'var(--terminal-promptColor)' : 'var(--terminal-fgColor)',
-              backgroundColor: 'var(--terminal-borderColor)',
-            }}
-          >
-            {copied ? <IconCheck /> : <IconCopy />}
-            {copied ? t('copied') : t('copy')}
-          </button>
+        <span className="inline-flex items-center gap-2">
+          <CopyButton value={content} label={copyT('file', { name: fileName })} tone="terminal" />
           <button
             type="button"
             onClick={() => saveScript(fileName, content)}

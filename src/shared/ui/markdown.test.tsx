@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { renderWithProviders as render } from '@/shared/lib/test/render-with-providers'
 import { Markdown } from './markdown'
 
 describe('Markdown', () => {

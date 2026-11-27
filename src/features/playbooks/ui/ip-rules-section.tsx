@@ -8,6 +8,7 @@ import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import type { ApiError } from '@/shared/lib/http/api-error'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { CopyButton } from '@/shared/ui/copy-button'
 import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
 import { IconTrash } from '@/shared/ui/icon'
@@ -24,6 +25,7 @@ export type IpRulesSectionProps = { playbookId: string; visibility: VisibilityVa
 
 export function IpRulesSection({ playbookId, visibility }: IpRulesSectionProps): ReactNode {
   const t = useTranslations('playbooks.settings.access.ipRules')
+  const copy = useTranslations('common.copy')
   const root = useTranslations()
   const view = useIpRules(playbookId)
   const [mode, setMode] = useState<IpRuleMode>(visibility === 'private' ? 'allow' : 'deny')
@@ -86,6 +88,7 @@ export function IpRulesSection({ playbookId, visibility }: IpRulesSectionProps):
                     <code className="min-w-0 flex-1 truncate font-mono text-body-medium">
                       {rule.cidr}
                     </code>
+                    <CopyButton value={rule.cidr} label={copy('value', { value: rule.cidr })} />
                     <Button
                       variant="invisible"
                       size="small"

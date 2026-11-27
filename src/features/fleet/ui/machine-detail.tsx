@@ -14,6 +14,7 @@ import { normalizeThrown } from '@/shared/lib/http/normalize-error'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
+import { CopyId } from '@/shared/ui/copy-block'
 import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
 import { Input } from '@/shared/ui/input'
@@ -299,6 +300,7 @@ export type MachineDetailProps = {
 
 export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
   const t = useTranslations('fleet')
+  const copy = useTranslations('common.copy')
   const root = useTranslations()
   const locale = useLocale()
   const query = useMachine(id)
@@ -344,6 +346,7 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
           {machine.agent_version === null ? null : ` · scriptsh ${machine.agent_version}`}
           {machine.last_address === null ? null : ` · ${machine.last_address}`}
         </p>
+        <CopyId value={machine.id} label={copy('machineId')} />
       </header>
 
       <UnderlineNav aria-label={t('tabs.label')}>
