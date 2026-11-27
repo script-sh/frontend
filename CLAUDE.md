@@ -218,6 +218,14 @@ users, groups or kernel settings now stops at once when it is not root. The run 
 command with sudo** - the same command with `sudo` before the shell side of the pipe - when a step needs it
 (`needsRoot`, the backend's list), never for a drift check.
 
+**`feature/run-panel`** (`script-sh/monolith#103` short ids, `script-sh/cli#17` `scriptsh run`): the Run tab leads with
+**Run it on your machines** (dispatch) and puts the command second as **Run it yourself**: a line that `/connect` installs
+the CLI, `scriptsh run <short id>` (the version's, or the playbook's for *Always latest*; the UUID when a response has no
+`short_id`) with **Drift check** → `--check` and, when a step needs root, **Run as root** → `--sudo` (on by default), and a
+collapsed **Without the CLI** curl line only for a public playbook whose pinned version or moving link is served:
+`/r/<short>`, or `/pull/<uuid>` without a short id. The token, report and minisign variants are gone. The version page and
+Explore use the same `RunCommand`; `pull-url.ts` is the one builder.
+
 **`feature/fleet-playbook-filter`** (`CHAT_UI_SPEC.md` C44, C45; the backend's `playbook_id` filter, A45): Fleet
 takes `?playbook=<uuid>` (`FleetFilter`, `FleetQuery`, `routes.fleet`, and `playbook_id` in `FleetParams` and
 `apiPaths.workspaceMachines`). `parseFleetFilter` keeps it only when it is a UUID, since a malformed id would be a

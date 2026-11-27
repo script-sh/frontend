@@ -203,9 +203,11 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
               <PullPanel
                 playbookId={playbookId}
                 versionId={version.id}
+                versionShortId={version.short_id}
+                offerLatest={false}
                 pullable={version.pullable}
                 revokedAt={version.revoked_at}
-                visibility={playbook.data?.visibility ?? 'public'}
+                visibility={playbook.data?.visibility ?? 'private'}
                 latestLinkEnabled={false}
                 targets={version.targets}
                 requiredVariables={version.required_variables}

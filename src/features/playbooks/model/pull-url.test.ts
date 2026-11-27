@@ -1,40 +1,38 @@
 import { describe, expect, it } from 'vitest'
-import { checkCommand, verifiedCommand } from './pull-url'
+import { curlCommand, runCommand } from './pull-url'
 
-const KEY = 'RWSMHBdIrUUaTwOhB7/zzhC+HXDdGOdLwJln5NYwm6UNXx3chmQSVTG4'
-const PINNED = { kind: 'pinned', versionId: 'v-1' } as const
+const PUBLIC = { visibility: 'public', latestLinkEnabled: true } as const
+const PLAIN = { sudo: false, variables: [] } as const
 
-describe('verifiedCommand', () => {
-  it('fetches the signature before the script, so a one-time link spends its use on the script', () => {
-    const command = verifiedCommand(PINNED, KEY, { report: false, token: false })
-
-    const signature = command.indexOf('/pull/v-1/signature')
-    const script = command.indexOf('/pull/v-1 -o')
-    expect(signature).toBeGreaterThan(-1)
-    expect(script).toBeGreaterThan(signature)
-  })
-
-  it('runs nothing before minisign has accepted the bytes, and sends the token on both fetches', () => {
-    const command = verifiedCommand(PINNED, KEY, { report: true, token: true })
-    const steps = command.split(' && ')
-
-    expect(steps.at(-2)).toBe(`minisign -Vqm "$d/s.sh" -x "$d/s.minisig" -P ${KEY}`)
-    expect(steps.at(-1)).toMatch(
-      /^SCRIPTSH_REPORT=\S+ SCRIPTSH_TOKEN="\$SCRIPTSH_TOKEN" bash "\$d\/s\.sh"$/,
+describe('runCommand', () => {
+  it.each([
+    [{ check: false, sudo: false }, 'scriptsh run Ab3dE5gH'],
+    [{ check: true, sudo: false }, 'scriptsh run Ab3dE5gH --check'],
+    [{ check: false, sudo: true }, 'scriptsh run Ab3dE5gH --sudo'],
+    [{ check: true, sudo: true }, 'scriptsh run Ab3dE5gH --check --sudo'],
+  ])('maps %o to exactly its flags', (flags, expected) => {
+    expect(runCommand({ kind: 'pinned', versionId: 'v-uuid', shortId: 'Ab3dE5gH' }, flags)).toBe(
+      expected,
     )
-    expect(
-      steps.filter((step) => step.includes('Authorization: Bearer $SCRIPTSH_TOKEN')),
-    ).toHaveLength(2)
   })
 })
 
-describe('checkCommand', () => {
-  it('puts the check on the bash side of the pipe, where the script can see it', () => {
-    const [fetch, run] = checkCommand(PINNED, { token: true }).split(' | ')
+describe('a response without short_id', () => {
+  it('runs the uuid of the version, or of the playbook for the latest one', () => {
+    const flags = { check: false, sudo: false }
 
-    expect(fetch).not.toContain('SCRIPTSH_CHECK')
-    expect(run).toMatch(
-      /^SCRIPTSH_CHECK=1 SCRIPTSH_REPORT=\S+ SCRIPTSH_TOKEN="\$SCRIPTSH_TOKEN" bash$/,
+    expect(runCommand({ kind: 'pinned', versionId: 'v-uuid' }, flags)).toBe('scriptsh run v-uuid')
+    expect(runCommand({ kind: 'latest', playbookId: 'pb-uuid' }, flags)).toBe(
+      'scriptsh run pb-uuid',
     )
+  })
+
+  it('fetches the uuid from /pull, because /r answers 404 to a uuid', () => {
+    expect(curlCommand({ kind: 'pinned', versionId: 'v-uuid' }, PUBLIC, PLAIN)).toBe(
+      'curl -fsSL http://localhost:8000/pull/v-uuid | bash',
+    )
+    expect(
+      curlCommand({ kind: 'pinned', versionId: 'v-uuid', shortId: 'Ab3dE5gH' }, PUBLIC, PLAIN),
+    ).toBe('curl -fsSL http://localhost:8000/r/Ab3dE5gH | bash')
   })
 })

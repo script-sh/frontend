@@ -644,14 +644,14 @@
         "day": "Day",
         "showTable": "Show as table",
         "hideTable": "Show as chart",
-        "runsEmpty": "No runs reported yet. Runs appear here once reporting is on where you run it.",
+        "runsEmpty": "No runs reported yet. A run started with scriptsh run reports here by itself.",
         "runsEmptyLink": "How to run it",
         "stopsTitle": "Where runs stop",
         "stopsSubtitle": "The step each failed run stopped at.",
         "stopsStep": "Step {step}",
         "stopsCount": "{count, plural, one {# run} other {# runs}}",
         "runTitle": "Run this playbook",
-        "runBody": "The command, with run reports, a signature check and a drift check, and how long its link lives.",
+        "runBody": "The scriptsh command, with a drift check, and how long its link lives.",
         "runLink": "Open run options",
         "allRuns": "All runs",
         "versus": "{delta} vs the previous {days} days",
@@ -662,15 +662,12 @@
         "fetchesEmpty": "Nothing fetched it in the last 30 days.",
         "cardTitle": "Activity of {title}"
       },
-      "title": "Run this playbook",
-      "copy": "Copy",
-      "copied": "Copied",
+      "title": "Run it yourself",
       "form": {
         "label": "Link form",
         "pinned": "This version",
         "latest": "Always latest",
-        "pinnedHint": "Frozen to this version. Rerunning it installs exactly what you see below, whatever you publish later.",
-        "latestHint": "Follows the playbook. Rerunning it installs whatever version is current at that moment."
+        "latestLogin": "A playbook id is resolved through your scriptsh login. A server without a login needs the moving link turned on in Settings."
       },
       "revoked": {
         "title": "This link is dead",
@@ -679,9 +676,6 @@
       "unchecked": {
         "title": "Nothing to serve yet",
         "body": "This version was minted before the safety gate existed, so no script was ever compiled and stored for it. Publish it again from the editor to get a link."
-      },
-      "alpine": {
-        "precondition": "Alpine ships without bash and curl, and this script needs both. Install them first:"
       },
       "status": {
         "ready": "Ready to run",
@@ -744,29 +738,10 @@
         "hint": "Successful GETs of the link, cached revalidations included. No addresses are kept."
       },
       "downloadNeedsFetcher": "Ubuntu and Debian images often lack curl and wget. Add a package step for curl before this one.",
-      "variables": {
-        "title": "Set these first",
-        "body": "The script reads them from the environment and stops at the first one that is unset."
-      },
-      "privateToken": "Private: servers on the allow list can fetch it, and so can any request that carries one of your access tokens.",
-      "tokenHint": "Create a token in Settings and export it as SCRIPTSH_TOKEN first.",
-      "runReport": "While it runs, the script prints one [2/5]-style line per step on stderr, and names the step it stopped at if one fails.",
-      "report": {
-        "label": "Report runs back here",
-        "hint": "Adds SCRIPTSH_REPORT to the command, so the script tells this page whether it finished or the step it stopped at. Nothing else is sent. Versions published before this existed stay silent until republished."
-      },
-      "signature": {
-        "label": "Verify the signature",
-        "hint": "Fetches the signature first, checks the script against this server's public key with minisign, and runs it only if they match. Bytes changed anywhere on the way are refused.",
-        "key": "Signed with key {id}",
-        "pin": "Pin this public key once and keep it with your infrastructure. Copying it fresh from this page each time proves nothing.",
-        "install": "Needs minisign on the server: apt install minisign or apk add minisign. A signature proves the script was compiled and checked here and not changed since — not who wrote the steps.",
-        "copyKey": "Copy the public key"
-      },
       "runs": {
         "title": "Recent runs",
         "subtitle": "What the script reported about itself when run with reporting on. Anyone who can fetch the script can send one, so treat it as a report, not proof.",
-        "empty": "No runs reported yet. Turn on “Report runs back here” on the Run tab and run the command.",
+        "empty": "No runs reported yet. A run started with scriptsh run reports here by itself.",
         "ok": "Finished · {total, plural, one {# step} other {# steps}}",
         "failed": "Stopped at step {step} of {total} · exit {code}",
         "version": "Version {number}",
@@ -776,34 +751,28 @@
         "drift": "Would change {count, plural, one {step} other {steps}} {steps}"
       },
       "check": {
-        "title": "Check for drift",
-        "hint": "Changes nothing: reports which steps a run would change, here under Recent runs, and exits 3 if any would. Put it in cron to watch the server. Commands and shell scripts are not checked, because that would mean running them.",
-        "old": "This version was published before drift checks. Republish it to check a server against it.",
         "short": "Changes nothing. Reports what would change and exits 3 if anything would."
-      },
-      "mode": {
-        "label": "What the command does",
-        "apply": "Apply",
-        "check": "Check for drift"
       },
       "before": {
         "title": "Before you run it",
         "alpine": "Alpine lacks bash and curl:",
-        "variables": "Set the variables it reads:",
-        "token": "Export one of your access tokens as SCRIPTSH_TOKEN.",
-        "tokenLink": "Create a token",
-        "copyInstall": "Copy the install command",
-        "copyExports": "Copy the export lines",
-        "root": "It changes packages, services, users or kernel settings, so it must run as root. On a regular account, put sudo before bash.",
-        "copyRoot": "Copy the command with sudo"
+        "variables": "Pass the variables it reads with -e NAME=value or --env-file:"
       },
       "options": "Command options",
-      "tokenOption": "Use an access token",
-      "details": "How these options work",
-      "progress": "Progress",
       "runVersion": {
         "show": "Show how to run this version",
         "hide": "Hide how to run this version"
+      },
+      "cli": {
+        "install": "Runs with the scriptsh CLI, which <link>connecting a server</link> installs."
+      },
+      "flags": {
+        "check": "Drift check",
+        "sudo": "Run as root"
+      },
+      "curl": {
+        "title": "Without the CLI",
+        "caveat": "Public playbooks only. This path skips the signature check: whatever arrives is run."
       }
     },
     "tags": {
