@@ -68,7 +68,7 @@ describe('the script tab across targets', () => {
 
     const message = await screen.findByText('A service cannot be started.')
     expect(message.previousSibling).toHaveTextContent('Step 2')
-    expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Copy / })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Download' })).toBeNull()
   })
 

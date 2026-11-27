@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { usePathname } from '@/shared/i18n/navigation'
+import { CopyId } from '@/shared/ui/copy-block'
 import { IconLock, IconPencil } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { playbookQueryOptions } from '../model/queries'
@@ -59,6 +60,7 @@ export function PlaybookChrome({ playbookId, children }: PlaybookChromeProps): R
   const route = routeFor(pathname, playbookId)
   const { data } = useQuery(playbookQueryOptions(playbookId))
   const t = useTranslations('playbooks')
+  const copy = useTranslations('common.copy')
   const role = useWorkspaceRole(data?.workspace_id)
 
   const headerSlot =
@@ -87,6 +89,7 @@ export function PlaybookChrome({ playbookId, children }: PlaybookChromeProps): R
             </Link>
           ) : null}
         </div>
+        {route.tab === 'overview' ? <CopyId value={playbookId} label={copy('playbookId')} /> : null}
         {route.tab === null ? null : (
           <PlaybookTabs
             playbookId={playbookId}

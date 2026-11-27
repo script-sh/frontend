@@ -33,8 +33,9 @@ import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { apiText } from '@/shared/lib/http/client'
 import { queryKeys } from '@/shared/lib/query/query-keys'
 import { Button } from '@/shared/ui/button'
+import { CopyBlock } from '@/shared/ui/copy-block'
 import { Flash } from '@/shared/ui/flash'
-import { IconCheck, IconCircleCheck, IconCopy, IconShieldCheck } from '@/shared/ui/icon'
+import { IconCircleCheck, IconShieldCheck } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Panel } from '@/shared/ui/panel'
 import { Skeleton } from '@/shared/ui/skeleton'
@@ -59,31 +60,8 @@ function inlineCode(chunks: ReactNode): ReactNode {
 }
 
 function CommandBlock({ text }: { text: string }): ReactNode {
-  const t = useTranslations('onboarding.connect.command')
-  const [copied, setCopied] = useState(false)
-  const copy = (): void => {
-    const clipboard: Clipboard | undefined = navigator.clipboard
-    if (clipboard === undefined) return
-    void clipboard.writeText(text).then(
-      () => setCopied(true),
-      () => setCopied(false),
-    )
-  }
-  return (
-    <div
-      className="flex items-start gap-3 rounded-medium border py-2 pr-2 pl-3 font-mono text-[13px]"
-      style={{
-        backgroundColor: 'var(--terminal-bgColor)',
-        borderColor: 'var(--terminal-borderColor)',
-        color: 'var(--terminal-fgColor)',
-      }}
-    >
-      <code className="min-w-0 flex-1 whitespace-pre-wrap break-all py-1">{text}</code>
-      <Button size="small" onClick={copy} leadingIcon={copied ? <IconCheck /> : <IconCopy />}>
-        {copied ? t('copied') : t('copy')}
-      </Button>
-    </div>
-  )
+  const copy = useTranslations('common.copy')
+  return <CopyBlock value={text} label={copy('command')} />
 }
 
 function AgentFacts(): ReactNode {

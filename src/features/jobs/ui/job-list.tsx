@@ -9,6 +9,7 @@ import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { formatAbsolute, formatRelative } from '@/shared/lib/format/date'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { CopyCorner } from '@/shared/ui/copy-block'
 import { Link } from '@/shared/ui/link'
 import { Panel, PanelHeader } from '@/shared/ui/panel'
 import type { Job } from '../api/jobs'
@@ -127,6 +128,7 @@ function JobRow({
 
 function JobDetails({ job, workspaceId }: { job: Job; workspaceId: string }): ReactNode {
   const t = useTranslations('jobs')
+  const copy = useTranslations('common.copy')
   const root = useTranslations()
   const role = useWorkspaceRole(workspaceId)
   const admin = allows(role, 'manage')
@@ -200,9 +202,11 @@ function JobDetails({ job, workspaceId }: { job: Job; workspaceId: string }): Re
         </p>
       )}
       {logOpen && log.data !== undefined ? (
-        <pre className="m-0 max-h-80 overflow-auto rounded-medium border border-border-default bg-default p-3 font-mono text-body-small">
-          {log.data}
-        </pre>
+        <CopyCorner value={log.data} label={copy('log')}>
+          <pre className="m-0 max-h-80 overflow-auto rounded-medium border border-border-default bg-default py-3 pr-12 pl-3 font-mono text-body-small">
+            {log.data}
+          </pre>
+        </CopyCorner>
       ) : null}
     </div>
   )

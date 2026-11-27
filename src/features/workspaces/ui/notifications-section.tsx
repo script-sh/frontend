@@ -10,9 +10,10 @@ import { normalizeThrown } from '@/shared/lib/http/normalize-error'
 import { queryKeys } from '@/shared/lib/query/query-keys'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { CopyBlock } from '@/shared/ui/copy-block'
 import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
-import { IconCheck, IconCopy, IconTrash } from '@/shared/ui/icon'
+import { IconTrash } from '@/shared/ui/icon'
 import { Input } from '@/shared/ui/input'
 import { Select } from '@/shared/ui/select'
 import {
@@ -41,12 +42,7 @@ function asApiError(cause: unknown): ApiError | null {
 
 function SecretReveal({ secret, onDone }: { secret: string; onDone(): void }): ReactNode {
   const t = useTranslations('workspaces.notifications')
-  const [copied, setCopied] = useState(false)
-  const copy = (): void => {
-    const clipboard: Clipboard | undefined = navigator.clipboard
-    if (clipboard === undefined) return
-    void clipboard.writeText(secret).then(() => setCopied(true))
-  }
+  const copy = useTranslations('common.copy')
   return (
     <div
       aria-live="polite"
@@ -56,19 +52,7 @@ function SecretReveal({ secret, onDone }: { secret: string; onDone(): void }): R
         <span className="text-body-medium text-weight-medium">{t('secretTitle')}</span>
         <span className="text-body-small text-fg-muted">{t('secretBody')}</span>
       </div>
-      <div
-        className="flex items-center gap-3 rounded-medium border py-2 pr-2 pl-3 font-mono text-[13px]"
-        style={{
-          backgroundColor: 'var(--terminal-bgColor)',
-          borderColor: 'var(--terminal-borderColor)',
-          color: 'var(--terminal-fgColor)',
-        }}
-      >
-        <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">{secret}</code>
-        <Button size="small" onClick={copy} leadingIcon={copied ? <IconCheck /> : <IconCopy />}>
-          {copied ? t('copied') : t('copy')}
-        </Button>
-      </div>
+      <CopyBlock value={secret} label={copy('secret')} />
       <code className="text-body-small text-fg-muted">{t('signatureHint')}</code>
       <div>
         <Button size="small" onClick={onDone}>

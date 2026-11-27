@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useId, useState } from 'react'
 import { cn } from '@/shared/lib/cn'
+import { CopyButton } from '@/shared/ui/copy-button'
 import { IconSparkles } from '@/shared/ui/icon'
 import { VisuallyHidden } from '@/shared/ui/visually-hidden'
 import type { StepResponse } from '../api/types'
@@ -15,21 +16,39 @@ function Entry({
   label,
   value,
   monospace = false,
+  copy,
 }: {
   label: string
   value: ReactNode
   monospace?: boolean
+  copy?: { value: string; label: string }
 }): ReactNode {
   return (
     <div className="grid gap-0.5 sm:grid-cols-[160px_1fr] sm:gap-4">
       <dt className="text-body-small text-fg-muted">{label}</dt>
-      <dd className={cn('m-0 break-words text-body-medium', monospace && 'font-mono')}>{value}</dd>
+      <dd
+        className={cn(
+          'm-0 min-w-0 break-words text-body-medium',
+          monospace && 'font-mono',
+          copy !== undefined && 'flex items-start gap-2',
+        )}
+      >
+        {copy === undefined ? (
+          value
+        ) : (
+          <>
+            <span className="min-w-0 flex-1">{value}</span>
+            <CopyButton value={copy.value} label={copy.label} className="-my-1" />
+          </>
+        )}
+      </dd>
     </div>
   )
 }
 
 function PayloadEntries({ payload }: { payload: StepResponse['payload'] }): ReactNode {
   const t = useTranslations('playbooks.fields')
+  const copy = useTranslations('common.copy')
 
   switch (payload.module) {
     case 'package':
@@ -60,6 +79,7 @@ function PayloadEntries({ payload }: { payload: StepResponse['payload'] }): Reac
       return (
         <Entry
           label={t('script')}
+          copy={{ value: payload.script, label: copy('script') }}
           value={
             <pre className="m-0 overflow-x-auto whitespace-pre font-mono">{payload.script}</pre>
           }
@@ -125,9 +145,19 @@ function PayloadEntries({ payload }: { payload: StepResponse['payload'] }): Reac
     case 'download':
       return (
         <>
-          <Entry label={t('url')} value={payload.url} monospace />
+          <Entry
+            label={t('url')}
+            value={payload.url}
+            monospace
+            copy={{ value: payload.url, label: copy('url') }}
+          />
           <Entry label={t('path')} value={payload.path} monospace />
-          <Entry label={t('sha256')} value={payload.sha256} monospace />
+          <Entry
+            label={t('sha256')}
+            value={payload.sha256}
+            monospace
+            copy={{ value: payload.sha256, label: copy('checksum') }}
+          />
           <Entry label={t('mode')} value={payload.mode} monospace />
         </>
       )
@@ -175,7 +205,12 @@ function PayloadEntries({ payload }: { payload: StepResponse['payload'] }): Reac
         <>
           <Entry label={t('cronName')} value={payload.name} monospace />
           <Entry label={t('schedule')} value={payload.schedule} monospace />
-          <Entry label={t('cronCommand')} value={payload.command} monospace />
+          <Entry
+            label={t('cronCommand')}
+            value={payload.command}
+            monospace
+            copy={{ value: payload.command, label: copy('command') }}
+          />
           <Entry label={t('cronUser')} value={payload.user} monospace />
         </>
       )

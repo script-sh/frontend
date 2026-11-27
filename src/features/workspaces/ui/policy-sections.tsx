@@ -10,6 +10,7 @@ import type { ApiError } from '@/shared/lib/http/api-error'
 import { queryKeys } from '@/shared/lib/query/query-keys'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { CopyButton } from '@/shared/ui/copy-button'
 import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
 import { IconTrash } from '@/shared/ui/icon'
@@ -200,6 +201,7 @@ export function PolicySection({ workspaceId }: { workspaceId: string }): ReactNo
 
 export function NetworkRulesSection({ workspaceId }: { workspaceId: string }): ReactNode {
   const t = useTranslations('workspaces.network')
+  const copy = useTranslations('common.copy')
   const message = useMessage()
   const view = useWorkspaceIpRules(workspaceId)
   const [mode, setMode] = useState<'allow' | 'deny'>('deny')
@@ -229,6 +231,7 @@ export function NetworkRulesSection({ workspaceId }: { workspaceId: string }): R
               <code className="min-w-0 flex-1 truncate font-mono text-body-medium">
                 {rule.cidr}
               </code>
+              <CopyButton value={rule.cidr} label={copy('value', { value: rule.cidr })} />
               <Button
                 variant="invisible"
                 size="small"

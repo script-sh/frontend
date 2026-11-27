@@ -12,6 +12,7 @@ import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { formatAbsolute } from '@/shared/lib/format/date'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
+import { CopyId } from '@/shared/ui/copy-block'
 import { Flash } from '@/shared/ui/flash'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
@@ -49,6 +50,7 @@ export type VersionDetailProps = { playbookId: string; versionId: string }
 export function VersionDetail({ playbookId, versionId }: VersionDetailProps): ReactNode {
   const t = useTranslations('playbooks.versions')
   const root = useTranslations()
+  const copy = useTranslations('common.copy')
   const labelTargets = useTargetsLabel()
   const locale = useLocale()
   const detail = useVersion(versionId)
@@ -125,6 +127,7 @@ export function VersionDetail({ playbookId, versionId }: VersionDetailProps): Re
           {' · '}
           {delivery('pulls.count', { count: version.pulls.count })}
         </p>
+        <CopyId value={version.id} label={copy('versionId')} />
       </div>
 
       {version.restored_from_version_id === null ? null : (

@@ -11,9 +11,9 @@ import { formatRelative } from '@/shared/lib/format/date'
 import type { ApiError } from '@/shared/lib/http/api-error'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { CopyButton } from '@/shared/ui/copy-button'
 import { Field } from '@/shared/ui/field'
 import { Flash } from '@/shared/ui/flash'
-import { IconCheck, IconCopy } from '@/shared/ui/icon'
 import { Input } from '@/shared/ui/input'
 import { Skeleton } from '@/shared/ui/skeleton'
 import type { MfaSetup } from '../api/mfa'
@@ -132,6 +132,7 @@ function SetupPanel({
   error: ApiError | null
 }): ReactNode {
   const t = useTranslations('account.mfa')
+  const copy = useTranslations('common.copy')
   return (
     <div className="flex flex-col gap-4 rounded-large border border-border-default p-4">
       <div className="flex flex-wrap items-start gap-5">
@@ -139,9 +140,12 @@ function SetupPanel({
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <span className="text-body-medium text-weight-medium">{t('scanTitle')}</span>
           <span className="text-body-small text-fg-muted">{t('scanBody')}</span>
-          <code className="break-all rounded-medium bg-muted px-3 py-2 font-mono text-body-small">
-            {setup.secret}
-          </code>
+          <div className="flex items-center gap-2 rounded-medium bg-muted py-1 pr-1 pl-3">
+            <code className="min-w-0 flex-1 break-all font-mono text-body-small">
+              {setup.secret}
+            </code>
+            <CopyButton value={setup.secret} label={copy('setupKey')} />
+          </div>
         </div>
       </div>
       <CodeForm
@@ -163,13 +167,8 @@ function SetupPanel({
 
 function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone(): void }): ReactNode {
   const t = useTranslations('account.mfa')
-  const [copied, setCopied] = useState(false)
+  const copy = useTranslations('common.copy')
   const text = recoveryCodesFile(codes)
-  const copy = (): void => {
-    const clipboard: Clipboard | undefined = navigator.clipboard
-    if (clipboard === undefined) return
-    void clipboard.writeText(text).then(() => setCopied(true))
-  }
   return (
     <div
       aria-live="polite"
@@ -179,15 +178,15 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone(): void }): 
         <span className="text-body-medium text-weight-medium">{t('codesTitle')}</span>
         <span className="text-body-small text-fg-muted">{t('codesBody')}</span>
       </div>
-      <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-1 p-0 font-mono text-body-small">
-        {codes.map((code) => (
-          <li key={code}>{code}</li>
-        ))}
-      </ul>
+      <div className="flex items-start gap-2">
+        <ul className="m-0 grid flex-1 list-none grid-cols-2 gap-x-6 gap-y-1 p-0 font-mono text-body-small">
+          {codes.map((code) => (
+            <li key={code}>{code}</li>
+          ))}
+        </ul>
+        <CopyButton value={codes.join('\n')} label={copy('codes')} />
+      </div>
       <div className="flex flex-wrap gap-2">
-        <Button size="small" onClick={copy} leadingIcon={copied ? <IconCheck /> : <IconCopy />}>
-          {copied ? t('copied') : t('copy')}
-        </Button>
         <Button size="small" onClick={() => saveText('script-sh-recovery-codes.txt', text)}>
           {t('download')}
         </Button>

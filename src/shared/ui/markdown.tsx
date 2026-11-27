@@ -1,5 +1,18 @@
+import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { type Block, type Inline, parseMarkdown } from '@/shared/lib/markdown/parse-markdown'
+import { CopyCorner } from './copy-block'
+
+function CodeBlock({ text }: { text: string }): ReactNode {
+  const t = useTranslations('common.copy')
+  return (
+    <CopyCorner value={text} label={t('code')}>
+      <pre className="m-0 overflow-x-auto rounded-medium bg-neutral-muted py-3 pr-12 pl-3 font-mono text-body-small">
+        <code>{text}</code>
+      </pre>
+    </CopyCorner>
+  )
+}
 
 function renderInlines(inlines: readonly Inline[]): ReactNode[] {
   const out: ReactNode[] = []
@@ -50,14 +63,7 @@ function renderBlocks(blocks: readonly Block[]): ReactNode[] {
         </p>,
       )
     } else if (block.type === 'code') {
-      out.push(
-        <pre
-          key={key}
-          className="m-0 overflow-x-auto rounded-medium bg-neutral-muted p-3 font-mono text-body-small"
-        >
-          <code>{block.text}</code>
-        </pre>,
-      )
+      out.push(<CodeBlock key={key} text={block.text} />)
     } else {
       const items: ReactNode[] = []
       let itemKey = 0
