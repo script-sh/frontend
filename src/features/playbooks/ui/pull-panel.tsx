@@ -5,32 +5,31 @@ import { useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 import { routes } from '@/shared/config/routes'
 import { cn } from '@/shared/lib/cn'
-import { queryKeys } from '@/shared/lib/query/query-keys'
-import { IconAlert, IconCheck, IconCopy, IconLock, IconTerminal } from '@/shared/ui/icon'
+import { CopyBlock } from '@/shared/ui/copy-block'
+import { CopyButton } from '@/shared/ui/copy-button'
+import { IconAlert, IconTerminal } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Panel, PanelHeader } from '@/shared/ui/panel'
 import { Segmented } from '@/shared/ui/segmented'
-import { getSigningKey } from '../api/signing-key'
 import type { VisibilityValue } from '../api/types'
 import {
-  checkCommand,
+  type CurlAccess,
+  curlCommand,
   needsRoot,
   type PullTarget,
-  pullCommand,
-  pullCommandWithToken,
-  verifiedCommand,
+  runCommand,
 } from '../model/pull-url'
 import { versionScriptQueryOptions } from '../model/queries'
-import { useCopy } from '../model/use-copy'
-import { useReportRuns, useVerifySignature } from '../model/use-report-runs'
 
 const ALPINE_PRECONDITION = 'apk add bash curl'
 const DRIFT_CHECK_COMPILER = 6
-const ALPINE_VERIFY_PRECONDITION = 'apk add bash curl minisign'
 
 export type PullPanelProps = {
   playbookId: string
   versionId: string
+  playbookShortId?: string | undefined
+  versionShortId?: string | undefined
+  offerLatest: boolean
   pullable: boolean
   revokedAt: string | null
   visibility: VisibilityValue
@@ -67,112 +66,6 @@ function Notice({
   )
 }
 
-function VariablesBlock({ names }: { names: readonly string[] }): ReactNode {
-  const t = useTranslations('playbooks.delivery')
-  if (names.length === 0) return null
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="m-0 text-body-small text-fg-muted">
-        <span className="text-weight-medium text-fg-default">{t('variables.title')}</span>
-        {' · '}
-        {t('variables.body')}
-      </p>
-      <Terminal>
-        <ul className="m-0 flex list-none flex-col gap-1 px-4 py-3">
-          {names.map((name) => (
-            <li key={name} className="flex gap-3">
-              <span aria-hidden="true" style={{ color: 'var(--terminal-mutedColor)' }}>
-                $
-              </span>
-              <code>
-                export {name}=<span style={{ color: 'var(--terminal-mutedColor)' }}>…</span>
-              </code>
-            </li>
-          ))}
-        </ul>
-      </Terminal>
-    </div>
-  )
-}
-
-export function PublicRunCommand({
-  versionId,
-  targets,
-  requiredVariables,
-}: {
-  versionId: string
-  targets: readonly string[]
-  requiredVariables: readonly string[]
-}): ReactNode {
-  const t = useTranslations('playbooks.delivery')
-  return (
-    <div className="flex flex-col gap-3">
-      {targets.includes('alpine') ? (
-        <div className="flex flex-col gap-2">
-          <p className="m-0 text-body-small text-fg-muted">{t('alpine.precondition')}</p>
-          <Terminal>
-            <div className="flex gap-3 px-4 py-3">
-              <span aria-hidden="true" style={{ color: 'var(--terminal-mutedColor)' }}>
-                $
-              </span>
-              <code>{ALPINE_PRECONDITION}</code>
-            </div>
-          </Terminal>
-        </div>
-      ) : null}
-      <VariablesBlock names={requiredVariables} />
-      <CommandLine command={pullCommand({ kind: 'pinned', versionId })} />
-    </div>
-  )
-}
-
-function CommandLine({ command }: { command: string }): ReactNode {
-  const t = useTranslations('playbooks.delivery')
-  const { copied, copy } = useCopy()
-  return (
-    <Terminal>
-      <div className="flex items-start gap-3 py-2 pr-2 pl-4">
-        <span aria-hidden="true" className="py-1" style={{ color: 'var(--terminal-promptColor)' }}>
-          $
-        </span>
-        <code className="min-w-0 flex-1 overflow-x-auto whitespace-pre py-1">
-          {command.split(' && ').join(' &&\n  ')}
-        </code>
-        <button
-          type="button"
-          onClick={() => copy(command)}
-          aria-label={t('copy')}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-medium px-2.5 py-1.5 font-sans text-body-small text-weight-medium transition-colors duration-[var(--duration-fast)]"
-          style={{
-            color: copied ? 'var(--terminal-promptColor)' : 'var(--terminal-fgColor)',
-            backgroundColor: 'var(--terminal-borderColor)',
-          }}
-        >
-          {copied ? <IconCheck /> : <IconCopy />}
-          {copied ? t('copied') : t('copy')}
-        </button>
-      </div>
-    </Terminal>
-  )
-}
-
-function Terminal({ children }: { children: ReactNode }): ReactNode {
-  return (
-    <div
-      className="rounded-large border font-mono text-[13px] leading-relaxed"
-      style={{
-        backgroundColor: 'var(--terminal-bgColor)',
-        borderColor: 'var(--terminal-borderColor)',
-        color: 'var(--terminal-fgColor)',
-      }}
-    >
-      {children}
-    </div>
-  )
-}
-
-type Mode = 'apply' | 'check'
-
 function Switch({
   checked,
   onChange,
@@ -203,22 +96,6 @@ function Switch({
   )
 }
 
-function CopyInline({ text, label }: { text: string; label: string }): ReactNode {
-  const t = useTranslations('playbooks.delivery')
-  const { copied, copy } = useCopy()
-  return (
-    <button
-      type="button"
-      onClick={() => copy(text)}
-      aria-label={label}
-      className="inline-flex shrink-0 items-center gap-1 rounded-small px-1.5 py-0.5 text-body-small text-fg-muted hover:bg-neutral-muted hover:text-fg-default"
-    >
-      {copied ? <IconCheck /> : <IconCopy />}
-      {copied ? t('copied') : null}
-    </button>
-  )
-}
-
 function Prerequisite({ children }: { children: ReactNode }): ReactNode {
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-small text-fg-muted">
@@ -231,9 +108,124 @@ function Prerequisite({ children }: { children: ReactNode }): ReactNode {
   )
 }
 
+function InlineCode({ children }: { children: ReactNode }): ReactNode {
+  return (
+    <code className="rounded-small bg-neutral-muted px-1.5 py-0.5 font-mono text-fg-default">
+      {children}
+    </code>
+  )
+}
+
+function Prerequisites({
+  targets,
+  requiredVariables,
+}: {
+  targets: readonly string[]
+  requiredVariables: readonly string[]
+}): ReactNode {
+  const t = useTranslations('playbooks.delivery.before')
+  const copy = useTranslations('common.copy')
+  const alpine = targets.includes('alpine')
+  if (!alpine && requiredVariables.length === 0) return null
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-body-small text-fg-default text-weight-medium">{t('title')}</span>
+      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        {alpine ? (
+          <Prerequisite>
+            {t('alpine')}
+            <InlineCode>{ALPINE_PRECONDITION}</InlineCode>
+            <CopyButton value={ALPINE_PRECONDITION} label={copy('command')} feedbackSide="end" />
+          </Prerequisite>
+        ) : null}
+        {requiredVariables.length === 0 ? null : (
+          <Prerequisite>
+            {t('variables')}
+            {requiredVariables.map((name) => (
+              <InlineCode key={name}>{name}</InlineCode>
+            ))}
+          </Prerequisite>
+        )}
+      </ul>
+    </div>
+  )
+}
+
+export type RunCommandProps = {
+  target: PullTarget
+  access: CurlAccess
+  checkable: boolean
+  targets: readonly string[]
+  requiredVariables: readonly string[]
+  modules: readonly string[]
+}
+
+export function RunCommand({
+  target,
+  access,
+  checkable,
+  targets,
+  requiredVariables,
+  modules,
+}: RunCommandProps): ReactNode {
+  const t = useTranslations('playbooks.delivery')
+  const copy = useTranslations('common.copy')
+  const [checkChosen, setCheck] = useState(false)
+  const [sudoChosen, setSudo] = useState(true)
+  const root = needsRoot(modules)
+  const check = checkable && checkChosen
+  const sudo = root && sudoChosen
+  const command = runCommand(target, { check, sudo })
+  const curl = curlCommand(target, access, { sudo, variables: requiredVariables })
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="m-0 text-body-small text-fg-muted">
+        {t.rich('cli.install', {
+          link: (chunks) => <Link href={routes.connect()}>{chunks}</Link>,
+        })}
+      </p>
+
+      <Prerequisites targets={targets} requiredVariables={requiredVariables} />
+
+      <CopyBlock value={command} label={copy('command')} layout="scroll" />
+
+      {checkable || root ? (
+        <fieldset className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
+          <legend className="sr-only">{t('options')}</legend>
+          {checkable ? (
+            <Switch checked={checkChosen} onChange={setCheck} label={t('flags.check')} />
+          ) : null}
+          {root ? <Switch checked={sudoChosen} onChange={setSudo} label={t('flags.sudo')} /> : null}
+        </fieldset>
+      ) : null}
+
+      {check ? <p className="m-0 text-body-small text-fg-muted">{t('check.short')}</p> : null}
+      {target.kind === 'latest' && !access.latestLinkEnabled ? (
+        <p className="m-0 text-body-small text-fg-muted">{t('form.latestLogin')}</p>
+      ) : null}
+
+      {curl === null ? null : (
+        <details className="text-body-small text-fg-muted">
+          <summary className="cursor-pointer select-none text-fg-accent hover:underline">
+            {t('curl.title')}
+          </summary>
+          <div className="mt-3 flex flex-col gap-2">
+            <p className="m-0">{t('curl.caveat')}</p>
+            <CopyBlock value={curl} label={copy('command')} layout="scroll" />
+          </div>
+        </details>
+      )}
+    </div>
+  )
+}
+
 export function PullPanel({
   playbookId,
   versionId,
+  playbookShortId,
+  versionShortId,
+  offerLatest,
   pullable,
   revokedAt,
   visibility,
@@ -244,17 +236,8 @@ export function PullPanel({
 }: PullPanelProps): ReactNode {
   const t = useTranslations('playbooks.delivery')
   const [kind, setKind] = useState<PullTarget['kind']>('pinned')
-  const [mode, setMode] = useState<Mode>('apply')
-  const [token, setToken] = useState(visibility === 'private')
   const script = useQuery({ ...versionScriptQueryOptions(versionId), enabled: pullable })
   const compilerVersion = script.data?.compiler_version ?? null
-  const [report, setReport] = useReportRuns()
-  const [verify, setVerify] = useVerifySignature()
-  const signing = useQuery({
-    queryKey: queryKeys.signingKey,
-    queryFn: getSigningKey,
-    staleTime: 5 * 60_000,
-  })
 
   if (revokedAt !== null) {
     return (
@@ -274,35 +257,10 @@ export function PullPanel({
     )
   }
 
-  const switchable = latestLinkEnabled && visibility === 'public'
   const target: PullTarget =
-    kind === 'latest' && switchable ? { kind: 'latest', playbookId } : { kind: 'pinned', versionId }
-  const publicKey = signing.data?.enabled === true ? signing.data.public_key : null
-  const keyId = signing.data?.key_id ?? null
-  const checkable = compilerVersion !== null && compilerVersion >= DRIFT_CHECK_COMPILER
-  const checking = mode === 'check' && checkable
-  const verifying = !checking && verify && publicKey !== null
-  const command = checking
-    ? checkCommand(target, { token })
-    : verifying
-      ? verifiedCommand(target, publicKey, { report, token })
-      : token
-        ? pullCommandWithToken(target, { report })
-        : pullCommand(target, { report })
-  const alpine = targets.includes('alpine')
-    ? verifying
-      ? ALPINE_VERIFY_PRECONDITION
-      : ALPINE_PRECONDITION
-    : null
-  const exports = requiredVariables.map((name) => `export ${name}=`).join('\n')
-  const asRoot =
-    checking || !needsRoot(modules)
-      ? null
-      : verifying
-        ? verifiedCommand(target, publicKey, { report, token, sudo: true })
-        : token
-          ? pullCommandWithToken(target, { report, sudo: true })
-          : pullCommand(target, { report, sudo: true })
+    offerLatest && kind === 'latest'
+      ? { kind: 'latest', playbookId, shortId: playbookShortId }
+      : { kind: 'pinned', versionId, shortId: versionShortId }
 
   return (
     <Panel as="div" className="overflow-hidden">
@@ -314,133 +272,26 @@ export function PullPanel({
             </span>
             {t('title')}
           </h2>
-          <div className="flex flex-wrap items-center gap-2">
-            {checkable ? (
-              <Segmented<Mode>
-                label={t('mode.label')}
-                value={mode}
-                options={[
-                  { value: 'apply', label: t('mode.apply') },
-                  { value: 'check', label: t('mode.check') },
-                ]}
-                onChange={setMode}
-              />
-            ) : null}
-            {switchable ? (
-              <Segmented<PullTarget['kind']>
-                label={t('form.label')}
-                value={kind}
-                options={[
-                  { value: 'pinned', label: t('form.pinned') },
-                  { value: 'latest', label: t('form.latest') },
-                ]}
-                onChange={setKind}
-              />
-            ) : null}
-          </div>
-        </div>
-
-        {alpine !== null || requiredVariables.length > 0 || token || asRoot !== null ? (
-          <div className="flex flex-col gap-1.5">
-            <span className="text-body-small text-fg-default text-weight-medium">
-              {t('before.title')}
-            </span>
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
-              {alpine === null ? null : (
-                <Prerequisite>
-                  {t('before.alpine')}
-                  <code className="rounded-small bg-neutral-muted px-1.5 py-0.5 font-mono text-fg-default">
-                    {alpine}
-                  </code>
-                  <CopyInline text={alpine} label={t('before.copyInstall')} />
-                </Prerequisite>
-              )}
-              {requiredVariables.length === 0 ? null : (
-                <Prerequisite>
-                  {t('before.variables')}
-                  {requiredVariables.map((name) => (
-                    <code
-                      key={name}
-                      className="rounded-small bg-neutral-muted px-1.5 py-0.5 font-mono text-fg-default"
-                    >
-                      export {name}=…
-                    </code>
-                  ))}
-                  <CopyInline text={exports} label={t('before.copyExports')} />
-                </Prerequisite>
-              )}
-              {asRoot === null ? null : (
-                <Prerequisite>
-                  {t('before.root')}
-                  <CopyInline text={asRoot} label={t('before.copyRoot')} />
-                </Prerequisite>
-              )}
-              {token ? (
-                <Prerequisite>
-                  {t('before.token')}
-                  <Link href={routes.settings()}>{t('before.tokenLink')}</Link>
-                </Prerequisite>
-              ) : null}
-            </ul>
-          </div>
-        ) : null}
-
-        <CommandLine command={command} />
-
-        {checking ? <p className="m-0 text-body-small text-fg-muted">{t('check.short')}</p> : null}
-
-        <fieldset className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
-          <legend className="sr-only">{t('options')}</legend>
-          {checking ? null : (
-            <Switch checked={report} onChange={setReport} label={t('report.label')} />
-          )}
-          {checking || publicKey === null ? null : (
-            <Switch checked={verify} onChange={setVerify} label={t('signature.label')} />
-          )}
-          {visibility === 'private' ? (
-            <Switch checked={token} onChange={setToken} label={t('tokenOption')} />
+          {offerLatest ? (
+            <Segmented<PullTarget['kind']>
+              label={t('form.label')}
+              value={kind}
+              options={[
+                { value: 'pinned', label: t('form.pinned') },
+                { value: 'latest', label: t('form.latest') },
+              ]}
+              onChange={setKind}
+            />
           ) : null}
-        </fieldset>
-
-        {verifying && publicKey !== null ? (
-          <p className="m-0 inline-flex flex-wrap items-center gap-2 text-body-small text-fg-muted">
-            <IconLock />
-            {t('signature.key', { id: keyId ?? '' })}
-            <CopyInline text={publicKey} label={t('signature.copyKey')} />
-          </p>
-        ) : null}
-
-        <details className="group text-body-small text-fg-muted">
-          <summary className="cursor-pointer select-none text-fg-accent hover:underline">
-            {t('details')}
-          </summary>
-          <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-[10rem_minmax(0,1fr)]">
-            <dt className="text-fg-default text-weight-medium">{t('report.label')}</dt>
-            <dd className="m-0">{t('report.hint')}</dd>
-            {publicKey === null ? null : (
-              <>
-                <dt className="text-fg-default text-weight-medium">{t('signature.label')}</dt>
-                <dd className="m-0">
-                  {t('signature.hint')} {t('signature.pin')} {t('signature.install')}
-                </dd>
-              </>
-            )}
-            {compilerVersion === null ? null : (
-              <>
-                <dt className="text-fg-default text-weight-medium">{t('check.title')}</dt>
-                <dd className="m-0">{checkable ? t('check.hint') : t('check.old')}</dd>
-              </>
-            )}
-            {visibility === 'private' ? (
-              <>
-                <dt className="text-fg-default text-weight-medium">{t('tokenOption')}</dt>
-                <dd className="m-0">{t('privateToken')}</dd>
-              </>
-            ) : null}
-            <dt className="text-fg-default text-weight-medium">{t('progress')}</dt>
-            <dd className="m-0">{t('runReport')}</dd>
-          </dl>
-        </details>
+        </div>
+        <RunCommand
+          target={target}
+          access={{ visibility, latestLinkEnabled }}
+          checkable={compilerVersion !== null && compilerVersion >= DRIFT_CHECK_COMPILER}
+          targets={targets}
+          requiredVariables={requiredVariables}
+          modules={modules}
+        />
       </div>
     </Panel>
   )

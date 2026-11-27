@@ -22,7 +22,7 @@ import { useCatalogEntry } from '../model/use-catalog'
 import { VERDICT_TONES } from './analysis-panel'
 import { ForkPanel } from './fork-panel'
 import { OsMark } from './os-mark'
-import { PublicRunCommand } from './pull-panel'
+import { RunCommand } from './pull-panel'
 import { ReadOnlyStep } from './read-only-step'
 
 function isSeverity(value: string): value is SeverityValue {
@@ -178,10 +178,13 @@ export function CatalogEntry({ id }: { id: string }): ReactNode {
       <Panel as="section">
         <PanelHeader title={t('catalog.run')} />
         <div className="flex flex-col gap-4 p-5">
-          <PublicRunCommand
-            versionId={data.version_id}
+          <RunCommand
+            target={{ kind: 'pinned', versionId: data.version_id }}
+            access={{ visibility: 'public', latestLinkEnabled: false }}
+            checkable={false}
             targets={data.targets}
             requiredVariables={data.required_variables}
+            modules={data.steps.map((step) => step.payload.module)}
           />
           <div>
             <Fork entry={data} />

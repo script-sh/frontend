@@ -112,6 +112,7 @@ export type StepResponse = {
 
 export type VersionResponse = {
   id: string
+  short_id?: string
   playbook_id: string
   version_number: number
   targets: string[]
@@ -127,6 +128,7 @@ export type VersionResponse = {
 
 export type VersionSummaryResponse = {
   id: string
+  short_id?: string
   version_number: number
   targets: string[]
   step_count: number
@@ -139,6 +141,7 @@ export type VersionSummaryResponse = {
 
 export type PlaybookSummaryResponse = {
   id: string
+  short_id?: string
   workspace_id: string
   title: string
   default_targets: string[]

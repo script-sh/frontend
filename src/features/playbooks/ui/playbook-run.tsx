@@ -30,19 +30,6 @@ export function PlaybookRun({ playbookId }: { playbookId: string }): ReactNode {
   return (
     <div className={COLUMN}>
       <ApprovalNotice versionId={version.id} />
-      <div data-spotlight="run_command">
-        <PullPanel
-          playbookId={playbookId}
-          versionId={version.id}
-          pullable={version.pullable}
-          revokedAt={version.revoked_at}
-          visibility={playbook.visibility}
-          latestLinkEnabled={playbook.latest_link_enabled}
-          targets={version.targets}
-          requiredVariables={version.required_variables}
-          modules={version.steps.map((step) => step.payload.module)}
-        />
-      </div>
       {version.revoked_at === null && version.pullable ? (
         <div data-spotlight="dispatch">
           <DispatchSection
@@ -54,6 +41,22 @@ export function PlaybookRun({ playbookId }: { playbookId: string }): ReactNode {
           />
         </div>
       ) : null}
+      <div data-spotlight="run_command">
+        <PullPanel
+          playbookId={playbookId}
+          versionId={version.id}
+          playbookShortId={playbook.short_id}
+          versionShortId={version.short_id}
+          offerLatest
+          pullable={version.pullable}
+          revokedAt={version.revoked_at}
+          visibility={playbook.visibility}
+          latestLinkEnabled={playbook.latest_link_enabled}
+          targets={version.targets}
+          requiredVariables={version.required_variables}
+          modules={version.steps.map((step) => step.payload.module)}
+        />
+      </div>
       <div data-spotlight="link">
         <LinkPolicyPanel versionId={version.id} workspaceId={playbook.workspace_id} />
       </div>

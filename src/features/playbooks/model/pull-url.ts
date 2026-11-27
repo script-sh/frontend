@@ -1,10 +1,15 @@
 import { env } from '@/shared/config/env'
 
 export type PullTarget =
-  | { kind: 'pinned'; versionId: string }
-  | { kind: 'latest'; playbookId: string }
+  | { kind: 'pinned'; versionId: string; shortId?: string | undefined }
+  | { kind: 'latest'; playbookId: string; shortId?: string | undefined }
 
-export type CommandOptions = { report: boolean; sudo?: boolean }
+export type RunFlags = { check: boolean; sudo: boolean }
+
+export type CurlAccess = {
+  visibility: 'public' | 'private'
+  latestLinkEnabled: boolean
+}
 
 const ROOT_MODULES: ReadonlySet<string> = new Set(['package', 'service', 'user', 'group', 'sysctl'])
 
@@ -12,52 +17,43 @@ export function needsRoot(modules: readonly string[]): boolean {
   return modules.some((module) => ROOT_MODULES.has(module))
 }
 
-const TOKEN_HEADER = ' -H "Authorization: Bearer $SCRIPTSH_TOKEN"'
-
-export function pullUrl(target: PullTarget): string {
-  const id = target.kind === 'pinned' ? target.versionId : target.playbookId
-  return `${env.pullBase}/${encodeURIComponent(id)}`
+function uuidOf(target: PullTarget): string {
+  return target.kind === 'pinned' ? target.versionId : target.playbookId
 }
 
-function shell(options: CommandOptions, forwardToken: boolean): string {
-  const sudo = options.sudo === true ? 'sudo ' : ''
-  if (!options.report) return `${sudo}bash`
-  const token = forwardToken ? ' SCRIPTSH_TOKEN="$SCRIPTSH_TOKEN"' : ''
-  return `${sudo}SCRIPTSH_REPORT=${env.apiUrl}${token} bash`
+export function runId(target: PullTarget): string {
+  return target.shortId ?? uuidOf(target)
 }
 
-export function pullCommand(
+export function runCommand(target: PullTarget, flags: RunFlags): string {
+  const check = flags.check ? ' --check' : ''
+  const sudo = flags.sudo ? ' --sudo' : ''
+  return `scriptsh run ${runId(target)}${check}${sudo}`
+}
+
+export function curlServes(target: PullTarget, access: CurlAccess): boolean {
+  if (access.visibility !== 'public') return false
+  return target.kind === 'pinned' || access.latestLinkEnabled
+}
+
+function curlUrl(target: PullTarget): string {
+  if (target.shortId !== undefined) return `${env.apiUrl}/r/${encodeURIComponent(target.shortId)}`
+  return `${env.pullBase}/${encodeURIComponent(uuidOf(target))}`
+}
+
+function curlShell(options: CurlOptions): string {
+  if (!options.sudo) return 'bash'
+  if (options.variables.length === 0) return 'sudo bash'
+  return `sudo --preserve-env=${options.variables.join(',')} bash`
+}
+
+export type CurlOptions = { sudo: boolean; variables: readonly string[] }
+
+export function curlCommand(
   target: PullTarget,
-  options: CommandOptions = { report: false },
-): string {
-  return `curl -fsSL ${pullUrl(target)} | ${shell(options, false)}`
-}
-
-export function pullCommandWithToken(
-  target: PullTarget,
-  options: CommandOptions = { report: false },
-): string {
-  return `curl -fsSL${TOKEN_HEADER} ${pullUrl(target)} | ${shell(options, true)}`
-}
-
-export function checkCommand(target: PullTarget, options: { token: boolean }): string {
-  const header = options.token ? TOKEN_HEADER : ''
-  const token = options.token ? ' SCRIPTSH_TOKEN="$SCRIPTSH_TOKEN"' : ''
-  return `curl -fsSL${header} ${pullUrl(target)} | SCRIPTSH_CHECK=1 SCRIPTSH_REPORT=${env.apiUrl}${token} bash`
-}
-
-export function verifiedCommand(
-  target: PullTarget,
-  publicKey: string,
-  options: CommandOptions & { token: boolean },
-): string {
-  const url = pullUrl(target)
-  const header = options.token ? TOKEN_HEADER : ''
-  return [
-    'd=$(mktemp -d)',
-    `curl -fsSL${header} ${url}/signature -o "$d/s.minisig"`,
-    `curl -fsSL${header} ${url} -o "$d/s.sh"`,
-    `minisign -Vqm "$d/s.sh" -x "$d/s.minisig" -P ${publicKey}`,
-    `${shell(options, options.token)} "$d/s.sh"`,
-  ].join(' && ')
+  access: CurlAccess,
+  options: CurlOptions,
+): string | null {
+  if (!curlServes(target, access)) return null
+  return `curl -fsSL ${curlUrl(target)} | ${curlShell(options)}`
 }

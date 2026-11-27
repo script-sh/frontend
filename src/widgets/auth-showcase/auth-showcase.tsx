@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { IconCircleCheck, IconShieldCheck, IconZap } from '@/shared/ui/icon'
 
 const RUN = [
-  { kind: 'prompt', text: 'curl -fsSL https://script.sh/pull/9f3c2e7a | bash' },
+  { kind: 'prompt', text: 'scriptsh run 9f3c2e7a' },
   { kind: 'muted', text: '# script.sh — playbook version 4 · target: ubuntu' },
   { kind: 'ok', text: 'nginx installed' },
   { kind: 'ok', text: '/var/www/app ready (0755)' },
