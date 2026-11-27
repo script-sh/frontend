@@ -26,7 +26,17 @@ export type UsageRow = {
   audio_seconds: number
 }
 
-export type Usage = { items: UsageRow[]; total_cost_usd: string }
+export type PersonUsage = {
+  user_id: number
+  username: string | null
+  calls: number
+  cost_usd: string
+  unknown_cost_calls: number
+}
+
+export type Usage = { items: UsageRow[]; total_cost_usd: string; people: PersonUsage[] }
+
+export type PersonLimit = { daily_usd: string }
 
 export const USAGE_DAYS = 30
 
@@ -45,4 +55,17 @@ export function putBudget(workspaceId: string, body: BudgetChange): Promise<Budg
 
 export function getUsage(workspaceId: string): Promise<Usage> {
   return apiJson<Usage>({ path: apiPaths.aiUsage(workspaceId, USAGE_DAYS), auth: 'required' })
+}
+
+export function getPersonLimit(workspaceId: string): Promise<PersonLimit> {
+  return apiJson<PersonLimit>({ path: apiPaths.aiPersonLimit(workspaceId), auth: 'required' })
+}
+
+export function putPersonLimit(workspaceId: string, body: PersonLimit): Promise<PersonLimit> {
+  return apiJson<PersonLimit>({
+    path: apiPaths.aiPersonLimit(workspaceId),
+    method: 'PUT',
+    body,
+    auth: 'required',
+  })
 }

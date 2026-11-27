@@ -61,8 +61,15 @@ export function useChangeRequest(id: string, awaitingSecondAdmin: boolean) {
 export function useDecision(id: string, workspaceId: string | undefined) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ decision, reason }: { decision: 'approve' | 'reject'; reason: string }) =>
-      decideChangeRequest(id, decision, reason),
+    mutationFn: ({
+      decision,
+      reason,
+      confirm = null,
+    }: {
+      decision: 'approve' | 'reject'
+      reason: string
+      confirm?: string | null
+    }) => decideChangeRequest(id, decision, reason, confirm),
     onSuccess: (detail) => {
       queryClient.setQueryData(queryKeys.changeRequest(id), detail)
       if (detail.playbook_id === null) return

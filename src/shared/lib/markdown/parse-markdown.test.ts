@@ -163,9 +163,11 @@ describe('hostile input', () => {
       '*'.repeat(50000),
       '**'.repeat(20000),
       '*a '.repeat(10000),
-      'a* '.repeat(10000),
+      'a* '.repeat(40000),
       '*a**b'.repeat(8000),
-      '[['.repeat(5000) + 'x',
+      '[['.repeat(50000) + 'x',
+      '[a]('.repeat(25000),
+      '``a`'.repeat(25000),
       '`'.repeat(20001),
     ]
     const started = performance.now()

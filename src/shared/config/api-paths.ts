@@ -188,6 +188,7 @@ export const apiPaths: {
   aiRoutes(workspaceId: string): ApiPath
   aiBudget(workspaceId: string): ApiPath
   aiUsage(workspaceId: string, days: number): ApiPath
+  aiPersonLimit(workspaceId: string): ApiPath
   playbookMachineTimeline(id: string, identity: string): ApiPath
   invitationInspect: ApiPath
   invitationAccept: ApiPath
@@ -374,6 +375,8 @@ export const apiPaths: {
   aiBudget: (workspaceId) => path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/budget`),
   aiUsage: (workspaceId, days) =>
     path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/usage?days=${days}`),
+  aiPersonLimit: (workspaceId) =>
+    path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/person-limit`),
   aiProviders: (workspaceId) => path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/providers`),
   aiProvider: (workspaceId, providerId) =>
     path(

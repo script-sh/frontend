@@ -49,4 +49,29 @@ describe('normalizeError', () => {
     expect(blameless.fields).toHaveLength(0)
     expect(blamed.fieldMap().password?.code).toBe('string_too_short')
   })
+
+  it('carries the phrase a refused approval expects, and survives details of another shape', async () => {
+    const refused = await normalizeError(
+      responseWith(
+        JSON.stringify({
+          error: {
+            code: 'confirmation_required',
+            message: 'Type the phrase.',
+            details: { expected: '7 machines' },
+          },
+        }),
+        409,
+      ),
+    )
+    const odd = await normalizeError(
+      responseWith(
+        JSON.stringify({ error: { code: 'conflict', message: 'x', details: { expected: 7 } } }),
+        409,
+      ),
+    )
+
+    expect(refused.details?.expected).toBe('7 machines')
+    expect(odd.code).toBe('conflict')
+    expect(odd.details?.expected).toBeUndefined()
+  })
 })

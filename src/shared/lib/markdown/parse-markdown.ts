@@ -41,50 +41,41 @@ function pushInline(out: Inline[], inline: Inline): void {
   else out.push(inline)
 }
 
-function codeSpanEnd(source: string, from: number, length: number): number {
-  let at = from
-  while (at < source.length) {
-    const next = source.indexOf('`', at)
-    if (next === -1) return -1
-    const run = runLength(source, next, '`')
-    if (run === length) return next
-    at = next + run
+function codeSpanCloser(source: string): (from: number, length: number) => number {
+  const exhaustedFrom = new Map<number, number>()
+  return (from, length) => {
+    const exhausted = exhaustedFrom.get(length)
+    if (exhausted !== undefined && exhausted <= from) return -1
+    let at = from
+    while (at < source.length) {
+      const next = source.indexOf('`', at)
+      if (next === -1) break
+      const run = runLength(source, next, '`')
+      if (run === length) return next
+      at = next + run
+    }
+    exhaustedFrom.set(length, Math.min(exhausted ?? from, from))
+    return -1
   }
-  return -1
 }
 
-function bracketEnd(source: string, open: number): number {
-  let depth = 0
-  for (let at = open; at < source.length; at += 1) {
+function matchingPairs(source: string, open: string, close: string, breaksAt?: string): Int32Array {
+  const ends = new Int32Array(source.length).fill(-1)
+  const stack: number[] = []
+  for (let at = 0; at < source.length; at += 1) {
     const char = source[at]
     if (char === '\\') {
       at += 1
-    } else if (char === '[') {
-      depth += 1
-    } else if (char === ']') {
-      depth -= 1
-      if (depth === 0) return at
+    } else if (char === open) {
+      stack.push(at)
+    } else if (char === close) {
+      const start = stack.pop()
+      if (start !== undefined) ends[start] = at
+    } else if (char === breaksAt) {
+      stack.length = 0
     }
   }
-  return -1
-}
-
-function parenEnd(source: string, open: number): number {
-  let depth = 0
-  for (let at = open; at < source.length; at += 1) {
-    const char = source[at]
-    if (char === '\\') {
-      at += 1
-    } else if (char === '(') {
-      depth += 1
-    } else if (char === ')') {
-      depth -= 1
-      if (depth === 0) return at
-    } else if (char === '\n') {
-      return -1
-    }
-  }
-  return -1
+  return ends
 }
 
 function plainOf(inlines: readonly Inline[]): string {
@@ -116,6 +107,7 @@ function itemsToInlines(items: readonly Item[]): Inline[] {
 
 function pairEmphasis(items: Item[]): Inline[] {
   let at = 0
+  let floor = 0
   while (at < items.length) {
     const closer = items[at] as Item
     if (closer.type !== 'delimiter' || !closer.canClose || closer.count === 0) {
@@ -123,12 +115,13 @@ function pairEmphasis(items: Item[]): Inline[] {
       continue
     }
     let from = at - 1
-    while (from >= 0) {
+    while (from >= floor) {
       const candidate = items[from] as Item
       if (candidate.type === 'delimiter' && candidate.canOpen && candidate.count > 0) break
       from -= 1
     }
-    if (from < 0) {
+    if (from < floor) {
+      floor = at
       at += 1
       continue
     }
@@ -158,6 +151,9 @@ export function parseInline(source: string, depth = 0): Inline[] {
     for (const inline of buffer) items.push({ type: 'settled', inline, depth: 0 })
     buffer.length = 0
   }
+  const codeSpanEnd = codeSpanCloser(source)
+  const bracketEnds = matchingPairs(source, '[', ']')
+  const parenEnds = matchingPairs(source, '(', ')', '\n')
   let at = 0
   while (at < source.length) {
     const char = source[at] as string
@@ -173,7 +169,7 @@ export function parseInline(source: string, depth = 0): Inline[] {
       at += 2
     } else if (char === '`') {
       const run = runLength(source, at, '`')
-      const close = codeSpanEnd(source, at + run, run)
+      const close = codeSpanEnd(at + run, run)
       if (close === -1) {
         pushText(buffer, '`'.repeat(run))
         at += run
@@ -188,8 +184,8 @@ export function parseInline(source: string, depth = 0): Inline[] {
       (depth < MAX_DEPTH || char === '!')
     ) {
       const open = char === '!' ? at + 1 : at
-      const close = bracketEnd(source, open)
-      const target = close === -1 || source[close + 1] !== '(' ? -1 : parenEnd(source, close + 1)
+      const close = bracketEnds[open] ?? -1
+      const target = close === -1 || source[close + 1] !== '(' ? -1 : (parenEnds[close + 1] ?? -1)
       if (close === -1 || target === -1) {
         pushText(buffer, char)
         at += 1

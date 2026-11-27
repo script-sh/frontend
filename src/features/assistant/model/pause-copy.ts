@@ -6,6 +6,7 @@ const PAUSE_ACTIONS = {
   ai_budget_exceeded: 'ai',
   ai_insufficient_funds: 'ai',
   ai_cost_unknown: 'ai',
+  ai_person_limit_reached: 'ai',
   ai_invalid_key: 'ai',
   ai_unassigned: 'ai',
   ai_provider_disabled: 'ai',
@@ -41,6 +42,7 @@ export const ERROR_CODES = [
   'operator_kind',
   'session_required',
   'failed',
+  'ai_person_limit_reached',
 ] as const
 
 export function errorCopyKeyFor(code: string): string {

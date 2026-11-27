@@ -15,11 +15,12 @@ import { Markdown } from '@/shared/ui/markdown'
 import { interimOf } from '../model/cards'
 import type { HeldPart } from '../model/chat-parts'
 import { focusOf, isDestination, resolveDestination } from '../model/destinations'
-import { knownAgent, knownCapability, toolInputText } from '../model/labels'
+import { knownAgent, toolInputText } from '../model/labels'
 import { errorCopyKeyFor, pauseCopyKey } from '../model/pause-copy'
 import { useAssistantState } from '../model/use-assistant'
 import { useCardRenderer } from './card-renderer'
 import { ChartView, TableView } from './displays'
+import { useToolText } from './use-tool-text'
 
 const MUTED = 'm-0 text-body-small text-fg-muted'
 
@@ -142,20 +143,20 @@ function CardView({
 }
 
 function ToolLine({ part }: { part: Extract<HeldPart, { kind: 'tool' }> }): ReactNode {
-  const t = useTranslations('assistant.parts')
-  const root = useTranslations('assistant.capabilities')
-  const label = knownCapability(part.capability)
-    ? translateKey(root, part.capability)
-    : part.capability
+  const local = useTranslations('assistant.local')
+  const text = useToolText()(part)
   return (
-    <details className="text-body-small text-fg-muted">
+    <details
+      className={
+        text.refused ? 'text-body-small text-fg-attention' : 'text-body-small text-fg-muted'
+      }
+    >
       <summary className="cursor-pointer">
-        {label}
-        {part.outcome === 'refused'
-          ? ` · ${t('refused')}${part.code === null ? '' : ` (${part.code})`}`
-          : ''}
+        {text.label}
+        {text.outcome === null ? '' : ` · ${text.outcome}`}
       </summary>
-      <div className="mt-1 flex flex-col gap-1">
+      <div className="mt-1 flex flex-col gap-1 text-fg-muted">
+        {text.steered ? <p className="m-0 text-fg-attention">{local('steered')}</p> : null}
         <span className="font-mono">{part.capability}</span>
         <pre className="m-0 overflow-x-auto whitespace-pre-wrap break-words rounded-medium bg-neutral-muted p-2 font-mono">
           {toolInputText(part.input)}

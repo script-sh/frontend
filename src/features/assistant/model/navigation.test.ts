@@ -18,7 +18,7 @@ const navigate = (
   rawPart({
     seq,
     kind: 'navigate',
-    body: { schema: 1, label: 'Open', ...body },
+    body: { schema: 1, label: 'Open', auto: true, ...body },
     answers_seq: answersSeq,
   })
 
@@ -51,19 +51,43 @@ describe('live navigation', () => {
 
   it('spotlights a focus of that page after moving, and drops one the page does not have', () => {
     markOwnSeq(CHAT, 1)
-    const settings = { destination: 'account_settings', params: {} }
+    const machine = { destination: 'machine', params: { machine_id: ID } }
     const deps = run(
       held(
         [person(1)],
         [
-          navigate(3, 1, { ...settings, focus: 'two_factor' }),
-          navigate(4, 1, { ...settings, focus: 'members' }),
+          navigate(3, 1, { ...machine, focus: 'system' }),
+          navigate(4, 1, { ...machine, focus: 'danger_zone' }),
         ],
       ),
     )
     expect(deps.push).toHaveBeenCalledOnce()
     expect(deps.replace).toHaveBeenCalledOnce()
-    expect(deps.spotlight).toHaveBeenCalledExactlyOnceWith('two_factor', '/settings')
+    expect(deps.spotlight).toHaveBeenCalledExactlyOnceWith('system', `/fleet/${ID}`)
+  })
+
+  it('never moves for a part the server marked not to run itself, even answering the newest own message', () => {
+    markOwnSeq(CHAT, 1)
+    const page = { destination: 'playbook', params: { playbook_id: ID } }
+    const deps = run(held([person(1)], [navigate(3, 1, { ...page, auto: false })]))
+    expect(deps.push).not.toHaveBeenCalled()
+    expect(deps.replace).not.toHaveBeenCalled()
+    expect(deps.reveal).not.toHaveBeenCalled()
+  })
+
+  it('never moves to a settings page, even when a part claims it may', () => {
+    markOwnSeq(CHAT, 1)
+    for (const body of [
+      { destination: 'account_settings', params: {} },
+      { destination: 'workspace_settings', params: { tab: 'policy' } },
+      { destination: 'operator', params: { operator_id: ID } },
+      { destination: 'playbook', params: { playbook_id: ID, tab: 'settings' } },
+    ]) {
+      const deps = run(held([person(1)], [navigate(3, 1, body)]))
+      expect(deps.push, JSON.stringify(body)).not.toHaveBeenCalled()
+      forgetChat(CHAT)
+      markOwnSeq(CHAT, 1)
+    }
   })
 
   it('never moves for a part read back from history', () => {

@@ -65,6 +65,7 @@ const CODE_KEYS: Readonly<Record<string, string>> = {
   reauthentication_required: 'errors.reauthentication_required',
   email_unverified: 'errors.email_unverified',
   ai_key_required: 'errors.ai_key_required',
+  ai_person_limit_reached: 'errors.ai_person_limit_reached',
 }
 
 export function errorCopyKey(error: ApiError, context: ErrorContext): string {

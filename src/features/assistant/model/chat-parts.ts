@@ -29,9 +29,17 @@ type PartBody =
       input: unknown
       outcome: 'ok' | 'refused'
       code: string | null
+      local: boolean
     }
   | { kind: 'card'; value: CardValue }
-  | { kind: 'navigate'; destination: unknown; params: unknown; label: string; focus: unknown }
+  | {
+      kind: 'navigate'
+      destination: unknown
+      params: unknown
+      label: string
+      focus: unknown
+      auto: boolean
+    }
   | { kind: 'suggestions'; items: string[] }
   | { kind: 'chart'; chart: ChartValue }
   | { kind: 'table'; table: TableValue }
@@ -65,6 +73,7 @@ const toolBody = z.object({
   input: z.unknown(),
   outcome: z.enum(['ok', 'refused']),
   code: z.string().nullish(),
+  local: z.boolean().optional(),
 })
 const cardBody = z.object({ schema: schema1, card: z.string(), params: z.unknown() })
 const navigateBody = z.object({
@@ -73,6 +82,7 @@ const navigateBody = z.object({
   params: z.unknown(),
   label: z.string(),
   focus: z.unknown().optional(),
+  auto: z.boolean().optional(),
 })
 const pausedBody = z.object({ schema: schema1, reason: z.string() })
 const errorBody = z.object({ schema: schema1, code: z.string() })
@@ -109,6 +119,7 @@ function parsedBody(raw: RawPart): PartBody | null {
             input: body.data.input,
             outcome: body.data.outcome,
             code: body.data.code ?? null,
+            local: body.data.local === true,
           }
         : null
     }
@@ -126,6 +137,7 @@ function parsedBody(raw: RawPart): PartBody | null {
             params: body.data.params,
             label: body.data.label,
             focus: body.data.focus,
+            auto: body.data.auto === true,
           }
         : null
     }

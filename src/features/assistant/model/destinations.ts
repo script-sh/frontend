@@ -42,13 +42,9 @@ export const DESTINATIONS = {
 export type Destination = keyof typeof DESTINATIONS
 
 const FOCUS: Partial<Record<Destination, ReadonlySet<string>>> = {
-  account_settings: new Set(['username', 'sign_in_methods', 'two_factor', 'access_tokens']),
+  account_settings: new Set(['username', 'sign_in_methods']),
   workspace_settings: new Set([
-    'members',
-    'invitations',
     'rename',
-    'danger_zone',
-    'machine_tokens',
     'pending_approvals',
     'policy',
     'network_rules',
@@ -64,13 +60,22 @@ const FOCUS: Partial<Record<Destination, ReadonlySet<string>>> = {
     'link',
     'rename',
     'tags',
-    'access',
     'listing',
-    'ip_rules',
     'move',
-    'danger_zone',
   ]),
   machine: new Set(['playbooks', 'system', 'packages', 'services']),
+}
+
+const SETTINGS_DESTINATIONS: ReadonlySet<Destination> = new Set([
+  'workspace_settings',
+  'account_settings',
+  'operator',
+])
+
+export function runsItself(body: { destination: unknown; params: unknown }): boolean {
+  if (!isDestination(body.destination) || SETTINGS_DESTINATIONS.has(body.destination)) return false
+  const params = plainObject(body.params)
+  return !(body.destination === 'playbook' && params?.tab === 'settings')
 }
 
 export function focusOf(body: { destination: unknown; focus: unknown }): string | null {

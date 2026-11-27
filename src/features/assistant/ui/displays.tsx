@@ -2,24 +2,15 @@
 
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
-import { translateKey } from '@/shared/i18n/translate-key'
+import { useCapabilitySources } from '@/shared/i18n/capability-sources'
 import { DataTable } from '@/shared/ui/chart/data-table'
 import { SeriesChart } from '@/shared/ui/chart/series-chart'
 import type { ChartValue, TableValue } from '../model/display-parts'
-import { knownCapability } from '../model/labels'
-
-function lowerFirst(text: string): string {
-  const first = text.charAt(0)
-  return first.toLowerCase() + text.slice(1)
-}
 
 function useDrawnFrom(sources: readonly string[]): string {
   const t = useTranslations('assistant.displays')
-  const capabilities = useTranslations('assistant.capabilities')
-  const labels = sources.map((name) =>
-    knownCapability(name) ? lowerFirst(translateKey(capabilities, name)) : name,
-  )
-  return t('drawnFrom', { sources: labels.join(', ') })
+  const sourcesOf = useCapabilitySources()
+  return t('drawnFrom', { sources: sourcesOf(sources) })
 }
 
 export function ChartView({ chart }: { chart: ChartValue }): ReactNode {

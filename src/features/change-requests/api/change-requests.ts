@@ -8,6 +8,12 @@ export type RolloutState = 'none' | 'waiting' | 'dispatched' | 'cancelled' | 'fa
 
 export type SkippedMachine = { machine_id: string; reason: string }
 
+export type Provenance = {
+  capabilities: string[]
+  machines: { id: string; name: string }[]
+  more_machines: number
+}
+
 export type ChangeRequest = {
   id: string
   workspace_id: string
@@ -31,6 +37,9 @@ export type ChangeRequest = {
   rollout_reason: string | null
   dispatch_id: string | null
   created_at: string
+  requested_for: { user_id: number; username: string | null } | null
+  confirm_phrase: string | null
+  provenance: Provenance | null
 }
 
 export type ChangeRequestPage = { items: ChangeRequest[]; total: number }
@@ -122,8 +131,13 @@ export async function decideChangeRequest(
   id: string,
   decision: 'approve' | 'reject',
   reason: string,
+  confirm: string | null = null,
 ): Promise<ChangeRequestDetail> {
   const note = reason.trim()
+  const body = {
+    ...(note === '' ? {} : { reason: note }),
+    ...(decision === 'approve' && confirm !== null ? { confirm } : {}),
+  }
   return fromWire(
     await apiJson<WireDetail>({
       path:
@@ -131,7 +145,7 @@ export async function decideChangeRequest(
           ? apiPaths.changeRequestApprove(id)
           : apiPaths.changeRequestReject(id),
       method: 'POST',
-      body: note === '' ? {} : { reason: note },
+      body,
       auth: 'required',
     }),
   )

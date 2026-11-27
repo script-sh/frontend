@@ -8,11 +8,14 @@ const fieldIssueSchema = z.object({
   message: z.string(),
 })
 
+const detailsSchema = z.object({ expected: z.string().optional() }).nullable().catch(null)
+
 const errorEnvelopeSchema = z.object({
   error: z.object({
     code: z.string(),
     message: z.string(),
     fields: z.array(fieldIssueSchema).optional(),
+    details: detailsSchema.optional(),
   }),
 })
 
@@ -52,6 +55,7 @@ export async function normalizeError(response: Response): Promise<ApiError> {
       code: envelope.data.error.code,
       message: envelope.data.error.message,
       ...(envelope.data.error.fields !== undefined ? { fields: envelope.data.error.fields } : {}),
+      details: envelope.data.error.details ?? null,
       retryAfterSeconds,
       requestId,
     })

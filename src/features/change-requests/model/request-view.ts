@@ -86,3 +86,7 @@ export function exceedsInlineDiff(
 export function canDecideInCard(manages: boolean, detail: ChangeRequestDetail): boolean {
   return canDecide(manages, detail) && !exceedsInlineDiff(detail)
 }
+
+export function phraseMatches(typed: string, phrase: string): boolean {
+  return typed.trim() === phrase.trim()
+}

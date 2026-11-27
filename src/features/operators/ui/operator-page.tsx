@@ -15,7 +15,7 @@ import { Flash } from '@/shared/ui/flash'
 import { IconChevronLeft } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { EVENTS_PAGE, type Operator } from '../api/operators'
+import { type ChatRefusals, EVENTS_PAGE, type Operator } from '../api/operators'
 import { fieldErrors, operatorErrorKey, refetches } from '../model/error-key'
 import {
   formOf,
@@ -207,6 +207,26 @@ function Keys({ workspaceId, operator }: { workspaceId: string; operator: Operat
   )
 }
 
+const SHORT_ID = 8
+
+function UnseenIds({ chats }: { chats: readonly ChatRefusals[] }): ReactNode {
+  const t = useTranslations('operators.page.unseen')
+  return (
+    <div className="flex flex-col gap-2 rounded-large border border-[var(--borderColor-attention-muted)] bg-attention-muted px-4 py-3">
+      <p className="m-0 text-body-medium text-weight-medium">{t('title')}</p>
+      <p className="m-0 text-body-small text-fg-muted">{t('intro')}</p>
+      <ul className="m-0 flex list-none flex-col gap-0.5 p-0 text-body-small">
+        {chats.map((chat) => (
+          <li key={chat.session_id}>
+            {t('chat', { id: chat.session_id.slice(-SHORT_ID) })} ·{' '}
+            {t('count', { count: chat.id_not_seen })}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function Audit({ operatorId }: { operatorId: string }): ReactNode {
   const t = useTranslations('operators.page')
   const locale = useLocale()
@@ -214,10 +234,16 @@ function Audit({ operatorId }: { operatorId: string }): ReactNode {
   const events = useOperatorEvents(operatorId, page)
   const pages =
     events.data === undefined ? 1 : Math.max(1, Math.ceil(events.data.total / EVENTS_PAGE))
+  const unseen = new Map(
+    (events.data?.chats ?? []).map((chat) => [chat.session_id, chat.id_not_seen]),
+  )
 
   return (
     <section className={SECTION}>
       <h2 className="m-0 text-title-small">{t('audit')}</h2>
+      {events.data === undefined || events.data.chats.length === 0 ? null : (
+        <UnseenIds chats={events.data.chats} />
+      )}
       {events.data === undefined ? (
         <Skeleton height={96} radius="medium" />
       ) : events.data.items.length === 0 ? (
@@ -239,8 +265,13 @@ function Audit({ operatorId }: { operatorId: string }): ReactNode {
                 <td className="py-1.5">
                   <span className="font-mono">{event.capability}</span>
                   {event.session_id === null ? null : (
-                    <span className="ml-2">
+                    <span className="ml-2 inline-flex gap-1">
                       <Badge>{t('inChat')}</Badge>
+                      {(unseen.get(event.session_id) ?? 0) > 0 ? (
+                        <Badge tone="attention">
+                          {t('idNotSeen', { count: unseen.get(event.session_id) ?? 0 })}
+                        </Badge>
+                      ) : null}
                     </span>
                   )}
                 </td>

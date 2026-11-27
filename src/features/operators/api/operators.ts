@@ -61,7 +61,9 @@ export type OperatorEvent = {
   session_id: string | null
 }
 
-export type OperatorEventPage = { items: OperatorEvent[]; total: number }
+export type ChatRefusals = { session_id: string; id_not_seen: number }
+
+export type OperatorEventPage = { items: OperatorEvent[]; total: number; chats: ChatRefusals[] }
 
 export type Capability = { name: string; summary: string; risk: Risk }
 

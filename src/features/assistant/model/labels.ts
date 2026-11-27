@@ -72,3 +72,52 @@ const FAMILIES: Record<(typeof CAPABILITY_NAMES)[number], StepFamily> = {
 export function capabilityFamily(name: string): StepFamily {
   return knownCapability(name) ? FAMILIES[name as keyof typeof FAMILIES] : 'other'
 }
+
+const LOCAL_CAPABILITIES: ReadonlySet<string> = new Set(['show', 'navigate', 'chart', 'table'])
+
+const LOCAL_CODES: ReadonlySet<string> = new Set([
+  'id_not_seen',
+  'invalid_params',
+  'invalid_card',
+  'unknown_destination',
+  'invalid_display',
+  'no_data_read',
+])
+
+export type ToolStep = {
+  capability: string
+  outcome: 'ok' | 'refused'
+  code: string | null
+  local: boolean
+}
+
+export type ToolCopy = {
+  label: { key: string } | { text: string }
+  refused: boolean
+  refusal: { key: string; code: string } | null
+}
+
+export function toolCopy(step: ToolStep): ToolCopy {
+  if (!step.local) {
+    return {
+      label: knownCapability(step.capability)
+        ? { key: `assistant.capabilities.${step.capability}` }
+        : { text: step.capability },
+      refused: step.outcome === 'refused',
+      refusal: null,
+    }
+  }
+  const code = step.code ?? ''
+  return {
+    label: LOCAL_CAPABILITIES.has(step.capability)
+      ? { key: `assistant.local.capabilities.${step.capability}` }
+      : { text: step.capability },
+    refused: true,
+    refusal: {
+      key: LOCAL_CODES.has(code)
+        ? `assistant.local.codes.${code}`
+        : 'assistant.local.codes.unknown',
+      code,
+    },
+  }
+}

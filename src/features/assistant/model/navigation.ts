@@ -1,6 +1,6 @@
 import type { Href } from '@/shared/config/routes'
 import type { HeldPart } from './chat-parts'
-import { focusOf, resolveDestination } from './destinations'
+import { focusOf, resolveDestination, runsItself } from './destinations'
 import { chatMarks, markExecuted, markPushed } from './store'
 
 type NavigatePart = Extract<HeldPart, { kind: 'navigate' }>
@@ -38,7 +38,7 @@ function isOwn(person: HeldPart, facts: ChatFacts): boolean {
 }
 
 export function shouldExecute(part: NavigatePart, facts: ChatFacts): boolean {
-  if (part.via !== 'stream') return false
+  if (part.via !== 'stream' || !part.auto || !runsItself(part)) return false
   if (facts.executedSeqs.has(part.seq)) return false
   const person = newestPerson(facts.parts)
   if (person === null || !isOwn(person, facts)) return false
