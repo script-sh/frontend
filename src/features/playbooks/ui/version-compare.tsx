@@ -106,11 +106,14 @@ export function VersionCompare({ playbookId, baseId, headId }: VersionComparePro
               v{head.data.version_number}
             </Link>
           </h2>
+          {diff.changed > 0 ? (
+            <Badge tone="accent">{t('changed', { count: diff.changed })}</Badge>
+          ) : null}
           {diff.added > 0 ? (
             <Badge tone="success">{t('added', { count: diff.added })}</Badge>
           ) : null}
           {diff.removed > 0 ? (
-            <Badge tone="attention">{t('removed', { count: diff.removed })}</Badge>
+            <Badge tone="danger">{t('removed', { count: diff.removed })}</Badge>
           ) : null}
         </div>
       </div>

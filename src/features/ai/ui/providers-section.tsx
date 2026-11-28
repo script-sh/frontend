@@ -260,8 +260,15 @@ function ProviderRow({
   )
 }
 
-export function ProvidersSection({ workspaceId }: { workspaceId: string }): ReactNode {
+export function ProvidersSection({
+  workspaceId,
+  children,
+}: {
+  workspaceId: string
+  children?: ReactNode
+}): ReactNode {
   const t = useTranslations('ai.providers')
+  const root = useTranslations()
   const errorText = useErrorText()
   const queryClient = useQueryClient()
   const providers = useQuery({
@@ -277,6 +284,7 @@ export function ProvidersSection({ workspaceId }: { workspaceId: string }): Reac
   const [name, setName] = useState('')
   const [key, setKey] = useState('')
   const [baseUrl, setBaseUrl] = useState('')
+  const [adding, setAdding] = useState(false)
   const add = useMutation({
     mutationFn: (body: Parameters<typeof postProvider>[1]) => postProvider(workspaceId, body),
     gcTime: 0,
@@ -284,6 +292,7 @@ export function ProvidersSection({ workspaceId }: { workspaceId: string }): Reac
       setName('')
       setKey('')
       setBaseUrl('')
+      setAdding(false)
       refresh()
     },
   })
@@ -320,64 +329,77 @@ export function ProvidersSection({ workspaceId }: { workspaceId: string }): Reac
         </ul>
       )}
 
-      <form onSubmit={submit} className="flex flex-col gap-3">
-        <h3 className="m-0 text-body-medium text-weight-medium">{t('add')}</h3>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={t('kind')}>
-            <Select
-              size="large"
-              value={kind}
-              options={PROVIDER_KINDS.map((value) => ({ value, label: t(`kinds.${value}`) }))}
-              onChange={(event) =>
-                setKind(
-                  PROVIDER_KINDS.find((value) => value === event.target.value) ?? 'openrouter',
-                )
-              }
-            />
-          </Field>
-          <Field label={t('name')}>
-            <Input
-              value={name}
-              maxLength={MAX_NAME}
-              autoComplete="off"
-              onChange={(event) => setName(event.target.value)}
-            />
-          </Field>
-        </div>
-        <Field label={t('key')}>
-          <Input
-            type="password"
-            value={key}
-            maxLength={MAX_KEY}
-            autoComplete="off"
-            onChange={(event) => setKey(event.target.value)}
-          />
-        </Field>
-        {kind === 'openai_compatible' ? (
-          <Field label={t('baseUrl')} description={t('baseUrlHint')}>
-            <Input
-              value={baseUrl}
-              maxLength={MAX_BASE_URL}
-              monospace
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="https://llm.example.com/v1"
-              onChange={(event) => setBaseUrl(event.target.value)}
-            />
-          </Field>
-        ) : null}
-        {add.error === null ? null : <Flash tone="danger">{errorText(add.error)}</Flash>}
+      {adding ? null : (
         <div>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={add.isPending}
-            disabled={request === null}
-          >
-            {t('addButton')}
-          </Button>
+          <Button onClick={() => setAdding(true)}>{t('add')}</Button>
         </div>
-      </form>
+      )}
+
+      {adding ? (
+        <form onSubmit={submit} className="flex flex-col gap-3">
+          <h3 className="m-0 text-body-medium text-weight-medium">{t('add')}</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t('kind')}>
+              <Select
+                size="large"
+                value={kind}
+                options={PROVIDER_KINDS.map((value) => ({ value, label: t(`kinds.${value}`) }))}
+                onChange={(event) =>
+                  setKind(
+                    PROVIDER_KINDS.find((value) => value === event.target.value) ?? 'openrouter',
+                  )
+                }
+              />
+            </Field>
+            <Field label={t('name')}>
+              <Input
+                value={name}
+                maxLength={MAX_NAME}
+                autoComplete="off"
+                onChange={(event) => setName(event.target.value)}
+              />
+            </Field>
+          </div>
+          <Field label={t('key')}>
+            <Input
+              type="password"
+              value={key}
+              maxLength={MAX_KEY}
+              autoComplete="off"
+              onChange={(event) => setKey(event.target.value)}
+            />
+          </Field>
+          {kind === 'openai_compatible' ? (
+            <Field label={t('baseUrl')} description={t('baseUrlHint')}>
+              <Input
+                value={baseUrl}
+                maxLength={MAX_BASE_URL}
+                monospace
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="https://llm.example.com/v1"
+                onChange={(event) => setBaseUrl(event.target.value)}
+              />
+            </Field>
+          ) : null}
+          {add.error === null ? null : <Flash tone="danger">{errorText(add.error)}</Flash>}
+          <div className="flex gap-2">
+            <Button
+              type="submit"
+              variant="primary"
+              loading={add.isPending}
+              disabled={request === null}
+            >
+              {t('addButton')}
+            </Button>
+            <Button variant="invisible" onClick={() => setAdding(false)}>
+              {root('common.cancel')}
+            </Button>
+          </div>
+        </form>
+      ) : null}
+
+      {children}
     </section>
   )
 }

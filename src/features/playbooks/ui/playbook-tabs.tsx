@@ -5,14 +5,7 @@ import type { ReactNode } from 'react'
 import { routes } from '@/shared/config/routes'
 import { UnderlineNav, UnderlineNavItem } from '@/shared/ui/underline-nav'
 
-export type PlaybookTab =
-  | 'overview'
-  | 'steps'
-  | 'script'
-  | 'run'
-  | 'activity'
-  | 'versions'
-  | 'settings'
+export type PlaybookTab = 'steps' | 'run' | 'versions' | 'activity' | 'settings'
 
 export type PlaybookTabsProps = {
   playbookId: string
@@ -24,12 +17,10 @@ export function PlaybookTabs({ playbookId, selected, showSettings }: PlaybookTab
   const t = useTranslations('playbooks.nav')
   const delivery = useTranslations('playbooks.delivery')
   const tabs: Array<{ tab: PlaybookTab; href: ReturnType<typeof routes.playbook> }> = [
-    { tab: 'overview', href: routes.playbook(playbookId) },
-    { tab: 'steps', href: routes.playbookSteps(playbookId) },
-    { tab: 'script', href: routes.playbookScript(playbookId) },
+    { tab: 'steps', href: routes.playbook(playbookId) },
     { tab: 'run', href: routes.playbookRun(playbookId) },
-    { tab: 'activity', href: routes.playbookActivity(playbookId) },
     { tab: 'versions', href: routes.playbookVersions(playbookId) },
+    { tab: 'activity', href: routes.playbookActivity(playbookId) },
     ...(showSettings
       ? [{ tab: 'settings' as const, href: routes.playbookSettings(playbookId) }]
       : []),

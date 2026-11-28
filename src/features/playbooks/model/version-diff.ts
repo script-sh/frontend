@@ -1,10 +1,8 @@
 import type { StepContextJson, StepResponse, VersionResponse } from '../api/types'
 import { sameTargets } from './os-target'
+import { type Paired, pairSteps, type Unpaired } from './step-pairing'
 
-export type StepChange =
-  | { kind: 'kept'; step: StepResponse; baseIndex: number; headIndex: number }
-  | { kind: 'added'; step: StepResponse; headIndex: number }
-  | { kind: 'removed'; step: StepResponse; baseIndex: number }
+export type StepChange = Paired
 
 export type ContextChange = { key: string; before: string | null; after: string | null }
 
@@ -14,6 +12,7 @@ export type VersionDiff = {
   context: ContextChange[]
   added: number
   removed: number
+  changed: number
 }
 
 function canonical(value: unknown): string {
@@ -32,7 +31,7 @@ export function stepIdentity(step: StepResponse): string {
 export function diffSteps(
   base: readonly StepResponse[],
   head: readonly StepResponse[],
-): StepChange[] {
+): Unpaired[] {
   const baseIds = base.map(stepIdentity)
   const headIds = head.map(stepIdentity)
   const rows = baseIds.length + 1
@@ -49,7 +48,7 @@ export function diffSteps(
     }
   }
 
-  const changes: StepChange[] = []
+  const changes: Unpaired[] = []
   let row = 0
   let column = 0
   while (row < base.length || column < head.length) {
@@ -97,7 +96,7 @@ export function diffVersions(base: VersionResponse, head: VersionResponse): Vers
 }
 
 export function diffParts(base: DiffSide, head: DiffSide): VersionDiff {
-  const steps = diffSteps(base.steps, head.steps)
+  const steps = pairSteps(diffSteps(base.steps, head.steps))
   return {
     steps,
     targets: sameTargets(base.targets, head.targets)
@@ -106,5 +105,6 @@ export function diffParts(base: DiffSide, head: DiffSide): VersionDiff {
     context: diffContext(base.context, head.context),
     added: steps.filter((change) => change.kind === 'added').length,
     removed: steps.filter((change) => change.kind === 'removed').length,
+    changed: steps.filter((change) => change.kind === 'changed').length,
   }
 }

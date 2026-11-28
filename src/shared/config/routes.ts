@@ -33,6 +33,10 @@ export type ExploreQuery = {
   page?: number | undefined
 }
 
+export type PlaybookViewMode = 'steps' | 'script'
+
+export type LegacyPlaybookTab = 'steps' | 'script' | 'machines'
+
 export const routes: {
   home(): Href
   playbooks(q?: {
@@ -58,16 +62,13 @@ export const routes: {
   connect(): Href
   exploreEntry(id: string): Href
   newPlaybook(q?: { from?: string }): Href
-  playbook(id: string): Href
+  playbook(id: string, q?: { view?: PlaybookViewMode | undefined }): Href
   playbookEdit(id: string): Href
   playbookSettings(id: string): Href
   playbookVersions(id: string, q?: { page?: number }): Href
   playbookVersion(playbookId: string, versionId: string): Href
-  playbookScript(id: string): Href
-  playbookSteps(id: string): Href
   playbookRun(id: string): Href
   playbookActivity(id: string): Href
-  playbookMachines(id: string): Href
   playbookCompare(id: string, q?: { base: string; head: string }): Href
   workspace(id: string, q?: { tab?: string | undefined }): Href
   operator(workspaceId: string, operatorId: string): Href
@@ -116,18 +117,18 @@ export const routes: {
   requests: (q) => withQuery('/requests', { state: q?.state, page: pageParam(q?.page) }),
   request: (id) => href(`/requests/${encodeURIComponent(id)}`),
   newPlaybook: (q) => withQuery('/playbooks/new', { from: q?.from }),
-  playbook: (id) => href(`/playbooks/${encodeURIComponent(id)}`),
+  playbook: (id, q) =>
+    withQuery(`/playbooks/${encodeURIComponent(id)}`, {
+      view: q?.view === 'script' ? 'script' : undefined,
+    }),
   playbookEdit: (id) => href(`/playbooks/${encodeURIComponent(id)}/edit`),
   playbookSettings: (id) => href(`/playbooks/${encodeURIComponent(id)}/settings`),
   playbookVersions: (id, q) =>
     withQuery(`/playbooks/${encodeURIComponent(id)}/versions`, { page: pageParam(q?.page) }),
   playbookVersion: (playbookId, versionId) =>
     href(`/playbooks/${encodeURIComponent(playbookId)}/versions/${encodeURIComponent(versionId)}`),
-  playbookScript: (id) => href(`/playbooks/${encodeURIComponent(id)}/script`),
-  playbookSteps: (id) => href(`/playbooks/${encodeURIComponent(id)}/steps`),
   playbookRun: (id) => href(`/playbooks/${encodeURIComponent(id)}/run`),
   playbookActivity: (id) => href(`/playbooks/${encodeURIComponent(id)}/activity`),
-  playbookMachines: (id) => href(`/playbooks/${encodeURIComponent(id)}/machines`),
   playbookCompare: (id, q) =>
     withQuery(`/playbooks/${encodeURIComponent(id)}/compare`, { base: q?.base, head: q?.head }),
   workspace: (id, q) => withQuery(`/workspaces/${encodeURIComponent(id)}`, { tab: q?.tab }),
@@ -145,4 +146,15 @@ export const legacyPlaybookList = (search: URLSearchParams): Href | null => {
     tag: tag ?? undefined,
     page: pageNumber !== undefined && Number.isFinite(pageNumber) ? pageNumber : undefined,
   })
+}
+
+export const legacyPlaybookTab = (id: string, tab: LegacyPlaybookTab): Href => {
+  switch (tab) {
+    case 'steps':
+      return routes.playbook(id)
+    case 'script':
+      return routes.playbook(id, { view: 'script' })
+    case 'machines':
+      return routes.playbookActivity(id)
+  }
 }

@@ -32,17 +32,14 @@ function routeFor(pathname: string, playbookId: string): ChromeRoute {
     return { tab: 'versions', width: 'lg', titleIsCurrent: false }
   }
   const tabs: Array<[string, PlaybookTab]> = [
-    [routes.playbook(playbookId), 'overview'],
-    [routes.playbookSteps(playbookId), 'steps'],
-    [routes.playbookScript(playbookId), 'script'],
+    [routes.playbook(playbookId), 'steps'],
     [routes.playbookRun(playbookId), 'run'],
     [routes.playbookActivity(playbookId), 'activity'],
-    [routes.playbookMachines(playbookId), 'activity'],
     [routes.playbookSettings(playbookId), 'settings'],
   ]
   const matched = tabs.find(([path]) => path === pathname)
   if (matched !== undefined) {
-    return { tab: matched[1], width: 'lg', titleIsCurrent: matched[1] === 'overview' }
+    return { tab: matched[1], width: 'lg', titleIsCurrent: matched[1] === 'steps' }
   }
   if (pathname === versions || pathname.startsWith(`${versions}/`)) {
     return { tab: 'versions', width: 'lg', titleIsCurrent: false }
@@ -89,7 +86,7 @@ export function PlaybookChrome({ playbookId, children }: PlaybookChromeProps): R
             </Link>
           ) : null}
         </div>
-        {route.tab === 'overview' ? <CopyId value={playbookId} label={copy('playbookId')} /> : null}
+        {route.tab === 'steps' ? <CopyId value={playbookId} label={copy('playbookId')} /> : null}
         {route.tab === null ? null : (
           <PlaybookTabs
             playbookId={playbookId}

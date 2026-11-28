@@ -7,10 +7,16 @@ import type { VersionDiff } from '../model/version-diff'
 import { ReadOnlyStep } from './read-only-step'
 import { useTargetsLabel } from './use-targets-label'
 
-export function VersionChanges({ diff }: { diff: VersionDiff }): ReactNode {
+export function VersionChanges({
+  diff,
+  open = false,
+}: {
+  diff: VersionDiff
+  open?: boolean
+}): ReactNode {
   const t = useTranslations('playbooks.versions.compare')
   const labelTargets = useTargetsLabel()
-  const changed = diff.added > 0 || diff.removed > 0
+  const changed = diff.added > 0 || diff.removed > 0 || diff.changed > 0
 
   return (
     <>
@@ -51,8 +57,9 @@ export function VersionChanges({ diff }: { diff: VersionDiff }): ReactNode {
           <ReadOnlyStep
             key={`${change.kind}:${'baseIndex' in change ? change.baseIndex : ''}:${'headIndex' in change ? change.headIndex : ''}`}
             step={change.step}
-            disclosure="collapsible"
+            disclosure={open ? 'expanded' : 'collapsible'}
             change={change.kind === 'kept' ? undefined : change.kind}
+            fields={change.kind === 'changed' ? change.fields : undefined}
           />
         ))}
       </ol>

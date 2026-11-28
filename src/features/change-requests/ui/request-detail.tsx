@@ -69,7 +69,7 @@ export function Changes({ detail }: { detail: ChangeRequestDetail }): ReactNode 
       {detail.baseSteps === null && detail.kind === 'change' ? (
         <Flash tone="warning">{t('baseGone')}</Flash>
       ) : null}
-      <VersionChanges diff={diff} />
+      <VersionChanges diff={diff} open />
     </section>
   )
 }
@@ -153,6 +153,14 @@ export function Decision({ detail }: { detail: ChangeRequestDetail }): ReactNode
   return (
     <section className={SECTION}>
       <h2 className="m-0 text-title-small">{t('title')}</h2>
+      {detail.confirm_phrase === null ? null : (
+        <Flash tone="warning">
+          <div className="flex flex-col gap-1">
+            <span>{t('highImpact')}</span>
+            <span>{t('phraseAhead', { phrase: detail.confirm_phrase })}</span>
+          </div>
+        </Flash>
+      )}
       <Field label={t('note')} description={t('noteHint')}>
         <Textarea
           value={note}

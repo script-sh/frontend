@@ -13,12 +13,15 @@ const at = (path: string) => {
 
 describe('contextOf', () => {
   it('reads the ids and tabs of a playbook page, and the plain page when there is no tab', () => {
-    expect(at(`/playbooks/${ID}`)).toEqual({ destination: 'playbook', params: { playbook_id: ID } })
+    expect(at(`/playbooks/${ID}`)).toEqual({
+      destination: 'playbook',
+      params: { playbook_id: ID, tab: 'steps' },
+    })
     expect(at(`/playbooks/${ID}/edit`)).toEqual({
       destination: 'playbook',
       params: { playbook_id: ID },
     })
-    expect(at(`/playbooks/${ID}/script`)).toEqual({
+    expect(at(`/playbooks/${ID}?view=script`)).toEqual({
       destination: 'playbook',
       params: { playbook_id: ID, tab: 'script' },
     })
@@ -114,7 +117,7 @@ describe('contextOf', () => {
   it('reads back what resolveDestination writes, so the two tables cannot drift', () => {
     const pages: [string, Record<string, string>][] = [
       ['playbooks', { q: 'nginx', tag: 'web' }],
-      ['playbook', { playbook_id: ID, tab: 'machines' }],
+      ['playbook', { playbook_id: ID, tab: 'script' }],
       ['version', { playbook_id: ID, version_id: OTHER }],
       ['compare', { playbook_id: ID, base_version_id: ID, head_version_id: OTHER }],
       ['new_playbook', {}],

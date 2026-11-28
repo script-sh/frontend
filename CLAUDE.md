@@ -324,9 +324,11 @@ reads the request itself (`useChangeRequest`) and is built from the request page
 larger of the base and proposed sides has at most 30 steps (`exceedsInlineDiff`, `DIFF_SUMMARY_OVER`); over 30 the card
 shows the added / removed counts and **Open request**, never the buttons. Decisions are the person's own
 `POST /change-requests/{id}/approve|reject`, never the assistant. `Conversation` and `PartView` take `compact`, which
-the floating window sets: the diff becomes one line per added or removed step (`describeStep`, exported from
-`features/playbooks`) instead of the expandable step cards. The diff counts only added and removed steps: the API's
-identity diff has no "changed" kind, an edited step is a removal plus an addition.
+the floating window sets: the diff becomes one line per added, removed or changed step (`describeStep`, exported from
+`features/playbooks`) instead of the expandable step cards. The API's identity diff has no "changed" kind; `pairSteps`
+(`model/step-pairing.ts`) turns a removal and an addition of the same module and identity (package, service, user,
+group or cron name, a path, a sysctl key) into one **changed** step with field-level before and after, only when that
+identity is unambiguous on both sides; `command` and `raw_shell` never pair.
 
 **`feature/assistant-dictation`** (`.plans/VOICE_SPEC.md` X5a, X5b; the backend's `POST /assistant/transcribe`, the
 `transcribe` purpose and `dictation` in `GET …/assistant`): the AI tab's *Which model does what* gains **Dictation**
@@ -423,12 +425,13 @@ and is used as `var(--…)`, never as a literal.
 | `/assistant` | redirects to `/` | — |
 | `/assistant/[sessionId]` | `AssistantPage` — one chat: parts, composer, Stop, allowance | — |
 | `/playbooks/new` | `PlaybookEditor mode="create"` | — |
-| `/playbooks/[id]` | `PlaybookView` — **read-first** | breadcrumb + tabs, Steps |
+| `/playbooks/[id]?view=` | `PlaybookView` — **read-first**: the steps (KPI strip above once anything was downloaded or run, About in the rail); `view=script` swaps them for the compiled script | breadcrumb + tabs, Steps |
 | `/playbooks/[id]/edit` | `PlaybookEditor mode="edit"` | breadcrumb only |
-| `/playbooks/[id]/script` | `PlaybookScript` — the current version's compiled Bash | breadcrumb + tabs, Script |
+| `/playbooks/[id]/run` | `PlaybookRun` — dispatch to machines, then the command | breadcrumb + tabs, Run |
+| `/playbooks/[id]/activity` | `PlaybookActivity` — KPIs and charts, jobs, recent runs, who downloaded it | breadcrumb + tabs, Activity |
+| `/playbooks/[id]/steps`, `/script`, `/machines` | redirect (307, `legacyPlaybookTab`) to `/playbooks/[id]`, `?view=script` and `/activity` | — |
 | `/playbooks/[id]/settings` | `PlaybookSettings` — rename, access, IP rules, tags, danger zone | breadcrumb + tabs, Settings |
 | `/playbooks/[id]/versions` | `VersionHistory` | breadcrumb + tabs, Versions |
-| `/playbooks/[id]/machines` | `PlaybookMachines` — who fetched it and how their runs went | breadcrumb + tabs, Machines |
 | `/playbooks/[id]/versions/[versionId]` | `VersionDetail` | breadcrumb + tabs, Versions |
 | `/playbooks/[id]/compare?base=&head=` | `VersionCompare` | breadcrumb + tabs, Versions |
 | `/playbooks/new?from=<id>` | `PlaybookEditor mode="create" seedFrom` — duplicate | — |
@@ -436,13 +439,13 @@ and is used as `var(--…)`, never as a literal.
 | `/explore?q=&tag=&os=&author=&sort=&page=` | `CatalogBrowser` — listed public playbooks, signed in or not | app shell or a public header |
 | `/explore/[id]` | `CatalogEntry` — steps, run command, fork | app shell or a public header |
 | `/oauth/[provider]` | `OAuthReturn` — where GitHub and Google send the browser back | auth layout |
-| `/workspaces/[id]` | `WorkspacePage` (`widgets/workspace-page`) → `WorkspaceSettings` — name, members, invitations, machine tokens, policy, network rules, notifications, activity, deletion | — |
+| `/workspaces/[id]?tab=` | `WorkspacePage` (`widgets/workspace-page`) → `WorkspaceSettings` — six tabs: Members (with rename and deletion at the bottom), Server tokens, Operators, Policy, Notifications (with the activity log), AI (providers with *which model does what* inside, then spending limits). The old `?tab=general` opens Members and `?tab=activity` Notifications | — |
 | `/invite?token=` | `InvitationAccept` | — |
 | `/fleet?q=&selector=&status=&page=` | `FleetList` — the current workspace's machines | — |
 | `/fleet/[id]?tab=` | `MachinePage` (`widgets/machine-page`) → `MachineDetail` — facts, labels, revoke, jobs | — |
 | `/workspaces/[id]/operators/[operatorId]` | `OperatorPage` — bounds, pause, revoke, keys, audit | — |
 | `/requests?state=&page=` | `RequestList` — the current organisation's change requests | — |
-| `/requests/[id]` | `RequestDetail` — rationale, diff, machines, decision, rollout | — |
+| `/requests/[id]` | `RequestDetail` — rationale, every step open as a sentence, machines, the high-impact banner inside Decide, rollout | — |
 
 `(app)/playbooks/[id]/layout.tsx` renders `PlaybookChrome`, which owns the width and
 **renders one element tree in every query state** — see CP-9: its header (breadcrumb, title,
@@ -624,3 +627,10 @@ and every link that carries or clears a filter uses it. `routes.assistant()` is 
 `shared/config/routes.ts` answers the `/playbooks` address for an old `/?q=&tag=&page=` bookmark and
 `app/(app)/page.tsx` redirects with 307; a bare `/` is the assistant. In the sidebar the Assistant item is active on
 `/` and `/assistant/*`, Playbooks on `/playbooks`.
+
+**`feature/ux-structure`** (`.plans/UX_REVIEW.md` problems 2, 4, 6 and the workspace page): a playbook has five tabs -
+Steps, Run, Versions, Activity, Settings - and opens on its steps; Overview folded into Activity, Script became the
+`?view=script` toggle on Steps, and the old `/steps`, `/script`, `/machines` redirect. Every step row reads as one
+sentence (`stepSentence`, `playbooks.sentence.*`, rendered by `StepSentenceText` with the values in `<code>`); the copy
+avoids *run* / *выполн* / *запуст* because `playbook-copy.test.ts` forbids them outside its exempt namespaces. The
+request page shows every step open, and the high-impact banner (`confirm_phrase` present) heads Decide.

@@ -19,7 +19,12 @@ function built(destination: Destination, raw: Raw): ChatContext | null {
 function playbookContext(segments: string[], search: URLSearchParams): ChatContext | null {
   const playbookId = segments[1]
   if (segments.length === 2 && playbookId === 'new') return built('new_playbook', {})
-  if (segments.length === 2) return built('playbook', { playbook_id: playbookId })
+  if (segments.length === 2) {
+    return built('playbook', {
+      playbook_id: playbookId,
+      tab: search.get('view') === 'script' ? 'script' : 'steps',
+    })
+  }
   const section = segments[2]
   if (segments.length === 3 && section === 'edit') {
     return built('playbook', { playbook_id: playbookId })

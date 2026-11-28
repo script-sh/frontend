@@ -34,7 +34,7 @@ describe('a change request diff on the stored canonical shape', () => {
       { steps: detail.baseSteps ?? [], targets: ['ubuntu'], context: {} },
       { steps: detail.proposedSteps, targets: ['ubuntu'], context: {} },
     )
-    expect(diff.steps.map((change) => change.kind).sort()).toEqual(['added', 'removed'])
+    expect(diff.steps.map((change) => change.kind)).toEqual(['changed'])
   })
 })
 
