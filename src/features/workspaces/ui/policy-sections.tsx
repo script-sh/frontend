@@ -309,7 +309,7 @@ export function ActivitySection({ workspaceId }: { workspaceId: string }): React
             const line = activityLine(entry)
             return (
               <li key={entry.id} className="flex items-baseline gap-3 px-4 py-2.5 text-body-small">
-                <span className="text-weight-medium">{entry.actor ?? t('someone')}</span>
+                <span className="text-weight-medium">{entry.actor ?? t('system')}</span>
                 <span className="min-w-0 flex-1 text-fg-muted">
                   {line.key === null ? entry.action : translateKey(root, line.key, line.values)}
                 </span>

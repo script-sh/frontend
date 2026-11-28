@@ -126,7 +126,7 @@ describe('choosing a model per purpose', () => {
     renderWithProviders(<AssignmentsSection workspaceId="ws-1" />)
 
     await screen.findByText('Assistant')
-    await screen.findByText("Platform's model, within each person's free daily allowance")
+    await screen.findByText("Platform's model, free daily allowance per person")
   })
 
   it('does not claim the free allowance for an assistant on its own model', async () => {
@@ -148,7 +148,9 @@ describe('choosing a model per purpose', () => {
   it('offers dictation only providers that can transcribe, and says so when there is none', async () => {
     renderWithProviders(<AssignmentsSection workspaceId="ws-1" />)
 
-    await screen.findByText(/Dictation needs an OpenAI or OpenAI-compatible provider/)
+    await screen.findByText(
+      /Your own dictation model needs an OpenAI or OpenAI-compatible provider/,
+    )
     expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(4)
     expect(screen.queryByPlaceholderText('gpt-4o-mini-transcribe')).toBeNull()
   })

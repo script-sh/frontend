@@ -61,6 +61,6 @@ describe('recent runs', () => {
     vi.mocked(getRuns).mockResolvedValue({ items: [] })
     renderWithProviders(<RecentRuns playbookId="pb-1" />)
 
-    expect(await screen.findByText(/No runs reported yet/)).toBeInTheDocument()
+    expect(await screen.findByText(/No runs yet/)).toBeInTheDocument()
   })
 })

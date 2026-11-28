@@ -30,10 +30,12 @@ const SECTION =
 function Revealed({
   name,
   secret,
+  install,
   onDone,
 }: {
   name: string
   secret: string
+  install: (secret: string) => ReactNode
   onDone(): void
 }): ReactNode {
   const t = useTranslations('workspaces.machineTokens')
@@ -51,6 +53,7 @@ function Revealed({
         <span className="text-body-small text-fg-muted">{t('revealBody')}</span>
       </div>
       <CopyBlock value={secret} label={copy('token')} />
+      {install(secret)}
       <div>
         <Button size="small" onClick={onDone}>
           {t('done')}
@@ -169,7 +172,13 @@ function ScopePicker({
   )
 }
 
-export function MachineTokensSection({ workspaceId }: { workspaceId: string }): ReactNode {
+export function MachineTokensSection({
+  workspaceId,
+  install,
+}: {
+  workspaceId: string
+  install: (secret: string) => ReactNode
+}): ReactNode {
   const t = useTranslations('workspaces.machineTokens')
   const root = useTranslations()
   const view = useMachineTokens(workspaceId)
@@ -208,6 +217,7 @@ export function MachineTokensSection({ workspaceId }: { workspaceId: string }): 
         <Revealed
           name={view.revealed.name}
           secret={view.revealed.secret}
+          install={install}
           onDone={view.dismissRevealed}
         />
       )}

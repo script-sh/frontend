@@ -118,7 +118,7 @@ describe('generating a draft', () => {
 
     await describeAndSubmit('also redis', 'Revise the draft')
 
-    await screen.findByText(/Some steps are incomplete/)
+    await screen.findByText(/Finish or remove the incomplete steps/)
     expect(postGenerate).not.toHaveBeenCalled()
   })
 
@@ -133,7 +133,7 @@ describe('generating a draft', () => {
 
     await describeAndSubmit('also redis', 'Revise the draft')
 
-    await screen.findByText(/1 problem left for you to fix/)
+    await screen.findByText(/Draft ready, with 1 problem to fix/)
     expect(screen.getByText('Double quote it.').previousSibling).toHaveTextContent('Step 2')
     expect(packageNames()).toEqual(['nginx', 'redis-server'])
   })
@@ -146,7 +146,7 @@ describe('generating a draft', () => {
 
     await describeAndSubmit('something bad', 'Revise the draft')
 
-    await screen.findByText('The generator declined: Not that.')
+    await screen.findByText('The AI declined: Not that.')
     expect(packageNames()).toEqual(['nginx'])
   })
 
@@ -179,7 +179,7 @@ describe('generating a draft', () => {
     await openEditor()
     await describeAndSubmit('add redis', 'Revise the draft')
 
-    await screen.findByText(/rate limiting requests/)
+    await screen.findByText(/AI provider is busy/)
     expect(screen.queryByText(/used up/)).toBeNull()
   })
 })

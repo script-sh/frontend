@@ -55,12 +55,7 @@ export function DirectoryFields({
             onChange={(event) => onPatch({ mode: event.target.value })}
           />
         </Field>
-        <Field
-          label={t('owner')}
-          description={t('ownerHelp')}
-          descriptionBelow
-          error={errorFor('owner')}
-        >
+        <Field label={t('owner')} error={errorFor('owner')}>
           <Input
             value={payload.owner}
             autoComplete="off"

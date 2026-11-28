@@ -113,9 +113,6 @@ export function VerifyEmailForm(): ReactNode {
       <TokenResult phase="success" tone="success">
         {t('auth.verify.success')}
       </TokenResult>
-      <p className="mt-3 text-center text-body-small text-fg-muted">
-        {t('auth.verify.firstVerification')}
-      </p>
       <div className="mt-4 flex justify-center">
         {session.status === 'authenticated' ? (
           <Link href={routes.settings()} variant="accent">

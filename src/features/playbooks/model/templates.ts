@@ -1,7 +1,6 @@
 import type { OsTargetValue } from '../api/types'
 import {
   type EditorState,
-  newArgvDraft,
   type StepDraft,
   type StepPayloadDraft,
   withFreshKeys,
@@ -21,9 +20,11 @@ const packageStep = (name: string): StepPayloadDraft => ({
   state: 'present',
 })
 
-const commandStep = (...argv: string[]): StepPayloadDraft => ({
-  module: 'command',
-  argv: argv.map((value) => newArgvDraft(value)),
+const serviceStep = (name: string): StepPayloadDraft => ({
+  module: 'service',
+  name,
+  state: 'started',
+  enabled: 'enabled',
 })
 
 const shellStep = (...lines: string[]): StepPayloadDraft => ({
@@ -43,28 +44,17 @@ export const PLAYBOOK_TEMPLATES: readonly PlaybookTemplate[] = [
   {
     id: 'nginx',
     targets: ['ubuntu'],
-    payloads: [
-      packageStep('nginx'),
-      directoryStep('/var/www/app', '0755'),
-      commandStep('systemctl', 'enable', '--now', 'nginx'),
-    ],
+    payloads: [packageStep('nginx'), directoryStep('/var/www/app', '0755'), serviceStep('nginx')],
   },
   {
     id: 'docker',
     targets: ['ubuntu'],
-    payloads: [
-      packageStep('docker.io'),
-      packageStep('docker-compose-v2'),
-      commandStep('systemctl', 'enable', '--now', 'docker'),
-    ],
+    payloads: [packageStep('docker.io'), packageStep('docker-compose-v2'), serviceStep('docker')],
   },
   {
     id: 'postgres',
     targets: ['debian'],
-    payloads: [
-      packageStep('postgresql'),
-      commandStep('systemctl', 'enable', '--now', 'postgresql'),
-    ],
+    payloads: [packageStep('postgresql'), serviceStep('postgresql')],
   },
   {
     id: 'toolbox',

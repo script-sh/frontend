@@ -52,7 +52,7 @@ describe('the safety review', () => {
       .mockResolvedValue(analysis({}))
     renderWithProviders(<AnalysisPanel versionId="v-1" />)
 
-    expect(await screen.findByText(/Reviewing what this version means to do/)).toBeInTheDocument()
+    expect(await screen.findByText(/Reviewing this version/)).toBeInTheDocument()
     expect(screen.queryByRole('button')).toBeNull()
     expect(await screen.findByText('risk 70 / 100', {}, { timeout: 4000 })).toBeInTheDocument()
     expect(screen.getAllByText('High')).toHaveLength(2)
@@ -67,7 +67,7 @@ describe('the safety review', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Review again' }))
 
-    expect(await screen.findByText(/Reviewing what this version means to do/)).toBeInTheDocument()
+    expect(await screen.findByText(/Reviewing this version/)).toBeInTheDocument()
     expect(postAnalysis).toHaveBeenCalledExactlyOnceWith('v-1')
   })
 })

@@ -158,7 +158,7 @@ describe('the rename field', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Rename' })).toBeNull())
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete this playbook' }))
-    await userEvent.type(screen.getByLabelText('Type the title exactly to confirm'), 'Renamed box')
+    await userEvent.type(screen.getByLabelText('Type the title to confirm'), 'Renamed box')
 
     const confirm = screen.getByRole('button', { name: 'Delete' })
     expect(confirm).not.toHaveAttribute('aria-disabled')
@@ -171,10 +171,7 @@ describe('the rename field', () => {
     expect(getPlaybook).toHaveBeenCalledTimes(1)
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete this playbook' }))
-    await userEvent.type(
-      screen.getByLabelText('Type the title exactly to confirm'),
-      'Nginx on a fresh box',
-    )
+    await userEvent.type(screen.getByLabelText('Type the title to confirm'), 'Nginx on a fresh box')
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
 
     await waitFor(() => expect(screen.queryByLabelText('Title')).toBeNull())

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { isLive, jobBadge, jobErrorKey, permissionFor, requesterOf, stepSummary } from './job-view'
+import {
+  dispatchPlan,
+  isLive,
+  jobBadge,
+  jobErrorKey,
+  permissionFor,
+  requesterOf,
+  stepSummary,
+} from './job-view'
 
 describe('job badge', () => {
   it('reads the outcome only once the job finished, and drift is a warning, not a pass', () => {
@@ -66,5 +74,25 @@ describe('requesterOf', () => {
         change_request_id: null,
       }),
     ).toEqual({ kind: 'person', name: '#7' })
+  })
+})
+
+describe('dispatch plan', () => {
+  const fleet = [
+    { id: 'a', name: 'web-01', labels: { role: 'web', env: 'prod' } },
+    { id: 'b', name: 'db-01', labels: { role: 'db', env: 'prod' } },
+  ]
+
+  it('reaches no machine until one is chosen: an empty label field never means the whole fleet', () => {
+    expect(dispatchPlan('labels', fleet, [], '  ').matched).toEqual([])
+    expect(dispatchPlan('machines', fleet, ['gone'], '').matched).toEqual([])
+    expect(dispatchPlan('labels', fleet, [], 'role').matched).toBeNull()
+    expect(
+      dispatchPlan('labels', fleet, [], 'env=prod, role=web').matched?.map((m) => m.name),
+    ).toEqual(['web-01'])
+    expect(dispatchPlan('all', fleet, [], 'role=db')).toEqual({
+      target: { selector: '' },
+      matched: fleet,
+    })
   })
 })

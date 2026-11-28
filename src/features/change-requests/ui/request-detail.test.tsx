@@ -114,7 +114,7 @@ describe('a change request', () => {
       await new Promise((resolve) => setTimeout(resolve, 0))
     })
 
-    expect(await screen.findByText(/got a newer version since this was proposed/)).toBeTruthy()
+    expect(await screen.findByText(/changed since this was proposed/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Approve and publish' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Reject' })).toBeTruthy()
   })
@@ -135,17 +135,17 @@ describe('a change request', () => {
 
     expect(screen.queryByRole('link', { name: 'Nginx' })).toBeNull()
     expect(screen.getByText('New playbook')).toBeTruthy()
-    expect(screen.queryByText(/version it was proposed against is gone/)).toBeNull()
+    expect(screen.queryByText(/base version is gone/)).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Approve and create' }))
     expect(await screen.findByText('Create the playbook Nginx?')).toBeTruthy()
     expect(
-      screen.getByText(/new private playbook in this workspace with you as its author/),
+      screen.getByText(/creates a private playbook from the proposed steps, with you as author/),
     ).toBeTruthy()
   })
 
   it('still warns when a change lost its base version', async () => {
     await shown('admin', detail({ baseSteps: null }))
-    expect(screen.getByText(/version it was proposed against is gone/)).toBeTruthy()
+    expect(screen.getByText(/base version is gone/)).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Nginx' })).toBeTruthy()
   })
 
@@ -202,7 +202,7 @@ describe('a change request', () => {
     await user.type(within(dialog).getByRole('textbox'), 'Nginx')
     await user.click(within(dialog).getByRole('button', { name: 'Approve and publish' }))
 
-    expect(await within(dialog).findByText(/That is not the phrase/)).toBeTruthy()
+    expect(await within(dialog).findByText(/The phrase does not match/)).toBeTruthy()
     expect(screen.getByRole('alertdialog')).toBe(dialog)
     expect(
       within(dialog).getByRole('textbox', { name: 'To approve, type: Nginx prod' }),

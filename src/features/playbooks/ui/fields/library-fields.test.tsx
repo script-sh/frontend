@@ -65,6 +65,6 @@ describe('library step fields', () => {
   it('says the placeholder syntax out loud instead of rendering a message key', () => {
     renderWithProviders(<FileFields payload={draft('file')} errorFor={noError} onPatch={ignore} />)
 
-    expect(screen.getByText(/\$\{NAME\} is not expanded here/)).toBeInTheDocument()
+    expect(screen.getByText(/\$\{NAME\} is not filled in/)).toBeInTheDocument()
   })
 })

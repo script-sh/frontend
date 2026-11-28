@@ -16,7 +16,7 @@ async function typeConfirmation(typed: string, onConfirm: () => void) {
       onConfirm={onConfirm}
     />,
   )
-  await userEvent.type(screen.getByLabelText('Type the title exactly to confirm'), typed)
+  await userEvent.type(screen.getByLabelText('Type the title to confirm'), typed)
   return screen.getByRole('button', { name: 'Delete' })
 }
 

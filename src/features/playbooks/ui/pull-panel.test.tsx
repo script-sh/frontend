@@ -30,7 +30,7 @@ function shown(): string[] {
 describe('what the panel refuses to offer', () => {
   it('prints no command at all for a revoked or an unchecked version', () => {
     show({ revokedAt: '2026-03-03T00:00:00Z', pullable: false })
-    expect(screen.getByText('This link is dead')).toBeInTheDocument()
+    expect(screen.getByText('Version revoked')).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/curl|scriptsh run/)
   })
 

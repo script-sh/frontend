@@ -11,11 +11,11 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { Field } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Segmented } from '@/shared/ui/segmented'
-import type { Dispatched, DispatchTarget, JobKind } from '../api/jobs'
-import { dispatchErrorKey, permissionFor } from '../model/job-view'
+import type { Dispatched, JobKind } from '../api/jobs'
+import { dispatchErrorKey, dispatchPlan, permissionFor, type TargetMode } from '../model/job-view'
 import { useDispatch } from '../model/use-jobs'
 
-type TargetMode = 'labels' | 'machines'
+const NAMES_SHOWN = 5
 
 export type JobActionsProps = {
   versionId: string
@@ -70,12 +70,12 @@ function DispatchDialog({
   const root = useTranslations()
   const dispatch = useDispatch(versionId)
   const machines = useWorkspaceMachines(workspaceId)
-  const [mode, setMode] = useState<TargetMode>('labels')
+  const [mode, setMode] = useState<TargetMode>('machines')
   const [selector, setSelector] = useState('')
   const [chosen, setChosen] = useState<string[]>([])
   const live = (machines.data?.items ?? []).filter((machine) => machine.revoked_at === null)
-  const target: DispatchTarget =
-    mode === 'labels' ? { selector: selector.trim() } : { machine_ids: chosen }
+  const { target, matched } = dispatchPlan(mode, live, chosen, selector)
+  const count = matched?.length ?? 0
 
   const failure = dispatch.error
   const error =
@@ -96,11 +96,11 @@ function DispatchDialog({
       }}
       title={t(`title.${kind}`)}
       description={t(`body.${kind}`)}
-      confirmLabel={t(`confirm.${kind}`)}
+      confirmLabel={t(`confirm.${kind}`, { count })}
       cancelLabel={root('common.cancel')}
       tone="default"
       busy={dispatch.isPending}
-      confirmDisabled={mode === 'machines' && chosen.length === 0}
+      confirmDisabled={count === 0}
       error={error}
       onConfirm={() =>
         dispatch.mutate({ kind, target }, { onSuccess: (dispatched) => onDispatched(dispatched) })
@@ -111,11 +111,15 @@ function DispatchDialog({
           label={t('target')}
           value={mode}
           options={[
-            { value: 'labels', label: t('byLabels') },
             { value: 'machines', label: t('byMachines') },
+            { value: 'labels', label: t('byLabels') },
+            { value: 'all', label: t('allMachines') },
           ]}
           onChange={setMode}
         />
+        {mode === 'machines' ? null : (
+          <MatchLine mode={mode} selector={selector} matched={matched} />
+        )}
         {mode === 'labels' ? (
           <Field label={t('selector')} description={t('selectorHint')}>
             <Input
@@ -124,7 +128,7 @@ function DispatchDialog({
               onChange={(event) => setSelector(event.target.value)}
             />
           </Field>
-        ) : (
+        ) : mode === 'all' ? null : (
           <MachinePicker
             machines={live}
             chosen={chosen}
@@ -140,6 +144,35 @@ function DispatchDialog({
         ) : null}
       </div>
     </ConfirmDialog>
+  )
+}
+
+function MatchLine({
+  mode,
+  selector,
+  matched,
+}: {
+  mode: TargetMode
+  selector: string
+  matched: { id: string; name: string }[] | null
+}): ReactNode {
+  const t = useTranslations('jobs.dispatch')
+  if (matched === null) {
+    return <p className="m-0 text-body-small text-fg-danger">{t('invalidSelector')}</p>
+  }
+  if (mode === 'labels' && selector.trim() === '') return null
+  if (matched.length === 0) {
+    return <p className="m-0 text-body-small text-fg-muted">{t('noMatch')}</p>
+  }
+  const names = matched.slice(0, NAMES_SHOWN).map((machine) => machine.name)
+  return (
+    <p aria-live="polite" className="m-0 text-body-small">
+      {t('matches', {
+        count: matched.length,
+        names: names.join(', '),
+        more: matched.length - names.length,
+      })}
+    </p>
   )
 }
 

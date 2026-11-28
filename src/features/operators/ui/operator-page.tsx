@@ -371,7 +371,9 @@ export function OperatorPage({
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       {back}
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="m-0 text-title-large">{operator.name}</h1>
+        <h1 className="m-0 text-title-page">
+          {operator.kind === 'assistant' ? t('assistantName') : operator.name}
+        </h1>
         <Badge
           tone={
             operator.state === 'active'

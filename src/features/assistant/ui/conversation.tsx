@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useRef } from 'react'
-import { allows, useWorkspaceRole } from '@/features/workspaces'
+import { allows, useCurrentWorkspace, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { Flash } from '@/shared/ui/flash'
 import { IconArrowDown } from '@/shared/ui/icon'
@@ -13,7 +13,9 @@ import { liveSuggestions } from '../model/suggestions'
 import { blocksOf } from '../model/timeline'
 import { silentPause } from '../model/turns'
 import type { Chat } from '../model/use-chat'
+import { useComposerOpen } from '../model/use-composer-open'
 import { useFollowBottom } from '../model/use-follow-bottom'
+import { usePageContext } from '../model/use-page-context'
 import { PartView, PauseNotice } from './part-view'
 import { StepsTimeline } from './steps-timeline'
 import { SuggestionChips } from './suggestion-chips'
@@ -76,7 +78,7 @@ function ConversationBody({ chat, compact }: { chat: Chat; compact: boolean }): 
   const role = useWorkspaceRole(session?.workspace_id)
   const manager = allows(role, 'manage')
 
-  if (chat.sessionId === null) return <Welcome />
+  if (chat.sessionId === null) return <Welcome chat={chat} />
 
   if (
     chat.loadState === 'not-found' ||
@@ -145,12 +147,32 @@ function ConversationBody({ chat, compact }: { chat: Chat; compact: boolean }): 
   )
 }
 
-function Welcome(): ReactNode {
+const STARTERS = ['inventory', 'playbook', 'drift', 'offline'] as const
+
+function Welcome({ chat }: { chat: Chat }): ReactNode {
   const t = useTranslations('assistant.welcome')
+  const workspaceId = useCurrentWorkspace().current?.id ?? ''
+  const open = useComposerOpen(chat, workspaceId)
+  const pageContext = usePageContext()
+  const disabled = !open || chat.working || chat.sending
   return (
     <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-2 px-6 py-16">
       <h1 className="m-0 text-title-page">{t('title')}</h1>
       <p className="m-0 text-body-medium text-fg-muted">{t('subtitle')}</p>
+      <ul aria-label={t('startersLabel')} className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+        {STARTERS.map((starter) => (
+          <li key={starter}>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => void chat.send(t(`starters.${starter}`), pageContext)}
+              className="cursor-pointer rounded-full border border-border-default bg-control px-3 py-1.5 text-left text-body-small text-fg-default transition-colors duration-[var(--duration-fast)] ease-[var(--easing)] hover:bg-muted disabled:cursor-not-allowed disabled:text-fg-disabled"
+            >
+              {t(`starters.${starter}`)}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

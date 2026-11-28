@@ -42,7 +42,7 @@ describe('publish error rendering', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Publish version' }))
 
-    await screen.findByText('This playbook is too large to send. Remove or shorten a step.')
+    await screen.findByText('Too large to send. Remove or shorten a step.')
     expect(screen.getByLabelText('Package name')).not.toHaveAttribute('aria-invalid')
   })
 
@@ -75,11 +75,11 @@ describe('T-16b feedback', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Publish version' }))
 
-    await screen.findByText(/the playbook moved to version 2 while you were editing/i)
+    await screen.findByText(/version 2 appeared while you were editing/i)
     expect(postVersion).not.toHaveBeenCalled()
     expect(screen.queryByRole('alertdialog')).toBeNull()
 
-    const region = screen.getByText(/the playbook moved to version 2/i).closest('[aria-live]')
+    const region = screen.getByText(/version 2 appeared/i).closest('[aria-live]')
     expect(region).toHaveAttribute('aria-live', 'polite')
     await waitFor(() => expect(region).toBe(document.activeElement))
   })
