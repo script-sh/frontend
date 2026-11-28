@@ -30,7 +30,7 @@ export function PlaybookTabs({ playbookId, selected, showSettings }: PlaybookTab
     <UnderlineNav aria-label={t('label')}>
       {tabs.map(({ tab, href }) => (
         <UnderlineNavItem key={tab} href={href} selected={selected === tab}>
-          {tab === 'run' ? delivery('tab') : t(tab)}
+          {tab === 'run' ? delivery('tab') : tab === 'steps' ? t('overview') : t(tab)}
         </UnderlineNavItem>
       ))}
     </UnderlineNav>

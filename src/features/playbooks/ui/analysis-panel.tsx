@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { Badge, type BadgeProps } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { IconShieldCheck } from '@/shared/ui/icon'
-import { Panel } from '@/shared/ui/panel'
+import { Panel, useEmbedded } from '@/shared/ui/panel'
 import { Spinner } from '@/shared/ui/spinner'
 import type { SeverityValue } from '../api/types'
 import { useAnalysis } from '../model/use-analysis'
@@ -23,10 +23,11 @@ export function AnalysisPanel({ versionId }: { versionId: string }): ReactNode {
   const check = useTranslations('playbooks.check')
   const { query, retry } = useAnalysis(versionId)
   const analysis = query.data
+  const embedded = useEmbedded()
 
   if (analysis === undefined || analysis.status === 'unavailable') return null
 
-  const header = (
+  const header = embedded ? null : (
     <h3 className="m-0 inline-flex items-center gap-2 text-title-small">
       <span className="text-fg-accent">
         <IconShieldCheck />

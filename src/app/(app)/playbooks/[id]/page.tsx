@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations()
-  return { title: `${t('playbooks.nav.steps')} · ${t('common.appName')}` }
+  return { title: `${t('playbooks.nav.overview')} · ${t('common.appName')}` }
 }
 
 export default async function PlaybookPage({

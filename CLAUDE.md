@@ -634,3 +634,19 @@ Steps, Run, Versions, Activity, Settings - and opens on its steps; Overview fold
 sentence (`stepSentence`, `playbooks.sentence.*`, rendered by `StepSentenceText` with the values in `<code>`); the copy
 avoids *run* / *выполн* / *запуст* because `playbook-copy.test.ts` forbids them outside its exempt namespaces. The
 request page shows every step open, and the high-impact banner (`confirm_phrase` present) heads Decide.
+
+**`feature/boards`** (`docs/planning/UI_OVERHAUL_PLAN.md` U1, U2, U4): the playbook's first tab is **Overview**, a **board** of
+blocks the person arranges. `shared/ui/board` is domain-free: a 12-column CSS grid (`grid-flow-row-dense`, content-sized
+rows, container queries so a span narrows with the page), spans 3/4/6/8/12 and heights auto/S/M/L. *Customize* turns on
+dragging by the grip (`@dnd-kit/sortable`, keyboard too), resizing by the right edge (Arrow keys on the handle), the height
+picker, hiding and **Add block**; outside it each block folds from its header. The layout is pure functions in
+`board-layout.ts` (`reconcile` keeps the saved order, drops unknown ids, puts a block new to the registry after its nearest
+saved predecessor, clamps spans to `minSpan`, survives corrupt storage) saved per user in `localStorage`
+`sh:board:<board>:<user id>` behind `LayoutStore`, so a server store can replace it. A block is one `WidgetDefinition`
+(`id`, icon, title, one-line description, optional `hint` for a `HelpTip`, spans, `available(context)`, `Summary`, `Body`);
+`flush` blocks wrap their body in `EmbeddedPanels`, which makes any existing `Panel` drop its frame and its `PanelHeader`
+title, so a panel becomes a block without changes (`useEmbedded` hides an inner duplicate title). The playbook board is
+`features/playbooks/ui/overview-board.tsx`: Steps, Run it yourself, Facts, Safety review, Step types (donut), Usage (tiles
+with sparklines), Runs per day, Jobs, Versions (a timeline of six), and, hidden by default, Who fetched it and Run reports.
+Export, Fork and Duplicate moved into a `…` menu. New in `shared/ui`: `Tooltip`, `HelpTip`/`Popover` (Radix), `StatusPill`,
+`Tag`, `chart/donut`, `chart/composition-bar`, `chart/meter`, `chart/sparkline`.

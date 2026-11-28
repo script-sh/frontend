@@ -36,6 +36,10 @@ const MODULE_STYLE: Record<Module, { color: string; icon: ReactNode }> = {
   cron: { color: 'var(--module-cron)', icon: <IconClock /> },
 }
 
+export function moduleColor(module: Module): string {
+  return MODULE_STYLE[module].color
+}
+
 export function ModuleMark({ module }: { module: Module }): ReactNode {
   const style = MODULE_STYLE[module]
   return (

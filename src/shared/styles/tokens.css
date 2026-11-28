@@ -126,9 +126,19 @@
     0 0 0 1px rgba(20, 20, 40, 0.06), 0 8px 24px -6px rgba(20, 20, 40, 0.16),
     0 2px 6px -2px rgba(20, 20, 40, 0.08);
   --shadow-primary-glow: 0 1px 2px rgba(20, 20, 40, 0.18);
+  --tooltip-bgColor: #17171c;
+  --tooltip-fgColor: #f4f4f6;
+  --board-drop-bgColor: rgba(91, 79, 245, 0.06);
+  --widget-height-s: 240px;
+  --widget-height-m: 400px;
+  --widget-height-l: 640px;
+  --sidebar-rail-width: 60px;
 }
 
 .dark {
+  --tooltip-bgColor: #ececf1;
+  --tooltip-fgColor: #111116;
+  --board-drop-bgColor: rgba(124, 108, 255, 0.1);
   --bgColor-canvas: #08080b;
   --bgColor-default: #0e0e12;
   --bgColor-muted: #131318;

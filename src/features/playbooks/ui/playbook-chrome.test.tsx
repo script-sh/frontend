@@ -88,7 +88,7 @@ describe('PlaybookChrome slots', () => {
   })
 
   it.each([
-    [routes.playbook('pb-1'), 'Steps'],
+    [routes.playbook('pb-1'), 'Overview'],
     [routes.playbookRun('pb-1'), 'Run'],
     [routes.playbookSettings('pb-1'), 'Settings'],
     [routes.playbookCompare('pb-1'), 'Versions'],
