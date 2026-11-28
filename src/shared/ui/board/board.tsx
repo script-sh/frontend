@@ -291,14 +291,12 @@ function WidgetFrame<C>({
         <div className="ml-auto flex min-w-0 items-center gap-1">
           {Summary === undefined || editing ? null : <Summary context={context} />}
           {editing ? (
-            <>
-              <IconButton
-                label={t('hide')}
-                onClick={() => onChange((layout) => setHidden(layout, item.id, true))}
-              >
-                <IconEyeOff />
-              </IconButton>
-            </>
+            <IconButton
+              label={t('hide')}
+              onClick={() => onChange((layout) => setHidden(layout, item.id, true))}
+            >
+              <IconEyeOff />
+            </IconButton>
           ) : (
             <IconButton
               label={item.collapsed ? t('expand') : t('collapse')}
