@@ -111,7 +111,7 @@ describe('Composer', () => {
       retryAfterSeconds: 7,
     })
     renderWithProviders(<Composer chat={chatWith({ sendError: error })} workspaceId="w" />)
-    expect(screen.getByText('Too many messages - try again in 7 s')).toBeInTheDocument()
+    expect(screen.getByText('Too many messages — try again in 7 s')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Send' })).toHaveAttribute('aria-disabled', 'true')
   })
 

@@ -1,4 +1,4 @@
-import type { Job, JobKind, StepStatus } from '../api/jobs'
+import type { DispatchTarget, Job, JobKind, StepStatus } from '../api/jobs'
 
 export type Tone = 'neutral' | 'success' | 'attention' | 'danger' | 'accent'
 
@@ -92,4 +92,54 @@ export function requesterOf(
     return { kind: 'person', name: job.requested_by.username ?? `#${job.requested_by.id}` }
   }
   return null
+}
+
+export type TargetMode = 'machines' | 'labels' | 'all'
+
+export type DispatchPlan = {
+  target: DispatchTarget
+  matched: { id: string; name: string }[] | null
+}
+
+const LABEL_KEY = /^[a-z0-9][a-z0-9_.-]{0,62}$/
+const LABEL_VALUE = /^[A-Za-z0-9_.-]{0,63}$/
+
+function selectorPairs(text: string): [string, string][] | null {
+  const pairs: [string, string][] = []
+  for (const part of text.split(',')) {
+    if (part.trim() === '') continue
+    const [key = '', ...rest] = part.trim().split('=')
+    const value = rest.join('=')
+    if (rest.length === 0 || !LABEL_KEY.test(key) || !LABEL_VALUE.test(value)) return null
+    pairs.push([key, value])
+  }
+  return pairs
+}
+
+export function dispatchPlan<
+  M extends { id: string; name: string; labels: Record<string, string> },
+>(
+  mode: TargetMode,
+  machines: readonly M[],
+  chosen: readonly string[],
+  selector: string,
+): DispatchPlan {
+  if (mode === 'all') return { target: { selector: '' }, matched: [...machines] }
+  if (mode === 'machines') {
+    const ids = machines.filter((machine) => chosen.includes(machine.id)).map((each) => each.id)
+    return {
+      target: { machine_ids: ids },
+      matched: machines.filter((machine) => ids.includes(machine.id)),
+    }
+  }
+  const text = selector.trim()
+  const pairs = selectorPairs(text)
+  if (pairs === null) return { target: { selector: text }, matched: null }
+  if (pairs.length === 0) return { target: { selector: text }, matched: [] }
+  return {
+    target: { selector: text },
+    matched: machines.filter((machine) =>
+      pairs.every(([key, value]) => machine.labels[key] === value),
+    ),
+  }
 }

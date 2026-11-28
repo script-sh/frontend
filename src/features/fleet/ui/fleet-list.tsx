@@ -180,6 +180,9 @@ function PlaybookCell({ playbooks }: { playbooks: MachineSummary['playbooks'] })
   )
 }
 
+const ROW_GRID =
+  'grid grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-4'
+
 function Row({ machine }: { machine: MachineSummary }): ReactNode {
   const t = useTranslations('fleet')
   const locale = useLocale()
@@ -188,7 +191,10 @@ function Row({ machine }: { machine: MachineSummary }): ReactNode {
       <Link
         href={routes.fleetMachine(machine.id)}
         variant="plain"
-        className="grid grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-4 rounded-medium px-4 py-3 transition-colors hover:bg-neutral-muted"
+        className={cn(
+          ROW_GRID,
+          'rounded-medium px-4 py-3 transition-colors hover:bg-neutral-muted',
+        )}
       >
         <span className="flex min-w-0 flex-col gap-1">
           <span className="flex items-center gap-2 text-body-medium text-weight-semibold">
@@ -264,11 +270,22 @@ export function FleetList(): ReactNode {
           <p className="m-0 text-body-small text-fg-muted">
             {t('count', { count: machines.data.total })}
           </p>
-          <ul className="m-0 flex list-none flex-col gap-1 rounded-large border border-border-default bg-default p-1">
-            {machines.data.items.map((machine) => (
-              <Row key={machine.id} machine={machine} />
-            ))}
-          </ul>
+          <div className="flex flex-col gap-1 rounded-large border border-border-default bg-default p-1">
+            <div
+              aria-hidden="true"
+              className={cn(ROW_GRID, 'px-4 pt-2 text-body-small text-fg-subtle')}
+            >
+              <span>{t('columns.machine')}</span>
+              <span>{t('columns.playbooks')}</span>
+              <span>{t('columns.system')}</span>
+              <span className="text-right">{t('columns.seen')}</span>
+            </div>
+            <ul className="m-0 flex list-none flex-col gap-1 p-0">
+              {machines.data.items.map((machine) => (
+                <Row key={machine.id} machine={machine} />
+              ))}
+            </ul>
+          </div>
           {totalPages > 1 ? (
             <nav className="flex gap-3 text-body-small" aria-label={t('pages')}>
               {filter.page > 1 ? (

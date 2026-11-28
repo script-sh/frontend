@@ -273,7 +273,7 @@ export function ReadOnlyStep({
     <li
       data-landed={landed ? 'true' : undefined}
       className={cn(
-        'overflow-hidden rounded-large border shadow-[var(--shadow-resting-small)]',
+        'group overflow-hidden rounded-large border shadow-[var(--shadow-resting-small)]',
         change === undefined ? 'border-border-default bg-default' : CHANGE_CLASSES[change],
         landed && 'step-land',
       )}
@@ -301,7 +301,7 @@ export function ReadOnlyStep({
           heading
         )}
         <span
-          className="ml-auto hidden shrink-0 font-mono text-body-small text-fg-subtle sm:inline"
+          className="ml-auto hidden shrink-0 font-mono text-body-small text-fg-subtle opacity-0 transition-opacity duration-[var(--duration-fast)] group-focus-within:opacity-100 group-hover:opacity-100 sm:inline"
           title={step.hash_id}
         >
           <VisuallyHidden>{t('versions.hashId')}</VisuallyHidden>

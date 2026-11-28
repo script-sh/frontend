@@ -74,24 +74,29 @@ export function AnalysisPanel({ versionId }: { versionId: string }): ReactNode {
           {analysis.findings.map((finding) => (
             <li
               key={`${finding.step_index}:${finding.category}:${finding.message}`}
-              className="flex flex-wrap items-baseline gap-2"
+              className="flex items-baseline gap-2"
             >
               <Badge tone={VERDICT_TONES[finding.severity]}>
                 {t(`severity.${finding.severity}`)}
               </Badge>
-              <span className="text-body-small text-weight-medium">
+              <span className="shrink-0 text-body-small text-weight-medium">
                 {finding.step_index === null
                   ? check('whole')
                   : check('step', { number: finding.step_index + 1 })}
               </span>
-              <span className="text-body-small">{finding.message}</span>
+              <span className="min-w-0 flex-1 text-body-small">{finding.message}</span>
             </li>
           ))}
         </ul>
       )}
       <p className="m-0 text-body-small text-fg-subtle">
-        {t('disclaimer', { analyzer: analysis.analyzer ?? '—' })}
+        {t('disclaimer', { analyzer: modelName(analysis.analyzer) })}
       </p>
     </Panel>
   )
+}
+
+function modelName(analyzer: string | null): string {
+  if (analyzer === null) return '—'
+  return analyzer.slice(analyzer.indexOf(':') + 1)
 }

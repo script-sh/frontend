@@ -400,10 +400,12 @@ function Loaded({
   workspace,
   operatorsTab,
   aiTab,
+  tokenInstall,
 }: {
   workspace: Workspace
   operatorsTab: (workspaceId: string) => ReactNode
   aiTab: (workspaceId: string) => ReactNode
+  tokenInstall: (secret: string) => ReactNode
 }): ReactNode {
   const t = useTranslations('workspaces')
   const session = useSession()
@@ -442,7 +444,6 @@ function Loaded({
           </UnderlineNavItem>
         ))}
       </UnderlineNav>
-      <p className="m-0 -mt-2 text-body-medium text-fg-muted">{t(`tabIntro.${selected}`)}</p>
       {selected === 'members' ? (
         <>
           <div data-spotlight="members">
@@ -471,7 +472,7 @@ function Loaded({
       ) : null}
       {selected === 'machines' ? (
         <div data-spotlight="machine_tokens">
-          <MachineTokensSection workspaceId={workspace.id} />
+          <MachineTokensSection workspaceId={workspace.id} install={tokenInstall} />
         </div>
       ) : null}
       {selected === 'operators' ? operatorsTab(workspace.id) : null}
@@ -507,10 +508,12 @@ export function WorkspaceSettings({
   workspaceId,
   operatorsTab,
   aiTab,
+  tokenInstall,
 }: {
   workspaceId: string
   operatorsTab: (workspaceId: string) => ReactNode
   aiTab: (workspaceId: string) => ReactNode
+  tokenInstall: (secret: string) => ReactNode
 }): ReactNode {
   const t = useTranslations('workspaces')
   const { workspaces } = useCurrentWorkspace()
@@ -522,7 +525,12 @@ export function WorkspaceSettings({
   return (
     <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
       {workspace !== null ? (
-        <Loaded workspace={workspace} operatorsTab={operatorsTab} aiTab={aiTab} />
+        <Loaded
+          workspace={workspace}
+          operatorsTab={operatorsTab}
+          aiTab={aiTab}
+          tokenInstall={tokenInstall}
+        />
       ) : workspaces === undefined ? (
         <Skeleton height={160} radius="medium" />
       ) : (

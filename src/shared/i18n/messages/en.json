@@ -19,7 +19,7 @@
     "cards": {
       "forbidden": "Not available to you",
       "notFound": "No longer exists",
-      "failed": "This could not be loaded."
+      "failed": "Could not load."
     },
     "capabilitySources": {
       "generate_steps": "generated steps",
@@ -66,7 +66,6 @@
       "playbookId": "Copy the playbook ID",
       "versionId": "Copy the version ID",
       "machineId": "Copy the machine ID",
-      "address": "Copy the address",
       "url": "Copy the URL",
       "checksum": "Copy the checksum"
     }
@@ -84,7 +83,6 @@
   },
   "auth": {
     "login": {
-      "title": "Sign in",
       "emailLabel": "Email",
       "passwordLabel": "Password",
       "forgotPassword": "Forgot password?",
@@ -95,7 +93,6 @@
       "lead": "An AI that changes your servers only through typed, checked, approved and signed steps — never with SSH."
     },
     "signup": {
-      "title": "Create your account",
       "emailLabel": "Email",
       "passwordLabel": "Password",
       "usernameLabel": "Username",
@@ -103,14 +100,14 @@
       "emailExists": "An account with this email already exists.",
       "haveAccount": "Existing user?",
       "signInLink": "Log in",
-      "lead": "For teams who want AI on their servers without handing anyone a shell: every change is a typed step, checked, approved by a person and signed."
+      "lead": "AI on your servers, without giving anyone a shell."
     },
     "forgot": {
       "title": "Reset your password",
       "emailLabel": "Email",
       "submit": "Send reset link",
       "sentHeading": "Check your email",
-      "sent": "If that address is registered, a link is on its way. The link is valid for one hour.",
+      "sent": "If that address has an account, we sent a link. It works for one hour.",
       "tryDifferent": "Try a different address",
       "backToLogin": "Back to sign in"
     },
@@ -119,10 +116,10 @@
       "passwordLabel": "New password",
       "submit": "Change password",
       "successHeading": "Password changed",
-      "success": "Your password has been changed. All devices have been signed out.",
+      "success": "You are signed out on all devices.",
       "invalidHeading": "Link no longer valid",
       "requestNewLink": "Request a new link",
-      "retrySameLink": "The link is still valid — fix the highlighted field and try again."
+      "retrySameLink": "The link still works. Fix the highlighted field."
     },
     "verify": {
       "title": "Confirming your email",
@@ -132,52 +129,48 @@
       "invalidHeading": "Link no longer valid",
       "resend": "Resend confirmation email",
       "resendSent": "Sent. Check your inbox.",
-      "signInToResend": "Sign in and request a new link from Settings.",
-      "firstVerification": "Verifying an address for the first time removes the connected accounts, access tokens and two-factor sign-in that were set up before it."
+      "signInToResend": "Sign in to request a new link in Settings."
     },
     "reactivate": {
       "title": "Restoring your account",
       "successHeading": "Account restored",
-      "success": "Your account has been restored. Sign in to continue.",
+      "success": "Sign in to continue.",
       "invalidHeading": "Link no longer valid"
     },
     "notice": {
-      "passwordChanged": "Your password has been changed. Sign in again.",
-      "deactivated": "Your account has been deactivated.",
+      "passwordChanged": "Password changed. Sign in again.",
+      "deactivated": "Your account is deactivated.",
       "sessionEnded": "Your session has ended. Sign in again."
     },
-    "loginSubtitle": "Log in to your account",
     "signupSubtitle": "Create your account",
-    "emailHint": "You will need access to this address to verify it.",
-    "tagline": "Infrastructure as a URL.",
     "code": {
       "title": "Sign in with a code",
-      "subtitle": "We will email you a six-digit code. No password needed.",
+      "subtitle": "We email you a six-digit code.",
       "send": "Email me a code",
       "enterTitle": "Enter your code",
-      "sentTo": "If {email} has an account, a code is on its way. It works once and expires in 10 minutes.",
+      "sentTo": "If {email} has an account, we sent a code. It expires in 10 minutes.",
       "codeLabel": "Six-digit code",
-      "codeHint": "Paste it whole — spaces and dashes are ignored.",
+      "codeHint": "Spaces and dashes are fine.",
       "resend": "Send a new code",
       "resendIn": "Send a new code in {seconds, plural, one {# second} other {# seconds}}",
       "changeEmail": "Use a different email",
       "usePassword": "Sign in with a password instead",
-      "firstVerification": "If this address was never verified, signing in with a code verifies it and removes what was set up before: connected accounts, access tokens, two-factor, your password and your other sessions."
+      "firstVerification": "Not confirmed yet? Signing in confirms the address and removes your password, 2FA, tokens, linked accounts and other sessions."
     },
     "showcase": {
       "eyebrow": "A control plane for AI on servers",
       "headlineStart": "Let AI change your servers.",
       "headlineAccent": "Never hand it a shell.",
-      "lead": "Every change is a typed step: checked by the safety gate, approved by a person, signed, and applied by the agent — with a report for each step.",
-      "pointOne": "Nobody gets a shell: the agent applies only signed, approved steps",
-      "pointTwo": "Every version checked by a blocking safety gate, then approved by a person",
-      "pointThree": "Apply it twice — the second time changes nothing"
+      "lead": "AI proposes, you approve, the agent applies — step by step.",
+      "pointOne": "Nobody gets a shell",
+      "pointTwo": "Every version is checked and approved by a person",
+      "pointThree": "Apply twice — the second time changes nothing"
     },
     "mfa": {
       "heading": "Two-factor sign-in",
       "lead": "Enter the six-digit code from your authenticator app.",
       "codeLabel": "Code",
-      "codeHint": "Lost your phone? Enter one of your recovery codes instead.",
+      "codeHint": "Lost your phone? Use a recovery code.",
       "submit": "Verify",
       "back": "Back to sign-in"
     },
@@ -185,7 +178,7 @@
       "continueWith": "Continue with {provider}",
       "or": "or",
       "returnTitle": "Signing in with {provider}",
-      "working": "Checking what {provider} sent back…",
+      "working": "Checking with {provider}…",
       "cancelled": "Signing in with {provider} was cancelled.",
       "backToSignIn": "Back to sign in",
       "backToSettings": "Back to settings"
@@ -195,7 +188,7 @@
     "required": "This field is required.",
     "tooLong": "Too long.",
     "password_too_short": "Use at least 8 characters.",
-    "password_too_long_bytes": "Too long — at most 72 bytes. Accented and non-Latin characters count as more than one.",
+    "password_too_long_bytes": "Too long — 72 bytes at most. Accented and non-Latin letters count as several.",
     "username_reserved": "This username is reserved."
   },
   "errors": {
@@ -207,52 +200,52 @@
     "invalid_credentials": "Incorrect email or password.",
     "wrong_password": "That password is not correct.",
     "session_ended": "Your session has ended. Sign in again.",
-    "invalid_verification_token": "This confirmation link is no longer valid or has already been used.",
-    "invalid_reset_token": "This password reset link is no longer valid. Request a new one.",
-    "invalid_reactivation_token": "This restore link is no longer valid.",
+    "invalid_verification_token": "This confirmation link has expired or was already used.",
+    "invalid_reset_token": "This reset link has expired. Request a new one.",
+    "invalid_reactivation_token": "This restore link has expired.",
     "email_already_taken": "An account with this email already exists.",
-    "username_already_taken": "This username is taken. Try another.",
+    "username_already_taken": "This username is taken.",
     "username_retired": "This username is not available.",
     "conflict": "Some of these details are already taken.",
-    "invalid_email": "Enter a valid email address (70 characters maximum).",
-    "invalid_username": "3–50 characters: lowercase letters, digits, hyphen and underscore, starting and ending with a letter or digit.",
-    "weak_password": "That password is too long — 72 bytes maximum. Accented and non-Latin characters count as more than one.",
+    "invalid_email": "Enter a valid email, up to 70 characters.",
+    "invalid_username": "3–50 lowercase letters, digits, hyphens or underscores, starting and ending with a letter or digit.",
+    "weak_password": "Too long — 72 bytes at most. Accented and non-Latin letters count as several.",
     "validation_error": "Check the highlighted fields.",
     "validation_error_field": "Check this field.",
     "too_many_requests_in": "Too many attempts. Try again in {duration}.",
     "too_many_requests": "Too many attempts. Try again in a few minutes.",
-    "service_unavailable": "This is temporarily unavailable. Try again in a moment.",
+    "service_unavailable": "Temporarily unavailable. Try again in a moment.",
     "payload_too_large": "That request was too large.",
     "session_not_found": "That session has already ended.",
     "not_found": "Not found.",
     "forbidden": "You do not have access to that.",
     "unknown": "Something went wrong. Try again.",
-    "network": "Can't reach the server. Check your connection and try again.",
-    "timeout": "The server took too long to respond. Try again.",
+    "network": "Can't reach the server. Check your connection.",
+    "timeout": "The server took too long. Try again.",
     "username_reserved": "This username is reserved.",
-    "invalid_login_code": "That code is wrong, expired or already used. After five wrong tries it stops working — send a new one.",
-    "invalid_mfa_code": "That code is not right. Use the current one from your app, or an unused recovery code.",
-    "mfa_challenge_expired": "That sign-in took too long or had too many wrong codes. Sign in again.",
-    "mfa_unavailable": "Two-factor sign-in is not available on this server right now. Try again later.",
+    "invalid_login_code": "That code is wrong, expired or used. After five wrong tries, send a new one.",
+    "invalid_mfa_code": "That code is wrong. Enter the current one from your app, or a recovery code.",
+    "mfa_challenge_expired": "Sign-in timed out or had too many wrong codes. Sign in again.",
+    "mfa_unavailable": "Two-factor sign-in is unavailable right now. Try again later.",
     "mfa_enabled": "Two-factor sign-in is already on.",
     "mfa_not_enabled": "Two-factor sign-in is not on.",
     "mfa_not_set_up": "Start the setup again.",
-    "oauth_state_invalid": "This sign-in expired or was started in another browser. Please start again.",
-    "oauth_code_invalid": "The provider did not confirm the sign-in. Please start again.",
-    "oauth_email_unverified": "The provider has no verified email address for this account. Verify one there and try again.",
-    "oauth_account_exists": "An account with this email already exists. Sign in to it — an emailed code works — and connect the provider in settings.",
+    "oauth_state_invalid": "This sign-in expired or was started in another browser. Start again.",
+    "oauth_code_invalid": "The provider did not confirm the sign-in. Start again.",
+    "oauth_email_unverified": "The provider has no verified email for this account. Verify one there, then try again.",
+    "oauth_account_exists": "An account with this email exists. Sign in with an emailed code, then connect the provider in Settings.",
     "oauth_account_deactivated": "This account is deactivated. We emailed you a link to reactivate it.",
     "oauth_identity_taken": "This provider account is already connected to another account.",
     "oauth_provider_linked": "Another account at this provider is already connected.",
-    "oauth_unavailable": "The provider cannot be reached right now. Please try again.",
+    "oauth_unavailable": "The provider is not responding. Try again.",
     "oauth_provider_not_found": "Signing in with this provider is not set up here.",
-    "username_already_claimed": "Your username is already chosen and cannot be changed.",
+    "username_already_claimed": "You already chose your username. It cannot change.",
     "listing_requires_public": "Only a public playbook can be listed.",
     "catalog_entry_not_found": "This playbook is no longer in the catalog.",
-    "reauthentication_required": "Confirm it is you first, then try again.",
-    "email_unverified": "Verify your email address first.",
-    "ai_key_required": "Changing the address needs the key entered again.",
-    "ai_person_limit_reached": "You have spent your share of this workspace's AI budget for today; it renews at midnight UTC."
+    "reauthentication_required": "Confirm it is you, then try again.",
+    "email_unverified": "Confirm your email first.",
+    "ai_key_required": "Enter the key again to change the address.",
+    "ai_person_limit_reached": "You have used your AI budget here for today. It renews tomorrow."
   },
   "playbooks": {
     "list": {
@@ -265,18 +258,17 @@
       "firstPage": "Go to the first page",
       "empty": {
         "title": "No playbooks yet.",
-        "body": "A playbook describes what a server should end up with — packages, files, services — as typed steps. Each publish is checked by the safety gate and kept as a version you can return to. Start from a template, describe it to the AI, or add the steps yourself.",
+        "body": "A playbook says what a server should have. Start from a template or ask the assistant.",
         "cta": "New playbook"
       },
-      "subtitle": "Recipes for your servers: typed steps, checked before publishing and kept as versions.",
+      "subtitle": "Typed steps for your servers, checked and versioned.",
       "search": {
         "label": "Search playbooks",
         "placeholder": "Search by title…",
         "clear": "Clear filters",
         "noMatches": "Nothing matches.",
-        "noMatchesHint": "Try another word or tag, or clear the filters.",
-        "tagsLabel": "Filter by tag",
-        "allTags": "All"
+        "noMatchesHint": "Try another word or clear the filters.",
+        "tagsLabel": "Filter by tag"
       }
     },
     "pagination": {
@@ -295,13 +287,12 @@
       "created": "created {time}",
       "open": "Open",
       "useAsBase": "Use as a base",
-      "useAsBaseConfirm": "You have unsaved changes for this playbook. Replace them with version {number}?",
-      "revoked": "This version was revoked on {date}.",
+      "useAsBaseConfirm": "Replace your unsaved changes with version {number}?",
+      "revoked": "Revoked {date}.",
       "hashId": "Content hash",
       "context": "Context",
-      "osTarget": "Operating system",
       "empty": "No versions yet.",
-      "notServable": "Not servable",
+      "notServable": "Not downloadable",
       "compare": {
         "action": "Compare with previous",
         "title": "v{base} → v{head}",
@@ -312,30 +303,25 @@
         "context": "Playbook context",
         "backToVersions": "Back to versions",
         "missing": "Pick two versions of this playbook to compare.",
-        "legend": {
-          "added": "Added",
-          "removed": "Removed",
-          "kept": "Unchanged"
-        },
         "noStepChanges": "No step changes.",
         "moreChanges": "{count, plural, one {and # more change} other {and # more changes}}"
       },
       "restore": "Restore this version",
       "restoreTitle": "Restore version {number}?",
-      "restoreBody": "This publishes version {next} with the steps, settings and systems of version {number}. It goes through the same checks and approval as any edit, and machines following the playbook pick it up.",
+      "restoreBody": "Publish version {number}'s steps again as version {next}?",
       "restoreConfirm": "Publish version {next}",
       "restoredFrom": "Restores an earlier version",
-      "restoreUnchanged": "The current version already is this content."
+      "restoreUnchanged": "The current version is already the same."
     },
     "errors": {
       "invalidOsTarget": "That operating system is not supported.",
-      "invalidPlaybookTitle": "That title is not allowed. Use 1 to 200 characters.",
+      "invalidPlaybookTitle": "Use 1 to 200 characters.",
       "confirmationMismatch": "That does not match the title.",
-      "stepPayloadTooLarge": "One step is larger than 64 KiB once stored. The server does not say which one.",
-      "unknownModule": "This step uses a module this editor does not know.",
+      "stepPayloadTooLarge": "One step is over 64 KiB. Shorten the largest step.",
+      "unknownModule": "This editor does not know this step's module.",
       "notYours": "This playbook belongs to someone else.",
       "gone": "This playbook no longer exists.",
-      "versionRevoked": "That version was revoked, so it cannot be restored. Copy its steps into a new edit instead."
+      "versionRevoked": "That version is revoked. Copy its steps into a new edit instead."
     },
     "editor": {
       "publish": "Publish version",
@@ -344,7 +330,7 @@
       "discard": "Discard changes",
       "discardConfirm": {
         "title": "Discard your changes?",
-        "body": "The editor goes back to the published version. This cannot be undone.",
+        "body": "Back to the published version. This cannot be undone.",
         "confirm": "Discard",
         "cancel": "Keep editing"
       },
@@ -367,16 +353,16 @@
       },
       "quickAddLabel": "Quick add",
       "quickAddHelp": "Type package nginx or directory /etc/app and press Enter.",
-      "quickAddUnknown": "Start with package or directory, or use Add step.",
-      "quickAddNotHere": "command and raw_shell are added with Add step, so their fields can be shown.",
+      "quickAddUnknown": "Start with package or directory.",
+      "quickAddNotHere": "Add command and raw_shell with Add step.",
       "quickAddNeedsValue": "Add a value after the keyword.",
-      "rawShellNotice": "Checked with shellcheck when you publish — a finding blocks the version. It goes into the script as written, in its own subshell.",
+      "rawShellNotice": "Checked with shellcheck. Any finding blocks publishing.",
       "dragHandle": "Reorder step",
       "moved": "Moved to position {position} of {total}",
       "removed": "Step removed: {summary}",
       "undo": "Undo",
-      "storageUnavailable": "Changes cannot be kept on this device. Nothing is saved until you publish.",
-      "storageRefused": "This device is out of storage. An earlier copy of this document may be kept; the next load restores what was saved, not what is on screen.",
+      "storageUnavailable": "This device cannot keep drafts. Publish to save.",
+      "storageRefused": "Your device is full: this draft is not saved. Publish or copy it before leaving.",
       "osTargetLabel": "Runs on",
       "stepActions": "Step actions",
       "duplicate": "Duplicate",
@@ -389,7 +375,7 @@
       "check": "Check",
       "checking": "Checking…",
       "noTargets": "Choose at least one system.",
-      "targetsHint": "One script for all of them: it checks the machine first and stops on any other system before changing anything."
+      "targetsHint": "Stops on any other system."
     },
     "modules": {
       "package": "Package",
@@ -417,15 +403,13 @@
       "mode": "Mode",
       "modeHelp": "Leave empty for 0755.",
       "owner": "Owner",
-      "ownerHelp": "Leave empty to keep the default owner.",
       "program": "Program",
       "argument": "Argument {position}",
       "addArgument": "Add argument",
       "removeArgument": "Remove argument {position}",
-      "emptyArgumentHelp": "An empty argument is sent as an empty argument.",
       "script": "Script",
       "content": "Content",
-      "contentHelp": "Written exactly as typed. $'{'NAME'}' is not expanded here.",
+      "contentHelp": "Saved as typed; $'{'NAME'}' is not filled in.",
       "fileModeHelp": "Leave empty for 0644.",
       "line": "Line",
       "lineHelp": "Matched as a whole line, exactly.",
@@ -444,20 +428,20 @@
       "shell": "Login shell",
       "home": "Home directory",
       "groups": "Groups",
-      "groupsHelp": "Comma-separated. The user is added to these and never removed from others. The groups must exist.",
-      "userShellAlpine": "On Alpine the shell and home are set when the account is created, not changed later.",
+      "groupsHelp": "Comma-separated, existing groups. The user stays in other groups.",
+      "userShellAlpine": "On Alpine, shell and home are set only when the account is created.",
       "url": "URL",
       "sha256": "SHA-256 checksum",
-      "sha256Help": "The file is refused unless it matches. Get it from the publisher.",
+      "sha256Help": "Get it from the publisher. A mismatch stops the download.",
       "key": "Key",
       "value": "Value",
       "sysctlHelp": "Saved to /etc/sysctl.d and applied now.",
-      "templateHelp": "Written like a file, but every $'{'NAME'}' is replaced on the server from its environment. Nothing else is expanded; an unset one stops the script.",
+      "templateHelp": "$'{'NAME'}' is filled in on the server. A missing one stops the script.",
       "groupName": "Group name",
       "arch": "Architectures",
       "archHelp": "Comma-separated, e.g. x86_64, aarch64.",
       "commands": "Required commands",
-      "commandsHelp": "Comma-separated. The script stops if one is missing.",
+      "commandsHelp": "Comma-separated. A missing one stops the script.",
       "minFreeMb": "Free disk, MB",
       "minFreeHelp": "On the path below.",
       "checkPath": "Path for the disk check",
@@ -467,59 +451,58 @@
       "schedule": "Schedule",
       "scheduleHelp": "Five cron fields, or @hourly, @daily, @weekly, @monthly, @yearly.",
       "cronCommand": "Command",
-      "cronCommandHelp": "A % is escaped for you. On Ubuntu and Debian add a package step for cron first.",
+      "cronCommandHelp": "% is escaped for you. On Ubuntu and Debian, add a cron package step first.",
       "cronUser": "As user"
     },
     "draft": {
       "stale": {
         "title": "This playbook has a newer version",
-        "body": "Your unsaved changes were made against version {base}. The playbook is now on version {current}.",
+        "body": "Your changes are based on version {base}. It is now version {current}.",
         "restore": "Restore my changes",
         "keep": "Keep version {current}"
       },
       "setAside": {
         "title": "Set-aside changes",
-        "body": "Changes you set aside, made against version {base}.",
+        "body": "Made against version {base}.",
         "restore": "Restore set-aside changes",
         "discard": "Discard set-aside changes",
-        "replaceConfirm": "Restoring replaces what is in the editor now. Continue?",
-        "memoryOnly": "This device is out of storage, so the newer work is being kept in memory and will be lost if you leave the page."
+        "replaceConfirm": "This replaces what is in the editor. Continue?",
+        "memoryOnly": "Your device is full. Newer changes are lost if you leave the page."
       },
-      "keptAfterPublish": "The version was published. Your set-aside changes are still here.",
-      "serverMoved": "Nothing was published: the playbook moved to version {current} while you were editing. The editor is now based on it.",
-      "restored": "Set-aside changes restored.",
+      "keptAfterPublish": "Version published. Your set-aside changes are still here.",
+      "serverMoved": "Not published: version {current} appeared while you were editing. The editor is now based on it.",
       "pending": {
-        "active": "You have unsaved changes on this device, saved {time}.",
-        "activeStale": "You have unsaved changes made against version {base}. This playbook is now on version {current}.",
-        "setAsideOnly": "You have changes set aside on this device, made against version {base}.",
-        "setAsideAlso": "There are also changes set aside, made against version {base}.",
+        "active": "Unsaved changes on this device, saved {time}.",
+        "activeStale": "Unsaved changes to version {base}. The playbook is now on version {current}.",
+        "setAsideOnly": "Changes set aside on this device, for version {base}.",
+        "setAsideAlso": "Also set aside: changes to version {base}.",
         "continue": "Continue editing"
       }
     },
     "publish": {
       "published": "Version {number} published.",
-      "unchanged": "No changes to publish — this is the same as version {current}.",
-      "tooLarge": "This playbook is too large to send. Remove or shorten a step.",
-      "timeout": "We did not get an answer. Reload to see whether the version was published before trying again.",
-      "gateFailed": "The safety checks refused this version. Use Check to see why.",
-      "policyViolation": "This organisation's policy does not allow some of these steps."
+      "unchanged": "No changes — this matches version {current}.",
+      "tooLarge": "Too large to send. Remove or shorten a step.",
+      "timeout": "No answer. Reload and check whether the version was published before trying again.",
+      "gateFailed": "Checks failed. Use Check to see why.",
+      "policyViolation": "Your organisation's policy blocks some of these steps."
     },
     "delete": {
       "action": "Delete this playbook",
       "title": "Delete this playbook?",
-      "body": "Every version of this playbook is revoked, permanently. There is no undo.",
+      "body": "Every version is revoked and its links stop working. This cannot be undone.",
       "confirm": "Delete",
-      "typeTitle": "Type the title exactly to confirm",
+      "typeTitle": "Type the title to confirm",
       "deleted": "Playbook deleted.",
-      "zone": "Danger zone"
+      "zone": "Delete playbook"
     },
     "validation": {
       "titleTooLong": "At most 200 characters.",
       "stepsRequired": "A playbook needs at least one step.",
       "stepsTooMany": "At most 256 steps.",
       "argvRequired": "A program is required.",
-      "scriptRequired": "A script cannot be empty or only whitespace.",
-      "bodyTooLarge": "This playbook is too large to send. Remove or shorten a step.",
+      "scriptRequired": "A script cannot be empty.",
+      "bodyTooLarge": "Too large to send. Remove or shorten a step.",
       "nameRequired": "A name is required.",
       "serviceNeedsAction": "Choose a running state, a boot setting, or both.",
       "httpsRequired": "The URL must start with https://.",
@@ -561,23 +544,22 @@
         "label": "Settings sections"
       },
       "rename": "Rename",
-      "renameIsSeparate": "Renaming is saved on its own and does not publish a version.",
+      "renameIsSeparate": "Renaming does not publish a version.",
       "renameSection": "Playbook name",
-      "dangerSection": "Danger zone",
       "access": {
-        "section": "Access",
+        "section": "Who can download it",
         "visibility": "Visibility",
         "public": "Public",
         "private": "Private",
         "visibilityHint": {
-          "public": "Anyone holding a link can fetch the script. They cannot see this playbook in any list.",
-          "private": "Every link answers 404 immediately, for everyone. Existing links are frozen, not destroyed — making it public again revives them."
+          "public": "Anyone with a link can download the script.",
+          "private": "Links stop working except from allowed networks. Make it public to restore them."
         },
         "latestLink": "Allow the always-latest link",
-        "latestLinkHint": "Adds a second URL that follows the playbook instead of one version. Off by default, because it turns a rerun into something whose result can change without the runner knowing.",
+        "latestLinkHint": "A link to whatever version is newest. Reruns may then do something different.",
         "ipRules": {
           "section": "Network rules",
-          "intro": "Allow or deny the networks that may fetch this playbook. A rule takes effect on the next request to every existing link.",
+          "intro": "Allow or deny networks. Rules apply to every link at once.",
           "mode": "Rule",
           "allow": "Allow",
           "deny": "Deny",
@@ -591,32 +573,32 @@
             "opens": "Allows",
             "inactive": "Inactive while public"
           },
-          "denyWins": "Deny applies in both visibilities and wins over allow.",
-          "allowOnPublic": "Allow rules only matter on a private playbook. They are kept, and start working if you make it private.",
-          "refusedToEveryone": "This playbook is private and has no allow rule, so every network is refused — you included. Add an allow rule for the networks that should get it.",
-          "notIdentity": "An address is not a person: anyone behind an allowed office network or VPN can fetch the script.",
+          "denyWins": "Deny always applies and wins over allow.",
+          "allowOnPublic": "Allow rules work only while the playbook is private.",
+          "refusedToEveryone": "Nobody can download this playbook, you included. Add an allow rule.",
+          "notIdentity": "An address is not a person: anyone on an allowed network or VPN can download the script.",
           "exists": "This playbook already has that rule.",
-          "limit": "A playbook can have at most 50 network rules."
+          "limit": "At most 50 network rules."
         }
       },
       "tags": {
         "section": "Tags",
-        "hint": "Labels for finding this playbook on the home page. Lowercase letters, digits and hyphens; up to 10.",
+        "hint": "Up to 10 labels for finding this playbook.",
         "placeholder": "web, staging, db…",
         "add": "Add",
         "save": "Save tags",
         "remove": "Remove {tag}",
-        "invalid": "“{tag}” is not a tag: use lowercase letters, digits and hyphens, starting with a letter or digit, up to 32 characters.",
-        "tooMany": "A playbook can have at most 10 tags.",
+        "invalid": "“{tag}” is not valid: lowercase letters, digits and inner hyphens, up to 32 characters.",
+        "tooMany": "At most 10 tags.",
         "empty": "No tags yet.",
         "field": "Add tags"
       },
       "listing": {
         "section": "Catalog",
-        "intro": "A public playbook can be fetched by anybody with its link. Listed, anybody can also find it.",
+        "intro": "Anyone can find a listed playbook.",
         "label": "List in the public catalog",
-        "hint": "Its title, author, tags and the steps of the current version are shown.",
-        "needsPublic": "Only a public playbook can be listed.",
+        "hint": "Shows its title, author, tags and current steps.",
+        "needsPublic": "Only public playbooks can be listed.",
         "open": "Open in the catalog"
       }
     },
@@ -629,7 +611,7 @@
     "delivery": {
       "tab": "Run",
       "dashboard": {
-        "fetches": "Fetches, {days} days",
+        "fetches": "Downloads, {days} days",
         "machines": "Machines, {days} days",
         "finished": "Runs that finished",
         "finishedValue": "{share}%",
@@ -637,29 +619,29 @@
         "noRuns": "No runs reported",
         "lastRun": "Last run",
         "runsTitle": "Runs per day",
-        "runsSubtitle": "Every kept run report of the last 30 days, by day in your time zone.",
+        "runsSubtitle": "Reported runs over the last 30 days.",
         "succeeded": "Finished",
         "problem": "Failed or drift",
         "total": "Total",
         "day": "Day",
         "showTable": "Show as table",
         "hideTable": "Show as chart",
-        "runsEmpty": "No runs reported yet. A run started with scriptsh run reports here by itself.",
+        "runsEmpty": "No runs reported yet.",
         "runsEmptyLink": "How to run it",
         "stopsTitle": "Where runs stop",
-        "stopsSubtitle": "The step each failed run stopped at.",
+        "stopsSubtitle": "Failed runs, by step.",
         "stopsStep": "Step {step}",
         "stopsCount": "{count, plural, one {# run} other {# runs}}",
         "runTitle": "Run this playbook",
-        "runBody": "The scriptsh command, with a drift check, and how long its link lives.",
+        "runBody": "Copy the command, with an optional drift check.",
         "runLink": "Open run options",
         "allRuns": "All runs",
         "versus": "{delta} vs the previous {days} days",
         "versusShare": "{delta} pts vs the previous {days} days",
-        "fetchesTitle": "Fetches per day",
-        "fetchesSubtitle": "Every counted fetch of any version, by day in your time zone.",
-        "fetchesSeries": "Fetches",
-        "fetchesEmpty": "Nothing fetched it in the last 30 days.",
+        "fetchesTitle": "Downloads per day",
+        "fetchesSubtitle": "Downloads of any version over the last 30 days.",
+        "fetchesSeries": "Downloads",
+        "fetchesEmpty": "No downloads in the last 30 days.",
         "cardTitle": "Activity of {title}"
       },
       "title": "Run it yourself",
@@ -667,15 +649,15 @@
         "label": "Link form",
         "pinned": "This version",
         "latest": "Always latest",
-        "latestLogin": "A playbook id is resolved through your scriptsh login. A server without a login needs the moving link turned on in Settings."
+        "latestLogin": "Needs a scriptsh login, or the always-latest link allowed in Settings."
       },
       "revoked": {
-        "title": "This link is dead",
-        "body": "The version was revoked, so the URL answers 410 permanently. Publishing a new version mints a new link; this one never comes back."
+        "title": "Version revoked",
+        "body": "Its link no longer works."
       },
       "unchecked": {
-        "title": "Nothing to serve yet",
-        "body": "This version was minted before the safety gate existed, so no script was ever compiled and stored for it. Publish it again from the editor to get a link."
+        "title": "This version is too old",
+        "body": "Publish it again to get a link."
       },
       "status": {
         "ready": "Ready to run",
@@ -685,63 +667,63 @@
       "howItWorks": {
         "describe": {
           "title": "Describe",
-          "body": "Add packages, directories, commands and scripts as typed steps."
+          "body": "Packages, files and commands, as typed steps."
         },
         "publish": {
           "title": "Publish",
-          "body": "Every version is compiled and checked before it can be served."
+          "body": "Every version is checked before it can run."
         },
         "run": {
           "title": "Run",
-          "body": "Copy one line and run it on any box. Run it again — nothing changes."
+          "body": "Copy one line to any server. Running it twice changes nothing."
         }
       },
       "script": {
         "title": "Compiled script",
-        "intro": "Exactly the bytes the link serves for version {number}. Read it before you hand the command out.",
+        "intro": "The exact script of version {number}. Read it before you run it.",
         "lines": "{count, plural, one {# line} other {# lines}}",
         "download": "Download",
-        "notCompiled": "This version predates the safety checks, so no script was compiled for it. Publish it again from the editor.",
+        "notCompiled": "Too old to have a script. Publish it again from the editor.",
         "show": "Show compiled script",
         "hide": "Hide compiled script",
-        "checked": "Passed the safety gate",
+        "checked": "Passed the checks",
         "targets": {
           "label": "Target",
-          "notCompiled": "This version predates the safety checks, so nothing was compiled for it. Republish it from the editor.",
+          "notCompiled": "Too old to compile. Publish it again from the editor.",
           "bash": {
             "name": "Bash",
-            "hint": "The exact script the run command fetches and pipes into bash."
+            "hint": "The exact script the run command downloads."
           },
           "dockerfile": {
             "name": "Dockerfile",
-            "hint": "The same steps as an image: one RUN per step, each running that step's own checked fragment. Build it with docker buildx; variables become --build-arg.",
-            "unavailable": "This version can't be a Dockerfile. Nothing runs while an image is built, so these steps have no meaning there:"
+            "hint": "One RUN per step. Build with docker buildx; pass variables with --build-arg.",
+            "unavailable": "These steps make no sense in an image build:"
           },
           "cloud-init": {
             "name": "cloud-init",
-            "hint": "Paste as user-data when creating a server: it writes the Bash script above, byte for byte, and runs it at first boot.",
+            "hint": "Paste as user-data. The Bash script runs at first boot.",
             "unavailable": "This version can't be cloud-init user-data:"
           },
           "ansible": {
             "name": "Ansible",
-            "hint": "One play for your inventory: a task per step, each the same checked fragment as the Bash script. Pass variables with -e or a vault. Every step reports changed, and check mode skips them.",
+            "hint": "A task per step. Pass variables with -e. Check mode skips every step.",
             "unavailable": "This version can't be an Ansible play:"
           },
-          "derived": "Derived from version {number} on request and never stored: the version cannot change, so neither can this."
+          "derived": "Built from version {number}, so it never changes."
         }
       },
       "pulls": {
-        "label": "Fetches",
-        "count": "{count, plural, =0 {never fetched} one {# fetch} other {# fetches}}",
-        "last": "Last fetched",
+        "label": "Downloads",
+        "count": "{count, plural, =0 {never downloaded} one {# download} other {# downloads}}",
+        "last": "Last downloaded",
         "never": "Never",
-        "hint": "Successful GETs of the link, cached revalidations included. No addresses are kept."
+        "hint": "Downloads of the link. Addresses are not kept."
       },
-      "downloadNeedsFetcher": "Ubuntu and Debian images often lack curl and wget. Add a package step for curl before this one.",
+      "downloadNeedsFetcher": "Minimal images may lack curl. Add a curl package step first.",
       "runs": {
         "title": "Recent runs",
-        "subtitle": "What the script reported about itself when run with reporting on. Anyone who can fetch the script can send one, so treat it as a report, not proof.",
-        "empty": "No runs reported yet. A run started with scriptsh run reports here by itself.",
+        "subtitle": "Reported by the script itself. Not proof.",
+        "empty": "No runs yet. scriptsh run reports here on its own.",
         "ok": "Finished · {total, plural, one {# step} other {# steps}}",
         "failed": "Stopped at step {step} of {total} · exit {code}",
         "version": "Version {number}",
@@ -751,12 +733,12 @@
         "drift": "Would change {count, plural, one {step} other {steps}} {steps}"
       },
       "check": {
-        "short": "Changes nothing. Reports what would change and exits 3 if anything would."
+        "short": "Changes nothing. Shows what would change."
       },
       "before": {
         "title": "Before you run it",
         "alpine": "Alpine lacks bash and curl:",
-        "variables": "Pass the variables it reads with -e NAME=value or --env-file:"
+        "variables": "Pass these with -e NAME=value or --env-file:"
       },
       "options": "Command options",
       "runVersion": {
@@ -764,7 +746,7 @@
         "hide": "Hide how to run this version"
       },
       "cli": {
-        "install": "Runs with the scriptsh CLI, which <link>connecting a server</link> installs."
+        "install": "Needs the scriptsh CLI — <link>connect a server</link> to install it."
       },
       "flags": {
         "check": "Drift check",
@@ -772,54 +754,53 @@
       },
       "curl": {
         "title": "Without the CLI",
-        "caveat": "Public playbooks only. This path skips the signature check: whatever arrives is run."
+        "caveat": "Public playbooks only. Skips the signature check."
       }
     },
     "tags": {
-      "label": "Tags",
-      "none": "No tags"
+      "label": "Tags"
     },
     "templates": {
       "title": "Start from a template",
-      "subtitle": "Fill the editor with a working starting point, then change anything before you publish.",
+      "subtitle": "A working starting point. Change anything before you publish.",
       "use": "Use template",
       "blank": "or start from a blank playbook below",
       "items": {
         "nginx": {
           "title": "Nginx web server",
-          "description": "Installs nginx, creates a site directory and enables the service at boot."
+          "description": "nginx and a site directory, on at boot."
         },
         "docker": {
           "title": "Docker host",
-          "description": "Docker Engine with the compose plugin, enabled at boot."
+          "description": "Docker Engine with compose, on at boot."
         },
         "postgres": {
           "title": "PostgreSQL",
-          "description": "Installs PostgreSQL from Debian and enables the server at boot."
+          "description": "PostgreSQL from Debian, on at boot."
         },
         "toolbox": {
           "title": "Admin toolbox",
-          "description": "git, htop, unzip, a downloader and CA certificates on a fresh box."
+          "description": "git, htop, unzip, a downloader and CA certificates."
         },
         "firewall": {
           "title": "Basic firewall",
-          "description": "Installs ufw, keeps SSH open and switches the firewall on."
+          "description": "ufw on, with SSH kept open."
         },
         "alpineNginx": {
           "title": "Nginx on Alpine",
-          "description": "The lightweight variant: nginx under OpenRC on Alpine Linux."
+          "description": "nginx under OpenRC on Alpine."
         }
       }
     },
     "check": {
-      "passed": "Every check passed. This is the script a publish would store.",
-      "failed": "{count, plural, one {# problem} other {# problems}} found by the safety checks.",
+      "passed": "All checks passed. Here is the script.",
+      "failed": "{count, plural, one {# problem} other {# problems}} found.",
       "step": "Step {number}",
       "whole": "Whole script",
       "showScript": "Show the compiled script",
       "hideScript": "Hide the compiled script",
-      "variables": "Needs from the target: {names}",
-      "unavailable": "The checks could not finish. Try again in a moment."
+      "variables": "Needs on the server: {names}",
+      "unavailable": "Checks could not finish. Try again in a moment."
     },
     "share": {
       "duplicate": "Duplicate",
@@ -831,18 +812,18 @@
     },
     "overview": {
       "playbooks": "Playbooks",
-      "fetches": "Fetches",
-      "lastFetch": "Last fetch",
+      "fetches": "Downloads",
+      "lastFetch": "Last download",
       "never": "Never",
       "private": "Private",
-      "mostFetched": "Most fetched",
-      "fetchCount": "{count, plural, one {# fetch} other {# fetches}}"
+      "mostFetched": "Most downloaded",
+      "fetchCount": "{count, plural, one {# download} other {# downloads}}"
     },
     "generate": {
       "title": "Describe the server you want",
-      "subtitle": "Say what the machine should end up with. A draft lands in the editor below for you to review; nothing is published until you do.",
+      "subtitle": "You review the draft before anything is published.",
       "reviseTitle": "Revise with a description",
-      "reviseSubtitle": "Say what to change. The current steps go along and come back revised; you can restore them afterwards.",
+      "reviseSubtitle": "Say what to change. You can undo it.",
       "label": "Description",
       "placeholder": "nginx with a deploy user and the directory /srv/app",
       "revisePlaceholder": "also install redis and keep only ports 22 and 443 open",
@@ -851,43 +832,42 @@
       "working": "Writing a draft and checking it…",
       "remaining": "{remaining} of {limit} left today",
       "noTarget": "Pick a target OS first: package names depend on it.",
-      "draftInvalid": "Some steps are incomplete. Finish or remove them, then describe the change.",
-      "done": "Draft ready: {count, plural, one {# step} other {# steps}}, and every check passed. Read it before you publish.",
-      "doneWithFindings": "Draft ready, with {count, plural, one {# problem} other {# problems}} left for you to fix:",
-      "notes": "Notes from the generator",
+      "draftInvalid": "Finish or remove the incomplete steps first.",
+      "done": "Draft ready: {count, plural, one {# step} other {# steps}}, all checks passed.",
+      "doneWithFindings": "Draft ready, with {count, plural, one {# problem} other {# problems}} to fix:",
       "undo": "Restore the previous draft",
-      "refused": "The generator declined: {reason}",
-      "failed": "No usable steps came out of that description. Name concrete packages, users, files or services.",
+      "refused": "The AI declined: {reason}",
+      "failed": "No steps came out. Name concrete packages, files or services.",
       "quota": "Today's generations are used up. Try again tomorrow.",
-      "unavailable": "Generation is unavailable right now. Try again in a moment.",
+      "unavailable": "Generation is unavailable. Try again in a moment.",
       "conversation": "Conversation so far",
       "you": "You",
       "model": "Model",
       "newConversation": "Start a new conversation",
       "updated": "Draft updated: {count, plural, one {# step} other {# steps}}.",
-      "noFunds": "Your workspace's AI provider is out of credit. An admin can top it up.",
-      "badKey": "Your workspace's AI provider rejected its key. An admin can replace it in Settings.",
-      "providerBusy": "Your workspace's AI provider is rate limiting requests. Try again shortly.",
-      "providerOff": "Your workspace's AI provider is turned off. An admin can turn it on in Settings.",
+      "noFunds": "AI provider is out of credit. An admin can top it up.",
+      "badKey": "AI provider rejected the key. An admin can replace it in Settings.",
+      "providerBusy": "AI provider is busy. Try again shortly.",
+      "providerOff": "AI provider is off. An admin can turn it on in Settings.",
       "usesModel": "Model: {model}",
-      "budgetSpent": "Your workspace has reached its AI budget. An admin can raise it in Settings."
+      "budgetSpent": "AI budget spent. An admin can raise it in Settings."
     },
     "explain": {
       "request": "Explain this version in plain words",
       "working": "Reading the steps…",
-      "cost": "Uses one of today's generations. Asking again later is free.",
+      "cost": "Uses one generation. Asking again is free.",
       "title": "What this version does",
       "cautions": "Worth a second look",
-      "disclaimer": "Written by a model from the steps below. The steps are what actually happens; read them if anything here surprises you.",
+      "disclaimer": "Written by AI. The steps below are what actually happens.",
       "stepLabel": "Explanation: ",
-      "refused": "The explainer declined: {reason}",
+      "refused": "The AI declined: {reason}",
       "quota": "Today's generations are used up. Try again tomorrow.",
-      "unavailable": "The explanation is unavailable right now. Try again in a moment.",
-      "noFunds": "Your workspace's AI provider is out of credit. An admin can top it up.",
-      "badKey": "Your workspace's AI provider rejected its key. An admin can replace it in Settings.",
-      "providerBusy": "Your workspace's AI provider is rate limiting requests. Try again shortly.",
-      "providerOff": "Your workspace's AI provider is turned off. An admin can turn it on in Settings.",
-      "budgetSpent": "Your workspace has reached its AI budget. An admin can raise it in Settings."
+      "unavailable": "Explanations are unavailable. Try again in a moment.",
+      "noFunds": "AI provider is out of credit. An admin can top it up.",
+      "badKey": "AI provider rejected the key. An admin can replace it in Settings.",
+      "providerBusy": "AI provider is busy. Try again shortly.",
+      "providerOff": "AI provider is off. An admin can turn it on in Settings.",
+      "budgetSpent": "AI budget spent. An admin can raise it in Settings."
     },
     "analysis": {
       "title": "Safety review",
@@ -895,10 +875,10 @@
       "retry": "Review again",
       "score": "risk {score} / 100",
       "status": {
-        "pending": "Reviewing what this version means to do…",
-        "failed": "The review could not be finished. The version is unaffected.",
-        "skipped": "Today's review allowance is used up. The version is unaffected.",
-        "none": "This version was published before reviews existed."
+        "pending": "Reviewing this version…",
+        "failed": "The review failed. The version is unaffected.",
+        "skipped": "No reviews left today. The version is unaffected.",
+        "none": "Published before reviews existed."
       },
       "verdict": {
         "info": "No concerns",
@@ -907,7 +887,7 @@
         "high": "High",
         "critical": "Critical"
       },
-      "disclaimer": "Advisory, by {analyzer}. It never blocks publishing or fetching; the steps are what actually happens.",
+      "disclaimer": "Advisory, by {analyzer}. It never blocks anything.",
       "severity": {
         "info": "Note",
         "low": "Low",
@@ -918,14 +898,14 @@
     },
     "machines": {
       "title": "Machines",
-      "subtitle": "Every server, runner or address that fetched this playbook in the last 90 days, and what its latest report said. Click a row for its full history.",
-      "empty": "Nothing has fetched this playbook in the last 90 days.",
+      "subtitle": "Who downloaded it in the last 90 days, and what they last reported.",
+      "empty": "No downloads in the last 90 days.",
       "loadFailed": "Could not load the machines.",
       "columns": {
         "identity": "Who",
-        "version": "Last fetched",
+        "version": "Last version",
         "run": "Last report",
-        "fetches": "Fetches",
+        "fetches": "Downloads",
         "seen": "Last seen"
       },
       "machineToken": "machine token",
@@ -936,15 +916,13 @@
       "unknownAddress": "Unknown address",
       "noFetch": "—",
       "noRun": "No report",
-      "runOk": "Finished",
-      "runFailed": "Stopped at {step}/{total} · exit {code}",
       "version": "Version {number}",
-      "fetched": "Fetched",
+      "fetched": "Downloaded",
       "cached": "from cache",
       "seconds": "{seconds, plural, one {# second} other {# seconds}}",
       "timelineEmpty": "No events in the last 90 days.",
       "packages": {
-        "title": "Packages this playbook installs, as the machine reported them",
+        "title": "Installed packages, as the machine reported them",
         "fixable": "{count, plural, one {# fix available} other {# fixes available}}",
         "clean": "No fix pending",
         "unchecked": "Not checked yet",
@@ -952,67 +930,66 @@
         "unfixed": "{count, plural, one {# advisory without a fix} other {# advisories without a fix}}",
         "fixedIn": "fixed in {version}",
         "fixesBadge": "{count, plural, one {# fix to install} other {# fixes to install}}",
-        "hint": "Looked up in OSV by distribution, package and version. The playbook installs packages but does not upgrade them: install a fix with the machine's package manager. Names are source packages, so libc6 shows as glibc.",
+        "hint": "Known vulnerabilities, from OSV. Update with the server's package manager.",
         "upgrade": "upgrade to {version} or later",
         "advisories": "{count, plural, one {Show the advisory} other {Show # advisories}}"
       },
-      "openInFleet": "Open this machine in Fleet"
+      "openInFleet": "Open in Fleet"
     },
     "link": {
       "title": "Link",
-      "subtitle": "How long this version's link lives and how many times it can be fetched.",
-      "heldByPolicy": "This version is not served: the organisation's policy bans",
+      "subtitle": "Expiry and download limit for this version's link.",
+      "heldByPolicy": "Blocked by the organisation's policy:",
       "rule": "step {step}: {kind} {value}",
-      "heldByReview": "This version is held: its safety review rated it {verdict}. It is not served until an admin releases it.",
+      "heldByReview": "On hold: the safety review rated it {verdict}. An admin must release it before anyone can download it.",
       "release": "Release this version",
       "released": "Released by {name} on {date}.",
       "withdraw": "Withdraw release",
       "someone": "someone",
       "expires": "Expires",
       "never": "Never",
-      "uses": "Fetches",
       "unlimited": "Unlimited",
       "usesOf": "{used} of {max}",
       "expiresAt": "Expire at",
       "maxUses": "At most",
       "tighten": "Apply",
-      "onlyTighten": "Limits only tighten: an earlier expiry or fewer fetches. One fetch makes a one-time link.",
+      "onlyTighten": "Limits can only get stricter. Set 1 for a one-time link.",
       "neverExpires": "Never expires",
       "expiresOn": "Expires {when}",
       "setLimits": "Set limits",
       "closeLimits": "Close"
     },
     "approval": {
-      "waiting": "This version waits for another admin to approve it (published by {name}). It is not served until then.",
-      "decide": "{name} published this version and it waits for your approval. It is not served until then.",
+      "waiting": "{name} published this version. Nobody can download it until another admin approves it.",
+      "decide": "{name} published this version. Nobody can download it until you approve it.",
       "reason": "Note (optional)",
       "approve": "Approve",
       "reject": "Reject",
-      "rejected": "{name} rejected this version. It will never be served.",
+      "rejected": "{name} rejected this version. It can never be downloaded.",
       "approved": "Approved by {name} on {date}.",
       "someone": "someone"
     },
     "fork": {
       "open": "Fork",
       "title": "Fork this version",
-      "intro": "A new playbook with these steps in a workspace you choose. Nothing flows between the two afterwards. A fork of a private playbook starts private.",
+      "intro": "Copy these steps into your own playbook.",
       "fromLinkTitle": "Or fork a shared playbook",
-      "fromLinkIntro": "Paste a link to a version someone shared with you. You get your own copy of its steps, checked under this workspace's rules.",
+      "fromLinkIntro": "Paste a link to a shared version to copy its steps.",
       "reference": "Link or version id",
-      "badReference": "This does not point at a version. Use the link of a specific version, not of a playbook.",
+      "badReference": "This is not a version link. Use a link to a specific version.",
       "target": "Workspace",
       "name": "Title",
       "nameHint": "Leave empty to name it after the original.",
       "submit": "Fork",
       "cancel": "Cancel",
-      "notFound": "No version you can read at this link. It may be private, removed or waiting for approval.",
+      "notFound": "No version you can open here. It may be private, removed or unapproved.",
       "forkedFrom": "Forked from another version",
       "forkedFromHidden": "Forked from a version you can't open",
       "forkedFromVersion": "Forked from version {number}"
     },
     "catalog": {
       "title": "Explore",
-      "subtitle": "Playbooks their authors chose to share. Read the steps before you run anything, or fork one and make it yours.",
+      "subtitle": "Playbooks others shared. Read the steps before you run one.",
       "searchLabel": "Search the catalog",
       "searchPlaceholder": "Search by title…",
       "sortLabel": "Order",
@@ -1028,14 +1005,14 @@
       "noMatchesHint": "Try another word, or clear the filters.",
       "clear": "Clear filters",
       "empty": "Nothing is listed yet.",
-      "emptyHint": "A public playbook appears here only when its owner lists it in its settings.",
+      "emptyHint": "Owners list public playbooks here from their settings.",
       "published": "published {time}",
-      "pulls": "{count, plural, one {# fetch} other {# fetches}} in 30 days",
+      "pulls": "{count, plural, one {# download} other {# downloads}} in 30 days",
       "forks": "{count, plural, one {# fork} other {# forks}}",
       "open": "Open",
       "back": "← Explore",
       "gone": "This playbook is no longer in the catalog.",
-      "notVetted": "Nothing in the catalog is vetted: read the steps below before you run it. The automated safety review is advice only.",
+      "notVetted": "Nobody vets the catalog. Read the steps first; the safety review is only advice.",
       "review": "Safety review:",
       "run": "Run it",
       "fork": "Fork",
@@ -1046,14 +1023,14 @@
       "title": "How do you want to start?",
       "subtitle": "You can change everything before you publish.",
       "describe": "Describe it",
-      "describeHint": "Say what the server should look like; the steps are drafted for you to check.",
       "template": "From a template",
-      "templateHint": "A working starting point: nginx, Docker, PostgreSQL and more.",
       "blank": "Blank playbook",
-      "blankHint": "Add the steps yourself, one by one or with quick add.",
       "fork": "Fork a shared playbook",
-      "forkHint": "Paste a link to a version someone shared with you.",
-      "back": "Other ways to start"
+      "back": "Other ways to start",
+      "describeHint": "AI drafts the steps; you review them.",
+      "templateHint": "nginx, Docker, PostgreSQL and more.",
+      "blankHint": "Add the steps yourself.",
+      "forkHint": "Copy a version someone shared with you."
     }
   },
   "account": {
@@ -1064,17 +1041,17 @@
       "tokens": "Access tokens"
     },
     "title": "Settings",
-    "subtitle": "Your account: how you sign in, two-factor, and the access tokens servers use for your private playbooks.",
+    "subtitle": "How you sign in, and tokens for your private playbooks.",
     "nav": "Settings",
     "tokens": {
-      "section": "Access tokens",
-      "intro": "A token lets a server fetch your private playbooks without being on their network allow list. It is sent as a header, and a deny rule still wins over it.",
+      "section": "Your tokens",
+      "intro": "Lets a server download your private playbooks.",
       "name": "Token name",
       "namePlaceholder": "ci-runner, laptop…",
       "create": "Create token",
       "empty": "No tokens yet.",
       "revealTitle": "Copy your new token now",
-      "revealBody": "It is shown only this once: only its hash is stored. If you lose it, revoke it and create another.",
+      "revealBody": "It is shown only once. If you lose it, revoke it and create another.",
       "done": "Done",
       "created": "Created {time}",
       "lastUsed": "Last used {time}",
@@ -1082,23 +1059,23 @@
       "revoked": "Revoked",
       "revoke": "Revoke",
       "revokeTitle": "Revoke {name}?",
-      "revokeBody": "Every server using this token loses access to your private playbooks on its next fetch. There is no undo.",
-      "limit": "You have 20 active tokens, the most an account can hold. Revoke one first."
+      "revokeBody": "Servers using this token lose access to your private playbooks. This cannot be undone.",
+      "limit": "You have 20 active tokens, the limit. Revoke one first."
     },
     "mfa": {
       "section": "Two-factor sign-in",
       "on": "On",
-      "intro": "Every sign-in — with a password, an emailed code, GitHub or Google — also asks for a code from an authenticator app. A password reset does not turn it off.",
+      "intro": "Ask for a code from an authenticator app at every sign-in.",
       "loadFailed": "Could not load the two-factor status.",
       "setUp": "Set up an authenticator app",
       "scanTitle": "Scan this code with your authenticator app",
-      "scanBody": "Google Authenticator, 1Password, Authy or any app that reads TOTP codes. If you cannot scan, enter this key by hand:",
+      "scanBody": "Any authenticator app works. Can't scan? Enter this key by hand:",
       "qrAlt": "QR code for your authenticator app",
       "confirmLabel": "Code from the app",
       "confirm": "Turn on",
       "cancel": "Cancel",
       "codesTitle": "Save your recovery codes now",
-      "codesBody": "Each one signs you in once if you lose your phone. They are shown only this once. Without the app and these codes there is no way back into the account.",
+      "codesBody": "Each one signs you in once if you lose your phone.",
       "download": "Download .txt",
       "done": "I saved them",
       "enabledSince": "On since {when} · {count, plural, =0 {no recovery codes left} one {# recovery code left} other {# recovery codes left}}",
@@ -1108,31 +1085,31 @@
     },
     "signIn": {
       "section": "Sign-in methods",
-      "intro": "An emailed code always works. Here are your password and connected accounts.",
+      "intro": "An emailed code always works.",
       "password": "Password",
-      "passwordSet": "Set.",
-      "noPassword": "Not set: you sign in with a provider. A password is needed to deactivate the account, for one.",
+      "passwordSet": "Set",
+      "noPassword": "Not set. Needed, for example, to deactivate the account.",
       "sendPasswordLink": "Email me a link to set one",
-      "passwordLinkSent": "A link is on its way to {email}.",
+      "passwordLinkSent": "We sent a link to {email}.",
       "connected": "Connected",
       "notConnected": "Connect to sign in with {provider}.",
       "connectedAs": "{login}, connected {when}",
       "connect": "Connect",
       "disconnect": "Disconnect",
       "loadFailed": "Connected accounts could not be loaded.",
-      "unverified": "Verify your email address before connecting an account. We can send the link again."
+      "unverified": "Confirm your email before connecting an account."
     },
     "username": {
       "section": "Username",
-      "intro": "We made up @{username} for you. You can choose your own once; after that it cannot change.",
+      "intro": "We picked @{username} for you. You can change it once.",
       "label": "Username",
       "save": "Save"
     },
     "proof": {
       "title": "Confirm it is you",
-      "passwordBody": "This changes how you sign in or what can reach your account. Enter your current password.",
-      "appBody": "This changes how you sign in or what can reach your account. Enter a code from your authenticator app, or a recovery code.",
-      "emailBody": "This changes how you sign in or what can reach your account. Your account has no password, so we will email you a code.",
+      "passwordBody": "Enter your current password to continue.",
+      "appBody": "Enter a code from your authenticator app, or a recovery code.",
+      "emailBody": "Your account has no password, so we will email you a code.",
       "confirm": "Confirm",
       "passwordLabel": "Current password",
       "wrongPassword": "That password is not correct.",
@@ -1140,7 +1117,7 @@
       "emailCodeLabel": "Code from the email",
       "wrongCode": "That code is wrong, expired or already used.",
       "emailMeCode": "Email me a code",
-      "codeSent": "A code is on its way to {email}. It works once and expires in 10 minutes."
+      "codeSent": "We sent a code to {email}. It expires in 10 minutes."
     }
   },
   "workspaces": {
@@ -1148,7 +1125,7 @@
       "label": "Organisation sections",
       "members": "Members",
       "general": "General",
-      "machines": "Machines",
+      "machines": "Server tokens",
       "policy": "Policy",
       "notifications": "Notifications",
       "activity": "Activity",
@@ -1168,7 +1145,7 @@
     "create": {
       "open": "New organisation",
       "title": "New organisation",
-      "body": "Playbooks in an organisation are shared with its members. You become its owner.",
+      "body": "Members share its playbooks. You become the owner.",
       "name": "Name",
       "placeholder": "Acme Infra",
       "confirm": "Create"
@@ -1183,20 +1160,20 @@
     },
     "members": {
       "section": "Members",
-      "intro": "Members can open the organisation's private playbooks with their own access token. Removing someone closes them at once.",
+      "intro": "Members open private playbooks with their own tokens.",
       "you": "You",
       "joined": "joined {time}",
       "roleFor": "Role of {name}",
       "remove": "Remove",
       "leave": "Leave",
       "removeTitle": "Remove {name}?",
-      "removeBody": "They lose access to every playbook in this organisation immediately, including through their access tokens.",
+      "removeBody": "They lose access to every playbook here at once, tokens included.",
       "leaveTitle": "Leave this organisation?",
-      "leaveBody": "You lose access to its playbooks. Someone will have to invite you again."
+      "leaveBody": "You lose access to its playbooks until someone invites you again."
     },
     "invitations": {
       "section": "Invitations",
-      "intro": "An invitation is emailed and stays valid for seven days. Only the account with that verified address can accept it.",
+      "intro": "Valid for seven days. Only that confirmed address can accept it.",
       "email": "Email address",
       "role": "Role",
       "send": "Invite",
@@ -1206,12 +1183,12 @@
     },
     "danger": {
       "section": "Delete organisation",
-      "body": "Every link to its playbooks stops working at once. An owner can restore it for 30 days; after that it is gone for good.",
+      "body": "All its links stop working. You can restore it within 30 days.",
       "delete": "Delete organisation",
       "confirmTitle": "Delete {name}?",
-      "confirmBody": "Its playbooks stop being served immediately.",
+      "confirmBody": "All its links stop working at once.",
       "typeName": "Type {name} to confirm",
-      "removed": "{name} is deleted. Its links answer as revoked until you restore it.",
+      "removed": "{name} is deleted. Its links don't work until you restore it.",
       "restore": "Restore",
       "goHome": "Go to playbooks"
     },
@@ -1220,43 +1197,43 @@
       "summary": "{inviter} invited you to {workspace} as {role}.",
       "someone": "Someone",
       "details": "Sent to {email} · expires {time}",
-      "mismatch": "This invitation was sent to {email}. Sign in with that address and confirm it to accept.",
+      "mismatch": "Sent to {email}. Sign in with that address and confirm it.",
       "accept": "Join organisation",
       "decline": "Not now",
-      "missing": "This page needs the link from the invitation email."
+      "missing": "Open the link from the invitation email."
     },
     "move": {
       "section": "Workspace",
-      "intro": "Moving keeps every link and version. Its access rules and tags move with it.",
+      "intro": "Links keep working. Versions, access rules and tags move with it.",
       "target": "Move to",
       "submit": "Move",
-      "none": "You have no other workspace you can publish to.",
+      "none": "No other workspace you can publish to.",
       "moved": "Moved to {name}."
     },
     "errors": {
-      "last_owner": "An organisation must keep at least one owner. Make someone else an owner first.",
+      "last_owner": "An organisation needs an owner. Make someone else an owner first.",
       "sole_owner": "You are the only owner of an organisation with other members.",
       "already_member": "That address already belongs to a member.",
-      "invitation_limit": "This organisation has reached its limit of members or pending invitations.",
-      "workspace_limit": "You already own the maximum of ten organisations.",
+      "invitation_limit": "Member or invitation limit reached.",
+      "workspace_limit": "You already own ten organisations, the maximum.",
       "personal_workspace": "A personal workspace cannot be shared, renamed or deleted.",
       "invitation_mismatch": "This invitation was sent to a different address.",
       "invitation_not_found": "This invitation is no longer valid. Ask for a new one.",
       "invalid_workspace_name": "Use 1 to 64 characters.",
       "invalid_email": "Enter a valid email address.",
       "forbidden": "Your role in this organisation does not allow that.",
-      "token_limit": "An organisation can have at most 50 active machine tokens. Revoke one first.",
+      "token_limit": "At most 50 active server tokens. Revoke one first.",
       "invalid_token_scope": "Choose at least one playbook of this organisation.",
-      "invalid_token_name": "A token name is 1 to 60 characters.",
+      "invalid_token_name": "Use 1 to 60 characters.",
       "ip_rule_exists": "This rule already exists.",
       "ip_rule_limit": "At most 50 organisation-wide rules.",
-      "four_eyes_quorum": "Four-eyes approval needs at least two admins or owners: make someone else an admin first, or turn it off.",
+      "four_eyes_quorum": "Four-eyes approval needs two admins or owners. Promote someone or turn it off.",
       "channel_limit": "At most 10 notification channels. Remove one first.",
       "invalid_channel": "This channel cannot be used."
     },
     "machineTokens": {
-      "section": "Machine tokens",
-      "intro": "A machine token belongs to the organisation, not to a person: give one to a server or a CI runner and it keeps working when people come and go. It opens private playbooks for fetching and run reports, and nothing else.",
+      "section": "Server tokens",
+      "intro": "Connect servers with a token that belongs to the organisation, not to a person.",
       "name": "Name",
       "namePlaceholder": "prod-web-01",
       "scope": "Playbooks",
@@ -1270,9 +1247,9 @@
       "days": "{days, plural, one {In # day} other {In # days}}",
       "create": "Create token",
       "revealTitle": "Copy the token now",
-      "revealBody": "It is shown once. Use it like a personal access token, as SCRIPTSH_TOKEN on the machine.",
+      "revealBody": "Shown once. Run this on the server to connect it:",
       "done": "Done",
-      "empty": "No machine tokens yet.",
+      "empty": "No server tokens yet.",
       "revoked": "Revoked",
       "expired": "Expired",
       "created": "created {time}",
@@ -1282,13 +1259,13 @@
       "expires": "expires {time}",
       "revoke": "Revoke",
       "revokeTitle": "Revoke {name}?",
-      "revokeBody": "Machines using it stop fetching private playbooks on their next run.",
-      "emptyHint": "Create one above and pass it to scriptsh agent install on a server to connect it to Fleet."
+      "revokeBody": "Servers using it can no longer download private playbooks.",
+      "emptyHint": "Create one to connect a server."
     },
     "policy": {
       "section": "Policy",
-      "intro": "Rules every playbook in this organisation follows. A banned step is refused at publish, and a version published before the ban stops being served until the ban is lifted.",
-      "emptyDenylist": "Nothing is banned. Add a step type, package or program to refuse it in every playbook here.",
+      "intro": "Rules for every playbook here. Banned steps can't be published.",
+      "emptyDenylist": "Nothing is banned yet.",
       "kind": "Ban",
       "value": "Name",
       "addRule": "Add",
@@ -1304,7 +1281,7 @@
         "command": "curl"
       },
       "gate": "Hold versions the safety review rates",
-      "gateHint": "A held version is not served until an admin releases it. A review that is pending or failed holds nothing.",
+      "gateHint": "Held versions wait for an admin. A pending or failed review holds nothing.",
       "gates": {
         "off": "Never",
         "high": "High or critical",
@@ -1312,11 +1289,11 @@
       },
       "save": "Save policy",
       "fourEyes": "Four-eyes approval",
-      "fourEyesHint": "Every new version waits until another admin or owner approves it. Needs at least two of them."
+      "fourEyesHint": "Each new version needs a second admin or owner to approve it."
     },
     "network": {
       "section": "Network rules",
-      "intro": "Allow or deny networks for every playbook here, on top of each playbook's own rules.",
+      "intro": "Apply to every playbook here, on top of its own rules.",
       "empty": "No organisation-wide rules.",
       "mode": "Rule",
       "allow": "Allow",
@@ -1324,11 +1301,11 @@
       "cidr": "Address or range",
       "add": "Add rule",
       "remove": "Remove {cidr}",
-      "denyWins": "A deny here or on a playbook wins over every allow and every token."
+      "denyWins": "A deny always wins over any allow or token."
     },
     "activity": {
       "section": "Activity",
-      "intro": "Changes to members, tokens and rules, kept for a year. Only admins see it.",
+      "intro": "Kept for a year. Only admins see it.",
       "empty": "Nothing recorded yet.",
       "someone": "Someone",
       "newer": "Newer",
@@ -1338,34 +1315,66 @@
         "invitation_sent": "invited {email} as {role}",
         "invitation_revoked": "revoked an invitation",
         "member_joined": "joined as {role}",
-        "member_role_changed": "changed a member's role from {old} to {new}",
+        "member_role_changed": "changed a role: {old} → {new}",
         "member_removed": "removed a {role}",
         "member_left": "left the organisation",
         "workspace_renamed": "renamed the organisation to {name}",
         "workspace_deleted": "deleted the organisation",
         "workspace_restored": "restored the organisation",
-        "machine_token_created": "created the machine token {name}",
-        "machine_token_revoked": "revoked a machine token",
+        "machine_token_created": "created the server token {name}",
+        "machine_token_revoked": "revoked a server token",
         "ip_rule_added": "added a {mode} rule for {cidr}",
         "ip_rule_removed": "removed a {mode} rule for {cidr}",
-        "policy_changed": "changed the policy:{rules} · review gate {analysis_gate}",
+        "policy_changed": "changed the policy:{rules} · hold from {analysis_gate}",
         "version_released": "released a held version",
         "version_release_withdrawn": "withdrew a release",
         "link_limits_set": "limited a link (uses: {max_pulls})",
         "playbook_moved_in": "moved {title} in",
-        "playbook_moved_out": "moved {title} out"
-      }
+        "playbook_moved_out": "moved {title} out",
+        "machine_token_enrolment_closed": "closed a server token to new servers",
+        "version_approved": "approved a version of {title}",
+        "version_rejected": "rejected a version of {title}",
+        "channel_created": "added a notification channel",
+        "channel_removed": "removed a notification channel",
+        "jobs_dispatched": "sent a job to machines",
+        "jobs_cancelled": "cancelled a job",
+        "operator_created": "added the operator {name}",
+        "operator_changed": "changed an operator's limits",
+        "operator_paused": "paused an operator",
+        "operator_resumed": "resumed an operator",
+        "operator_revoked": "removed an operator",
+        "operator_key_created": "created an operator key",
+        "operator_key_revoked": "revoked an operator key",
+        "operators_frozen": "froze all operators",
+        "operators_unfrozen": "unfroze the operators",
+        "change_request_approved": "approved a change request",
+        "change_request_rejected": "rejected a change request",
+        "ai_provider_added": "added the AI provider {name}",
+        "ai_provider_changed": "changed an AI provider",
+        "ai_provider_disabled": "disabled an AI provider",
+        "ai_provider_enabled": "enabled an AI provider",
+        "ai_provider_removed": "removed the AI provider {name}",
+        "ai_provider_tested": "tested an AI provider",
+        "ai_assignment_set": "chose a model for a task",
+        "ai_assignment_removed": "reset a task to the built-in model",
+        "ai_budget_set": "changed the AI budget",
+        "ai_person_limit_set": "changed the AI limit per person",
+        "assistant_created": "set up the assistant",
+        "assistant_off": "turned the assistant off",
+        "assistant_on": "turned the assistant on"
+      },
+      "system": "script.sh"
     },
     "approvals": {
       "section": "Waiting for approval",
-      "intro": "New versions nobody has approved yet. Open one to approve or reject it.",
+      "intro": "Open a version to approve or reject it.",
       "version": "{title} · version {number}",
       "by": "published by {name}",
       "someone": "someone"
     },
     "notifications": {
       "section": "Notifications",
-      "intro": "Send events to a webhook or to a member's inbox. Deliveries go out within about a minute and are retried for about 15 hours.",
+      "intro": "Send events to a webhook or by e-mail.",
       "empty": "No channels yet.",
       "kind": "Send to",
       "url": "Webhook URL",
@@ -1392,7 +1401,7 @@
           "removed": "Someone was removed or left"
         },
         "machine_token": {
-          "created": "A machine token was created"
+          "created": "A server token was created"
         },
         "change_request": {
           "opened": "An operator proposed a change",
@@ -1402,7 +1411,7 @@
       "test": "Send test",
       "remove": "Remove {target}",
       "secretTitle": "Copy the signing secret now",
-      "secretBody": "It is shown once. Check every request with it before trusting it.",
+      "secretBody": "Shown once. Use it to verify every request.",
       "signatureHint": "X-ScriptSh-Signature = sha256=HMAC-SHA256(secret, X-ScriptSh-Timestamp + \".\" + body)",
       "done": "Done",
       "log": "Delivery log",
@@ -1416,17 +1425,7 @@
       "retry": "retry {time}",
       "attempts": "{count, plural, =0 {not tried yet} one {# attempt} other {# attempts}}"
     },
-    "personalSubtitle": "Your own workspace: the AI clients and the models that act for you alone.",
-    "tabIntro": {
-      "members": "Who is in this organisation and what each role may do.",
-      "general": "The organisation's name, and deleting it.",
-      "machines": "Machine tokens: how servers connect to this organisation and fetch its private playbooks.",
-      "operators": "The assistant and the AI clients that may propose changes here, with their limits.",
-      "policy": "Rules every playbook here follows: banned steps, four-eyes approval and network rules.",
-      "notifications": "Where events go: webhooks and members’ email.",
-      "ai": "Your own model providers, which model does what, and the budget.",
-      "activity": "A year of changes to members, tokens and rules."
-    }
+    "personalSubtitle": "Your own AI clients and models, acting only for you."
   },
   "fleet": {
     "tabs": {
@@ -1438,10 +1437,10 @@
     },
     "title": "Fleet",
     "machine": "Machine",
-    "subtitle": "Your servers that run the script.sh agent: whether they are online, what they are, and what was applied to them.",
+    "subtitle": "Servers running the agent: status, system and what was applied.",
     "search": "Search by name",
     "selector": "Labels",
-    "selectorPlaceholder": "role=web,env=prod",
+    "selectorPlaceholder": "Labels, e.g. role=web",
     "statusLabel": "Status",
     "pages": "Pages",
     "previous": "Previous",
@@ -1454,29 +1453,29 @@
     },
     "count": "{count, plural, one {# machine} other {# machines}}",
     "empty": "No machines yet",
-    "emptyHint": "A machine is a server running the scriptsh agent. It reports its facts and applies or checks only the playbooks a person approves — nobody gets SSH. A server enrols with a machine token:",
+    "emptyHint": "Install the agent on a server and it shows up here. Nobody gets SSH.",
     "playbookFilter": {
       "chip": "Playbook: {title}",
       "loading": "a playbook",
       "unavailable": "a playbook you cannot open",
       "clear": "Clear the playbook filter",
-      "empty": "No machine fetched or applied this playbook in the last 30 days"
+      "empty": "No machine downloaded or applied this playbook in 30 days"
     },
     "noFacts": "No facts reported yet",
     "neverSeen": "Never checked in",
     "seen": "Seen {time}",
     "revokedAt": "Revoked {time}",
-    "enrolled": "enrolled {time}",
+    "enrolled": "connected {time}",
     "viaToken": "token {name}",
     "manage": "Manage",
-    "manageHint": "Labels address machines in groups, as key=value, one per line.",
+    "manageHint": "Group machines with key=value labels, one per line.",
     "name": "Name",
     "labels": "Labels",
-    "labelsHint": "For example role=web or env=prod. At most twenty.",
+    "labelsHint": "For example role=web. Up to twenty.",
     "save": "Save",
     "revoke": "Revoke",
     "revokeTitle": "Revoke {name}?",
-    "revokeBody": "Its credential stops working at once: it can no longer fetch scripts or check in. The record and its history stay. To bring the server back, enrol it again.",
+    "revokeBody": "It disconnects at once. Its history stays. To reconnect, install the agent again.",
     "facts": {
       "disks": "Disks",
       "noPackages": "This machine reported no package list.",
@@ -1488,29 +1487,34 @@
       "memory": "Memory",
       "uptime": "Uptime",
       "uptimeValue": "{days} d {hours} h",
-      "disk": "Disk {mount}",
       "diskValue": "{free} free of {size}",
       "services": "{count, plural, one {# service} other {# services}}",
-      "noServices": "No service manager reported services.",
+      "noServices": "This machine reported no services.",
       "enabled": "enabled",
       "packages": "{count, plural, one {# package} other {# packages}} ({manager})",
       "truncated": "The list was cut at 10 000 packages.",
       "filterPackages": "Filter packages",
-      "morePackages": "{count} more - narrow the filter"
+      "morePackages": "{count} more — narrow the filter"
     },
     "playbooks": {
-      "none": "none in 30 days",
+      "none": "No playbook in 30 days",
       "more": "+{count}",
       "outdated": "a newer version exists",
       "title": "Playbooks",
-      "empty": "It has not fetched or applied a playbook in the last 30 days.",
-      "fetched": "version {number} · fetched {time}",
+      "empty": "No playbook downloaded or applied in 30 days.",
+      "fetched": "version {number} · downloaded {time}",
       "applied": "version {number} · applied {time}",
       "notLatest": "not the latest"
     },
-    "emptyAction": "Create a machine token",
-    "emptyWho": "Machine tokens are created by an organisation admin, under Machines in the organisation settings.",
-    "emptyConnect": "Connect a server"
+    "emptyAction": "Create a server token",
+    "emptyWho": "Ask an organisation admin for a server token.",
+    "emptyConnect": "Connect a server",
+    "columns": {
+      "machine": "Machine",
+      "playbooks": "Playbooks",
+      "system": "System",
+      "seen": "Last seen"
+    }
   },
   "jobs": {
     "kind": {
@@ -1554,42 +1558,46 @@
         "check": "Check machines for drift"
       },
       "body": {
-        "apply": "Each chosen machine runs this version with its agent and reports every step.",
-        "check": "Each chosen machine compares itself with this version and changes nothing."
+        "apply": "Each machine's agent applies this version and reports every step.",
+        "check": "Machines report what this version would change. Nothing changes."
       },
       "confirm": {
-        "apply": "Apply",
-        "check": "Check"
+        "apply": "Apply to {count, plural, =0 {machines} one {# machine} other {# machines}}",
+        "check": "Check {count, plural, =0 {machines} one {# machine} other {# machines}}"
       },
       "target": "Which machines",
       "byLabels": "By labels",
       "byMachines": "Pick machines",
       "selector": "Labels",
-      "selectorHint": "Every pair must match, e.g. role=web,env=prod. Empty means every machine.",
-      "noMachines": "This workspace has no enrolled machines yet.",
-      "followingNote": "A machine that follows this playbook's latest version goes back to it within one interval. To stay on this version, restore it.",
+      "selectorHint": "Every pair must match, e.g. role=web,env=prod.",
+      "noMachines": "No machines connected to this workspace yet.",
+      "followingNote": "Machines that follow the latest version will switch back to it.",
       "sent": "Sent to {count, plural, one {# machine} other {# machines}}.",
       "skipped": "Skipped {name}: {reason}",
       "reason": {
         "revoked": "revoked",
-        "out_of_scope": "its machine token does not open this playbook",
-        "no_job_channel": "its agent cannot take jobs yet - update scriptsh"
-      }
+        "out_of_scope": "its server token does not open this playbook",
+        "no_job_channel": "its agent is too old — update scriptsh"
+      },
+      "allMachines": "All machines",
+      "invalidSelector": "Labels are key=value pairs separated by commas.",
+      "noMatch": "No machine matches.",
+      "matches": "Matches {count, plural, one {# machine} other {# machines}}: {names}{more, plural, =0 {} other { and # more}}"
     },
     "dispatchErrors": {
       "no_machines": "No machine can take this job.",
-      "unknown_machines": "Some of the chosen machines are not in this workspace any more.",
+      "unknown_machines": "Some chosen machines are no longer in this workspace.",
       "version_revoked": "This version was revoked.",
       "version_rejected": "This version was rejected.",
       "awaiting_approval": "This version is waiting for approval.",
-      "version_not_compiled": "This version predates the safety checks; publish it again.",
-      "check_unsupported": "This version was compiled before drift checks; publish it again to check with it.",
-      "concurrent_dispatch": "Another job for these machines was sent at the same moment; try again.",
+      "version_not_compiled": "This version is too old. Publish it again.",
+      "check_unsupported": "This version is too old for drift checks. Publish it again.",
+      "concurrent_dispatch": "Another job reached these machines at the same moment. Try again.",
       "invalid_labels": "Labels are key=value pairs separated by commas."
     },
     "list": {
       "title": "Jobs",
-      "playbookSubtitle": "Versions applied or checked on enrolled machines, newest first.",
+      "playbookSubtitle": "Applies and drift checks on machines, newest first.",
       "machineSubtitle": "What was applied or checked on this machine.",
       "justSent": "Just sent",
       "empty": "No jobs yet.",
@@ -1599,7 +1607,7 @@
       "by": "by {name}",
       "exit": "exit {code}",
       "attempt": "attempt {attempt}",
-      "noSteps": "This version was published before per-step results; only the outcome is known.",
+      "noSteps": "Only the outcome is known for this older version.",
       "showLog": "Show log",
       "hideLog": "Hide log",
       "cancel": "Cancel job",
@@ -1616,7 +1624,7 @@
     },
     "section": {
       "title": "Run it on your machines",
-      "description": "Apply this version on enrolled machines or check them for drift; every step is reported back."
+      "description": "Apply this version to machines, or check them for drift."
     },
     "card": {
       "seeAll": "See all",
@@ -1625,7 +1633,7 @@
   },
   "operators": {
     "title": "Operators",
-    "intro": "AI clients with their own keys, such as Claude or Cursor. They read the fleet and propose changes over MCP; a person approves every change before anything is published or applied.",
+    "intro": "AI tools like Claude or Cursor, with their own keys. They can only propose changes.",
     "empty": "No operators yet.",
     "create": "New operator",
     "createSubmit": "Create operator",
@@ -1654,18 +1662,18 @@
         "act": "Act"
       },
       "riskHints": {
-        "read": "Looks at machines, playbooks and requests; changes nothing.",
-        "propose": "Also checks steps and opens change requests and drift checks. A person approves each change.",
-        "act": "Set through the API. Nothing is served at this level yet; saving keeps it."
+        "read": "Sees machines, playbooks and requests. Changes nothing.",
+        "propose": "Also proposes changes and checks drift. A person approves each change.",
+        "act": "Set through the API. Adds nothing yet; saving keeps it."
       },
       "capabilities": "Capabilities",
-      "allCapabilities": "Everything up to the level",
-      "chosen": "Chosen",
+      "allCapabilities": "Everything it is allowed to",
+      "chosen": "Only these",
       "machines": "Machines",
       "allMachines": "All machines",
       "bySelector": "By labels",
       "selector": "Labels",
-      "selectorHint": "key=value pairs separated by commas; a machine must carry all of them.",
+      "selectorHint": "Comma-separated key=value pairs. A machine must match all.",
       "playbooks": "Playbooks",
       "allPlaybooks": "All playbooks",
       "noPlaybooks": "This workspace has no playbooks yet.",
@@ -1678,24 +1686,24 @@
         "checks_per_day": "Drift checks a day"
       },
       "between": "From {min} to {max}",
-      "assistantLimits": "Calls per minute and open change requests count per person."
+      "assistantLimits": "Calls and open requests are counted per person."
     },
     "freeze": {
       "title": "Freeze",
-      "intro": "Stops every operator of this workspace at once.",
+      "intro": "Stops every operator here at once.",
       "freeze": "Freeze all operators",
       "unfreeze": "Unfreeze",
       "frozenTitle": "Every operator is frozen",
-      "frozenBody": "No operator of this workspace can call anything until it is unfrozen.",
+      "frozenBody": "No operator here can do anything until you unfreeze them.",
       "confirmTitle": "Freeze every operator?",
-      "confirmBody": "Every call they make is refused, and their queued jobs and waiting rollouts are cancelled. Unfreezing does not bring those back."
+      "confirmBody": "Their calls are refused, and their queued jobs and rollouts are cancelled for good."
     },
     "key": {
       "title": "Key for {name}",
-      "once": "Copy it now: it is not shown again. Anyone holding it acts as this operator.",
+      "once": "Shown once. Anyone with it acts as this operator.",
       "keyLabel": "Key",
       "connect": "Connect an AI client",
-      "askAddress": "Replace the address with your platform's MCP address; ask whoever runs the platform if you do not know it.",
+      "askAddress": "Replace the address with your MCP address. Ask your admin if unsure.",
       "claudeCode": "Claude Code",
       "desktop": "Claude Desktop (claude_desktop_config.json)",
       "done": "I have saved it"
@@ -1704,7 +1712,7 @@
       "title": "Operator",
       "back": "Operators",
       "notFound": "This workspace has no such operator.",
-      "revokedNote": "This operator is revoked: its keys no longer work and it cannot be changed.",
+      "revokedNote": "Revoked. Its keys no longer work.",
       "bounds": "Bounds",
       "saved": "Saved.",
       "save": "Save",
@@ -1713,7 +1721,7 @@
       "resume": "Resume",
       "revoke": "Revoke",
       "revokeTitle": "Revoke {name}?",
-      "revokeBody": "Its keys stop at once, its pending requests are withdrawn, and its waiting rollouts and queued jobs are cancelled. This cannot be undone.",
+      "revokeBody": "Its keys stop at once, its requests are withdrawn and its queued jobs cancelled. This cannot be undone.",
       "keys": "Keys",
       "keyRevoked": "Revoked",
       "keyCreated": "created {time}",
@@ -1737,48 +1745,49 @@
       "pageOf": "Page {page} of {pages}",
       "turnOff": "Turn off the assistant",
       "turnOffTitle": "Turn off the assistant?",
-      "turnOffBody": "Every chat in this workspace ends and nobody can use the assistant here until an admin turns it on again. Turning it on creates a new assistant with the default bounds.",
+      "turnOffBody": "All chats here will end. An admin can turn it back on later.",
       "inChat": "in a chat",
       "idNotSeen": "{count, plural, one {# id it was not shown} other {# ids it was not shown}}",
       "unseen": {
         "title": "Ids it was not shown",
-        "intro": "Chats where the assistant asked for a card or a page with an id that no tool had given it. That may mean text it read was trying to steer it.",
+        "intro": "Chats where the assistant may have been steered by text it read.",
         "chat": "Chat {id}",
         "count": "{count, plural, one {# time} other {# times}}"
       }
     },
     "errors": {
       "operator_name_taken": "Another operator here has this name.",
-      "operator_limit": "A workspace keeps at most 20 operators.",
-      "key_limit": "An operator keeps at most five live keys.",
+      "operator_limit": "At most 20 operators per workspace.",
+      "key_limit": "At most five live keys per operator.",
       "operator_not_paused": "This operator is not paused.",
       "operator_revoked": "This operator was revoked.",
       "operator_not_found": "This operator no longer exists.",
       "operator_key_not_found": "This key no longer exists.",
-      "forbidden": "Only admins of this workspace manage operators."
+      "forbidden": "Only admins manage operators."
     },
     "assistantOff": {
       "title": "The assistant is off",
-      "hint": "Nobody can use the assistant in this workspace until it is turned on.",
+      "hint": "Nobody here can use it until it is turned on.",
       "turnOn": "Turn on"
     },
-    "emptyHint": "Use New operator to give an MCP client its own key and limits; what it proposes arrives in Requests."
+    "emptyHint": "Give an AI client its own key. Its proposals arrive in Requests.",
+    "assistantName": "Assistant"
   },
   "changeRequests": {
     "list": {
       "title": "Requests",
-      "subtitle": "Changes the assistant and your operators propose. Nothing is published or applied until an admin approves it.",
+      "subtitle": "Changes from the assistant and operators. Nothing is published or applied until an admin approves.",
       "filter": "Show",
       "pending": "Pending",
       "all": "All",
       "emptyPending": "Nothing is waiting for a decision.",
-      "emptyAll": "No operator has proposed anything yet.",
+      "emptyAll": "No requests yet.",
       "byOperator": "{name} · {time}",
       "previous": "Previous",
       "next": "Next",
       "pageOf": "Page {page} of {pages}",
       "newPlaybook": "New playbook",
-      "emptyHint": "A change request is a change an AI proposes: you see the diff and the machines it targets, and nothing happens until an admin approves it. Ask the assistant for a change and it lands here.",
+      "emptyHint": "When an AI proposes a change, it waits here for your approval.",
       "emptyAction": "Ask the assistant"
     },
     "states": {
@@ -1803,22 +1812,22 @@
       "rationale": "Why",
       "writtenByAgent": "Written by the operator. Judge the steps, not the wording.",
       "changes": "What changes",
-      "baseGone": "The version it was proposed against is gone; these are the proposed steps alone.",
+      "baseGone": "The base version is gone; only the proposed steps are shown.",
       "where": "Where it runs",
-      "publishOnly": "Publish only: no machine is asked to apply it.",
-      "notEnrolled": "no longer enrolled",
+      "publishOnly": "Publish only — no machine applies it.",
+      "notEnrolled": "no longer connected",
       "waitingAdmin": "Waiting for an admin to decide.",
       "outcome": "Decision",
       "supersededBy": "Replaced by",
       "newerRequest": "a newer request",
-      "withdrawn": "Withdrawn: by the operator, or because the operator was revoked or its playbook deleted or moved.",
+      "withdrawn": "Withdrawn — by the operator, or because the operator or playbook is gone.",
       "approvedBy": "Approved by {name} {time}",
       "rejectedBy": "Rejected by {name} {time}",
       "someone": "someone",
       "openVersion": "Open the version it became",
       "rolloutTitle": "Rollout",
       "waitingSecondAdmin": "Waiting for a second admin to approve version {number}.",
-      "waitingWorker": "The worker is about to send the jobs.",
+      "waitingWorker": "Sending jobs to the machines…",
       "skipped": "Skipped",
       "live": "Updating"
     },
@@ -1826,20 +1835,20 @@
       "title": "Decide",
       "note": "Note",
       "noteHint": "Optional; the operator sees it.",
-      "stale": "The playbook got a newer version since this was proposed. Reject it and let the operator propose again against the current version.",
+      "stale": "The playbook changed since this was proposed. Reject it and ask again.",
       "decided": "Someone has already decided this request.",
       "approve": "Approve and publish",
       "reject": "Reject",
       "confirmTitle": "Publish a new version of {title}?",
-      "confirmPublish": "The proposed steps become the playbook's next version with you as its publisher, through the usual checks and approval.",
-      "confirmRollout": "The proposed steps become the playbook's next version with you as its publisher, through the usual checks and approval. Then the worker applies it to {count, plural, one {# machine} other {# machines}} as {operator}.",
+      "confirmPublish": "The proposed steps become the playbook's next version, published by you.",
+      "confirmRollout": "This publishes a new version and applies it to {count, plural, one {# machine} other {# machines}}.",
       "approveCreate": "Approve and create",
       "confirmCreateTitle": "Create the playbook {title}?",
-      "confirmCreate": "The proposed steps become a new private playbook in this workspace with you as its author, through the usual checks and approval.",
-      "confirmCreateRollout": "The proposed steps become a new private playbook in this workspace with you as its author, through the usual checks and approval. Then the worker applies it to {count, plural, one {# machine} other {# machines}} as {operator}.",
-      "highImpact": "This request is high impact: it runs commands, downloads files, changes users, touches SSH or sudo access, or reaches more than five machines.",
+      "confirmCreate": "This creates a private playbook from the proposed steps, with you as author.",
+      "confirmCreateRollout": "This creates a private playbook and applies it to {count, plural, one {# machine} other {# machines}}.",
+      "highImpact": "High impact: runs commands, downloads files, changes users, SSH or sudo access, or reaches more than 5 machines.",
       "typePhrase": "To approve, type: {phrase}",
-      "phraseMismatch": "That is not the phrase. Type it exactly as shown above."
+      "phraseMismatch": "The phrase does not match. Type it exactly as shown."
     },
     "rolloutReasons": {
       "versionRevoked": "The version was revoked.",
@@ -1849,12 +1858,12 @@
       "operatorsFrozen": "Operators were frozen.",
       "operatorPaused": "The operator was paused.",
       "operatorRevoked": "The operator was revoked.",
-      "outOfScope": "The playbook is no longer among the operator's playbooks.",
+      "outOfScope": "The operator no longer has access to the playbook.",
       "noMachine": "No machine could take it.",
       "nothingToRollOut": "There was nothing to roll out."
     },
     "skipReasons": {
-      "outOfScope": "outside its token's playbooks or the operator's machines",
+      "outOfScope": "not allowed for this machine or operator",
       "revoked": "revoked",
       "noJobChannel": "its agent does not take jobs yet",
       "alreadyQueued": "a job was already queued"
@@ -1862,7 +1871,7 @@
     "card": {
       "askedBy": "Asked by {name}",
       "passedChecks": "Passed the checks when proposed",
-      "tooLong": "Too long to decide here. Review the full diff on the request page.",
+      "tooLong": "Too long to review here — open the request.",
       "openRequest": "Open request",
       "unavailable": "This request is no longer available.",
       "diffTitle": "Changes to {title}",
@@ -1875,13 +1884,13 @@
       "readNothing": "Drafted by the assistant.",
       "machines": "Includes facts reported by",
       "more": "(+{count} more)",
-      "lowerTrust": "Machines report these facts about themselves, and a compromised machine can report anything. Judge the steps against what you know, not against these facts."
+      "lowerTrust": "Machines report these facts themselves. A hacked one can lie."
     }
   },
   "ai": {
     "providers": {
       "section": "Model providers",
-      "intro": "Your workspace's own AI keys. The key is stored encrypted and never shown again.",
+      "intro": "Your workspace's AI keys. A saved key is never shown again.",
       "empty": "No provider yet.",
       "kinds": {
         "openrouter": "OpenRouter",
@@ -1904,13 +1913,13 @@
       "neverTested": "not tested yet",
       "tested": "tested {time}",
       "model": "Model",
-      "modelHint": "A test makes one tiny paid call with this model.",
+      "modelHint": "A test makes one small paid call.",
       "test": "Test",
       "outcomes": {
         "ok": "It works",
         "insufficient_funds": "Out of credit",
         "invalid_key": "The key was rejected",
-        "rate_limited": "Rate limited, try again shortly",
+        "rate_limited": "Too many requests — try again shortly",
         "provider_down": "The provider did not answer",
         "model_rejected": "The provider does not know this model",
         "no_structured_output": "This model cannot answer in the required format"
@@ -1926,17 +1935,17 @@
       "kind": "Provider",
       "name": "Name",
       "key": "API key",
-      "keyHint": "Stored encrypted; only its last four characters are shown afterwards.",
+      "keyHint": "Only its last four characters are shown after saving.",
       "baseUrl": "Base URL",
-      "baseUrlHint": "https only, and it must resolve to public addresses.",
+      "baseUrlHint": "A public https address.",
       "addButton": "Add provider",
       "changeConnection": "Change address or key",
-      "addressChangeNeedsKey": "A new address needs the key entered again: it is sealed for the address it was saved with.",
-      "emptyHint": "Without one, the assistant and generation use the platform's model where this deployment offers it. Add your own key to use your account and choose the models."
+      "addressChangeNeedsKey": "A new address needs the key again.",
+      "emptyHint": "Using the built-in model. Add a key to pick models and pay directly."
     },
     "assignments": {
       "section": "Which model does what",
-      "intro": "Each job can use one of your providers. Saving makes one small paid test call, and nothing is stored unless it passes. Without a model of your own, a job uses the platform's model when this deployment offers one.",
+      "intro": "Pick a model for each job. Saving makes one small paid test call.",
       "purposes": {
         "generate": "Writing playbooks",
         "explain": "Explaining versions",
@@ -1947,37 +1956,37 @@
       "sources": {
         "workspace": "Your provider {provider}: {model}",
         "platform": "The platform's model: {model}",
-        "none": "No model: this is off",
-        "platformAgent": "Platform's model, within each person's free daily allowance"
+        "none": "Off",
+        "platformAgent": "Platform's model, free daily allowance per person"
       },
-      "notUsable": "Not working right now: check the provider below.",
+      "notUsable": "Not working — check the provider below.",
       "provider": "Provider",
       "model": "Model",
       "tokens": "Longest answer, in tokens",
       "save": "Save",
       "usePlatform": "Stop using this provider",
-      "noProviders": "Add a provider below to choose a model of your own.",
+      "noProviders": "Add a provider below to choose your own model.",
       "testFailed": "The model did not pass the test: {outcome}",
       "inputPrice": "Input price per million tokens, USD",
       "outputPrice": "Output price per million tokens, USD",
-      "priceHint": "Optional; needed for a budget unless the provider is OpenRouter.",
+      "priceHint": "Optional. Needed for a budget, except on OpenRouter.",
       "dictation": {
-        "noProvider": "Dictation needs an OpenAI or OpenAI-compatible provider. Add one below.",
+        "noProvider": "Your own dictation model needs an OpenAI or OpenAI-compatible provider.",
         "modelPlaceholder": "gpt-4o-mini-transcribe",
         "price": "Price per audio minute, USD",
-        "priceHint": "Optional; needed for a budget. Charged by the length script.sh measures, rounded up to the second.",
-        "privacy": "Audio goes to this provider; script.sh keeps none of it."
+        "priceHint": "Optional. Needed for a budget.",
+        "privacy": "Audio goes to this provider. We keep none of it."
       }
     },
     "budget": {
       "section": "Budget and usage",
-      "intro": "A cap on what your own providers may spend, in UTC calendar periods. A call that would go over it is refused before anything is sent. The platform's model is not counted here.",
+      "intro": "Limit spending on your own AI keys. Calls over the limit are blocked.",
       "monthly": "Monthly cap, USD",
       "daily": "Daily cap, USD",
       "spent": "Spent: {amount}",
-      "held": "Held for calls in progress: {amount}",
+      "held": "Reserved: {amount}",
       "save": "Save budget",
-      "needsCost": "A budget needs to know what calls cost. Enter prices for every model you assigned on a provider other than OpenRouter.",
+      "needsCost": "To set a budget, enter prices for every assigned model not on OpenRouter.",
       "usageTitle": "Last {days} days",
       "noUsage": "No calls yet.",
       "total": "Total: {amount}",
@@ -2000,10 +2009,10 @@
       },
       "personLimit": {
         "title": "Per person",
-        "intro": "What one person may spend in a UTC day on the assistant and dictation through your own providers.",
-        "enabled": "Limit what one person may spend per day",
+        "intro": "Daily cap per person for the assistant and dictation on your keys.",
+        "enabled": "Limit spending per person",
         "amount": "Daily cap per person, USD",
-        "off": "Off: one person may spend up to the caps above.",
+        "off": "Off — one person can spend up to the caps above.",
         "save": "Save limit"
       },
       "people": {
@@ -2017,7 +2026,14 @@
     "title": "Assistant",
     "welcome": {
       "title": "What do you want to do?",
-      "subtitle": "Describe it in your own words. The assistant looks things up, builds playbooks and proposes changes; nothing reaches a server until a person approves it."
+      "subtitle": "Ask in your own words. Nothing touches a server until a person approves it.",
+      "startersLabel": "Ideas to start with",
+      "starters": {
+        "inventory": "What runs on my servers?",
+        "playbook": "Make a playbook for nginx with TLS",
+        "drift": "Check my servers for drift",
+        "offline": "Which machines are offline?"
+      }
     },
     "window": {
       "label": "Assistant",
@@ -2026,7 +2042,7 @@
       "expand": "Open the full page",
       "close": "Close the assistant",
       "pick": "Switch chat",
-      "move": "Drag the header or use the arrow keys to move the window"
+      "move": "Drag the header or use the arrow keys to move"
     },
     "list": {
       "label": "Chats",
@@ -2043,10 +2059,10 @@
       "cancel": "Cancel",
       "delete": "Delete",
       "deleteTitle": "Delete this chat?",
-      "deleteBody": "Its messages are removed. The record of what the assistant did stays in the activity and audit logs.",
+      "deleteBody": "Messages are deleted. The audit log keeps what the assistant did.",
       "deleteConfirm": "Delete",
       "deleteFailed": "The chat could not be deleted.",
-      "emptyHint": "Your conversations with the assistant in this workspace appear here."
+      "emptyHint": "Your chats with the assistant appear here."
     },
     "composer": {
       "label": "Message the assistant",
@@ -2059,8 +2075,8 @@
       "ended": "This chat has ended",
       "newChat": "New chat",
       "continues": "Your next message continues this chat",
-      "rateLimited": "Too many messages - try again in {seconds} s",
-      "unavailable": "The assistant is not available on this server",
+      "rateLimited": "Too many messages — try again in {seconds} s",
+      "unavailable": "The assistant is not available here",
       "stateFailed": "The assistant's state could not be loaded."
     },
     "dictation": {
@@ -2077,7 +2093,7 @@
       "retryIn": "Try again in {seconds} s",
       "inserted": "Dictated text added to the message",
       "nothingHeard": "Nothing was heard",
-      "truncated": "Part of the dictation did not fit in the message and was left out",
+      "truncated": "Part of the dictation did not fit and was cut",
       "errors": {
         "tooShort": "That was too short to transcribe",
         "permission": "Allow the microphone for this site in the browser's settings",
@@ -2087,21 +2103,21 @@
         "rateLimited": "Too many dictations; try again in {seconds} s",
         "busy": "Dictation is busy; try again",
         "uploadSlow": "The upload was too slow",
-        "providerBusy": "The provider is busy; try again in {seconds} s",
+        "providerBusy": "The transcription service is busy; try again in {seconds} s",
         "providerDown": "The transcription service did not answer",
         "allowanceUnavailable": "The free allowance could not be checked; try again",
         "network": "The recording could not be sent; check the connection",
-        "didNotReturn": "The transcription did not come back; please dictate again",
+        "didNotReturn": "Transcription failed; dictate again",
         "tooLarge": "The recording is too large",
         "unreadable": "The recording could not be read",
         "tooLong": "Recordings are limited to 2 minutes",
-        "budget": "The workspace's budget for model calls does not allow this",
+        "budget": "The workspace's AI budget does not allow this",
         "allowanceSpent": "Today's free allowance is spent",
-        "modelNotWorking": "The workspace's dictation model is not working; an admin can fix it on the AI tab",
+        "modelNotWorking": "The dictation model is not working; an admin can fix it on the AI tab",
         "unavailable": "Dictation is not available here",
-        "disabled": "The assistant is switched off in this workspace",
+        "disabled": "The assistant is off in this workspace",
         "generic": "Dictation failed",
-        "personLimit": "You have spent your share of this workspace's AI budget for today"
+        "personLimit": "You have used your share of today's AI budget"
       }
     },
     "steps": {
@@ -2124,16 +2140,16 @@
       "category": "Label"
     },
     "gate": {
-      "off": "The assistant is switched off in this workspace",
+      "off": "The assistant is off in this workspace",
       "turnOn": "Turn it on",
       "no-model": "No model can answer here",
-      "allowance-spent": "Today's free allowance is used up. It renews at 00:00 UTC",
-      "workspace-model": "This workspace's model for the assistant cannot answer right now",
+      "allowance-spent": "Today's free allowance is used up",
+      "workspace-model": "The workspace's assistant model cannot answer right now",
       "aiTab": "Open the AI settings"
     },
     "status": {
-      "allowance": "Free today: {left} left of {limit} · renews at 00:00 UTC",
-      "ownModel": "Runs on this workspace's model {model}"
+      "allowance": "Free today: {left} of {limit} left",
+      "ownModel": "Runs on the workspace's model {model}"
     },
     "state": {
       "notFound": "This chat no longer exists",
@@ -2201,36 +2217,36 @@
       "operator": "Open the assistant's settings"
     },
     "pause": {
-      "session_cap": "This chat used its allotment.",
-      "ai_allowance_spent": "Today's free allowance is used up; it renews at 00:00 UTC.",
-      "ai_budget_exceeded": "This workspace's AI budget is spent.",
-      "ai_insufficient_funds": "The AI provider account of this workspace is out of credit.",
-      "ai_cost_unknown": "This workspace's model has no price, so its budget cannot count it.",
-      "ai_invalid_key": "The AI provider refused this workspace's key.",
+      "session_cap": "This chat reached its limit.",
+      "ai_allowance_spent": "Today's free allowance is used up.",
+      "ai_budget_exceeded": "The workspace's AI budget is spent.",
+      "ai_insufficient_funds": "The AI provider account is out of credit.",
+      "ai_cost_unknown": "The workspace's model has no price, so the budget cannot track it.",
+      "ai_invalid_key": "The AI provider rejected the workspace's key.",
       "ai_unassigned": "No model is set for the assistant here.",
       "ai_provider_disabled": "The AI provider for the assistant is switched off.",
-      "ai_providers_disabled": "This server cannot use a workspace's own AI keys.",
+      "ai_providers_disabled": "Workspace AI keys are not supported here.",
       "workspace_frozen": "Operators are frozen in this workspace.",
       "operator_paused": "The assistant is paused in this workspace.",
       "ai_rate_limited": "The AI provider is limiting requests.",
       "ai_provider_down": "The AI provider is not answering.",
       "ai_allowance_unavailable": "The free allowance cannot be checked right now.",
       "tool_calls": "This answer reached 40 steps.",
-      "hops": "This answer passed between specialists 4 times.",
+      "hops": "This answer passed between specialists too often.",
       "failed": "This answer failed three times.",
       "unknown": "The assistant paused ({code}).",
-      "ai_person_limit_reached": "You have spent your share of this workspace's AI budget for today. A new message tomorrow (UTC) continues the chat."
+      "ai_person_limit_reached": "You have used your share of today's AI budget. Write again tomorrow to continue."
     },
     "errors": {
-      "assistant_unavailable": "The assistant is not available on this server.",
+      "assistant_unavailable": "The assistant is not available here.",
       "invalid_route": "The assistant could not reach a model.",
       "tools_unavailable": "The assistant could not reach its tools.",
       "session_ended": "This chat has ended.",
-      "operator_kind": "This chat is no longer allowed to act - you may have left the workspace, or the chat was stopped.",
-      "session_required": "This chat is no longer allowed to act - you may have left the workspace, or the chat was stopped.",
+      "operator_kind": "This chat can no longer act — you may have left the workspace, or it was stopped.",
+      "session_required": "This chat can no longer act — you may have left the workspace, or it was stopped.",
       "failed": "This answer failed.",
       "unknown": "The answer ended with an error ({code}).",
-      "ai_person_limit_reached": "You have spent your share of this workspace's AI budget for today; it renews at midnight UTC."
+      "ai_person_limit_reached": "You have used your share of today's AI budget."
     },
     "cards": {
       "openMachine": "Open machine",
@@ -2243,7 +2259,7 @@
       "openMachineJobs": "Open the machine's jobs",
       "openPlaybookActivity": "Open the playbook's activity",
       "jobsCount": "{count, plural, one {# job} other {# jobs}}",
-      "notEnrolled": "No longer enrolled",
+      "notEnrolled": "No longer connected",
       "moreMachines": "{count, plural, one {and # more machine} other {and # more machines}}",
       "seeAllOnFleet": "See all on Fleet",
       "currentVersion": "Version {number}",
@@ -2275,7 +2291,7 @@
         "no_data_read": "had read no data to show",
         "unknown": "refused ({code})"
       },
-      "steered": "The assistant was never shown this id. It may come from text it read that was trying to steer it."
+      "steered": "The assistant was never shown this id — text it read may be trying to steer it."
     }
   },
   "onboarding": {
@@ -2288,35 +2304,35 @@
       "steps": {
         "assistant": {
           "title": "Assistant",
-          "body": "Ask for what you need in plain words: it looks things up, builds playbooks and proposes changes for a person to approve."
+          "body": "Ask in plain words, then approve what it proposes."
         },
         "playbooks": {
           "title": "Playbooks",
-          "body": "Recipes for your servers as typed steps, checked before publishing and kept as versions you can go back to."
+          "body": "Recipes for your servers, checked and versioned."
         },
         "explore": {
           "title": "Explore",
-          "body": "Playbooks other people chose to share. Read the steps, then fork one into your workspace."
+          "body": "Shared playbooks to read and fork."
         },
         "fleet": {
           "title": "Fleet",
-          "body": "Your connected servers: what they are, whether they are online, and what was applied to them."
+          "body": "Your servers and what was applied to them."
         },
         "requests": {
           "title": "Requests",
-          "body": "Changes the assistant or an operator proposes wait here until a person approves them."
+          "body": "Proposed changes wait here until a person approves them."
         },
         "settings": {
           "title": "Settings",
-          "body": "Your account: how you sign in, two-factor, and access tokens. Getting started, just below, lists what to do first."
+          "body": "Sign-in, two-factor and access tokens."
         }
       }
     },
     "checklist": {
       "title": "Getting started",
       "help": "Help",
-      "intro": "A few first steps that show what script.sh does. Most tick themselves off once done.",
-      "allDone": "All done. You can hide this and reopen it from Help any time.",
+      "intro": "Most steps tick themselves off when done.",
+      "allDone": "All done. Reopen this from Help any time.",
       "progress": "{done} of {total} done",
       "close": "Close",
       "hide": "Hide from the sidebar",
@@ -2329,65 +2345,65 @@
       "items": {
         "server": {
           "title": "Connect a server",
-          "body": "Install the agent on a server so it appears in Fleet and reports what it is."
+          "body": "Install the agent and the server shows up in Fleet."
         },
         "playbook": {
           "title": "Create a playbook",
-          "body": "Start from a template, describe it to the AI, or add the steps yourself."
+          "body": "Start from a template, describe it to the AI, or add steps yourself."
         },
         "drift": {
           "title": "Check a server for drift",
-          "body": "On a playbook version, choose Check for drift to see what it would change, without changing anything."
+          "body": "On a version, choose Check for drift. It changes nothing."
         },
         "assistant": {
           "title": "Ask the assistant",
-          "body": "Ask anything about your servers or playbooks, in your own words."
+          "body": "Ask anything about your servers or playbooks."
         },
         "invite": {
           "title": "Invite a teammate",
-          "body": "Invite people to this organisation with the role they need."
+          "body": "Invite people with the role they need."
         }
       }
     },
     "connect": {
       "title": "Connect your first server",
-      "lead": "Install the script.sh agent on a server you own. It reports what the server is and applies changes that a person approved - nothing else.",
+      "lead": "Install the agent. It reports on the server and applies only approved changes.",
       "skip": "Skip for now",
       "can": {
         "title": "What the agent does",
-        "facts": "Reports the server's facts: system, disks, services and packages.",
-        "signed": "Runs only approved scripts signed by script.sh, and checks the signature before it runs anything."
+        "facts": "Reports the system, disks, services and packages.",
+        "signed": "Runs only approved, signed scripts and checks the signature first."
       },
       "cannot": {
         "title": "What it never does",
-        "ssh": "Never gets SSH and never gives anyone a shell on your server.",
-        "port": "Never opens a port: it calls script.sh, nothing calls it."
+        "ssh": "Never gets SSH or gives anyone a shell.",
+        "port": "Never opens a port — it calls out, nothing calls in."
       },
       "workspace": "The server joins {name}.",
       "noManage": {
         "title": "You cannot connect servers to {name}",
-        "body": "Only an admin of this organisation can. Your personal workspace is yours to connect servers to.",
+        "body": "Only an organisation admin can. You can use your personal workspace.",
         "switch": "Use my personal workspace",
-        "nobody": "Ask an admin of this organisation to connect it."
+        "nobody": "Ask an organisation admin to connect it."
       },
       "command": {
         "title": "Run this on the server",
-        "oneLiner": "As root, or with sudo. It downloads the agent, checks its checksum, installs it and connects the server.",
-        "token": "The command holds a token that works for {hours, plural, one {1 hour} other {# hours}} and connects up to {servers} servers. Reopening this page makes a new one, and an unused earlier one stops working.",
-        "connected": "On a server that is already connected the agent refuses and names the machine. Move it with <code>scriptsh agent enroll --replace</code>.",
-        "mintFailed": "No token could be made for this page.",
+        "oneLiner": "As root or with sudo.",
+        "token": "Works for {hours, plural, one {1 hour} other {# hours}}, for up to {servers} servers.",
+        "connected": "Already connected? Move it with <code>scriptsh agent enroll --replace</code>.",
+        "mintFailed": "Could not make a token.",
         "retry": "Try again"
       },
       "manual": {
         "title": "Connect it by hand",
-        "why": "This script.sh server does not offer the one-line installer, so the agent goes on in two steps.",
-        "binary": "Put the <code>scriptsh</code> binary on the server: download it from the CLI's releases, or build it from its source with <code>go build ./cmd/scriptsh</code>.",
-        "install": "Then, on the server, connect it. The token goes in on standard input, never as an argument:",
-        "unsigned": "This script.sh server does not sign scripts, and the agent runs nothing unsigned, so no server can be connected to it yet.",
-        "keyFailed": "The server's signing key could not be read. Reload the page to try again."
+        "why": "Install in two steps.",
+        "binary": "Put <code>scriptsh</code> on the server: download it from the CLI releases or build it with <code>go build ./cmd/scriptsh</code>.",
+        "install": "Then connect the server. Pass the token on standard input, not as an argument:",
+        "unsigned": "No server can connect yet: scripts are not signed, and the agent runs only signed ones.",
+        "keyFailed": "Could not read the signing key. Reload the page."
       },
       "waiting": "Waiting for your server…",
-      "waitingHint": "This page notices it by itself a few seconds after the agent connects.",
+      "waitingHint": "This page updates once the agent connects.",
       "arrived": {
         "title": "{name} is connected",
         "noOs": "System not reported yet",
@@ -2397,9 +2413,9 @@
       "action": {
         "title": "A first thing to ask",
         "open": "Ask the assistant",
-        "hint": "Opens the assistant with this written in. Nothing is sent or run until you choose to.",
+        "hint": "Nothing is sent until you send it.",
         "firewall": {
-          "body": "No firewall service is running on {name}.",
+          "body": "No firewall is running on {name}.",
           "prompt": "Set up a firewall on {name}: allow the ports its services use now and deny other incoming traffic."
         },
         "autoUpdates": {

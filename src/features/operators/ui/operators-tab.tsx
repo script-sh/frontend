@@ -124,7 +124,7 @@ function OperatorRow({
           href={routes.operator(workspaceId, operator.id)}
           className="text-body-medium text-weight-medium"
         >
-          {operator.name}
+          {assistant ? t('assistantName') : operator.name}
         </Link>
         {assistant ? <Badge tone="accent">{t('row.builtIn')}</Badge> : null}
         <Badge tone={STATE_TONE[operator.state]}>{t(`states.${operator.state}`)}</Badge>

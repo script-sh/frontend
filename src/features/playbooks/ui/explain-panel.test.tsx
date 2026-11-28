@@ -120,6 +120,6 @@ describe('explaining the current version', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: REQUEST }))
 
-    await screen.findByText('The explainer declined: Not that.')
+    await screen.findByText('The AI declined: Not that.')
   })
 })

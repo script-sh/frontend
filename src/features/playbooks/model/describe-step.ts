@@ -7,6 +7,10 @@ function firstNonEmptyLine(script: string): string {
   return script.split('\n').find((line) => line.trim() !== '') ?? ''
 }
 
+function shellWord(argument: string): string {
+  return argument === '' || /\s/.test(argument) ? `'${argument}'` : argument
+}
+
 export function describeStep(step: StepDraft | StepResponse): string {
   const payload = step.payload
   switch (payload.module) {
@@ -15,11 +19,10 @@ export function describeStep(step: StepDraft | StepResponse): string {
     case 'directory':
       return payload.path
     case 'command':
-      return (
-        payload.argv.map((argument) =>
-          typeof argument === 'string' ? argument : argument.value,
-        )[0] ?? ''
-      )
+      return payload.argv
+        .map((argument) => (typeof argument === 'string' ? argument : argument.value))
+        .map(shellWord)
+        .join(' ')
     case 'raw_shell':
       return firstNonEmptyLine(payload.script)
     case 'file':

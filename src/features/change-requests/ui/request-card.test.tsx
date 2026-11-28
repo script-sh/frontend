@@ -167,7 +167,7 @@ describe('the change-request card', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Approve and publish', hidden: false }),
     )
-    expect(await screen.findByText(/got a newer version since this was proposed/)).toBeTruthy()
+    expect(await screen.findByText(/changed since this was proposed/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Approve and publish' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Reject' })).toBeTruthy()
   })

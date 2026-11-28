@@ -1,6 +1,5 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { offerComposerDraft } from '@/features/assistant'
@@ -8,14 +7,11 @@ import { LabelChips, type MachineSummary, useMachine, useWorkspaceMachines } fro
 import {
   arrivedMachine,
   firstAction,
-  installCommand,
-  isInstallScript,
-  manualCommand,
+  InstallSteps,
   skipConnect,
   TOKEN_HOURS,
   TOKEN_SERVERS,
 } from '@/features/onboarding'
-import { getSigningKey } from '@/features/playbooks'
 import { useSession } from '@/features/session'
 import {
   allows,
@@ -24,16 +20,11 @@ import {
   useSwitchWorkspace,
   type Workspace,
 } from '@/features/workspaces'
-import { originPaths } from '@/shared/config/api-paths'
-import { env } from '@/shared/config/env'
 import { routes } from '@/shared/config/routes'
 import { useRouter } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
-import { apiText } from '@/shared/lib/http/client'
-import { queryKeys } from '@/shared/lib/query/query-keys'
 import { Button } from '@/shared/ui/button'
-import { CopyBlock } from '@/shared/ui/copy-block'
 import { Flash } from '@/shared/ui/flash'
 import { IconCircleCheck, IconShieldCheck } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
@@ -42,27 +33,6 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
 
 export const ARRIVAL_POLL_MS = 3_000
-
-async function installerOffered(): Promise<boolean> {
-  try {
-    return isInstallScript(await apiText({ path: originPaths.installScript, from: 'origin' }))
-  } catch {
-    return false
-  }
-}
-
-function inlineCode(chunks: ReactNode): ReactNode {
-  return (
-    <code className="rounded-small bg-neutral-muted px-1 py-px font-mono text-[12px]">
-      {chunks}
-    </code>
-  )
-}
-
-function CommandBlock({ text }: { text: string }): ReactNode {
-  const copy = useTranslations('common.copy')
-  return <CopyBlock value={text} label={copy('command')} />
-}
 
 function AgentFacts(): ReactNode {
   const t = useTranslations('onboarding.connect')
@@ -85,61 +55,6 @@ function AgentFacts(): ReactNode {
           <li>{t('cannot.port')}</li>
         </ul>
       </div>
-    </div>
-  )
-}
-
-function InstallSteps({ secret }: { secret: string }): ReactNode {
-  const t = useTranslations('onboarding.connect')
-  const installer = useQuery({
-    queryKey: queryKeys.installScript,
-    queryFn: installerOffered,
-    staleTime: 5 * 60_000,
-    retry: false,
-  })
-  const signing = useQuery({
-    queryKey: queryKeys.signingKey,
-    queryFn: getSigningKey,
-    staleTime: 5 * 60_000,
-    enabled: installer.data === false,
-  })
-
-  if (installer.data === undefined) return <Skeleton height={64} radius="medium" />
-
-  if (installer.data) {
-    return (
-      <div className="flex flex-col gap-2">
-        <span className="text-body-medium text-weight-semibold">{t('command.title')}</span>
-        <span className="text-body-small text-fg-muted">{t('command.oneLiner')}</span>
-        <CommandBlock text={installCommand(env.apiUrl, secret)} />
-      </div>
-    )
-  }
-
-  const keyId = signing.data?.enabled === true ? signing.data.key_id : null
-  return (
-    <div className="flex flex-col gap-2">
-      <span className="text-body-medium text-weight-semibold">{t('manual.title')}</span>
-      <span className="text-body-small text-fg-muted">{t('manual.why')}</span>
-      {signing.data === undefined ? (
-        signing.isError ? (
-          <Flash tone="danger">{t('manual.keyFailed')}</Flash>
-        ) : (
-          <Skeleton height={64} radius="medium" />
-        )
-      ) : keyId === null ? (
-        <Flash tone="warning">{t('manual.unsigned')}</Flash>
-      ) : (
-        <ol className="m-0 flex list-decimal flex-col gap-2 pl-5 text-body-small">
-          <li>{t.rich('manual.binary', { code: inlineCode })}</li>
-          <li>
-            <div className="flex flex-col gap-2">
-              {t('manual.install')}
-              <CommandBlock text={manualCommand(env.apiUrl, keyId, secret)} />
-            </div>
-          </li>
-        </ol>
-      )}
     </div>
   )
 }
@@ -225,10 +140,7 @@ function Waiting({ workspaceId, tokenId }: { workspaceId: string; tokenId: numbe
       className="flex items-center gap-3 rounded-large border border-border-default border-dashed px-4 py-3"
     >
       <Spinner />
-      <div className="flex flex-col gap-0.5">
-        <span className="text-body-medium text-weight-medium">{t('waiting')}</span>
-        <span className="text-body-small text-fg-muted">{t('waitingHint')}</span>
-      </div>
+      <span className="text-body-medium text-weight-medium">{t('waiting')}</span>
     </div>
   )
 }
@@ -269,9 +181,6 @@ function Connect({ workspace }: { workspace: Workspace }): ReactNode {
       <InstallSteps secret={token.token} />
       <p className="m-0 text-body-small text-fg-muted">
         {t('command.token', { hours: TOKEN_HOURS, servers: TOKEN_SERVERS })}
-      </p>
-      <p className="m-0 text-body-small text-fg-muted">
-        {t.rich('command.connected', { code: inlineCode })}
       </p>
       <Waiting workspaceId={workspace.id} tokenId={token.id} />
     </div>

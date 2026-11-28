@@ -48,12 +48,7 @@ export function DownloadFields({
         >
           <CodeInput value={payload.mode} onChange={(mode) => onPatch({ mode })} />
         </Field>
-        <Field
-          label={t('owner')}
-          description={t('ownerHelp')}
-          descriptionBelow
-          error={errorFor('owner')}
-        >
+        <Field label={t('owner')} error={errorFor('owner')}>
           <CodeInput value={payload.owner} onChange={(owner) => onPatch({ owner })} />
         </Field>
       </div>

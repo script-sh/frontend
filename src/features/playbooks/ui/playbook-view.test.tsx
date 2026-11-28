@@ -72,9 +72,7 @@ describe('the banner says what the next editor mount will find', () => {
 
     await view()
 
-    expect(bannerLines()).toEqual([
-      'You have changes set aside on this device, made against version 1.',
-    ])
+    expect(bannerLines()).toEqual(['Changes set aside on this device, for version 1.'])
   })
 
   it('L3 names the unsaved changes and nothing else', async () => {
@@ -83,7 +81,7 @@ describe('the banner says what the next editor mount will find', () => {
     await view()
 
     expect(bannerLines()).toHaveLength(1)
-    expect(bannerLines()[0]).toContain('unsaved changes on this device')
+    expect(bannerLines()[0]).toContain('Unsaved changes on this device')
   })
 
   it('L4 names both documents', async () => {
@@ -93,8 +91,8 @@ describe('the banner says what the next editor mount will find', () => {
     await view()
     const lines = bannerLines()
     expect(lines).toHaveLength(2)
-    expect(lines[0]).toContain('unsaved changes on this device')
-    expect(lines[1]).toBe('There are also changes set aside, made against version 1.')
+    expect(lines[0]).toContain('Unsaved changes on this device')
+    expect(lines[1]).toBe('Also set aside: changes to version 1.')
   })
 
   it('L5 names both version numbers', async () => {
@@ -103,7 +101,7 @@ describe('the banner says what the next editor mount will find', () => {
     await view()
 
     expect(bannerLines()).toEqual([
-      'You have unsaved changes made against version 1. This playbook is now on version 2.',
+      'Unsaved changes to version 1. The playbook is now on version 2.',
     ])
   })
 
@@ -114,8 +112,8 @@ describe('the banner says what the next editor mount will find', () => {
     await view()
     const lines = bannerLines()
     expect(lines).toEqual([
-      'You have unsaved changes made against version 1. This playbook is now on version 2.',
-      'There are also changes set aside, made against version 1.',
+      'Unsaved changes to version 1. The playbook is now on version 2.',
+      'Also set aside: changes to version 1.',
     ])
   })
 })

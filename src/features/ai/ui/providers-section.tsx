@@ -344,7 +344,7 @@ export function ProvidersSection({ workspaceId }: { workspaceId: string }): Reac
             />
           </Field>
         </div>
-        <Field label={t('key')} description={t('keyHint')}>
+        <Field label={t('key')}>
           <Input
             type="password"
             value={key}

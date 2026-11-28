@@ -43,7 +43,6 @@ export function CommandFields({
         <Field
           key={argument.key}
           label={t('argument', { position: offset + 1 })}
-          description={offset === 0 ? t('emptyArgumentHelp') : undefined}
           error={errorFor('argv', offset + 1)}
         >
           <Input

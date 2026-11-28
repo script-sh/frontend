@@ -113,7 +113,7 @@ describe('the code step', () => {
     await user().type(field, '123456')
     await user().click(screen.getByRole('button', { name: 'Sign in' }))
 
-    expect(await screen.findByText(/After five wrong tries it stops working/)).toBeInTheDocument()
+    expect(await screen.findByText(/After five wrong tries, send a new one/)).toBeInTheDocument()
     expect(screen.queryByText('Incorrect email or password.')).toBeNull()
   })
 })
