@@ -354,18 +354,15 @@ function VersionsBody({ context }: { context: OverviewContext }): ReactNode {
               />
               <Link
                 href={routes.playbookVersion(playbook.id, version.id)}
-                className="text-body-small text-weight-medium"
+                className="whitespace-nowrap font-mono text-body-small text-weight-medium"
               >
-                {t('version', { number: version.version_number })}
+                v{version.version_number}
               </Link>
               {current ? <StatusPill tone="accent">{t('current')}</StatusPill> : null}
               {version.revoked_at === null ? null : (
                 <StatusPill tone="danger">{t('revokedShort')}</StatusPill>
               )}
-              <span className="text-body-small text-fg-subtle tabular-nums">
-                {t('steps', { count: version.step_count })}
-              </span>
-              <span className="ml-auto flex items-center gap-2 text-body-small text-fg-subtle">
+              <span className="ml-auto flex items-center gap-2 whitespace-nowrap text-body-small text-fg-subtle">
                 <When at={version.created_at} />
                 {previous === undefined ? null : (
                   <Link
@@ -413,6 +410,7 @@ function useOverviewWidgets(): ReadonlyArray<WidgetDefinition<OverviewContext>> 
         title: t('steps.title'),
         description: t('steps.description'),
         defaultSpan: 8,
+        defaultRows: 7,
         minSpan: 6,
         Summary: StepsSummary,
         Body: StepsBody,
@@ -424,6 +422,7 @@ function useOverviewWidgets(): ReadonlyArray<WidgetDefinition<OverviewContext>> 
         description: w('run.description'),
         hint: w('run.hint'),
         defaultSpan: 4,
+        defaultRows: 7,
         minSpan: 4,
         flush: true,
         spotlight: 'run_command',
@@ -436,6 +435,7 @@ function useOverviewWidgets(): ReadonlyArray<WidgetDefinition<OverviewContext>> 
         title: t('facts.title'),
         description: t('facts.description'),
         defaultSpan: 4,
+        defaultRows: 6,
         Body: FactsBody,
       },
       {
@@ -445,6 +445,7 @@ function useOverviewWidgets(): ReadonlyArray<WidgetDefinition<OverviewContext>> 
         description: t('safety.description'),
         hint: t('safety.hint'),
         defaultSpan: 4,
+        defaultRows: 6,
         flush: true,
         spotlight: 'safety_review',
         Body: SafetyBody,
@@ -455,7 +456,17 @@ function useOverviewWidgets(): ReadonlyArray<WidgetDefinition<OverviewContext>> 
         title: t('modules.title'),
         description: t('modules.description'),
         defaultSpan: 4,
+        defaultRows: 3,
         Body: ModulesBody,
+      },
+      {
+        id: 'versions',
+        icon: <IconHistory />,
+        title: t('versions.title'),
+        description: t('versions.description'),
+        defaultSpan: 4,
+        defaultRows: 3,
+        Body: VersionsBody,
       },
       {
         id: 'usage',
@@ -464,6 +475,7 @@ function useOverviewWidgets(): ReadonlyArray<WidgetDefinition<OverviewContext>> 
         description: w('usage.description'),
         hint: w('usage.hint'),
         defaultSpan: 6,
+        defaultRows: 5,
         Body: UsageBody,
       },
       {
@@ -472,6 +484,7 @@ function useOverviewWidgets(): ReadonlyArray<WidgetDefinition<OverviewContext>> 
         title: t('runsChart.title'),
         description: t('runsChart.description'),
         defaultSpan: 6,
+        defaultRows: 5,
         Body: RunsChartBody,
       },
       {
@@ -479,27 +492,10 @@ function useOverviewWidgets(): ReadonlyArray<WidgetDefinition<OverviewContext>> 
         icon: <IconServer />,
         title: t('jobs.title'),
         description: t('jobs.description'),
-        defaultSpan: 6,
+        defaultSpan: 12,
+        defaultRows: 3,
         flush: true,
         Body: JobsBody,
-      },
-      {
-        id: 'versions',
-        icon: <IconHistory />,
-        title: t('versions.title'),
-        description: t('versions.description'),
-        defaultSpan: 6,
-        Body: VersionsBody,
-      },
-      {
-        id: 'machines',
-        icon: <IconServer />,
-        title: t('machines.title'),
-        description: t('machines.description'),
-        defaultSpan: 12,
-        defaultHidden: true,
-        flush: true,
-        Body: MachinesBody,
       },
       {
         id: 'reports',
@@ -507,9 +503,21 @@ function useOverviewWidgets(): ReadonlyArray<WidgetDefinition<OverviewContext>> 
         title: w('reports.title'),
         description: w('reports.description'),
         defaultSpan: 6,
+        defaultRows: 4,
         defaultHidden: true,
         flush: true,
         Body: ReportsBody,
+      },
+      {
+        id: 'machines',
+        icon: <IconServer />,
+        title: t('machines.title'),
+        description: t('machines.description'),
+        defaultSpan: 12,
+        defaultRows: 6,
+        defaultHidden: true,
+        flush: true,
+        Body: MachinesBody,
       },
     ],
     [t, w],

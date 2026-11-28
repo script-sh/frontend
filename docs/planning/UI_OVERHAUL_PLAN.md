@@ -24,12 +24,11 @@ languages, screenshots in `.plans/shots/overhaul-uN/`.
 
 ### Board engine - `shared/ui/board/` (domain-free)
 
-- **Grid:** 12 columns, CSS grid, `grid-auto-flow: row dense`, rows sized by content. A widget has a **span**
-  (3, 4, 6, 8, 12 columns) and a **height** (`auto`, or `s`/`m`/`l` = fixed with inner scroll). Content-sized rows,
-  not absolute pixel cells: step lists and tables grow naturally, and nothing overlaps.
+- **Grid:** 12 columns, CSS grid, `grid-auto-flow: row dense`, on fixed 48 px rows (a block header). A widget has a
+  **span** (3, 4, 6, 8, 12 columns) and a **height in rows** (3-14); content that does not fit scrolls inside. Blocks in
+  one row always share their edges (asked 2026-11-28: content-sized heights left ragged rows), and a folded block is one row.
 - **Modes:** *view* (default) - header with icon, title, count, collapse chevron, actions on hover; *customize*
-  (a toggle in the page header) - drag handle, resize handle on the right edge snapping to spans, hide, height
-  picker, **Add widget** drawer (hidden and available widgets with icon and one line), **Reset**.
+  (a toggle in the page header) - drag handle, resize handles on the right edge (span) and the bottom edge (rows), hide, **Add widget** drawer (hidden and available widgets with icon and one line), **Reset**.
 - **Drag:** `@dnd-kit/sortable` (already a dependency) with keyboard sensors; resize by pointer, and Shift+arrows on
   the handle for the keyboard.
 - **Model (pure, tested):** `BoardLayout = {version, items: [{id, span, height, collapsed, hidden}]}` in order.

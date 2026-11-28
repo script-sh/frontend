@@ -129,9 +129,7 @@
   --tooltip-bgColor: #17171c;
   --tooltip-fgColor: #f4f4f6;
   --board-drop-bgColor: rgba(91, 79, 245, 0.06);
-  --widget-height-s: 240px;
-  --widget-height-m: 400px;
-  --widget-height-l: 640px;
+  --board-row-height: 48px;
   --sidebar-rail-width: 60px;
 }
 

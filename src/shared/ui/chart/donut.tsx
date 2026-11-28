@@ -17,7 +17,7 @@ export function Donut({
   let offset = 0
   return (
     <figure aria-label={title} className="m-0 flex items-center gap-5">
-      <div className="relative size-28 shrink-0">
+      <div className="relative size-24 shrink-0">
         <svg viewBox="0 0 36 36" className="size-full -rotate-90" aria-hidden="true">
           <circle
             cx="18"

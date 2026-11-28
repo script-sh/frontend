@@ -77,7 +77,7 @@
       "allShown": "Every block is already on the page.",
       "reset": "Reset",
       "resetHint": "Back to the default layout",
-      "editingHint": "Drag a block by its handle, pull its right edge to resize, hide what you do not need.",
+      "editingHint": "Drag a block by its handle, pull its right or bottom edge to resize, hide what you do not need.",
       "drag": "Drag to move",
       "dragNamed": "Move {name}",
       "resize": "Drag to resize · ← → with the keyboard",
@@ -85,13 +85,7 @@
       "collapse": "Collapse",
       "expand": "Expand",
       "about": "About {name}",
-      "height": "Height",
-      "heights": {
-        "auto": "Fit the content",
-        "s": "Small",
-        "m": "Medium",
-        "l": "Large"
-      }
+      "resizeHeight": "Drag to change the height · ↑ ↓ with the keyboard"
     }
   },
   "preferences": {

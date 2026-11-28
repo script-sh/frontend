@@ -35,24 +35,23 @@ import {
   IconGrip,
   IconPlus,
   IconReset,
-  IconResize,
 } from '../icon'
 import { EmbeddedPanels } from '../panel'
 import { Tooltip } from '../tooltip'
 import {
+  clampRows,
   clampSpan,
-  HEIGHTS,
   type LayoutItem,
   move,
   resize,
   SPANS,
   type Span,
   setCollapsed,
-  setHeight,
   setHidden,
+  setRows,
   showAt,
+  stepRows,
   stepSpan,
-  type WidgetHeight,
   type WidgetPlacement,
 } from './board-layout'
 import { useBoardLayout } from './use-board-layout'
@@ -85,11 +84,21 @@ const SPAN_CLASS: Record<Span, string> = {
   12: 'col-span-12',
 }
 
-const HEIGHT_CLASS: Record<WidgetHeight, string> = {
-  auto: '',
-  s: 'max-h-[var(--widget-height-s)] overflow-y-auto',
-  m: 'max-h-[var(--widget-height-m)] overflow-y-auto',
-  l: 'max-h-[var(--widget-height-l)] overflow-y-auto',
+const ROW_CLASS: Record<number, string> = {
+  1: 'row-span-1',
+  2: 'row-span-2',
+  3: 'row-span-3',
+  4: 'row-span-4',
+  5: 'row-span-5',
+  6: 'row-span-6',
+  7: 'row-span-7',
+  8: 'row-span-8',
+  9: 'row-span-9',
+  10: 'row-span-10',
+  11: 'row-span-11',
+  12: 'row-span-12',
+  13: 'row-span-13',
+  14: 'row-span-14',
 }
 
 function minOf<C>(widget: WidgetDefinition<C>): Span {
@@ -122,38 +131,48 @@ function IconButton({
   )
 }
 
+type Axis = 'x' | 'y'
+
 function ResizeHandle({
-  span,
-  minSpan,
+  axis,
+  value,
   onPreview,
   onCommit,
   onStep,
   label,
 }: {
-  span: Span
-  minSpan: Span
-  onPreview: (span: number) => void
+  axis: Axis
+  value: number
+  onPreview: (units: number) => void
   onCommit: () => void
   onStep: (direction: 1 | -1) => void
   label: string
 }): ReactNode {
-  const start = useRef<{ x: number; width: number; column: number } | null>(null)
+  const start = useRef<{ from: number; size: number; unit: number } | null>(null)
 
   function begin(event: PointerEvent<HTMLButtonElement>) {
     const widget = event.currentTarget.closest('[data-widget]')
     const grid = widget?.parentElement
     if (!(widget instanceof HTMLElement) || !(grid instanceof HTMLElement)) return
     const style = getComputedStyle(grid)
-    const gap = Number.parseFloat(style.columnGap) || 0
-    const column = (grid.clientWidth - gap * 11) / 12 + gap
-    start.current = { x: event.clientX, width: widget.offsetWidth + gap, column }
+    if (axis === 'x') {
+      const gap = Number.parseFloat(style.columnGap) || 0
+      const unit = (grid.clientWidth - gap * 11) / 12 + gap
+      start.current = { from: event.clientX, size: widget.offsetWidth + gap, unit }
+    } else {
+      const gap = Number.parseFloat(style.rowGap) || 0
+      const unit = (Number.parseFloat(style.gridAutoRows) || 0) + gap
+      if (unit <= 0) return
+      start.current = { from: event.clientY, size: widget.offsetHeight + gap, unit }
+    }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
   function drag(event: PointerEvent<HTMLButtonElement>) {
     if (start.current === null) return
-    const { x, width, column } = start.current
-    onPreview(Math.max(minSpan, Math.round((width + event.clientX - x) / column)))
+    const { from, size, unit } = start.current
+    const moved = (axis === 'x' ? event.clientX : event.clientY) - from
+    onPreview(Math.round((size + moved) / unit))
   }
 
   function end() {
@@ -162,15 +181,17 @@ function ResizeHandle({
     onCommit()
   }
 
+  const keys = axis === 'x' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown']
+
   function key(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      event.preventDefault()
-      onStep(event.key === 'ArrowRight' ? 1 : -1)
-    }
+    const index = keys.indexOf(event.key)
+    if (index === -1) return
+    event.preventDefault()
+    onStep(index === 1 ? 1 : -1)
   }
 
   return (
-    <Tooltip label={label} side="right">
+    <Tooltip label={label} side={axis === 'x' ? 'right' : 'bottom'}>
       <button
         type="button"
         aria-label={label}
@@ -179,10 +200,20 @@ function ResizeHandle({
         onPointerUp={end}
         onPointerCancel={end}
         onKeyDown={key}
-        className="group/resize absolute top-1/2 -right-2 z-10 flex h-16 w-4 -translate-y-1/2 cursor-ew-resize touch-none items-center justify-center"
+        className={cn(
+          'group/resize absolute z-10 flex touch-none items-center justify-center',
+          axis === 'x'
+            ? 'top-1/2 -right-2 h-16 w-4 -translate-y-1/2 cursor-ew-resize'
+            : 'left-1/2 -bottom-2 h-4 w-16 -translate-x-1/2 cursor-ns-resize',
+        )}
       >
-        <span className="h-10 w-1 rounded-full bg-border-neutral-emphasis transition-colors duration-[var(--duration-fast)] group-hover/resize:bg-accent-emphasis group-focus-visible/resize:bg-accent-emphasis" />
-        <span className="sr-only">{span}</span>
+        <span
+          className={cn(
+            'rounded-full bg-border-neutral-emphasis transition-colors duration-[var(--duration-fast)] group-hover/resize:bg-accent-emphasis group-focus-visible/resize:bg-accent-emphasis',
+            axis === 'x' ? 'h-10 w-1' : 'h-1 w-10',
+          )}
+        />
+        <span className="sr-only">{value}</span>
       </button>
     </Tooltip>
   )
@@ -204,7 +235,9 @@ function WidgetFrame<C>({
   const t = useTranslations('common.board')
   const sortable = useSortable({ id: item.id, disabled: !editing })
   const [preview, setPreview] = useState<Span | null>(null)
+  const [previewRows, setPreviewRows] = useState<number | null>(null)
   const span = preview ?? item.span
+  const rows = previewRows ?? item.rows
   const { Body, Summary } = widget
   const open = editing || !item.collapsed
 
@@ -219,15 +252,16 @@ function WidgetFrame<C>({
         transition: sortable.transition,
       }}
       className={cn(
-        'group/widget widget-in relative flex min-w-0 flex-col rounded-large border bg-default shadow-[var(--shadow-resting-medium)]',
+        'group/widget widget-in relative flex min-h-0 min-w-0 flex-col rounded-large border bg-default shadow-[var(--shadow-resting-medium)]',
         SPAN_CLASS[span],
+        ROW_CLASS[open ? rows : 1],
         editing ? 'border-dashed border-border-neutral-emphasis' : 'border-border-default',
         sortable.isDragging && 'z-20 opacity-80 shadow-[var(--shadow-floating-small)]',
       )}
     >
       <header
         className={cn(
-          'flex min-h-12 items-center gap-2 px-4 py-2',
+          'flex h-12 shrink-0 items-center gap-2 px-4',
           open ? 'border-border-muted border-b' : null,
         )}
       >
@@ -258,10 +292,6 @@ function WidgetFrame<C>({
           {Summary === undefined || editing ? null : <Summary context={context} />}
           {editing ? (
             <>
-              <HeightPicker
-                value={item.height}
-                onChange={(height) => onChange((layout) => setHeight(layout, item.id, height))}
-              />
               <IconButton
                 label={t('hide')}
                 onClick={() => onChange((layout) => setHidden(layout, item.id, true))}
@@ -286,9 +316,7 @@ function WidgetFrame<C>({
         </div>
       </header>
       {open ? (
-        <div
-          className={cn('min-h-0', widget.flush ? null : 'px-4 py-4', HEIGHT_CLASS[item.height])}
-        >
+        <div className={cn('min-h-0 flex-1 overflow-y-auto', widget.flush ? null : 'px-4 py-4')}>
           {widget.flush ? (
             <EmbeddedPanels>
               <Body context={context} />
@@ -299,57 +327,37 @@ function WidgetFrame<C>({
         </div>
       ) : null}
       {editing ? (
-        <ResizeHandle
-          span={span}
-          minSpan={minOf(widget)}
-          label={t('resize')}
-          onPreview={(next) => setPreview(clampSpan(next, minOf(widget)))}
-          onCommit={() => {
-            if (preview !== null)
-              onChange((layout) => resize(layout, item.id, preview, minOf(widget)))
-            setPreview(null)
-          }}
-          onStep={(direction) =>
-            onChange((layout) => stepSpan(layout, item.id, direction, minOf(widget)))
-          }
-        />
+        <>
+          <ResizeHandle
+            axis="x"
+            value={span}
+            label={t('resize')}
+            onPreview={(next) =>
+              setPreview(clampSpan(Math.max(next, minOf(widget)), minOf(widget)))
+            }
+            onCommit={() => {
+              if (preview !== null)
+                onChange((layout) => resize(layout, item.id, preview, minOf(widget)))
+              setPreview(null)
+            }}
+            onStep={(direction) =>
+              onChange((layout) => stepSpan(layout, item.id, direction, minOf(widget)))
+            }
+          />
+          <ResizeHandle
+            axis="y"
+            value={rows}
+            label={t('resizeHeight')}
+            onPreview={(next) => setPreviewRows(clampRows(next))}
+            onCommit={() => {
+              if (previewRows !== null) onChange((layout) => setRows(layout, item.id, previewRows))
+              setPreviewRows(null)
+            }}
+            onStep={(direction) => onChange((layout) => stepRows(layout, item.id, direction))}
+          />
+        </>
       ) : null}
     </section>
-  )
-}
-
-function HeightPicker({
-  value,
-  onChange,
-}: {
-  value: WidgetHeight
-  onChange: (height: WidgetHeight) => void
-}): ReactNode {
-  const t = useTranslations('common.board')
-  return (
-    <fieldset
-      aria-label={t('height')}
-      className="m-0 mr-1 inline-flex min-w-0 rounded-medium border border-border-default bg-muted p-0.5"
-    >
-      {HEIGHTS.map((height) => (
-        <Tooltip key={height} label={t(`heights.${height}`)}>
-          <button
-            type="button"
-            aria-pressed={value === height}
-            aria-label={t(`heights.${height}`)}
-            onClick={() => onChange(height)}
-            className={cn(
-              'rounded-small px-1.5 py-0.5 font-mono text-body-small uppercase',
-              value === height
-                ? 'bg-default text-fg-default shadow-[var(--shadow-resting-small)]'
-                : 'text-fg-subtle hover:text-fg-default',
-            )}
-          >
-            {height === 'auto' ? <IconResize size={12} className="rotate-90" /> : height}
-          </button>
-        </Tooltip>
-      ))}
-    </fieldset>
   )
 }
 
@@ -492,7 +500,7 @@ export function Board<C>({
           <div className="@container">
             <div
               data-board={label}
-              className="grid grid-flow-row-dense grid-cols-12 items-start gap-4"
+              className="grid auto-rows-[var(--board-row-height)] grid-flow-row-dense grid-cols-12 gap-4"
             >
               {shown.map(({ item, widget }) => (
                 <WidgetFrame

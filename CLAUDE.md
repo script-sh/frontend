@@ -636,12 +636,15 @@ avoids *run* / *выполн* / *запуст* because `playbook-copy.test.ts` f
 request page shows every step open, and the high-impact banner (`confirm_phrase` present) heads Decide.
 
 **`feature/boards`** (`docs/planning/UI_OVERHAUL_PLAN.md` U1, U2, U4): the playbook's first tab is **Overview**, a **board** of
-blocks the person arranges. `shared/ui/board` is domain-free: a 12-column CSS grid (`grid-flow-row-dense`, content-sized
-rows, container queries so a span narrows with the page), spans 3/4/6/8/12 and heights auto/S/M/L. *Customize* turns on
-dragging by the grip (`@dnd-kit/sortable`, keyboard too), resizing by the right edge (Arrow keys on the handle), the height
-picker, hiding and **Add block**; outside it each block folds from its header. The layout is pure functions in
+blocks the person arranges. `shared/ui/board` is domain-free: a 12-column CSS grid (`grid-flow-row-dense`, container
+queries so a span narrows with the page) on **fixed rows** of `--board-row-height` (48 px, exactly a block header), so every
+block's height is a whole number of rows (3-14), blocks in one row share their edges, a folded block is one row, and content
+that does not fit scrolls inside its block. Spans are 3/4/6/8/12. *Customize* turns on dragging by the grip
+(`@dnd-kit/sortable`, keyboard too), resizing by the right edge (width, ← →) and the bottom edge (rows, ↑ ↓), hiding and
+**Add block**; outside it each block folds from its header. The default sizes are chosen so the default rows close with no
+gaps. The layout is pure functions in
 `board-layout.ts` (`reconcile` keeps the saved order, drops unknown ids, puts a block new to the registry after its nearest
-saved predecessor, clamps spans to `minSpan`, survives corrupt storage) saved per user in `localStorage`
+saved predecessor, clamps spans to `minSpan` and rows to 3-14, survives corrupt storage) saved per user in `localStorage`
 `sh:board:<board>:<user id>` behind `LayoutStore`, so a server store can replace it. A block is one `WidgetDefinition`
 (`id`, icon, title, one-line description, optional `hint` for a `HelpTip`, spans, `available(context)`, `Summary`, `Body`);
 `flush` blocks wrap their body in `EmbeddedPanels`, which makes any existing `Panel` drop its frame and its `PanelHeader`

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { move, reconcile, stepSpan, type WidgetPlacement } from './board-layout'
+import {
+  DEFAULT_ROWS,
+  MAX_ROWS,
+  MIN_ROWS,
+  move,
+  reconcile,
+  stepSpan,
+  type WidgetPlacement,
+} from './board-layout'
 
 const placements: WidgetPlacement[] = [
   { id: 'steps', defaultSpan: 8, minSpan: 6 },
@@ -57,6 +65,21 @@ describe('reconcile', () => {
     const layout = reconcile(saved, placements)
     expect(layout.items.filter((item) => item.id === 'run')).toHaveLength(1)
     expect(layout.items.find((item) => item.id === 'run')?.span).toBe(12)
+  })
+})
+
+describe('row heights', () => {
+  it('keeps every height on the row grid, whatever storage holds', () => {
+    const saved = {
+      items: [
+        { id: 'steps', rows: 'm' },
+        { id: 'run', rows: 0 },
+        { id: 'facts', rows: 99 },
+        { id: 'usage', rows: 4.6 },
+      ],
+    }
+    const rows = reconcile(saved, placements).items.map((item) => item.rows)
+    expect(rows).toEqual([DEFAULT_ROWS, MIN_ROWS, MAX_ROWS, 5])
   })
 })
 

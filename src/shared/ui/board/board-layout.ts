@@ -1,13 +1,14 @@
 export const SPANS = [3, 4, 6, 8, 12] as const
 export type Span = (typeof SPANS)[number]
 
-export const HEIGHTS = ['auto', 's', 'm', 'l'] as const
-export type WidgetHeight = (typeof HEIGHTS)[number]
+export const MIN_ROWS = 3
+export const MAX_ROWS = 14
+export const DEFAULT_ROWS = 5
 
 export type LayoutItem = {
   id: string
   span: Span
-  height: WidgetHeight
+  rows: number
   collapsed: boolean
   hidden: boolean
 }
@@ -18,7 +19,7 @@ export type WidgetPlacement = {
   id: string
   defaultSpan: Span
   minSpan?: Span
-  defaultHeight?: WidgetHeight
+  defaultRows?: number
   defaultHidden?: boolean
 }
 
@@ -35,11 +36,15 @@ export function clampSpan(span: number, minSpan: Span): Span {
   return best
 }
 
+export function clampRows(rows: number): number {
+  return Math.min(MAX_ROWS, Math.max(MIN_ROWS, Math.round(rows)))
+}
+
 function placed(placement: WidgetPlacement): LayoutItem {
   return {
     id: placement.id,
     span: clampSpan(placement.defaultSpan, minOf(placement)),
-    height: placement.defaultHeight ?? 'auto',
+    rows: clampRows(placement.defaultRows ?? DEFAULT_ROWS),
     collapsed: false,
     hidden: placement.defaultHidden ?? false,
   }
@@ -60,11 +65,12 @@ function restored(raw: unknown, placement: WidgetPlacement): LayoutItem {
     typeof raw.span === 'number' && Number.isFinite(raw.span)
       ? clampSpan(raw.span, minOf(placement))
       : fallback.span
-  const height = HEIGHTS.find((value) => value === raw.height) ?? fallback.height
+  const rows =
+    typeof raw.rows === 'number' && Number.isFinite(raw.rows) ? clampRows(raw.rows) : fallback.rows
   return {
     id: placement.id,
     span,
-    height,
+    rows,
     collapsed: typeof raw.collapsed === 'boolean' ? raw.collapsed : fallback.collapsed,
     hidden: typeof raw.hidden === 'boolean' ? raw.hidden : fallback.hidden,
   }
@@ -136,8 +142,8 @@ export function stepSpan(
   })
 }
 
-export function setHeight(layout: BoardLayout, id: string, height: WidgetHeight): BoardLayout {
-  return update(layout, id, (item) => ({ ...item, height }))
+export function setRows(layout: BoardLayout, id: string, rows: number): BoardLayout {
+  return update(layout, id, (item) => ({ ...item, rows: clampRows(rows) }))
 }
 
 export function setCollapsed(layout: BoardLayout, id: string, collapsed: boolean): BoardLayout {
@@ -156,4 +162,8 @@ export function showAt(layout: BoardLayout, id: string, beforeId: string | null)
   const shown = setHidden(layout, id, false)
   if (beforeId === null) return shown
   return move(shown, id, beforeId)
+}
+
+export function stepRows(layout: BoardLayout, id: string, direction: 1 | -1): BoardLayout {
+  return update(layout, id, (item) => ({ ...item, rows: clampRows(item.rows + direction) }))
 }

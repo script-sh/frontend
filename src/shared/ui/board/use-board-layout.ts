@@ -42,7 +42,7 @@ export function useBoardLayout(
   store: LayoutStore = browserLayoutStore,
 ): BoardLayoutState {
   const signature = placements
-    .map((p) => [p.id, p.defaultSpan, p.minSpan, p.defaultHeight, p.defaultHidden].join(':'))
+    .map((p) => [p.id, p.defaultSpan, p.minSpan, p.defaultRows, p.defaultHidden].join(':'))
     .join('|')
   const cache = useRef({ signature, placements })
   if (cache.current.signature !== signature) cache.current = { signature, placements }
