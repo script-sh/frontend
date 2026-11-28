@@ -6,10 +6,25 @@ import { cn } from '@/shared/lib/cn'
 import { describeStep } from '../model/describe-step'
 import type { VersionDiff } from '../model/version-diff'
 
-export function StepCounts({ diff }: { diff: Pick<VersionDiff, 'added' | 'removed'> }): ReactNode {
+const MARK = { added: '+', removed: '−', changed: '~' } as const
+
+const TONE = {
+  added: 'text-fg-success',
+  removed: 'text-fg-danger',
+  changed: 'text-fg-attention',
+} as const
+
+export function StepCounts({
+  diff,
+}: {
+  diff: Pick<VersionDiff, 'added' | 'removed'> & { changed?: number }
+}): ReactNode {
   const t = useTranslations('playbooks.versions.compare')
   return (
     <p className="m-0 flex flex-wrap gap-x-3 text-body-medium">
+      {diff.changed === undefined || diff.changed === 0 ? null : (
+        <span className="text-fg-attention">{t('changed', { count: diff.changed })}</span>
+      )}
       <span className="text-fg-success">{t('added', { count: diff.added })}</span>
       <span className="text-fg-danger">{t('removed', { count: diff.removed })}</span>
     </p>
@@ -33,12 +48,9 @@ export function CompactChanges({
         {shown.map((change) => (
           <li
             key={`${change.kind}:${'baseIndex' in change ? change.baseIndex : ''}:${'headIndex' in change ? change.headIndex : ''}`}
-            className={cn(
-              'flex items-baseline gap-2 font-mono text-body-small',
-              change.kind === 'added' ? 'text-fg-success' : 'text-fg-danger',
-            )}
+            className={cn('flex items-baseline gap-2 font-mono text-body-small', TONE[change.kind])}
           >
-            <span aria-hidden="true">{change.kind === 'added' ? '+' : '−'}</span>
+            <span aria-hidden="true">{MARK[change.kind]}</span>
             <span className="min-w-0 truncate text-fg-default">
               {change.step.payload.module} · {describeStep(change.step)}
             </span>

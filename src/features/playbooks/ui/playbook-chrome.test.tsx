@@ -88,15 +88,12 @@ describe('PlaybookChrome slots', () => {
   })
 
   it.each([
-    [routes.playbook('pb-1'), 'Overview'],
-    [routes.playbookSteps('pb-1'), 'Steps'],
+    [routes.playbook('pb-1'), 'Steps'],
     [routes.playbookRun('pb-1'), 'Run'],
     [routes.playbookSettings('pb-1'), 'Settings'],
-    [routes.playbookScript('pb-1'), 'Script'],
     [routes.playbookCompare('pb-1'), 'Versions'],
     [routes.playbookActivity('pb-1'), 'Activity'],
-    [routes.playbookMachines('pb-1'), 'Activity'],
-  ])('marks exactly one of the seven tabs current for %s', async (path, expected) => {
+  ])('marks exactly one of the five tabs current for %s', async (path, expected) => {
     getPlaybook.mockResolvedValue(playbookResponse(2))
     pathname.value = path
 
@@ -104,16 +101,16 @@ describe('PlaybookChrome slots', () => {
 
     const strip = await screen.findByRole('navigation', { name: 'Playbook sections' })
     const tabs = within(strip).getAllByRole('listitem')
-    expect(tabs).toHaveLength(7)
+    expect(tabs).toHaveLength(5)
     const currentTabs = tabs.filter((tab) => tab.querySelector('[aria-current="page"]') !== null)
     expect(currentTabs).toHaveLength(1)
     expect(currentTabs[0]).toHaveTextContent(expected)
   })
 
   it.each([
-    ['viewer', 6],
-    [null, 6],
-    ['editor', 7],
+    ['viewer', 4],
+    [null, 4],
+    ['editor', 5],
   ])('offers the settings tab only to a role that may edit (%s)', async (held, count) => {
     getPlaybook.mockResolvedValue(playbookResponse(2))
     role.value = held

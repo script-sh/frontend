@@ -7,7 +7,8 @@ import { CopyButton } from '@/shared/ui/copy-button'
 import { IconSparkles } from '@/shared/ui/icon'
 import { VisuallyHidden } from '@/shared/ui/visually-hidden'
 import type { StepResponse } from '../api/types'
-import { describeStep, truncateSummary } from '../model/describe-step'
+import type { FieldChange } from '../model/step-pairing'
+import { stepSentence } from '../model/step-sentence'
 import { ModuleMark } from './module-mark'
 
 const HASH_PREFIX_LENGTH = 12
@@ -217,12 +218,122 @@ function PayloadEntries({ payload }: { payload: StepResponse['payload'] }): Reac
   }
 }
 
-export type StepChangeTone = 'added' | 'removed'
+export type StepChangeTone = 'added' | 'removed' | 'changed'
+
+type FieldLabel =
+  | 'program'
+  | 'script'
+  | 'state'
+  | 'path'
+  | 'mode'
+  | 'owner'
+  | 'content'
+  | 'line'
+  | 'serviceEnabled'
+  | 'system'
+  | 'shell'
+  | 'home'
+  | 'groups'
+  | 'url'
+  | 'sha256'
+  | 'key'
+  | 'value'
+  | 'arch'
+  | 'commands'
+  | 'minFreeMb'
+  | 'minMemoryMb'
+  | 'schedule'
+  | 'cronCommand'
+  | 'cronUser'
+  | 'name'
+  | 'serviceName'
+  | 'userName'
+  | 'groupName'
+  | 'cronName'
+
+const FIELD_LABELS: Record<string, FieldLabel> = {
+  argv: 'program',
+  script: 'script',
+  state: 'state',
+  path: 'path',
+  mode: 'mode',
+  owner: 'owner',
+  content: 'content',
+  line: 'line',
+  enabled: 'serviceEnabled',
+  system: 'system',
+  shell: 'shell',
+  home: 'home',
+  groups: 'groups',
+  url: 'url',
+  sha256: 'sha256',
+  key: 'key',
+  value: 'value',
+  arch: 'arch',
+  commands: 'commands',
+  min_free_mb: 'minFreeMb',
+  min_memory_mb: 'minMemoryMb',
+  schedule: 'schedule',
+  command: 'cronCommand',
+  user: 'cronUser',
+}
+
+const NAME_LABELS: Partial<Record<StepResponse['payload']['module'], FieldLabel>> = {
+  package: 'name',
+  service: 'serviceName',
+  user: 'userName',
+  group: 'groupName',
+  cron: 'cronName',
+}
+
+export function StepSentenceText({ step }: { step: StepResponse }): ReactNode {
+  const t = useTranslations('playbooks.sentence')
+  const sentence = stepSentence(step)
+  return t.rich(sentence.key, {
+    ...sentence.values,
+    code: (chunks) => <code className="font-mono text-[0.95em]">{chunks}</code>,
+  })
+}
+
+function FieldChanges({
+  module,
+  fields,
+}: {
+  module: StepResponse['payload']['module']
+  fields: readonly FieldChange[]
+}): ReactNode {
+  const t = useTranslations('playbooks')
+  const label = (field: string): string => {
+    if (field.startsWith('context.')) return `${t('versions.context')} · ${field.slice(8)}`
+    const key = field === 'name' ? NAME_LABELS[module] : FIELD_LABELS[field]
+    return key === undefined ? field : t(`fields.${key}`)
+  }
+  return (
+    <dl className="m-0 flex flex-col gap-2 px-4 py-3">
+      {fields.map((change) => (
+        <div key={change.field} className="grid gap-0.5 sm:grid-cols-[160px_1fr] sm:gap-4">
+          <dt className="text-body-small text-fg-muted">{label(change.field)}</dt>
+          <dd className="m-0 flex min-w-0 flex-col gap-0.5 break-words font-mono text-body-small">
+            <span className="whitespace-pre-wrap text-fg-danger">
+              <VisuallyHidden>{t('versions.compare.before')}</VisuallyHidden>−{' '}
+              {change.before ?? t('versions.compare.unset')}
+            </span>
+            <span className="whitespace-pre-wrap text-fg-success">
+              <VisuallyHidden>{t('versions.compare.after')}</VisuallyHidden>+{' '}
+              {change.after ?? t('versions.compare.unset')}
+            </span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 
 export type ReadOnlyStepProps = {
   step: StepResponse
   disclosure: 'expanded' | 'collapsible'
   change?: StepChangeTone | undefined
+  fields?: readonly FieldChange[] | undefined
   explanation?: string | undefined
   landed?: boolean
 }
@@ -230,17 +341,20 @@ export type ReadOnlyStepProps = {
 const CHANGE_CLASSES: Record<StepChangeTone, string> = {
   added: 'border-[var(--borderColor-success-muted)] bg-success-muted',
   removed: 'border-[var(--borderColor-danger-muted)] bg-danger-muted',
+  changed: 'border-[var(--borderColor-attention-muted)] bg-attention-muted',
 }
 
 const CHANGE_MARK: Record<StepChangeTone, { sign: string; className: string }> = {
   added: { sign: '+', className: 'text-fg-success' },
   removed: { sign: '−', className: 'text-fg-danger' },
+  changed: { sign: '~', className: 'text-fg-attention' },
 }
 
 export function ReadOnlyStep({
   step,
   disclosure,
   change,
+  fields,
   explanation,
   landed = false,
 }: ReadOnlyStepProps): ReactNode {
@@ -281,7 +395,8 @@ export function ReadOnlyStep({
       <div
         className={cn(
           'flex items-center gap-3 px-4 py-3',
-          (open || explanation !== undefined) && 'border-border-muted border-b',
+          (open || explanation !== undefined || (fields !== undefined && fields.length > 0)) &&
+            'border-border-muted border-b',
         )}
       >
         {disclosure === 'collapsible' ? (
@@ -293,12 +408,17 @@ export function ReadOnlyStep({
             className="-mx-2 -my-1.5 flex min-w-0 flex-1 items-center gap-3 rounded-medium px-2 py-1.5 text-left transition-colors duration-[var(--duration-fast)] hover:bg-hover"
           >
             {heading}
-            <span className="min-w-0 truncate font-mono text-body-medium text-fg-default">
-              {truncateSummary(describeStep(step))}
+            <span className="min-w-0 truncate text-body-medium text-fg-default">
+              <StepSentenceText step={step} />
             </span>
           </button>
         ) : (
-          heading
+          <>
+            {heading}
+            <span className="min-w-0 flex-1 break-words text-body-medium text-fg-default">
+              <StepSentenceText step={step} />
+            </span>
+          </>
         )}
         <span
           className="ml-auto hidden shrink-0 font-mono text-body-small text-fg-subtle opacity-0 transition-opacity duration-[var(--duration-fast)] group-focus-within:opacity-100 group-hover:opacity-100 sm:inline"
@@ -308,6 +428,11 @@ export function ReadOnlyStep({
           {step.hash_id.slice(0, HASH_PREFIX_LENGTH)}
         </span>
       </div>
+      {fields === undefined || fields.length === 0 ? null : (
+        <div className={cn((open || explanation !== undefined) && 'border-border-muted border-b')}>
+          <FieldChanges module={step.payload.module} fields={fields} />
+        </div>
+      )}
       {explanation === undefined ? null : (
         <p
           className={cn(

@@ -304,7 +304,11 @@
         "backToVersions": "К версиям",
         "missing": "Выберите две версии этого плейбука для сравнения.",
         "noStepChanges": "Шаги не меняются.",
-        "moreChanges": "{count, plural, one {и ещё # изменение} few {и ещё # изменения} many {и ещё # изменений} other {и ещё # изменения}}"
+        "moreChanges": "{count, plural, one {и ещё # изменение} few {и ещё # изменения} many {и ещё # изменений} other {и ещё # изменения}}",
+        "changed": "{count, plural, one {изменён # шаг} few {изменено # шага} many {изменено # шагов} other {изменено # шага}}",
+        "before": "Было: ",
+        "after": "Стало: ",
+        "unset": "не задано"
       },
       "restore": "Восстановить эту версию",
       "restoreTitle": "Восстановить версию {number}?",
@@ -519,14 +523,11 @@
     "nav": {
       "label": "Разделы плейбука",
       "breadcrumb": "Плейбук",
-      "overview": "Обзор",
       "activity": "Активность",
       "steps": "Шаги",
       "versions": "Версии",
       "settings": "Настройки",
-      "edit": "Изменить",
-      "script": "Скрипт",
-      "machines": "Машины"
+      "edit": "Изменить"
     },
     "about": {
       "title": "О плейбуке",
@@ -632,10 +633,6 @@
         "stopsSubtitle": "Упавшие запуски по шагам.",
         "stopsStep": "Шаг {step}",
         "stopsCount": "{count, plural, one {# запуск} few {# запуска} many {# запусков} other {# запуска}}",
-        "runTitle": "Запустить плейбук",
-        "runBody": "Скопируйте команду, по желанию — с проверкой дрейфа.",
-        "runLink": "Открыть параметры запуска",
-        "allRuns": "Все запуски",
         "versus": "{delta} к предыдущим {days} дн.",
         "versusShare": "{delta} п.п. к предыдущим {days} дн.",
         "fetchesTitle": "Скачивания по дням",
@@ -897,7 +894,7 @@
       }
     },
     "machines": {
-      "title": "Машины",
+      "title": "Кто скачивал",
       "subtitle": "Кто скачивал его за 90 дней и что сообщил в последний раз.",
       "empty": "За 90 дней скачиваний не было.",
       "loadFailed": "Не удалось загрузить машины.",
@@ -1031,6 +1028,33 @@
       "templateHint": "nginx, Docker, PostgreSQL и другие.",
       "blankHint": "Добавьте шаги сами.",
       "forkHint": "Скопируйте версию, которой с вами поделились."
+    },
+    "sentence": {
+      "packageInstall": "Установить пакет <code>{name}</code>",
+      "packageRemove": "Удалить пакет <code>{name}</code>",
+      "directoryCreate": "Создать каталог <code>{path}</code>",
+      "directoryDelete": "Удалить каталог <code>{path}</code>",
+      "command": "Вызвать <code>{command}</code>",
+      "rawShell": "Shell-скрипт: <code>{line}</code>",
+      "fileWrite": "Записать файл <code>{path}</code>",
+      "fileDelete": "Удалить файл <code>{path}</code>",
+      "lineSet": "Записать <code>{line}</code> в <code>{path}</code>",
+      "lineRemove": "Убрать <code>{line}</code> из <code>{path}</code>",
+      "service": "{state, select, started {Поднять} stopped {Остановить} other {Настроить}} службу <code>{name}</code>{enabled, select, yes { и включить автозапуск} no { и выключить автозапуск} other {}}",
+      "userCreate": "Создать пользователя <code>{name}</code>",
+      "userDelete": "Удалить пользователя <code>{name}</code>",
+      "groupCreate": "Создать группу <code>{name}</code>",
+      "groupDelete": "Удалить группу <code>{name}</code>",
+      "download": "Скачать <code>{url}</code> в <code>{path}</code>",
+      "sysctl": "Задать параметру ядра <code>{key}</code> значение <code>{value}</code>",
+      "cronAdd": "Добавить в cron <code>{command}</code> (<code>{schedule}</code>, от <code>{user}</code>)",
+      "cronRemove": "Удалить задание по расписанию <code>{name}</code>",
+      "assert": "Проверить, что сервер подходит",
+      "template": "Записать файл <code>{path}</code> по шаблону"
+    },
+    "view": {
+      "showScript": "Показать готовый скрипт",
+      "showSteps": "Показать шаги"
     }
   },
   "account": {
@@ -1124,11 +1148,9 @@
     "tabs": {
       "label": "Разделы организации",
       "members": "Участники",
-      "general": "Основное",
       "machines": "Токены серверов",
       "policy": "Политика",
       "notifications": "Уведомления",
-      "activity": "Активность",
       "operators": "Операторы",
       "ai": "AI"
     },
@@ -1848,7 +1870,8 @@
       "confirmCreateRollout": "Будет создан приватный плейбук и применён на {count, plural, one {# машине} few {# машинах} many {# машинах} other {# машинах}}.",
       "highImpact": "Высокий риск: выполняет команды, скачивает файлы, меняет пользователей, доступ по SSH или sudo, либо затрагивает больше 5 машин.",
       "typePhrase": "Чтобы одобрить, введите: {phrase}",
-      "phraseMismatch": "Фраза не совпадает. Введите её точно как показано."
+      "phraseMismatch": "Фраза не совпадает. Введите её точно как показано.",
+      "phraseAhead": "Чтобы одобрить, нужно будет ввести: {phrase}"
     },
     "rolloutReasons": {
       "versionRevoked": "Версию отозвали.",
@@ -1965,7 +1988,7 @@
       "tokens": "Самый длинный ответ, в токенах",
       "save": "Сохранить",
       "usePlatform": "Не использовать этого провайдера",
-      "noProviders": "Добавьте провайдера ниже, чтобы выбрать свою модель.",
+      "noProviders": "Добавьте провайдера, чтобы выбрать свою модель.",
       "testFailed": "Модель не прошла тест: {outcome}",
       "inputPrice": "Цена входа за миллион токенов, USD",
       "outputPrice": "Цена выхода за миллион токенов, USD",
@@ -1979,7 +2002,7 @@
       }
     },
     "budget": {
-      "section": "Бюджет и расходы",
+      "section": "Лимиты расходов",
       "intro": "Ограничьте траты по своим ключам ИИ. Запросы сверх лимита блокируются.",
       "monthly": "Лимит на месяц, USD",
       "daily": "Лимит на день, USD",

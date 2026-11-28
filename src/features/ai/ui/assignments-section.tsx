@@ -37,9 +37,6 @@ import {
 } from '../model/assignment-request'
 import { MAX_MODEL } from '../model/provider-request'
 
-const SECTION =
-  'flex flex-col gap-4 rounded-large border border-border-default bg-default p-5 shadow-[var(--shadow-resting-medium)] sm:p-6'
-
 const OWN_CODES = new Set([
   'ai_provider_is_disabled',
   'ai_provider_not_found',
@@ -277,9 +274,9 @@ export function AssignmentsSection({ workspaceId }: { workspaceId: string }): Re
   const ready = assignments.data !== undefined && items !== undefined
 
   return (
-    <section className={SECTION}>
+    <section className="flex flex-col gap-3 border-border-muted border-t pt-4">
       <div className="flex flex-col gap-1">
-        <h2 className="m-0 text-title-small">{t('section')}</h2>
+        <h3 className="m-0 text-body-medium text-weight-medium">{t('section')}</h3>
         <p className="m-0 text-body-small text-fg-muted">{t('intro')}</p>
       </div>
       {ready && items.every((provider) => provider.disabled) ? (

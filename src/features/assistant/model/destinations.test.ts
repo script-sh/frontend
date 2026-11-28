@@ -28,7 +28,9 @@ describe('resolveDestination', () => {
   })
 
   it('builds the path only through the route helpers', () => {
-    expect(resolve('playbook', { playbook_id: ID, tab: 'script' })).toBe(`/playbooks/${ID}/script`)
+    expect(resolve('playbook', { playbook_id: ID, tab: 'script' })).toBe(
+      `/playbooks/${ID}?view=script`,
+    )
     expect(
       resolve('compare', { playbook_id: ID, base_version_id: ID, head_version_id: OTHER }),
     ).toBe(`/playbooks/${ID}/compare?base=${ID}&head=${OTHER}`)

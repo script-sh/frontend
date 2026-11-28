@@ -8,7 +8,7 @@ import { CardPanel, CardUnavailable } from '@/shared/ui/card-panel'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { playbookQueryOptions, statsQueryOptions } from '../model/queries'
-import { Indicators } from './playbook-overview'
+import { Indicators } from './playbook-indicators'
 
 const DEFAULT_DAYS = 30
 

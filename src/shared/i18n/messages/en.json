@@ -304,7 +304,11 @@
         "backToVersions": "Back to versions",
         "missing": "Pick two versions of this playbook to compare.",
         "noStepChanges": "No step changes.",
-        "moreChanges": "{count, plural, one {and # more change} other {and # more changes}}"
+        "moreChanges": "{count, plural, one {and # more change} other {and # more changes}}",
+        "changed": "{count, plural, one {# step changed} other {# steps changed}}",
+        "before": "Before: ",
+        "after": "After: ",
+        "unset": "not set"
       },
       "restore": "Restore this version",
       "restoreTitle": "Restore version {number}?",
@@ -519,14 +523,11 @@
     "nav": {
       "label": "Playbook sections",
       "breadcrumb": "Playbook",
-      "overview": "Overview",
       "activity": "Activity",
       "steps": "Steps",
       "versions": "Versions",
       "settings": "Settings",
-      "edit": "Edit",
-      "script": "Script",
-      "machines": "Machines"
+      "edit": "Edit"
     },
     "about": {
       "title": "About this playbook",
@@ -632,10 +633,6 @@
         "stopsSubtitle": "Failed runs, by step.",
         "stopsStep": "Step {step}",
         "stopsCount": "{count, plural, one {# run} other {# runs}}",
-        "runTitle": "Run this playbook",
-        "runBody": "Copy the command, with an optional drift check.",
-        "runLink": "Open run options",
-        "allRuns": "All runs",
         "versus": "{delta} vs the previous {days} days",
         "versusShare": "{delta} pts vs the previous {days} days",
         "fetchesTitle": "Downloads per day",
@@ -897,7 +894,7 @@
       }
     },
     "machines": {
-      "title": "Machines",
+      "title": "Who downloaded it",
       "subtitle": "Who downloaded it in the last 90 days, and what they last reported.",
       "empty": "No downloads in the last 90 days.",
       "loadFailed": "Could not load the machines.",
@@ -1031,6 +1028,33 @@
       "templateHint": "nginx, Docker, PostgreSQL and more.",
       "blankHint": "Add the steps yourself.",
       "forkHint": "Copy a version someone shared with you."
+    },
+    "sentence": {
+      "packageInstall": "Install the package <code>{name}</code>",
+      "packageRemove": "Remove the package <code>{name}</code>",
+      "directoryCreate": "Create the directory <code>{path}</code>",
+      "directoryDelete": "Delete the directory <code>{path}</code>",
+      "command": "Invoke <code>{command}</code>",
+      "rawShell": "Shell script: <code>{line}</code>",
+      "fileWrite": "Write the file <code>{path}</code>",
+      "fileDelete": "Delete the file <code>{path}</code>",
+      "lineSet": "Set <code>{line}</code> in <code>{path}</code>",
+      "lineRemove": "Remove <code>{line}</code> from <code>{path}</code>",
+      "service": "{state, select, started {Start} stopped {Stop} other {Manage}} the service <code>{name}</code>{enabled, select, yes { and start it at boot} no { and keep it off at boot} other {}}",
+      "userCreate": "Create the user <code>{name}</code>",
+      "userDelete": "Delete the user <code>{name}</code>",
+      "groupCreate": "Create the group <code>{name}</code>",
+      "groupDelete": "Delete the group <code>{name}</code>",
+      "download": "Download <code>{url}</code> to <code>{path}</code>",
+      "sysctl": "Set the kernel setting <code>{key}</code> to <code>{value}</code>",
+      "cronAdd": "Schedule <code>{command}</code> at <code>{schedule}</code> as <code>{user}</code>",
+      "cronRemove": "Remove the scheduled job <code>{name}</code>",
+      "assert": "Check that the server meets the requirements",
+      "template": "Write the file <code>{path}</code> from a template"
+    },
+    "view": {
+      "showScript": "Show the compiled script",
+      "showSteps": "Show the steps"
     }
   },
   "account": {
@@ -1124,11 +1148,9 @@
     "tabs": {
       "label": "Organisation sections",
       "members": "Members",
-      "general": "General",
       "machines": "Server tokens",
       "policy": "Policy",
       "notifications": "Notifications",
-      "activity": "Activity",
       "operators": "Operators",
       "ai": "AI"
     },
@@ -1848,7 +1870,8 @@
       "confirmCreateRollout": "This creates a private playbook and applies it to {count, plural, one {# machine} other {# machines}}.",
       "highImpact": "High impact: runs commands, downloads files, changes users, SSH or sudo access, or reaches more than 5 machines.",
       "typePhrase": "To approve, type: {phrase}",
-      "phraseMismatch": "The phrase does not match. Type it exactly as shown."
+      "phraseMismatch": "The phrase does not match. Type it exactly as shown.",
+      "phraseAhead": "To approve, you will type: {phrase}"
     },
     "rolloutReasons": {
       "versionRevoked": "The version was revoked.",
@@ -1965,7 +1988,7 @@
       "tokens": "Longest answer, in tokens",
       "save": "Save",
       "usePlatform": "Stop using this provider",
-      "noProviders": "Add a provider below to choose your own model.",
+      "noProviders": "Add a provider to choose your own model.",
       "testFailed": "The model did not pass the test: {outcome}",
       "inputPrice": "Input price per million tokens, USD",
       "outputPrice": "Output price per million tokens, USD",
@@ -1979,7 +2002,7 @@
       }
     },
     "budget": {
-      "section": "Budget and usage",
+      "section": "Spending limits",
       "intro": "Limit spending on your own AI keys. Calls over the limit are blocked.",
       "monthly": "Monthly cap, USD",
       "daily": "Daily cap, USD",

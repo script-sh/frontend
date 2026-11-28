@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { StepContextJson, StepResponse } from '../api/types'
-import { diffContext, diffSteps } from './version-diff'
+import type { StepContextJson, StepPayloadJson, StepResponse } from '../api/types'
+import { diffContext, diffParts, diffSteps } from './version-diff'
 
 function step(hash: string, context: StepContextJson = {}): StepResponse {
   return {
@@ -62,5 +62,57 @@ describe('diffContext', () => {
       { key: 'cwd', before: '"/a"', after: '"/b"' },
       { key: 'env', before: null, after: '{"X":"1"}' },
     ])
+  })
+})
+
+function stored(payload: StepPayloadJson): StepResponse {
+  return { index: 0, hash_id: JSON.stringify(payload), payload, context: {} }
+}
+
+function changesBetween(base: StepPayloadJson[], head: StepPayloadJson[]) {
+  return diffParts(
+    { steps: base.map(stored), targets: [], context: {} },
+    { steps: head.map(stored), targets: [], context: {} },
+  )
+}
+
+describe('diffParts pairing', () => {
+  it('pairs a removal and an addition of the same module and identity into one changed step', () => {
+    const diff = changesBetween(
+      [{ module: 'directory', path: '/srv/app', state: 'present', mode: '0755' }],
+      [{ module: 'directory', path: '/srv/app', state: 'present', mode: '0750', owner: 'app' }],
+    )
+
+    expect(diff.steps).toMatchObject([
+      {
+        kind: 'changed',
+        fields: [
+          { field: 'mode', before: '0755', after: '0750' },
+          { field: 'owner', before: null, after: 'app' },
+        ],
+      },
+    ])
+    expect([diff.changed, diff.added, diff.removed]).toEqual([1, 0, 0])
+  })
+
+  it('never pairs across modules, across identities, or when the identity is ambiguous', () => {
+    const diff = changesBetween(
+      [
+        { module: 'directory', path: '/data', state: 'present' },
+        { module: 'package', name: 'nginx', state: 'present' },
+        { module: 'line_in_file', path: '/etc/ssh/sshd_config', line: 'A yes', state: 'present' },
+        { module: 'line_in_file', path: '/etc/ssh/sshd_config', line: 'B yes', state: 'present' },
+        { module: 'command', argv: ['systemctl', 'reload', 'ssh'] },
+      ],
+      [
+        { module: 'file', path: '/data', content: '', state: 'present', mode: '0644' },
+        { module: 'package', name: 'caddy', state: 'present' },
+        { module: 'line_in_file', path: '/etc/ssh/sshd_config', line: 'A no', state: 'present' },
+        { module: 'command', argv: ['systemctl', 'restart', 'ssh'] },
+      ],
+    )
+
+    expect(diff.changed).toBe(0)
+    expect([diff.added, diff.removed]).toEqual([4, 5])
   })
 })

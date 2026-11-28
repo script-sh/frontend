@@ -172,14 +172,11 @@ function route(destination: Destination, p: Record<string, string>, workspaceId:
 
 function playbookRoute(playbookId: string, tab: string | undefined): Href {
   switch (tab) {
-    case 'steps':
-      return routes.playbookSteps(playbookId)
     case 'script':
-      return routes.playbookScript(playbookId)
+      return routes.playbook(playbookId, { view: 'script' })
     case 'versions':
       return routes.playbookVersions(playbookId)
     case 'machines':
-      return routes.playbookMachines(playbookId)
     case 'activity':
       return routes.playbookActivity(playbookId)
     case 'run':

@@ -2,114 +2,24 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useMemo } from 'react'
 import { routes } from '@/shared/config/routes'
-import { notFound } from '@/shared/i18n/navigation'
-import { translateKey } from '@/shared/i18n/translate-key'
 import { cn } from '@/shared/lib/cn'
 import { formatRelative } from '@/shared/lib/format/date'
 import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
 import { BarList } from '@/shared/ui/chart/bar-list'
 import { ColumnChart } from '@/shared/ui/chart/column-chart'
 import { StatTile } from '@/shared/ui/chart/stat-tile'
-import { Flash } from '@/shared/ui/flash'
 import { Link } from '@/shared/ui/link'
 import { Panel, PanelHeader } from '@/shared/ui/panel'
 import { Skeleton } from '@/shared/ui/skeleton'
 import type { PeriodTotals } from '../api/stats'
 import type { PlaybookResponse, RunResponse } from '../api/types'
-import { playbookQueryOptions, runsQueryOptions, statsQueryOptions } from '../model/queries'
+import { runsQueryOptions, statsQueryOptions } from '../model/queries'
 import { stopsByStep } from '../model/run-stats'
 import { runSummary } from '../model/run-summary'
-import { readStoredDrafts, type StoredDrafts } from '../model/stored-drafts'
-import { DraftPendingBanner } from './draft-pending-banner'
-import { PlaybookAbout } from './playbook-about'
-import { RecentRuns } from './recent-runs'
 
 const DAYS = 30
-const RAIL = 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_var(--rail-width)]'
-
-export function PlaybookOverviewSkeleton(): ReactNode {
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((tile) => (
-          <Skeleton key={tile} height={84} radius="medium" />
-        ))}
-      </div>
-      <Skeleton height={260} radius="medium" />
-    </div>
-  )
-}
-
-export function PlaybookOverview({ playbookId }: { playbookId: string }): ReactNode {
-  const root = useTranslations()
-  const query = useQuery(playbookQueryOptions(playbookId))
-  const [drafts, setDrafts] = useState<StoredDrafts | null>(null)
-  const currentVersionNumber = query.data?.current_version.version_number ?? null
-
-  useEffect(() => {
-    if (currentVersionNumber === null) return
-    setDrafts(readStoredDrafts(playbookId, currentVersionNumber))
-  }, [playbookId, currentVersionNumber])
-
-  if (query.data === undefined) {
-    const loadError = query.error
-    if (loadError === null) return <PlaybookOverviewSkeleton />
-    if (loadError.status === 404) notFound()
-    return (
-      <Flash tone="danger">
-        <div className="flex flex-col items-start gap-3">
-          <span>
-            {translateKey(
-              root,
-              loadError.status === 403 ? 'playbooks.errors.notYours' : 'errors.unknown',
-            )}
-          </span>
-          <div className="flex gap-2">
-            {loadError.status === 403 ? null : (
-              <Button onClick={() => void query.refetch()}>{root('errors.tryAgain')}</Button>
-            )}
-            <Link href={routes.home()}>{root('errors.goHome')}</Link>
-          </div>
-        </div>
-      </Flash>
-    )
-  }
-
-  const playbook = query.data
-  return (
-    <div className="flex flex-col gap-6">
-      {drafts === null || drafts.cell === 'L1' ? null : (
-        <DraftPendingBanner
-          playbookId={playbookId}
-          drafts={drafts}
-          currentVersionNumber={playbook.current_version.version_number}
-        />
-      )}
-      <Indicators playbookId={playbook.id} />
-      <div className={RAIL}>
-        <div className="flex min-w-0 flex-col gap-6">
-          <RunCharts playbookId={playbookId} playbook={playbook} />
-          <RecentRuns
-            playbookId={playbookId}
-            limit={5}
-            actions={
-              <Link href={routes.playbookActivity(playbookId)} className="text-body-small">
-                {root('playbooks.delivery.dashboard.allRuns')}
-              </Link>
-            }
-          />
-        </div>
-        <div className="grid content-start gap-4">
-          <RunCard playbookId={playbookId} />
-          <PlaybookAbout playbook={playbook} />
-        </div>
-      </div>
-    </div>
-  )
-}
 
 function signed(value: number, locale: string): string {
   if (value === 0) return '±0'
@@ -190,7 +100,13 @@ export function Indicators({
   )
 }
 
-function RunCharts({
+export function IndicatorsOnceUsed({ playbookId }: { playbookId: string }): ReactNode {
+  const stats = useQuery(statsQueryOptions(playbookId, DAYS)).data
+  if (stats === undefined || stats.current.fetches + stats.current.runs === 0) return null
+  return <Indicators playbookId={playbookId} />
+}
+
+export function RunCharts({
   playbookId,
   playbook,
 }: {
@@ -295,18 +211,5 @@ function RunCharts({
         </Panel>
       )}
     </>
-  )
-}
-
-function RunCard({ playbookId }: { playbookId: string }): ReactNode {
-  const t = useTranslations('playbooks.delivery.dashboard')
-  return (
-    <Panel as="section" className="flex flex-col gap-3 p-5">
-      <h2 className="m-0 text-title-small">{t('runTitle')}</h2>
-      <p className="m-0 text-body-small text-fg-muted">{t('runBody')}</p>
-      <Link href={routes.playbookRun(playbookId)} className="text-body-small">
-        {t('runLink')}
-      </Link>
-    </Panel>
   )
 }

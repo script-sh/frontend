@@ -12,13 +12,11 @@ describe('workspaceTabs', () => {
   it('shows an admin every tab, members first because it is the default', () => {
     expect(workspaceTabs('admin', 'organization')).toEqual([
       'members',
-      'general',
       'machines',
       'operators',
       'policy',
       'notifications',
       'ai',
-      'activity',
     ])
   })
 

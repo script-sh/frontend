@@ -358,22 +358,23 @@ function Removed({ name, admin }: { name: string; admin: WorkspaceAdmin }): Reac
 
 export function WorkspaceSettingsSkeleton(): ReactNode {
   return (
-    <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
+    <div className="mx-auto flex w-full max-w-[var(--container-lg)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
       <Skeleton height={32} width={240} radius="medium" />
       <Skeleton height={160} radius="medium" />
     </div>
   )
 }
 
-type WorkspaceTab =
-  | 'members'
-  | 'general'
-  | 'machines'
-  | 'operators'
-  | 'policy'
-  | 'notifications'
-  | 'ai'
-  | 'activity'
+type WorkspaceTab = 'members' | 'machines' | 'operators' | 'policy' | 'notifications' | 'ai'
+
+const FOLDED_TABS: Record<string, WorkspaceTab> = {
+  general: 'members',
+  activity: 'notifications',
+}
+
+function requestedTab(requested: string | null): string | null {
+  return requested === null ? null : (FOLDED_TABS[requested] ?? requested)
+}
 
 const PERSONAL_TABS: WorkspaceTab[] = ['operators', 'ai']
 
@@ -384,16 +385,7 @@ function defaultTab(kind: WorkspaceKind): WorkspaceTab {
 export function workspaceTabs(role: WorkspaceRole, kind: WorkspaceKind): WorkspaceTab[] {
   if (kind === 'personal') return PERSONAL_TABS
   if (!allows(role, 'manage')) return ['members']
-  return [
-    'members',
-    'general',
-    'machines',
-    'operators',
-    'policy',
-    'notifications',
-    'ai',
-    'activity',
-  ]
+  return ['members', 'machines', 'operators', 'policy', 'notifications', 'ai']
 }
 
 function Loaded({
@@ -415,7 +407,7 @@ function Loaded({
   const manages = allows(workspace.role, 'manage')
   const tabs = workspaceTabs(workspace.role, workspace.kind)
   const fallback = defaultTab(workspace.kind)
-  const requested = useSearchParams().get('tab')
+  const requested = requestedTab(useSearchParams().get('tab'))
   const selected = tabs.find((tab) => tab === requested) ?? fallback
 
   if (admin.removed) return <Removed name={workspace.name} admin={admin} />
@@ -454,10 +446,6 @@ function Loaded({
               <InvitationsSection workspace={workspace} admin={admin} />
             </div>
           ) : null}
-        </>
-      ) : null}
-      {selected === 'general' ? (
-        <>
           {manages ? (
             <div data-spotlight="rename">
               <RenameSection key={workspace.name} workspace={workspace} admin={admin} />
@@ -490,16 +478,16 @@ function Loaded({
         </>
       ) : null}
       {selected === 'notifications' ? (
-        <div data-spotlight="notifications">
-          <NotificationsSection workspaceId={workspace.id} />
-        </div>
+        <>
+          <div data-spotlight="notifications">
+            <NotificationsSection workspaceId={workspace.id} />
+          </div>
+          <div data-spotlight="activity">
+            <ActivitySection workspaceId={workspace.id} />
+          </div>
+        </>
       ) : null}
       {selected === 'ai' ? aiTab(workspace.id) : null}
-      {selected === 'activity' ? (
-        <div data-spotlight="activity">
-          <ActivitySection workspaceId={workspace.id} />
-        </div>
-      ) : null}
     </>
   )
 }
@@ -523,7 +511,7 @@ export function WorkspaceSettings({
   const workspace = found ?? seen
 
   return (
-    <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
+    <div className="mx-auto flex w-full max-w-[var(--container-lg)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
       {workspace !== null ? (
         <Loaded
           workspace={workspace}
