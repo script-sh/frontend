@@ -10,6 +10,7 @@ export type FieldProps = {
   error?: string | undefined
   required?: boolean | undefined
   descriptionBelow?: boolean | undefined
+  hideLabel?: boolean | undefined
   children: ReactNode
 }
 
@@ -29,6 +30,7 @@ export function Field({
   error,
   required = false,
   descriptionBelow = false,
+  hideLabel = false,
   children,
 }: FieldProps): ReactNode {
   const generatedId = useId()
@@ -54,7 +56,9 @@ export function Field({
     <div>
       <label
         htmlFor={controlId}
-        className="mb-1.5 block text-body-medium text-weight-medium text-fg-default"
+        className={
+          hideLabel ? 'sr-only' : 'mb-1.5 block text-body-medium text-weight-medium text-fg-default'
+        }
       >
         {label}
       </label>

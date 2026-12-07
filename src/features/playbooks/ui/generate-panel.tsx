@@ -19,9 +19,11 @@ export const MAX_DESCRIPTION_LENGTH = 2000
 export function GeneratePanel({
   generation,
   revising,
+  compact = false,
 }: {
   generation: Generation
   revising: boolean
+  compact?: boolean
 }): ReactNode {
   const t = useTranslations('playbooks.generate')
   const [description, setDescription] = useState('')
@@ -44,7 +46,7 @@ export function GeneratePanel({
   }
 
   return (
-    <Panel className="flex flex-col gap-4 p-5">
+    <Panel className={cn('flex flex-col', compact ? 'gap-3 p-4' : 'gap-4 p-5')}>
       <div className="flex flex-col gap-1">
         <h2 className="m-0 inline-flex items-center gap-2 text-title-small">
           <span className="text-fg-accent">
@@ -52,18 +54,20 @@ export function GeneratePanel({
           </span>
           {revising ? t('reviseTitle') : t('title')}
         </h2>
-        <p className="m-0 text-body-medium text-fg-muted">
-          {revising ? t('reviseSubtitle') : t('subtitle')}
-        </p>
+        {compact ? null : (
+          <p className="m-0 text-body-medium text-fg-muted">
+            {revising ? t('reviseSubtitle') : t('subtitle')}
+          </p>
+        )}
       </div>
       {generation.chat.length === 0 ? null : (
         <Conversation turns={generation.chat} onNew={generation.newChat} />
       )}
       <form className="flex flex-col gap-3" onSubmit={submit}>
-        <Field label={t('label')}>
+        <Field label={t('label')} hideLabel={compact}>
           <Textarea
             value={description}
-            minRows={3}
+            minRows={compact ? 2 : 3}
             maxLength={MAX_DESCRIPTION_LENGTH}
             placeholder={revising ? t('revisePlaceholder') : t('placeholder')}
             disabled={generating}

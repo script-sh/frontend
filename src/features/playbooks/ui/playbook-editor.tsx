@@ -14,7 +14,7 @@ import { Flash } from '@/shared/ui/flash'
 import { IconChevronLeft } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { describeStep } from '../model/describe-step'
+import type { OsTargetValue } from '../api/types'
 import { firstErroredStepIndex, indexStepIssues } from '../model/playbook-error'
 import { duplicateOf } from '../model/playbook-export'
 import { playbookQueryOptions } from '../model/queries'
@@ -23,18 +23,13 @@ import { isEmptyDraft, type TemplateId, templateEditorState } from '../model/tem
 import { useGeneration } from '../model/use-generation'
 import { usePlaybookDraft } from '../model/use-playbook-draft'
 import { usePlaybookEditor } from '../model/use-playbook-editor'
-import { AddStepMenu } from './add-step-menu'
-import { CheckPanel } from './check-panel'
+import { EditorStudio, type EditorTab } from './editor-studio'
 import { EditorToolbar } from './editor-toolbar'
 import { ForkPanel } from './fork-panel'
-import { GeneratePanel } from './generate-panel'
-import { TargetsField } from './os-target-field'
-import { QuickAddLine } from './quick-add-line'
+import { TargetChips } from './os-target-field'
 import { SetAsideBanner } from './set-aside-banner'
 import { StaleDraftDialog } from './stale-draft-dialog'
 import { StartScreen } from './start-screen'
-import { StepList } from './step-list'
-import { stepDomId } from './step-row'
 import { TemplateGallery } from './template-gallery'
 import { TitleField } from './title-field'
 
@@ -114,25 +109,10 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
     })
   }, [sourcePlaybook, draftState, draftPhase, dispatch, shareCopy])
 
-  const [stepsAdded, setStepsAdded] = useState(0)
-  const stepCount = draft.state.steps.length
   const issues = indexStepIssues(editor.errors.steps)
   const erroredStep = firstErroredStepIndex(editor.errors.steps)
-
-  useEffect(() => {
-    if (stepsAdded === 0) return
-    queueMicrotask(() => {
-      const row = document.getElementById(stepDomId(stepCount - 1))
-      row?.querySelector<HTMLElement>('input, textarea, select')?.focus()
-    })
-  }, [stepsAdded, stepCount])
-
-  useEffect(() => {
-    if (erroredStep === null) return
-    const node = document.getElementById(stepDomId(erroredStep))
-    node?.scrollIntoView({ block: 'center' })
-    node?.querySelector<HTMLElement>('input, textarea, select')?.focus()
-  }, [erroredStep])
+  const [tab, setTab] = useState<EditorTab>('steps')
+  const checkStatus = editor.checkState.status
 
   if (mode === 'edit' && query.data === undefined) {
     const loadError = query.error
@@ -161,12 +141,49 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
     )
   }
 
-  const lastRemoved = draft.lastRemoved
-
   return (
-    <div className={cn('pb-20', startView === 'editor' && 'mx-auto max-w-[var(--container-md)]')}>
+    <div className="pb-20">
       {startView === 'editor' ? (
         <EditorToolbar
+          title={
+            mode === 'create' ? (
+              <TitleField
+                value={draft.state.title}
+                error={fieldMessage(t, editor.errors.fields.title)}
+                onChange={(value) => draft.dispatch({ type: 'setTitle', value })}
+              />
+            ) : undefined
+          }
+          details={
+            <TargetsBar
+              value={draft.state.targets}
+              error={fieldMessage(t, editor.errors.fields.os_target)}
+              onChange={(value) => draft.dispatch({ type: 'setTargets', value })}
+            />
+          }
+          status={
+            checkStatus === 'passed' || checkStatus === 'failed' ? (
+              <button
+                type="button"
+                onClick={() => setTab('check')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-body-small text-weight-medium',
+                  checkStatus === 'passed'
+                    ? 'border-[var(--borderColor-success-muted)] text-fg-success'
+                    : 'border-[var(--borderColor-danger-muted)] text-fg-danger',
+                )}
+              >
+                {checkStatus === 'passed'
+                  ? editorCopy('checkPassed')
+                  : editorCopy('checkProblems', {
+                      count:
+                        editor.checkState.status === 'failed'
+                          ? editor.checkState.findings.length
+                          : 0,
+                    })}
+              </button>
+            ) : null
+          }
           actionable={startView === 'editor'}
           mode={mode}
           dirty={draft.dirty}
@@ -225,8 +242,6 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
           </div>
         )}
 
-        <CheckPanel state={editor.checkState} />
-
         {editor.errors.formKey === null ? null : (
           <Flash tone="danger">{translateKey(t, editor.errors.formKey)}</Flash>
         )}
@@ -282,50 +297,16 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
           {startView === 'fork' ? <ForkPanel source={null} /> : null}
 
           {startView === 'editor' ? (
-            <>
-              {mode === 'edit' || stepCount > 0 ? (
-                <GeneratePanel generation={generation} revising={stepCount > 0} />
-              ) : null}
-              {mode === 'create' ? (
-                <TitleField
-                  value={draft.state.title}
-                  error={fieldMessage(t, editor.errors.fields.title)}
-                  onChange={(value) => draft.dispatch({ type: 'setTitle', value })}
-                />
-              ) : null}
-
-              <TargetsField
-                value={draft.state.targets}
-                error={fieldMessage(t, editor.errors.fields.os_target)}
-                onChange={(value) => draft.dispatch({ type: 'setTargets', value })}
-              />
-
-              <QuickAddLine onAdd={(step) => draft.dispatch({ type: 'quickAdd', step })} />
-
-              {lastRemoved === null ? null : (
-                <Flash tone="info">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span>
-                      {editorCopy('removed', { summary: describeStep(lastRemoved.step) })}
-                    </span>
-                    <Button size="small" onClick={() => draft.dispatch({ type: 'undoRemove' })}>
-                      {editorCopy('undo')}
-                    </Button>
-                  </div>
-                </Flash>
-              )}
-
-              <StepList steps={draft.state.steps} issues={issues} dispatch={draft.dispatch} />
-
-              <div>
-                <AddStepMenu
-                  onAdd={(module) => {
-                    draft.dispatch({ type: 'addStep', module })
-                    setStepsAdded((count) => count + 1)
-                  }}
-                />
-              </div>
-            </>
+            <EditorStudio
+              mode={mode}
+              draft={draft}
+              generation={generation}
+              checkState={editor.checkState}
+              issues={issues}
+              erroredStep={erroredStep}
+              tab={tab}
+              onTab={setTab}
+            />
           ) : null}
         </div>
       </div>
@@ -349,6 +330,29 @@ function fieldMessage(
   if (message === null || message === undefined) return undefined
   if (message.messageKey !== null) return translateKey(t, message.messageKey)
   return message.message ?? undefined
+}
+
+function TargetsBar({
+  value,
+  error,
+  onChange,
+}: {
+  value: OsTargetValue[]
+  error: string | undefined
+  onChange(value: OsTargetValue[]): void
+}): ReactNode {
+  const t = useTranslations('playbooks.editor')
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-body-small text-fg-muted">{t('osTargetLabel')}</span>
+      <TargetChips value={value} label={t('osTargetLabel')} onChange={onChange} />
+      {error === undefined ? null : (
+        <span role="alert" className="text-body-small text-fg-danger">
+          {error}
+        </span>
+      )}
+    </div>
+  )
 }
 
 function ErrorPanel({

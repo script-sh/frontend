@@ -45,7 +45,8 @@ async function openEditor(): Promise<void> {
 }
 
 function packageNames(): string[] {
-  return screen.getAllByLabelText('Package name').map((input) => (input as HTMLInputElement).value)
+  const outline = screen.getByRole('list', { name: 'Steps' })
+  return [...outline.querySelectorAll('li code')].map((code) => code.textContent ?? '')
 }
 
 beforeEach(() => {

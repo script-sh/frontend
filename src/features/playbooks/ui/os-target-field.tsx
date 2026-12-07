@@ -7,13 +7,6 @@ import type { OsTargetValue } from '../api/types'
 import { isEveryTarget, OS_TARGET_LABEL, OS_TARGETS } from '../model/os-target'
 import { osColor } from './os-mark'
 
-export type TargetsFieldProps = {
-  value: readonly OsTargetValue[]
-  error?: string | undefined
-  disabled?: boolean
-  onChange(value: OsTargetValue[]): void
-}
-
 const CHIP =
   'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-body-small transition-colors duration-[var(--duration-fast)]'
 
@@ -23,28 +16,6 @@ function chipClass(active: boolean): string {
     active
       ? 'border-[var(--borderColor-accent-emphasis)] bg-accent-muted text-fg-accent'
       : 'border-border-default bg-default text-fg-muted hover:border-border-neutral-emphasis hover:text-fg-default',
-  )
-}
-
-export function TargetsField({ value, error, disabled, onChange }: TargetsFieldProps): ReactNode {
-  const t = useTranslations('playbooks')
-
-  return (
-    <div className="grid gap-2">
-      <fieldset disabled={disabled} className="m-0 border-0 p-0 disabled:opacity-60">
-        <legend className="mb-1.5 p-0 text-body-medium text-weight-medium text-fg-default">
-          {t('editor.osTargetLabel')}
-        </legend>
-        <TargetChips value={value} onChange={onChange} />
-        <p
-          role={error ? 'alert' : undefined}
-          className="mt-1 min-h-5 text-body-small text-fg-danger"
-        >
-          {error ?? ''}
-        </p>
-      </fieldset>
-      <p className="m-0 text-body-small text-fg-muted">{t('editor.targetsHint')}</p>
-    </div>
   )
 }
 

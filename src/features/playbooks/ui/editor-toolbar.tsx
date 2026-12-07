@@ -13,6 +13,9 @@ export type EditorToolbarProps = {
   publishing: boolean
   checking: boolean
   actionable?: boolean
+  title?: ReactNode
+  details?: ReactNode
+  status?: ReactNode
   onPublish(): void
   onCheck(): void
   onDiscard(): void
@@ -25,6 +28,9 @@ export function EditorToolbar({
   publishing,
   checking,
   actionable = true,
+  title,
+  details,
+  status,
   onPublish,
   onCheck,
   onDiscard,
@@ -33,35 +39,52 @@ export function EditorToolbar({
   const [confirmingDiscard, setConfirmingDiscard] = useState(false)
 
   return (
-    <div className="sticky top-[var(--header-height)] z-20 -mx-4 flex flex-wrap items-center gap-3 border-border-muted border-b bg-canvas/80 px-4 py-3 backdrop-blur-xl md:top-0 md:-mx-6 md:px-6">
-      <span className="flex-1 text-title-medium">
-        {mode === 'create' ? t('newTitle') : t('editTitle')}
-      </span>
+    <div className="sticky top-[var(--header-height)] z-20 -mx-6 flex flex-col gap-2 border-border-muted border-b bg-canvas/85 px-6 pt-4 pb-3 backdrop-blur-xl md:top-0">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          {title ?? (
+            <span className="text-title-medium">
+              {mode === 'create' ? t('newTitle') : t('editTitle')}
+            </span>
+          )}
+        </div>
 
-      {dirty ? <Badge tone="attention">{t('unsaved')}</Badge> : null}
+        {status}
 
-      {canDiscard ? (
-        <Button variant="invisible" onClick={() => setConfirmingDiscard(true)}>
-          {t('discard')}
-        </Button>
-      ) : null}
-
-      {actionable ? (
-        <>
-          <Button loading={checking} onClick={onCheck}>
-            {checking ? t('checking') : t('check')}
+        {canDiscard ? (
+          <Button variant="invisible" onClick={() => setConfirmingDiscard(true)}>
+            {t('discard')}
           </Button>
-          <Button variant="primary" loading={publishing} onClick={onPublish}>
-            {publishing ? t('publishing') : t('publish')}
-          </Button>
-        </>
-      ) : null}
+        ) : null}
+
+        {actionable ? (
+          <>
+            <Button loading={checking} onClick={onCheck}>
+              {checking ? t('checking') : t('check')}
+            </Button>
+            <Button variant="primary" loading={publishing} onClick={onPublish}>
+              {publishing ? t('publishing') : t('publish')}
+            </Button>
+          </>
+        ) : null}
+      </div>
+
+      {details === undefined && !dirty ? null : (
+        <div className="flex min-h-7 flex-wrap items-center gap-3">
+          {details}
+          {dirty ? (
+            <span className="ml-auto">
+              <Badge tone="attention">{t('unsaved')}</Badge>
+            </span>
+          ) : null}
+        </div>
+      )}
 
       <ConfirmDialog
         open={confirmingDiscard}
         onOpenChange={setConfirmingDiscard}
         title={t('discardConfirm.title')}
-        description={t('discardConfirm.body')}
+        description={mode === 'create' ? t('discardConfirm.bodyCreate') : t('discardConfirm.body')}
         confirmLabel={t('discardConfirm.confirm')}
         cancelLabel={t('discardConfirm.cancel')}
         tone="danger"

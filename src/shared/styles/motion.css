@@ -289,9 +289,14 @@
   animation: slide-in-right var(--duration-medium) var(--easing) both;
 }
 
+.popover-in {
+  animation: rise-in var(--duration-fast) var(--easing) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pop-list > *,
-  .preview-in {
+  .preview-in,
+  .popover-in {
     animation: none;
   }
 }
