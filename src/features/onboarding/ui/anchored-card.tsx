@@ -129,6 +129,7 @@ export function AnchoredCard({
       onKeyDown={trapTab}
       className={cn(
         'fixed z-50 rounded-large border border-border-default bg-overlay text-body-medium shadow-[var(--shadow-floating-small)]',
+        placement !== null && 'pop-in',
         className,
       )}
       style={{

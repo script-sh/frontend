@@ -51,7 +51,7 @@ function FloatingWindow({
       aria-label={t('label')}
       style={{ left: position.x, top: position.y, width: size.width, height: size.height }}
       className={cn(
-        'fixed z-40 flex flex-col overflow-hidden rounded-xlarge border border-border-default bg-default shadow-[var(--shadow-floating-small)]',
+        'pop-in-corner fixed z-40 flex flex-col overflow-hidden rounded-xlarge border border-border-default bg-default shadow-[var(--shadow-floating-small)]',
         resizing && 'select-none',
       )}
     >
@@ -152,7 +152,7 @@ function ReopenButton({ onOpen }: { onOpen: () => void }): ReactNode {
       type="button"
       aria-label={t('open')}
       onClick={onOpen}
-      className="fixed right-6 bottom-6 z-40 flex size-12 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--button-primary-bgColor-rest)] text-[var(--button-primary-fgColor)] shadow-[var(--shadow-floating-small)] transition-colors duration-[var(--duration-fast)] ease-[var(--easing)] hover:bg-[var(--button-primary-bgColor-hover)]"
+      className="pop-in fixed right-6 bottom-6 z-40 flex size-12 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--button-primary-bgColor-rest)] text-[var(--button-primary-fgColor)] shadow-[var(--shadow-floating-small)] transition-colors duration-[var(--duration-fast)] ease-[var(--easing)] hover:bg-[var(--button-primary-bgColor-hover)]"
     >
       <IconSparkle size={24} />
     </button>
