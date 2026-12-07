@@ -2,10 +2,10 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useWorkspaceScope } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
-import { notFound } from '@/shared/i18n/navigation'
+import { notFound, useRouter } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
@@ -56,6 +56,7 @@ export type PlaybookEditorProps = {
 
 export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorProps): ReactNode {
   const t = useTranslations()
+  const router = useRouter()
   const editorCopy = useTranslations('playbooks.editor')
   const draftCopy = useTranslations('playbooks.draft')
   const publishCopy = useTranslations('playbooks.publish')
@@ -75,8 +76,13 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
     workspace: mode === 'edit' ? query.data?.workspace_id : scope,
   })
   const startCopy = useTranslations('playbooks.start')
-  const [start, setStart] = useState<StartChoice | null>(null)
+  const [start, setStart] = useState<Exclude<StartChoice, 'describe'> | null>(null)
   const choosing = mode === 'create' && seedFrom === undefined && isEmptyDraft(draft.state)
+  const startView = choosing && start !== 'blank' ? (start ?? 'chooser') : 'editor'
+  const hasChosen = useRef(false)
+  const focusStartContent = useCallback((node: HTMLDivElement | null) => {
+    if (hasChosen.current) node?.focus()
+  }, [])
   const shareCopy = useTranslations('playbooks.share')
 
   const source = useQuery({
@@ -128,6 +134,8 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
     )
   }
 
+  if (draft.phase === 'loading') return <PlaybookEditorSkeleton />
+
   if (editor.errors.panel !== null) {
     return (
       <ErrorPanel
@@ -146,7 +154,7 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
   return (
     <div className="pb-20">
       <EditorToolbar
-        actionable={!choosing || start === 'blank'}
+        actionable={startView === 'editor'}
         mode={mode}
         dirty={draft.dirty}
         canDiscard={draft.phase === 'dirty'}
@@ -154,7 +162,14 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
         checking={editor.checkState.status === 'checking'}
         onPublish={editor.publish}
         onCheck={editor.check}
-        onDiscard={draft.discardChanges}
+        onDiscard={() => {
+          if (mode === 'create') {
+            generation.cancel()
+            generation.newChat()
+            setStart(null)
+          }
+          draft.discardChanges()
+        }}
       />
 
       <div className="flex flex-col gap-6 pt-6">
@@ -202,78 +217,97 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
           <Flash tone="danger">{translateKey(t, editor.errors.formKey)}</Flash>
         )}
 
-        {choosing && start !== 'blank' ? (
-          start === null ? (
-            <StartChooser describable={generation.status?.available === true} onChoose={setStart} />
-          ) : (
+        <div
+          key={startView}
+          ref={focusStartContent}
+          tabIndex={-1}
+          className="flex min-w-0 flex-col gap-6 outline-none"
+        >
+          {choosing && start !== null ? (
             <Button
               size="small"
               variant="invisible"
-              className="self-start"
+              className="-ml-2 self-start"
               leadingIcon={<IconChevronLeft />}
-              onClick={() => setStart(null)}
+              onClick={() => {
+                generation.cancel()
+                generation.newChat()
+                setStart(null)
+              }}
             >
               {startCopy('back')}
             </Button>
-          )
-        ) : null}
+          ) : null}
 
-        {!choosing || start === 'blank' || start === 'describe' ? (
-          <GeneratePanel generation={generation} revising={draft.state.steps.length > 0} />
-        ) : null}
-
-        {choosing && start === 'template' ? (
-          <TemplateGallery
-            onPick={(template, title) =>
-              draft.dispatch({ type: 'replaceAll', state: templateEditorState(template, title) })
-            }
-            onImport={(state) => draft.dispatch({ type: 'replaceAll', state })}
-          />
-        ) : null}
-
-        {choosing && start === 'fork' ? <ForkPanel source={null} /> : null}
-
-        {choosing && start !== 'blank' ? null : (
-          <>
-            {mode === 'create' ? (
-              <TitleField
-                value={draft.state.title}
-                error={fieldMessage(t, editor.errors.fields.title)}
-                onChange={(value) => draft.dispatch({ type: 'setTitle', value })}
-              />
-            ) : null}
-
-            <TargetsField
-              value={draft.state.targets}
-              error={fieldMessage(t, editor.errors.fields.os_target)}
-              onChange={(value) => draft.dispatch({ type: 'setTargets', value })}
+          {startView === 'chooser' ? (
+            <StartChooser
+              describable={generation.status?.available === true}
+              onChoose={(choice) => {
+                hasChosen.current = true
+                if (choice === 'describe') router.push(routes.assistantPlaybook())
+                else setStart(choice)
+              }}
             />
+          ) : null}
 
-            <QuickAddLine onAdd={(step) => draft.dispatch({ type: 'quickAdd', step })} />
+          {startView === 'template' ? (
+            <TemplateGallery
+              onPick={(template, title) =>
+                draft.dispatch({ type: 'replaceAll', state: templateEditorState(template, title) })
+              }
+              onImport={(state) => draft.dispatch({ type: 'replaceAll', state })}
+            />
+          ) : null}
 
-            {lastRemoved === null ? null : (
-              <Flash tone="info">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span>{editorCopy('removed', { summary: describeStep(lastRemoved.step) })}</span>
-                  <Button size="small" onClick={() => draft.dispatch({ type: 'undoRemove' })}>
-                    {editorCopy('undo')}
-                  </Button>
-                </div>
-              </Flash>
-            )}
+          {startView === 'fork' ? <ForkPanel source={null} /> : null}
 
-            <StepList steps={draft.state.steps} issues={issues} dispatch={draft.dispatch} />
+          {startView === 'editor' ? (
+            <>
+              {mode === 'edit' || stepCount > 0 ? (
+                <GeneratePanel generation={generation} revising={stepCount > 0} />
+              ) : null}
+              {mode === 'create' ? (
+                <TitleField
+                  value={draft.state.title}
+                  error={fieldMessage(t, editor.errors.fields.title)}
+                  onChange={(value) => draft.dispatch({ type: 'setTitle', value })}
+                />
+              ) : null}
 
-            <div>
-              <AddStepMenu
-                onAdd={(module) => {
-                  draft.dispatch({ type: 'addStep', module })
-                  setStepsAdded((count) => count + 1)
-                }}
+              <TargetsField
+                value={draft.state.targets}
+                error={fieldMessage(t, editor.errors.fields.os_target)}
+                onChange={(value) => draft.dispatch({ type: 'setTargets', value })}
               />
-            </div>
-          </>
-        )}
+
+              <QuickAddLine onAdd={(step) => draft.dispatch({ type: 'quickAdd', step })} />
+
+              {lastRemoved === null ? null : (
+                <Flash tone="info">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span>
+                      {editorCopy('removed', { summary: describeStep(lastRemoved.step) })}
+                    </span>
+                    <Button size="small" onClick={() => draft.dispatch({ type: 'undoRemove' })}>
+                      {editorCopy('undo')}
+                    </Button>
+                  </div>
+                </Flash>
+              )}
+
+              <StepList steps={draft.state.steps} issues={issues} dispatch={draft.dispatch} />
+
+              <div>
+                <AddStepMenu
+                  onAdd={(module) => {
+                    draft.dispatch({ type: 'addStep', module })
+                    setStepsAdded((count) => count + 1)
+                  }}
+                />
+              </div>
+            </>
+          ) : null}
+        </div>
       </div>
 
       {draft.phase === 'stalePrompt' ? (

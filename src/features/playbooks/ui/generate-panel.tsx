@@ -94,7 +94,7 @@ export function GeneratePanel({
           )}
         </div>
       </form>
-      <Outcome state={state} onUndo={generation.undo} />
+      <GenerationOutcome state={state} onUndo={generation.canUndo ? generation.undo : undefined} />
     </Panel>
   )
 }
@@ -128,18 +128,20 @@ function Conversation({ turns, onNew }: { turns: ChatTurn[]; onNew(): void }): R
   )
 }
 
-function Outcome({ state, onUndo }: { state: GenerationState; onUndo(): void }): ReactNode {
+export function GenerationOutcome({
+  state,
+  onUndo,
+}: {
+  state: GenerationState
+  onUndo?: (() => void) | undefined
+}): ReactNode {
   const t = useTranslations('playbooks.generate')
   const check = useTranslations('playbooks.check')
 
   if (state.status === 'idle' || state.status === 'generating') return null
 
   if (state.status === 'blocked') {
-    return (
-      <Flash tone="warning">
-        {state.reason === 'noTarget' ? t('noTarget') : t('draftInvalid')}
-      </Flash>
-    )
+    return <Flash tone="warning">{t(state.reason)}</Flash>
   }
 
   if (state.status === 'error') {
@@ -181,9 +183,11 @@ function Outcome({ state, onUndo }: { state: GenerationState; onUndo(): void }):
               ))}
             </ul>
           )}
-          <Button size="small" onClick={onUndo}>
-            {t('undo')}
-          </Button>
+          {onUndo === undefined ? null : (
+            <Button size="small" onClick={onUndo}>
+              {t('undo')}
+            </Button>
+          )}
         </div>
       </Flash>
     </div>

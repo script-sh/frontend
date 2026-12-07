@@ -9,6 +9,9 @@ export const Menu = DropdownMenuPrimitive.Root
 export const MenuTrigger = DropdownMenuPrimitive.Trigger
 export const MenuRadioGroup = DropdownMenuPrimitive.RadioGroup
 
+const CHOICE =
+  'relative flex cursor-pointer items-center gap-2 rounded-medium py-2 pr-2.5 pl-8 text-fg-default outline-none data-[highlighted]:bg-hover data-[state=checked]:text-weight-medium data-[disabled]:cursor-not-allowed data-[disabled]:text-fg-disabled'
+
 export function MenuContent({
   className,
   sideOffset = 4,
@@ -75,18 +78,26 @@ export function MenuRadioItem({
   ...props
 }: ComponentProps<typeof DropdownMenuPrimitive.RadioItem>): ReactNode {
   return (
-    <DropdownMenuPrimitive.RadioItem
-      className={cn(
-        'flex cursor-pointer items-center gap-2 rounded-medium py-2 pr-2.5 pl-8 text-fg-default outline-none',
-        'relative data-[highlighted]:bg-hover data-[state=checked]:text-weight-medium',
-        className,
-      )}
-      {...props}
-    >
+    <DropdownMenuPrimitive.RadioItem className={cn(CHOICE, className)} {...props}>
       <DropdownMenuPrimitive.ItemIndicator className="absolute left-2.5 inline-flex items-center text-fg-accent">
         <IconCheck />
       </DropdownMenuPrimitive.ItemIndicator>
       {children}
     </DropdownMenuPrimitive.RadioItem>
+  )
+}
+
+export function MenuCheckboxItem({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>): ReactNode {
+  return (
+    <DropdownMenuPrimitive.CheckboxItem className={cn(CHOICE, className)} {...props}>
+      <DropdownMenuPrimitive.ItemIndicator className="absolute left-2.5 inline-flex items-center text-fg-accent">
+        <IconCheck />
+      </DropdownMenuPrimitive.ItemIndicator>
+      {children}
+    </DropdownMenuPrimitive.CheckboxItem>
   )
 }

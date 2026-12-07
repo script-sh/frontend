@@ -10,6 +10,7 @@ import { osColor } from './os-mark'
 export type TargetsFieldProps = {
   value: readonly OsTargetValue[]
   error?: string | undefined
+  disabled?: boolean
   onChange(value: OsTargetValue[]): void
 }
 
@@ -25,7 +26,7 @@ function chipClass(active: boolean): string {
   )
 }
 
-export function TargetsField({ value, error, onChange }: TargetsFieldProps): ReactNode {
+export function TargetsField({ value, error, disabled, onChange }: TargetsFieldProps): ReactNode {
   const t = useTranslations('playbooks')
   const every = isEveryTarget(value)
 
@@ -35,7 +36,7 @@ export function TargetsField({ value, error, onChange }: TargetsFieldProps): Rea
 
   return (
     <div className="grid gap-2">
-      <fieldset className="m-0 border-0 p-0">
+      <fieldset disabled={disabled} className="m-0 border-0 p-0 disabled:opacity-60">
         <legend className="mb-1.5 p-0 text-body-medium text-weight-medium text-fg-default">
           {t('editor.osTargetLabel')}
         </legend>

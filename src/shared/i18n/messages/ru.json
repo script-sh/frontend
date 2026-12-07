@@ -761,7 +761,8 @@
       "title": "Начать с шаблона",
       "subtitle": "Рабочая заготовка. До публикации меняйте что угодно.",
       "use": "Взять шаблон",
-      "blank": "или начните с пустого плейбука ниже",
+      "search": "Поиск по шаблонам",
+      "noMatches": "По вашему запросу ничего не нашлось.",
       "items": {
         "nginx": {
           "title": "Веб-сервер Nginx",
@@ -786,6 +787,62 @@
         "alpineNginx": {
           "title": "Nginx на Alpine",
           "description": "nginx под OpenRC на Alpine."
+        },
+        "postgresCompose": {
+          "title": "PostgreSQL в Docker Compose",
+          "description": "База данных с сохранением данных на localhost:5432. Требуется Docker Compose v2."
+        },
+        "redisCompose": {
+          "title": "Redis в Docker Compose",
+          "description": "Кеш с паролем и сохранением данных на localhost:6379. Требуется Docker Compose v2."
+        },
+        "rabbitmqCompose": {
+          "title": "RabbitMQ в Docker Compose",
+          "description": "Брокер сообщений с сохранением данных и панелью на localhost:15672. Требуется Docker Compose v2."
+        },
+        "wordpressCompose": {
+          "title": "WordPress с MariaDB",
+          "description": "WordPress на localhost:8080 с отдельной базой данных и постоянным хранилищем. Требуется Docker Compose v2."
+        },
+        "mysqlCompose": {
+          "title": "MySQL в Docker Compose",
+          "description": "MySQL на localhost:3306 с постоянным томом и отдельным пользователем приложения. Требуется Docker Compose v2."
+        },
+        "mongodbCompose": {
+          "title": "MongoDB в Docker Compose",
+          "description": "Документная база с паролем и постоянным томом на localhost:27017. Требуется Docker Compose v2."
+        },
+        "memcachedCompose": {
+          "title": "Memcached в Docker Compose",
+          "description": "Кеш в памяти на localhost:11211 с лимитом 64 МиБ для данных. Требуется Docker Compose v2."
+        },
+        "caddyCompose": {
+          "title": "Статический сайт на Caddy",
+          "description": "Редактируемая HTML-страница на localhost:8081. Требуется Docker Compose v2.23.1 или новее."
+        },
+        "monitoringCompose": {
+          "title": "Prometheus и Grafana",
+          "description": "Prometheus на localhost:9090 и Grafana на localhost:3000 с настроенным источником данных. Требуется Docker Compose v2.23.1 или новее."
+        },
+        "giteaCompose": {
+          "title": "Хостинг Git на Gitea",
+          "description": "Git-репозитории с SQLite, веб-интерфейсом на localhost:3001 и SSH на порту 2222. Требуется Docker Compose v2."
+        },
+        "jenkinsCompose": {
+          "title": "Jenkins LTS",
+          "description": "CI-сервер с постоянным хранилищем и мастером настройки на localhost:8082. Требуется Docker Compose v2."
+        },
+        "uptimeKumaCompose": {
+          "title": "Uptime Kuma",
+          "description": "Мониторинг доступности и страницы статуса на localhost:3002. Требуется Docker Compose v2."
+        },
+        "nextcloudCompose": {
+          "title": "Nextcloud с PostgreSQL",
+          "description": "Синхронизация и общий доступ к файлам на localhost:8083. PostgreSQL доступен внутри сети Compose. Требуется Docker Compose v2."
+        },
+        "registryCompose": {
+          "title": "Локальный Docker Registry",
+          "description": "Реестр контейнерных образов с постоянным томом на localhost:5000. Требуется Docker Compose v2."
         }
       }
     },
@@ -805,6 +862,7 @@
       "import": "Импорт из JSON",
       "importNotJson": "Этот файл — не JSON.",
       "importNotAPlaybook": "Этот файл — не экспорт плейбука script.sh.",
+      "importUnreadable": "Не удалось прочитать файл. Выберите его ещё раз.",
       "copyTitle": "{title} (копия)"
     },
     "overview": {
@@ -817,6 +875,7 @@
       "fetchCount": "{count, plural, one {# скачивание} few {# скачивания} many {# скачиваний} other {# скачивания}}"
     },
     "generate": {
+      "draftChanged": "Во время генерации изменился черновик или рабочее пространство. Проверьте текущий черновик и попробуйте снова.",
       "title": "Опишите, каким должен стать сервер",
       "subtitle": "Вы проверите черновик до публикации.",
       "reviseTitle": "Изменить по описанию",
@@ -1017,15 +1076,14 @@
     },
     "anyLinux": "Любой Linux",
     "start": {
-      "title": "С чего начнём?",
-      "subtitle": "Всё можно изменить до публикации.",
-      "describe": "Описать словами",
+      "title": "Выберите способ создания",
+      "describe": "Создать в чате с ИИ",
       "template": "Из шаблона",
       "blank": "Пустой плейбук",
-      "fork": "Форк чужого плейбука",
-      "back": "Другие способы начать",
-      "describeHint": "ИИ набросает шаги, вы их проверите.",
-      "templateHint": "nginx, Docker, PostgreSQL и другие.",
+      "fork": "Копия по ссылке",
+      "back": "К способам создания",
+      "describeHint": "Опишите настройку сервера и уточняйте черновик в том же диалоге.",
+      "templateHint": "Выберите готовую конфигурацию или импортируйте JSON.",
       "blankHint": "Добавьте шаги сами.",
       "forkHint": "Скопируйте версию, которой с вами поделились."
     },
@@ -1382,6 +1440,8 @@
         "ai_budget_set": "изменил(а) бюджет на ИИ",
         "ai_person_limit_set": "изменил(а) лимит ИИ на человека",
         "assistant_created": "подключил(а) ассистента",
+        "assistant_auto_apply": "поставил(а) задания для staging в очередь по правилу {rule}",
+        "assistant_auto_apply_refused": "запросил(а) автозапуск, который был отклонён ({rule})",
         "assistant_off": "выключил(а) ассистента",
         "assistant_on": "включил(а) ассистента"
       },
@@ -2046,10 +2106,38 @@
     }
   },
   "assistant": {
+    "access": {
+      "label": "Права ассистента",
+      "current": "Доступ: {mode}",
+      "normal": "Обычный",
+      "read": "Чтение",
+      "auto": "Авто",
+      "normalHint": "Готовит изменения на согласование.",
+      "readHint": "Читает данные и предлагает изменения в чате.",
+      "autoHint": "Запускает одобренные версии на staging по настроенному правилу.",
+      "autoCommand": "Спросите, какие правила доступны, затем введите /apply и ID правила.",
+      "unavailable": "Этот режим недоступен. Выберите режим, чтобы отправить сообщение."
+    },
+    "modes": {
+      "label": "Задача",
+      "composeOptions": "Параметры сообщения",
+      "currentMode": "Режим: {mode}",
+      "general": "Чат",
+      "playbook": "Плейбук",
+      "heading": "Помощник по плейбукам",
+      "intro": "Что нужно настроить?",
+      "targetLabel": "Целевые ОС",
+      "targets": "Целевые ОС: {targets}",
+      "starters": {
+        "webServer": "Подготовь плейбук для Nginx",
+        "dockerHost": "Подготовь плейбук для Docker-хоста",
+        "review": "Найди плейбук для проверки"
+      }
+    },
     "title": "Ассистент",
     "welcome": {
       "title": "Что нужно сделать?",
-      "subtitle": "Спросите своими словами. Сервер ничего не получит, пока это не одобрит человек.",
+      "subtitle": "Спросите о рабочем пространстве или опишите нужное изменение.",
       "startersLabel": "С чего начать",
       "starters": {
         "inventory": "Что работает на моих серверах?",
@@ -2088,6 +2176,7 @@
       "emptyHint": "Здесь появятся ваши чаты с ассистентом."
     },
     "composer": {
+      "textTooLong": "В этом режиме можно отправить до {limit, number} символов за раз.",
       "label": "Сообщение ассистенту",
       "placeholder": "Попросите ассистента что-нибудь сделать",
       "dictate": "Надиктовать сообщение",

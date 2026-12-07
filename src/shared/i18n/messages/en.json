@@ -761,7 +761,8 @@
       "title": "Start from a template",
       "subtitle": "A working starting point. Change anything before you publish.",
       "use": "Use template",
-      "blank": "or start from a blank playbook below",
+      "search": "Search templates",
+      "noMatches": "No templates match your search.",
       "items": {
         "nginx": {
           "title": "Nginx web server",
@@ -786,6 +787,62 @@
         "alpineNginx": {
           "title": "Nginx on Alpine",
           "description": "nginx under OpenRC on Alpine."
+        },
+        "postgresCompose": {
+          "title": "PostgreSQL with Docker Compose",
+          "description": "Persistent database on localhost:5432. Requires Docker Compose v2."
+        },
+        "redisCompose": {
+          "title": "Redis with Docker Compose",
+          "description": "Password-protected cache with persistence on localhost:6379. Requires Docker Compose v2."
+        },
+        "rabbitmqCompose": {
+          "title": "RabbitMQ with Docker Compose",
+          "description": "Persistent message broker with a management console on localhost:15672. Requires Docker Compose v2."
+        },
+        "wordpressCompose": {
+          "title": "WordPress with MariaDB",
+          "description": "WordPress on localhost:8080 with a private database and persistent storage. Requires Docker Compose v2."
+        },
+        "mysqlCompose": {
+          "title": "MySQL with Docker Compose",
+          "description": "Persistent MySQL on localhost:3306 with a separate application user. Requires Docker Compose v2."
+        },
+        "mongodbCompose": {
+          "title": "MongoDB with Docker Compose",
+          "description": "Persistent document database with authentication on localhost:27017. Requires Docker Compose v2."
+        },
+        "memcachedCompose": {
+          "title": "Memcached with Docker Compose",
+          "description": "In-memory cache with a 64 MiB cache budget on localhost:11211. Requires Docker Compose v2."
+        },
+        "caddyCompose": {
+          "title": "Static site with Caddy",
+          "description": "An editable HTML page on localhost:8081. Requires Docker Compose v2.23.1 or later."
+        },
+        "monitoringCompose": {
+          "title": "Prometheus and Grafana",
+          "description": "Prometheus on localhost:9090 and Grafana on localhost:3000 with its data source configured. Requires Docker Compose v2.23.1 or later."
+        },
+        "giteaCompose": {
+          "title": "Git hosting with Gitea",
+          "description": "Git repositories backed by SQLite, with a web UI on localhost:3001 and SSH on port 2222. Requires Docker Compose v2."
+        },
+        "jenkinsCompose": {
+          "title": "Jenkins LTS",
+          "description": "CI server with persistent jobs and a setup wizard on localhost:8082. Requires Docker Compose v2."
+        },
+        "uptimeKumaCompose": {
+          "title": "Uptime Kuma",
+          "description": "Availability monitoring and status pages on localhost:3002. Requires Docker Compose v2."
+        },
+        "nextcloudCompose": {
+          "title": "Nextcloud with PostgreSQL",
+          "description": "File sync and sharing on localhost:8083 with PostgreSQL on the Compose network. Requires Docker Compose v2."
+        },
+        "registryCompose": {
+          "title": "Local Docker Registry",
+          "description": "Container image storage with a persistent volume on localhost:5000. Requires Docker Compose v2."
         }
       }
     },
@@ -805,6 +862,7 @@
       "import": "Import JSON",
       "importNotJson": "That file is not JSON.",
       "importNotAPlaybook": "That file is not a script.sh playbook export.",
+      "importUnreadable": "This file could not be read. Choose it again.",
       "copyTitle": "{title} (copy)"
     },
     "overview": {
@@ -817,6 +875,7 @@
       "fetchCount": "{count, plural, one {# download} other {# downloads}}"
     },
     "generate": {
+      "draftChanged": "The draft or workspace changed during generation. Review the current draft and try again.",
       "title": "Describe the server you want",
       "subtitle": "You review the draft before anything is published.",
       "reviseTitle": "Revise with a description",
@@ -1017,15 +1076,14 @@
     },
     "anyLinux": "Any Linux",
     "start": {
-      "title": "How do you want to start?",
-      "subtitle": "You can change everything before you publish.",
-      "describe": "Describe it",
+      "title": "Choose how to start",
+      "describe": "Chat with AI",
       "template": "From a template",
       "blank": "Blank playbook",
       "fork": "Fork a shared playbook",
-      "back": "Other ways to start",
-      "describeHint": "AI drafts the steps; you review them.",
-      "templateHint": "nginx, Docker, PostgreSQL and more.",
+      "back": "Back to creation options",
+      "describeHint": "Describe your setup, then refine the draft in the same conversation.",
+      "templateHint": "Pick a ready-made setup or import an exported JSON file.",
       "blankHint": "Add the steps yourself.",
       "forkHint": "Copy a version someone shared with you."
     },
@@ -1382,6 +1440,8 @@
         "ai_budget_set": "changed the AI budget",
         "ai_person_limit_set": "changed the AI limit per person",
         "assistant_created": "set up the assistant",
+        "assistant_auto_apply": "queued staging jobs using Auto rule {rule}",
+        "assistant_auto_apply_refused": "requested an Auto run that was declined ({rule})",
         "assistant_off": "turned the assistant off",
         "assistant_on": "turned the assistant on"
       },
@@ -2046,10 +2106,38 @@
     }
   },
   "assistant": {
+    "access": {
+      "label": "Assistant permissions",
+      "current": "Access: {mode}",
+      "normal": "Normal",
+      "read": "Read",
+      "auto": "Auto",
+      "normalHint": "Prepares changes for approval.",
+      "readHint": "Looks up data and suggests changes in chat.",
+      "autoHint": "Runs approved versions on staging through a configured rule.",
+      "autoCommand": "Ask for available rules, then type /apply followed by the rule ID.",
+      "unavailable": "This access mode is unavailable. Choose a mode to send."
+    },
+    "modes": {
+      "label": "Task",
+      "composeOptions": "Message options",
+      "currentMode": "Mode: {mode}",
+      "general": "Chat",
+      "playbook": "Playbook",
+      "heading": "Playbook assistant",
+      "intro": "What would you like to configure?",
+      "targetLabel": "Target systems",
+      "targets": "Target systems: {targets}",
+      "starters": {
+        "webServer": "Draft an Nginx playbook",
+        "dockerHost": "Draft a Docker host playbook",
+        "review": "Find a playbook to review"
+      }
+    },
     "title": "Assistant",
     "welcome": {
       "title": "What do you want to do?",
-      "subtitle": "Ask in your own words. Nothing touches a server until a person approves it.",
+      "subtitle": "Ask about your workspace or describe a change you want to make.",
       "startersLabel": "Ideas to start with",
       "starters": {
         "inventory": "What runs on my servers?",
@@ -2088,6 +2176,7 @@
       "emptyHint": "Your chats with the assistant appear here."
     },
     "composer": {
+      "textTooLong": "This mode accepts up to {limit, number} characters per message.",
       "label": "Message the assistant",
       "placeholder": "Ask the assistant to do something",
       "dictate": "Dictate a message",
