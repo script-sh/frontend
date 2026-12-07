@@ -300,3 +300,9 @@
     animation: none;
   }
 }
+
+.drag-lift {
+  cursor: grabbing;
+  rotate: -1.5deg;
+  scale: 1.02;
+}

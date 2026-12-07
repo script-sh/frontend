@@ -1,10 +1,11 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
+import { distinctFindings } from '../model/check-groups'
 import { describeStep } from '../model/describe-step'
 import type { StepIssueView } from '../model/playbook-error'
 import { selectionAfter } from '../model/step-selection'
@@ -24,6 +25,7 @@ export type EditorStudioProps = {
   draft: ReturnType<typeof usePlaybookDraft>
   generation: Generation
   checkState: CheckState
+  onCheck(): void
   issues: ReadonlyMap<string, StepIssueView>
   erroredStep: number | null
   tab: EditorTab
@@ -35,6 +37,7 @@ export function EditorStudio({
   draft,
   generation,
   checkState,
+  onCheck,
   issues,
   erroredStep,
   tab,
@@ -64,16 +67,25 @@ export function EditorStudio({
     setPending(null)
   }, [pending, steps])
 
-  useEffect(() => {
-    if (erroredStep === null) return
+  const revealError = useEffectEvent((index: number) => {
+    if (tab === 'check' && checkState.status === 'failed') {
+      setPending({ index, focus: false })
+      return
+    }
     onTab('steps')
-    setPending({ index: erroredStep, focus: true })
-  }, [erroredStep, onTab])
+    setPending({ index, focus: true })
+  })
+
+  useEffect(() => {
+    if (erroredStep !== null) revealError(erroredStep)
+  }, [erroredStep])
 
   useEffect(() => {
     if (focusRequest === 0) return
     queueMicrotask(() =>
-      detailRef.current?.querySelector<HTMLElement>('input, textarea, select')?.focus(),
+      detailRef.current
+        ?.querySelector<HTMLElement>('input:not([type="radio"]), textarea, select')
+        ?.focus(),
     )
   }, [focusRequest])
 
@@ -88,7 +100,7 @@ export function EditorStudio({
     setAnnouncement(t('moved', { position: to + 1, total: steps.length }))
   }
 
-  const problems = checkState.status === 'failed' ? checkState.findings.length : 0
+  const problems = checkState.status === 'failed' ? distinctFindings(checkState.findings).length : 0
 
   return (
     <div className="flex flex-col gap-5">
@@ -112,7 +124,7 @@ export function EditorStudio({
           >
             {value === 'steps' ? t('stepsTab', { count: steps.length }) : t('checkTab')}
             {value === 'check' && problems > 0 ? (
-              <span className="rounded-full bg-[var(--bgColor-danger-emphasis)] px-1.5 text-[11px] text-[var(--fgColor-onEmphasis)] tabular-nums">
+              <span className="rounded-full bg-[var(--bgColor-danger-muted)] px-1.5 text-[11px] text-[var(--fgColor-danger)] tabular-nums">
                 {problems}
               </span>
             ) : null}
@@ -121,12 +133,15 @@ export function EditorStudio({
       </div>
 
       {tab === 'check' ? (
-        <div className="flex flex-col gap-3">
-          {checkState.status === 'idle' ? (
-            <p className="m-0 text-body-medium text-fg-muted">{t('checkIdle')}</p>
-          ) : null}
-          <CheckPanel state={checkState} />
-        </div>
+        <CheckPanel
+          state={checkState}
+          steps={steps}
+          onCheck={onCheck}
+          onOpenStep={(index) => {
+            onTab('steps')
+            setPending({ index, focus: true })
+          }}
+        />
       ) : (
         <div className="grid grid-cols-[340px_minmax(0,1fr)] items-start gap-6">
           <aside className="sticky top-36 z-10 flex flex-col gap-4">
@@ -150,7 +165,7 @@ export function EditorStudio({
               </div>
             </div>
             {mode === 'edit' || steps.length > 0 ? (
-              <GeneratePanel generation={generation} revising={steps.length > 0} compact />
+              <GeneratePanel generation={generation} revising={steps.length > 0} />
             ) : null}
           </aside>
 

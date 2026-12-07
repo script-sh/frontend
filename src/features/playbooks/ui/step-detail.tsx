@@ -7,6 +7,7 @@ import { sentenceStep } from '../model/draft-sentence'
 import type { StepIssueView } from '../model/playbook-error'
 import type { StepDraft } from '../model/step-draft'
 import type { EditorAction } from '../model/use-playbook-draft'
+import { ActionChoice } from './action-choice'
 import { ModuleMark } from './module-mark'
 import { StepSentenceText } from './read-only-step'
 import { StepActions } from './step-actions'
@@ -61,7 +62,11 @@ export function StepDetail({
           onMoveDown={() => onMove(step.key, index + 1)}
         />
       </header>
-      <div className="px-5 pt-5 pb-2">
+      <div className="flex flex-col gap-5 px-5 pt-5 pb-2">
+        <ActionChoice
+          payload={step.payload}
+          onChange={(state) => dispatch({ type: 'patchPayload', key: step.key, patch: { state } })}
+        />
         <StepFields step={step} index={index} issues={issues} dispatch={dispatch} />
       </div>
     </section>

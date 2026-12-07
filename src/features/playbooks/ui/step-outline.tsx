@@ -4,6 +4,8 @@ import {
   closestCenter,
   DndContext,
   type DragEndEvent,
+  DragOverlay,
+  type DragStartEvent,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -17,7 +19,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { useReducedMotion } from '@/shared/lib/use-reduced-motion'
 import { IconGrip } from '@/shared/ui/icon'
@@ -54,7 +56,14 @@ export function StepOutline({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
+  const [dragging, setDragging] = useState<string | null>(null)
+  const draggedIndex = steps.findIndex((step) => step.key === dragging)
+  const dragged = draggedIndex === -1 ? null : (steps[draggedIndex] ?? null)
+
+  const onDragStart = (event: DragStartEvent): void => setDragging(String(event.active.id))
+
   const onDragEnd = (event: DragEndEvent): void => {
+    setDragging(null)
     const over = event.over
     if (over === null || over.id === event.active.id) return
     const to = steps.findIndex((step) => step.key === over.id)
@@ -63,7 +72,13 @@ export function StepOutline({
   }
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onDragCancel={() => setDragging(null)}
+    >
       <SortableContext items={steps.map((step) => step.key)} strategy={verticalListSortingStrategy}>
         <ol aria-label={t('outline')} className="m-0 flex list-none flex-col gap-0.5 p-0">
           {steps.map((step, index) => (
@@ -78,6 +93,22 @@ export function StepOutline({
           ))}
         </ol>
       </SortableContext>
+      <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' }}>
+        {dragged === null ? null : (
+          <div className="drag-lift flex items-center gap-2.5 rounded-medium border border-[var(--borderColor-accent-emphasis)] bg-default py-1.5 pr-3 pl-2 shadow-[var(--shadow-floating-small)]">
+            <span className="text-fg-muted">
+              <IconGrip />
+            </span>
+            <span className="w-5 shrink-0 text-right text-body-small text-fg-subtle tabular-nums">
+              {draggedIndex + 1}
+            </span>
+            <ModuleMark module={dragged.payload.module} />
+            <span className="min-w-0 flex-1 truncate text-body-small text-fg-default">
+              <RowText step={dragged} index={draggedIndex} />
+            </span>
+          </div>
+        )}
+      </DragOverlay>
     </DndContext>
   )
 }
@@ -96,7 +127,6 @@ function OutlineRow({
   onSelect(): void
 }): ReactNode {
   const t = useTranslations('playbooks.editor')
-  const modules = useTranslations('playbooks.modules')
   const reducedMotion = useReducedMotion()
   const {
     attributes,
@@ -107,7 +137,6 @@ function OutlineRow({
     transition,
     isDragging,
   } = useSortable({ id: step.key })
-  const filled = describeStep(step).trim() !== ''
 
   return (
     <li
@@ -119,15 +148,18 @@ function OutlineRow({
       }}
       className={cn(
         'step-arrive group relative flex items-center gap-1 rounded-medium transition-colors duration-[var(--duration-fast)]',
-        selected ? 'bg-accent-muted' : 'hover:bg-neutral-muted',
-        isDragging ? 'z-10 bg-default shadow-[var(--shadow-floating-small)]' : null,
+        isDragging
+          ? 'border border-[var(--borderColor-accent-muted)] border-dashed bg-transparent opacity-50'
+          : selected
+            ? 'bg-accent-muted'
+            : 'hover:bg-neutral-muted',
       )}
     >
       <button
         type="button"
         ref={setActivatorNodeRef}
         aria-label={t('dragHandle')}
-        className="cursor-grab rounded-small p-1 text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
+        className="cursor-grab touch-none rounded-small p-1 text-fg-subtle opacity-40 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
         {...attributes}
         {...listeners}
       >
@@ -149,14 +181,7 @@ function OutlineRow({
             selected ? 'text-fg-default' : 'text-fg-muted group-hover:text-fg-default',
           )}
         >
-          {filled ? (
-            <StepSentenceText step={sentenceStep(step, index)} />
-          ) : (
-            <>
-              {modules(step.payload.module)}
-              <span className="text-fg-subtle"> · {t('notFilled')}</span>
-            </>
-          )}
+          <RowText step={step} index={index} />
         </span>
         {errored ? (
           <span
@@ -167,5 +192,17 @@ function OutlineRow({
         ) : null}
       </button>
     </li>
+  )
+}
+
+function RowText({ step, index }: { step: StepDraft; index: number }): ReactNode {
+  const t = useTranslations('playbooks.editor')
+  const modules = useTranslations('playbooks.modules')
+  if (describeStep(step).trim() !== '') return <StepSentenceText step={sentenceStep(step, index)} />
+  return (
+    <>
+      {modules(step.payload.module)}
+      <span className="text-fg-subtle"> · {t('notFilled')}</span>
+    </>
   )
 }

@@ -34,9 +34,9 @@ function answer(overrides: Partial<GenerateResponse> = {}): GenerateResponse {
   }
 }
 
-async function describeAndSubmit(text: string, button: string): Promise<void> {
-  await userEvent.type(await screen.findByLabelText('Description'), text)
-  await userEvent.click(screen.getByRole('button', { name: button }))
+async function describeAndSubmit(text: string): Promise<void> {
+  await userEvent.type(await screen.findByLabelText('Ask AI to change these steps'), text)
+  await userEvent.click(screen.getByRole('button', { name: 'Send to AI' }))
 }
 
 async function openEditor(): Promise<void> {
@@ -78,14 +78,14 @@ describe('generating a draft', () => {
     await openEditor()
 
     await waitFor(() => expect(getGenerationStatus).toHaveBeenCalled())
-    expect(screen.queryByLabelText('Description')).toBeNull()
+    expect(screen.queryByLabelText('Ask AI to change these steps')).toBeNull()
   })
 
   it('sends the current steps to revise, replaces them, and restores them on undo', async () => {
     vi.mocked(postGenerate).mockResolvedValue(answer())
     await openEditor()
 
-    await describeAndSubmit('also redis', 'Revise the draft')
+    await describeAndSubmit('also redis')
 
     await waitFor(() => expect(packageNames()).toEqual(['nginx', 'redis-server']))
     expect(vi.mocked(postGenerate).mock.calls[0]?.[0]).toEqual({
@@ -97,7 +97,7 @@ describe('generating a draft', () => {
     expect(screen.getByText('Port 22 stays open.')).toBeInTheDocument()
     expect(screen.getByText('4 of 5 left today')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Restore the previous draft' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
 
     expect(packageNames()).toEqual(['nginx'])
   })
@@ -106,7 +106,7 @@ describe('generating a draft', () => {
     await openEditor()
     await userEvent.clear(screen.getByLabelText('Package name'))
 
-    await describeAndSubmit('also redis', 'Revise the draft')
+    await describeAndSubmit('also redis')
 
     await screen.findByText(/Finish or remove the incomplete steps/)
     expect(postGenerate).not.toHaveBeenCalled()
@@ -121,7 +121,7 @@ describe('generating a draft', () => {
     )
     await openEditor()
 
-    await describeAndSubmit('also redis', 'Revise the draft')
+    await describeAndSubmit('also redis')
 
     await screen.findByText(/Draft ready, with 1 problem to fix/)
     expect(screen.getByText('Double quote it.').previousSibling).toHaveTextContent('Step 2')
@@ -134,7 +134,7 @@ describe('generating a draft', () => {
     )
     await openEditor()
 
-    await describeAndSubmit('something bad', 'Revise the draft')
+    await describeAndSubmit('something bad')
 
     await screen.findByText('The AI declined: Not that.')
     expect(packageNames()).toEqual(['nginx'])
@@ -154,7 +154,7 @@ describe('generating a draft', () => {
     await openEditor()
     await screen.findByText('Model: anthropic/claude-sonnet')
     expect(screen.queryByText(/left today/)).toBeNull()
-    await describeAndSubmit('add redis', 'Revise the draft')
+    await describeAndSubmit('add redis')
 
     await waitFor(() => expect(postGenerate).toHaveBeenCalled())
     expect(getGenerationStatus).toHaveBeenCalledWith('ws-team')
@@ -167,7 +167,7 @@ describe('generating a draft', () => {
     )
 
     await openEditor()
-    await describeAndSubmit('add redis', 'Revise the draft')
+    await describeAndSubmit('add redis')
 
     await screen.findByText(/AI provider is busy/)
     expect(screen.queryByText(/used up/)).toBeNull()

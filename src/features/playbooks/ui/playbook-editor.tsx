@@ -15,6 +15,7 @@ import { IconChevronLeft } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
 import type { OsTargetValue } from '../api/types'
+import { distinctFindings } from '../model/check-groups'
 import { firstErroredStepIndex, indexStepIssues } from '../model/playbook-error'
 import { duplicateOf } from '../model/playbook-export'
 import { playbookQueryOptions } from '../model/queries'
@@ -178,7 +179,7 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
                   : editorCopy('checkProblems', {
                       count:
                         editor.checkState.status === 'failed'
-                          ? editor.checkState.findings.length
+                          ? distinctFindings(editor.checkState.findings).length
                           : 0,
                     })}
               </button>
@@ -302,6 +303,7 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
               draft={draft}
               generation={generation}
               checkState={editor.checkState}
+              onCheck={editor.check}
               issues={issues}
               erroredStep={erroredStep}
               tab={tab}
