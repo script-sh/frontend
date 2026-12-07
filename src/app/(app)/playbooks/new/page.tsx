@@ -16,7 +16,7 @@ export default async function NewPlaybookPage({
 }) {
   const { from } = await searchParams
   return (
-    <div className="mx-auto max-w-[var(--container-md)] px-4 py-8">
+    <div className="mx-auto max-w-[var(--container-lg)] px-6 py-8">
       <PlaybookEditor mode="create" seedFrom={typeof from === 'string' ? from : undefined} />
     </div>
   )

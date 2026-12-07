@@ -758,9 +758,9 @@
       "label": "Tags"
     },
     "templates": {
-      "title": "Start from a template",
+      "title": "Templates",
       "subtitle": "A working starting point. Change anything before you publish.",
-      "use": "Use template",
+      "use": "Use this template",
       "search": "Search templates",
       "noMatches": "No templates match your search.",
       "items": {
@@ -844,7 +844,25 @@
           "title": "Local Docker Registry",
           "description": "Container image storage with a persistent volume on localhost:5000. Requires Docker Compose v2."
         }
-      }
+      },
+      "all": "All templates",
+      "categoriesLabel": "Categories",
+      "categories": {
+        "popular": "Popular",
+        "all": "All",
+        "web": "Web",
+        "data": "Databases",
+        "containers": "Containers",
+        "monitoring": "Monitoring",
+        "security": "Security",
+        "tools": "Tools"
+      },
+      "steps": "{count, plural, one {# step} other {# steps}}",
+      "variables": "{count, plural, one {# variable} other {# variables}}",
+      "previewLabel": "Preview of {title}",
+      "whatItDoes": "What it does",
+      "variablesTitle": "Variables to set",
+      "variablesHint": "Set these on the machine; the playbook stops with a clear message when one is missing."
     },
     "check": {
       "passed": "All checks passed. Here is the script.",
@@ -1076,16 +1094,27 @@
     },
     "anyLinux": "Any Linux",
     "start": {
-      "title": "Choose how to start",
-      "describe": "Chat with AI",
-      "template": "From a template",
+      "title": "What should your server do?",
       "blank": "Blank playbook",
-      "fork": "Fork a shared playbook",
-      "back": "Back to creation options",
-      "describeHint": "Describe your setup, then refine the draft in the same conversation.",
-      "templateHint": "Pick a ready-made setup or import an exported JSON file.",
-      "blankHint": "Add the steps yourself.",
-      "forkHint": "Copy a version someone shared with you."
+      "fork": "Copy by link",
+      "back": "Back",
+      "subtitle": "Describe it in your own words and the assistant drafts the playbook. Or start from a ready setup.",
+      "subtitleNoAi": "Start from a ready setup and change anything before you publish.",
+      "describe": "Describe your server",
+      "promptLabel": "Describe the server you need",
+      "promptPlaceholder": "For example: Nginx in front of a Node app on port 3000, with a firewall that keeps SSH open",
+      "targetsLabel": "Target systems",
+      "send": "Draft with the assistant",
+      "tryLabel": "Try:",
+      "examples": {
+        "proxy": "Nginx reverse proxy for an app on port 3000",
+        "docker": "Docker host with a firewall that keeps SSH open",
+        "postgres": "PostgreSQL in Docker with a persistent volume",
+        "hardening": "Harden SSH and keep the system tools up to date"
+      },
+      "orReady": "Or start from a ready setup",
+      "otherWays": "Other ways to start:",
+      "importJson": "Import JSON"
     },
     "sentence": {
       "packageInstall": "Install the package <code>{name}</code>",

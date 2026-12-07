@@ -7,6 +7,8 @@ import { useWorkspaceScope } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { notFound, useRouter } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
+import { offerAssistantStart } from '@/shared/lib/assistant-handoff'
+import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
 import { IconChevronLeft } from '@/shared/ui/icon'
@@ -16,7 +18,8 @@ import { describeStep } from '../model/describe-step'
 import { firstErroredStepIndex, indexStepIssues } from '../model/playbook-error'
 import { duplicateOf } from '../model/playbook-export'
 import { playbookQueryOptions } from '../model/queries'
-import { isEmptyDraft, templateEditorState } from '../model/templates'
+import type { TemplateCategory } from '../model/template-catalog'
+import { isEmptyDraft, type TemplateId, templateEditorState } from '../model/templates'
 import { useGeneration } from '../model/use-generation'
 import { usePlaybookDraft } from '../model/use-playbook-draft'
 import { usePlaybookEditor } from '../model/use-playbook-editor'
@@ -29,13 +32,18 @@ import { TargetsField } from './os-target-field'
 import { QuickAddLine } from './quick-add-line'
 import { SetAsideBanner } from './set-aside-banner'
 import { StaleDraftDialog } from './stale-draft-dialog'
-import { type StartChoice, StartChooser } from './start-chooser'
+import { StartScreen } from './start-screen'
 import { StepList } from './step-list'
 import { stepDomId } from './step-row'
 import { TemplateGallery } from './template-gallery'
 import { TitleField } from './title-field'
 
 const SKELETON_BLOCKS = [1, 2, 3]
+
+type StartView =
+  | { kind: 'gallery'; category: TemplateCategory | null; selected: TemplateId | null }
+  | { kind: 'blank' }
+  | { kind: 'fork' }
 
 export function PlaybookEditorSkeleton(): ReactNode {
   return (
@@ -76,10 +84,14 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
     workspace: mode === 'edit' ? query.data?.workspace_id : scope,
   })
   const startCopy = useTranslations('playbooks.start')
-  const [start, setStart] = useState<Exclude<StartChoice, 'describe'> | null>(null)
+  const [start, setStart] = useState<StartView | null>(null)
   const choosing = mode === 'create' && seedFrom === undefined && isEmptyDraft(draft.state)
-  const startView = choosing && start !== 'blank' ? (start ?? 'chooser') : 'editor'
+  const startView = choosing && start?.kind !== 'blank' ? (start?.kind ?? 'chooser') : 'editor'
   const hasChosen = useRef(false)
+  const choose = (next: StartView | null): void => {
+    hasChosen.current = true
+    setStart(next)
+  }
   const focusStartContent = useCallback((node: HTMLDivElement | null) => {
     if (hasChosen.current) node?.focus()
   }, [])
@@ -152,25 +164,27 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
   const lastRemoved = draft.lastRemoved
 
   return (
-    <div className="pb-20">
-      <EditorToolbar
-        actionable={startView === 'editor'}
-        mode={mode}
-        dirty={draft.dirty}
-        canDiscard={draft.phase === 'dirty'}
-        publishing={editor.publishing}
-        checking={editor.checkState.status === 'checking'}
-        onPublish={editor.publish}
-        onCheck={editor.check}
-        onDiscard={() => {
-          if (mode === 'create') {
-            generation.cancel()
-            generation.newChat()
-            setStart(null)
-          }
-          draft.discardChanges()
-        }}
-      />
+    <div className={cn('pb-20', startView === 'editor' && 'mx-auto max-w-[var(--container-md)]')}>
+      {startView === 'editor' ? (
+        <EditorToolbar
+          actionable={startView === 'editor'}
+          mode={mode}
+          dirty={draft.dirty}
+          canDiscard={draft.phase === 'dirty'}
+          publishing={editor.publishing}
+          checking={editor.checkState.status === 'checking'}
+          onPublish={editor.publish}
+          onCheck={editor.check}
+          onDiscard={() => {
+            if (mode === 'create') {
+              generation.cancel()
+              generation.newChat()
+              setStart(null)
+            }
+            draft.discardChanges()
+          }}
+        />
+      ) : null}
 
       <div className="flex flex-col gap-6 pt-6">
         {draft.storageAvailable ? null : (
@@ -223,7 +237,7 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
           tabIndex={-1}
           className="flex min-w-0 flex-col gap-6 outline-none"
         >
-          {choosing && start !== null ? (
+          {startView === 'fork' ? (
             <Button
               size="small"
               variant="invisible"
@@ -240,18 +254,24 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
           ) : null}
 
           {startView === 'chooser' ? (
-            <StartChooser
+            <StartScreen
               describable={generation.status?.available === true}
-              onChoose={(choice) => {
-                hasChosen.current = true
-                if (choice === 'describe') router.push(routes.assistantPlaybook())
-                else setStart(choice)
+              onDescribe={(text, targets) => {
+                offerAssistantStart({ text, targets })
+                router.push(routes.assistantPlaybook())
               }}
+              onBrowse={(category, selected) => choose({ kind: 'gallery', category, selected })}
+              onBlank={() => choose({ kind: 'blank' })}
+              onFork={() => choose({ kind: 'fork' })}
+              onImport={(state) => draft.dispatch({ type: 'replaceAll', state })}
             />
           ) : null}
 
-          {startView === 'template' ? (
+          {start?.kind === 'gallery' && startView === 'gallery' ? (
             <TemplateGallery
+              initialCategory={start.category}
+              initialSelected={start.selected}
+              onBack={() => choose(null)}
               onPick={(template, title) =>
                 draft.dispatch({ type: 'replaceAll', state: templateEditorState(template, title) })
               }

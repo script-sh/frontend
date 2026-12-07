@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import en from '@/shared/i18n/messages/en.json'
 import ru from '@/shared/i18n/messages/ru.json'
 import { validateEditorState } from './schemas'
+import { requiredVariables } from './template-catalog'
 import { PLAYBOOK_TEMPLATES, templateEditorState } from './templates'
 
 describe('playbook templates', () => {
@@ -32,5 +33,21 @@ describe('playbook templates', () => {
       expect(items).toHaveProperty([template.id, 'title'])
       expect(items).toHaveProperty([template.id, 'description'])
     }
+  })
+
+  it('lists each variable a template refuses to go on without, once, and none for the rest', () => {
+    const byId = (id: string) => {
+      const found = PLAYBOOK_TEMPLATES.find((template) => template.id === id)
+      if (found === undefined) throw new Error(id)
+      return requiredVariables(found)
+    }
+
+    expect(byId('wordpressCompose')).toEqual([
+      'WORDPRESS_DB_PASSWORD',
+      'WORDPRESS_DB_ROOT_PASSWORD',
+    ])
+    expect(byId('postgresCompose')).toEqual(['POSTGRES_PASSWORD'])
+    expect(byId('caddyCompose')).toEqual([])
+    expect(byId('nginx')).toEqual([])
   })
 })

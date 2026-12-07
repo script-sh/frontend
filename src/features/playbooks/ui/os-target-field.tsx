@@ -28,11 +28,6 @@ function chipClass(active: boolean): string {
 
 export function TargetsField({ value, error, disabled, onChange }: TargetsFieldProps): ReactNode {
   const t = useTranslations('playbooks')
-  const every = isEveryTarget(value)
-
-  function toggle(target: OsTargetValue): void {
-    onChange(OS_TARGETS.filter((os) => (os === target ? !value.includes(os) : value.includes(os))))
-  }
 
   return (
     <div className="grid gap-2">
@@ -40,32 +35,7 @@ export function TargetsField({ value, error, disabled, onChange }: TargetsFieldP
         <legend className="mb-1.5 p-0 text-body-medium text-weight-medium text-fg-default">
           {t('editor.osTargetLabel')}
         </legend>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            aria-pressed={every}
-            className={chipClass(every)}
-            onClick={() => onChange([...OS_TARGETS])}
-          >
-            {t('anyLinux')}
-          </button>
-          {OS_TARGETS.map((target) => (
-            <button
-              key={target}
-              type="button"
-              aria-pressed={value.includes(target)}
-              className={chipClass(!every && value.includes(target))}
-              onClick={() => toggle(target)}
-            >
-              <span
-                aria-hidden="true"
-                className="inline-block size-2 rounded-full"
-                style={{ backgroundColor: osColor([target]) }}
-              />
-              {OS_TARGET_LABEL[target]}
-            </button>
-          ))}
-        </div>
+        <TargetChips value={value} onChange={onChange} />
         <p
           role={error ? 'alert' : undefined}
           className="mt-1 min-h-5 text-body-small text-fg-danger"
@@ -75,5 +45,54 @@ export function TargetsField({ value, error, disabled, onChange }: TargetsFieldP
       </fieldset>
       <p className="m-0 text-body-small text-fg-muted">{t('editor.targetsHint')}</p>
     </div>
+  )
+}
+
+export function TargetChips({
+  value,
+  label,
+  onChange,
+}: {
+  value: readonly OsTargetValue[]
+  label?: string
+  onChange(value: OsTargetValue[]): void
+}): ReactNode {
+  const t = useTranslations('playbooks')
+  const every = isEveryTarget(value)
+
+  function toggle(target: OsTargetValue): void {
+    onChange(OS_TARGETS.filter((os) => (os === target ? !value.includes(os) : value.includes(os))))
+  }
+
+  return (
+    <fieldset
+      aria-label={label}
+      className="m-0 flex min-w-0 flex-wrap items-center gap-1.5 border-0 p-0"
+    >
+      <button
+        type="button"
+        aria-pressed={every}
+        className={chipClass(every)}
+        onClick={() => onChange([...OS_TARGETS])}
+      >
+        {t('anyLinux')}
+      </button>
+      {OS_TARGETS.map((target) => (
+        <button
+          key={target}
+          type="button"
+          aria-pressed={value.includes(target)}
+          className={chipClass(!every && value.includes(target))}
+          onClick={() => toggle(target)}
+        >
+          <span
+            aria-hidden="true"
+            className="inline-block size-2 rounded-full"
+            style={{ backgroundColor: osColor([target]) }}
+          />
+          {OS_TARGET_LABEL[target]}
+        </button>
+      ))}
+    </fieldset>
   )
 }
