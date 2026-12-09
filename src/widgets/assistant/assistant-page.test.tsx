@@ -1,7 +1,9 @@
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { StrictMode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { playbookMessage, useChat } from '@/features/assistant'
+import { offerAssistantStart, peekAssistantStart } from '@/shared/lib/assistant-handoff'
 import { apiJson } from '@/shared/lib/http/client'
 import { renderWithProviders } from '@/shared/lib/test/render-with-providers'
 import { AssistantPage } from './assistant-page'
@@ -67,6 +69,26 @@ beforeEach(() => {
 })
 
 describe('assistant playbook mode', () => {
+  it('sends a prompt handed over from New playbook exactly once, with its targets', async () => {
+    offerAssistantStart({ text: 'Nginx proxy', targets: ['alpine'] })
+    const { unmount } = renderWithProviders(
+      <StrictMode>
+        <AssistantPage sessionId={null} mode="playbook" />
+      </StrictMode>,
+    )
+
+    await vi.waitFor(() => expect(send).toHaveBeenCalled())
+    const payload = playbookMessage('Nginx proxy', ['alpine'])
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(send).toHaveBeenCalledWith(payload.text, payload.context)
+    expect(peekAssistantStart()).toBeNull()
+    unmount()
+
+    renderWithProviders(<AssistantPage sessionId={null} mode="playbook" />)
+    await screen.findByRole('textbox', { name: 'Message the assistant' })
+    expect(send).toHaveBeenCalledTimes(1)
+  })
+
   it('preserves the prompt when switching modes and sends with the selected targets', async () => {
     const user = userEvent.setup()
     renderWithProviders(<AssistantPage sessionId={null} />)

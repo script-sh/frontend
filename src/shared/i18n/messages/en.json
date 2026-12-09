@@ -336,7 +336,8 @@
         "title": "Discard your changes?",
         "body": "Back to the published version. This cannot be undone.",
         "confirm": "Discard",
-        "cancel": "Keep editing"
+        "cancel": "Keep editing",
+        "bodyCreate": "Start over with an empty playbook. This cannot be undone."
       },
       "addStep": "Add step",
       "addStepMenu": {
@@ -355,11 +356,6 @@
         "assert": "Preconditions",
         "cron": "Scheduled job"
       },
-      "quickAddLabel": "Quick add",
-      "quickAddHelp": "Type package nginx or directory /etc/app and press Enter.",
-      "quickAddUnknown": "Start with package or directory.",
-      "quickAddNotHere": "Add command and raw_shell with Add step.",
-      "quickAddNeedsValue": "Add a value after the keyword.",
       "rawShellNotice": "Checked with shellcheck. Any finding blocks publishing.",
       "dragHandle": "Reorder step",
       "moved": "Moved to position {position} of {total}",
@@ -379,7 +375,42 @@
       "check": "Check",
       "checking": "Checking…",
       "noTargets": "Choose at least one system.",
-      "targetsHint": "Stops on any other system."
+      "targetsHint": "Stops on any other system.",
+      "checkPassed": "Check passed",
+      "checkProblems": "{count, plural, one {# problem} other {# problems}}",
+      "checkTab": "Check",
+      "stepsTab": "Steps · {count}",
+      "views": "Editor views",
+      "fillIn": "Fill in this step",
+      "firstStepTitle": "Add the first step",
+      "firstStepHint": "Pick what the server should have. You can reorder steps later by dragging them in the list.",
+      "hasProblem": "Has a problem",
+      "noSteps": "No steps yet.",
+      "notFilled": "not filled in",
+      "outline": "Steps",
+      "pickerNoMatch": "No step type matches. Try package nginx or directory /srv/app.",
+      "pickerPlaceholder": "Search step types or type package nginx",
+      "pickerSearch": "Search step types",
+      "pickerTip": "↑↓ to move, Enter to add, Esc to close",
+      "quickAddOption": "Add this step",
+      "stepOf": "Step {position} of {total}",
+      "titlePlaceholder": "Untitled playbook",
+      "stepHints": {
+        "assert": "Stop early unless the machine has the right architecture, commands, disk and memory.",
+        "package": "Install or remove a system package.",
+        "directory": "Create or delete a directory with its mode and owner.",
+        "file": "Write a file with exact content, or delete it.",
+        "template": "Write a file from a template with variables filled in.",
+        "line_in_file": "Make sure one line is in a file, or is not.",
+        "service": "Start, stop or restart a service and set it to start at boot.",
+        "user": "Create or delete a system user.",
+        "group": "Create or delete a system group.",
+        "cron": "Add or remove a scheduled job.",
+        "download": "Fetch a file from a URL, optionally checked by its hash.",
+        "sysctl": "Set a kernel parameter and keep it after reboot.",
+        "command": "A single program with its arguments, no shell.",
+        "raw_shell": "A shell script, checked with shellcheck."
+      }
     },
     "modules": {
       "package": "Package",
@@ -418,14 +449,14 @@
       "line": "Line",
       "lineHelp": "Matched as a whole line, exactly.",
       "serviceName": "Service name",
-      "serviceState": "Running",
+      "serviceState": "Now",
       "serviceStateKeep": "Leave as is",
-      "serviceStarted": "Started",
-      "serviceStopped": "Stopped",
+      "serviceStarted": "Start",
+      "serviceStopped": "Stop",
       "serviceEnabled": "At boot",
       "serviceEnabledKeep": "Leave as is",
-      "serviceEnable": "Enabled",
-      "serviceDisable": "Disabled",
+      "serviceEnable": "Start at boot",
+      "serviceDisable": "Don't start at boot",
       "userName": "User name",
       "system": "System account",
       "systemHelp": "No home directory, a low id.",
@@ -456,7 +487,52 @@
       "scheduleHelp": "Five cron fields, or @hourly, @daily, @weekly, @monthly, @yearly.",
       "cronCommand": "Command",
       "cronCommandHelp": "% is escaped for you. On Ubuntu and Debian, add a cron package step first.",
-      "cronUser": "As user"
+      "cronUser": "As user",
+      "actions": {
+        "package": {
+          "present": "Install",
+          "absent": "Remove",
+          "presentHint": "Installs it if it is missing.",
+          "absentHint": "Uninstalls it if it is there."
+        },
+        "directory": {
+          "present": "Create",
+          "absent": "Delete",
+          "presentHint": "Creates it if it is missing and sets its mode and owner.",
+          "absentHint": "Deletes it with everything inside."
+        },
+        "file": {
+          "present": "Write",
+          "absent": "Delete",
+          "presentHint": "Writes exactly this content, replacing what is there.",
+          "absentHint": "Deletes the file if it exists."
+        },
+        "line_in_file": {
+          "present": "Add line",
+          "absent": "Remove line",
+          "presentHint": "Adds the line unless it is already there.",
+          "absentHint": "Removes every matching line."
+        },
+        "user": {
+          "present": "Create",
+          "absent": "Delete",
+          "presentHint": "Creates the user if it does not exist.",
+          "absentHint": "Deletes the user if it exists."
+        },
+        "group": {
+          "present": "Create",
+          "absent": "Delete",
+          "presentHint": "Creates the group if it does not exist.",
+          "absentHint": "Deletes the group if it exists."
+        },
+        "cron": {
+          "present": "Add",
+          "absent": "Remove",
+          "presentHint": "Adds the job, or updates it if one with this name exists.",
+          "absentHint": "Removes the job with this name."
+        }
+      },
+      "action": "Action"
     },
     "draft": {
       "stale": {
@@ -758,9 +834,9 @@
       "label": "Tags"
     },
     "templates": {
-      "title": "Start from a template",
+      "title": "Templates",
       "subtitle": "A working starting point. Change anything before you publish.",
-      "use": "Use template",
+      "use": "Use this template",
       "search": "Search templates",
       "noMatches": "No templates match your search.",
       "items": {
@@ -844,17 +920,65 @@
           "title": "Local Docker Registry",
           "description": "Container image storage with a persistent volume on localhost:5000. Requires Docker Compose v2."
         }
-      }
+      },
+      "all": "All templates",
+      "categoriesLabel": "Categories",
+      "categories": {
+        "popular": "Popular",
+        "all": "All",
+        "web": "Web",
+        "data": "Databases",
+        "containers": "Containers",
+        "monitoring": "Monitoring",
+        "security": "Security",
+        "tools": "Tools"
+      },
+      "steps": "{count, plural, one {# step} other {# steps}}",
+      "variables": "{count, plural, one {# variable} other {# variables}}",
+      "previewLabel": "Preview of {title}",
+      "whatItDoes": "What it does",
+      "variablesTitle": "Variables to set",
+      "variablesHint": "Set these on the machine; the playbook stops with a clear message when one is missing."
     },
     "check": {
-      "passed": "All checks passed. Here is the script.",
+      "passed": "All four checks passed. This draft is ready to publish.",
       "failed": "{count, plural, one {# problem} other {# problems}} found.",
       "step": "Step {number}",
       "whole": "Whole script",
       "showScript": "Show the compiled script",
       "hideScript": "Hide the compiled script",
       "variables": "Needs on the server: {names}",
-      "unavailable": "Checks could not finish. Try again in a moment."
+      "unavailable": "Checks could not finish. Try again in a moment.",
+      "heading": "What Check looks at",
+      "intro": "The same checks a publish goes through. Nothing is saved and no server is touched.",
+      "checkNow": "Check now",
+      "checkAgain": "Check again",
+      "idle": "Not checked yet. Check the draft to see each of these four checks pass or point at the step to fix.",
+      "checking": "Checking the draft…",
+      "problems": "{count, plural, one {# problem} other {# problems}}",
+      "openStep": "Open step",
+      "variablesTitle": "Variables the server must provide",
+      "variablesHint": "Set these on the machine before the script reaches it, or it stops at the first one missing.",
+      "noVariables": "None: the script needs nothing from the machine's environment.",
+      "kinds": {
+        "fields": {
+          "title": "Every field is valid",
+          "hint": "Required values are filled in, names and paths have the right shape, commands use allowed programs."
+        },
+        "systems": {
+          "title": "Fits the chosen systems",
+          "hint": "Package names and commands exist on each system picked in Runs on."
+        },
+        "shell": {
+          "title": "Shell code passes ShellCheck",
+          "hint": "Every script you wrote by hand is linted for quoting mistakes and other common bugs."
+        },
+        "script": {
+          "title": "Builds into one script",
+          "hint": "All steps assemble into one Bash script that parses and stays under the size limit."
+        }
+      },
+      "times": "×{times}"
     },
     "share": {
       "duplicate": "Duplicate",
@@ -876,22 +1000,16 @@
     },
     "generate": {
       "draftChanged": "The draft or workspace changed during generation. Review the current draft and try again.",
-      "title": "Describe the server you want",
-      "subtitle": "You review the draft before anything is published.",
-      "reviseTitle": "Revise with a description",
-      "reviseSubtitle": "Say what to change. You can undo it.",
-      "label": "Description",
-      "placeholder": "nginx with a deploy user and the directory /srv/app",
-      "revisePlaceholder": "also install redis and keep only ports 22 and 443 open",
-      "submit": "Write a draft",
-      "revise": "Revise the draft",
-      "working": "Writing a draft and checking it…",
+      "label": "Ask AI to change these steps",
+      "placeholder": "e.g. nginx with a deploy user",
+      "revisePlaceholder": "e.g. add Redis, open port 6379",
+      "working": "Changing the draft and checking it…",
       "remaining": "{remaining} of {limit} left today",
       "noTarget": "Pick a target OS first: package names depend on it.",
       "draftInvalid": "Finish or remove the incomplete steps first.",
       "done": "Draft ready: {count, plural, one {# step} other {# steps}}, all checks passed.",
       "doneWithFindings": "Draft ready, with {count, plural, one {# problem} other {# problems}} to fix:",
-      "undo": "Restore the previous draft",
+      "undo": "Undo",
       "refused": "The AI declined: {reason}",
       "failed": "No steps came out. Name concrete packages, files or services.",
       "quota": "Today's generations are used up. Try again tomorrow.",
@@ -906,7 +1024,10 @@
       "providerBusy": "AI provider is busy. Try again shortly.",
       "providerOff": "AI provider is off. An admin can turn it on in Settings.",
       "usesModel": "Model: {model}",
-      "budgetSpent": "AI budget spent. An admin can raise it in Settings."
+      "budgetSpent": "AI budget spent. An admin can raise it in Settings.",
+      "heading": "AI edit",
+      "send": "Send to AI",
+      "footnote": "Changes the draft only; you review before publishing"
     },
     "explain": {
       "request": "Explain this version in plain words",
@@ -1076,16 +1197,27 @@
     },
     "anyLinux": "Any Linux",
     "start": {
-      "title": "Choose how to start",
-      "describe": "Chat with AI",
-      "template": "From a template",
+      "title": "What should your server do?",
       "blank": "Blank playbook",
-      "fork": "Fork a shared playbook",
-      "back": "Back to creation options",
-      "describeHint": "Describe your setup, then refine the draft in the same conversation.",
-      "templateHint": "Pick a ready-made setup or import an exported JSON file.",
-      "blankHint": "Add the steps yourself.",
-      "forkHint": "Copy a version someone shared with you."
+      "fork": "Copy by link",
+      "back": "Back",
+      "subtitle": "Describe it in your own words and the assistant drafts the playbook. Or start from a ready setup.",
+      "subtitleNoAi": "Start from a ready setup and change anything before you publish.",
+      "describe": "Describe your server",
+      "promptLabel": "Describe the server you need",
+      "promptPlaceholder": "For example: Nginx in front of a Node app on port 3000, with a firewall that keeps SSH open",
+      "targetsLabel": "Target systems",
+      "send": "Draft with the assistant",
+      "tryLabel": "Try:",
+      "examples": {
+        "proxy": "Nginx reverse proxy for an app on port 3000",
+        "docker": "Docker host with a firewall that keeps SSH open",
+        "postgres": "PostgreSQL in Docker with a persistent volume",
+        "hardening": "Harden SSH and keep the system tools up to date"
+      },
+      "orReady": "Or start from a ready setup",
+      "otherWays": "Other ways to start:",
+      "importJson": "Import JSON"
     },
     "sentence": {
       "packageInstall": "Install the package <code>{name}</code>",

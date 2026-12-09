@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Field } from '@/shared/ui/field'
 import type { CronDraft } from '../../model/step-draft'
-import { CodeInput, PresenceSelect } from './text-input'
+import { CodeInput } from './text-input'
 import type { StepFieldProps } from './types'
 
 export function CronFields({ payload, errorFor, onPatch }: StepFieldProps<CronDraft>): ReactNode {
@@ -12,7 +12,7 @@ export function CronFields({ payload, errorFor, onPatch }: StepFieldProps<CronDr
 
   return (
     <div className="grid gap-4">
-      <div className="grid items-start gap-4 sm:grid-cols-[2fr_1fr]">
+      <div className="grid gap-4">
         <Field
           label={t('cronName')}
           description={t('cronNameHelp')}
@@ -24,14 +24,6 @@ export function CronFields({ payload, errorFor, onPatch }: StepFieldProps<CronDr
             value={payload.name}
             placeholder="backup"
             onChange={(name) => onPatch({ name })}
-          />
-        </Field>
-        <Field label={t('state')}>
-          <PresenceSelect
-            value={payload.state}
-            presentLabel={t('statePresent')}
-            absentLabel={t('stateAbsent')}
-            onChange={(state) => onPatch({ state })}
           />
         </Field>
       </div>

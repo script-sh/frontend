@@ -1,6 +1,6 @@
 'use client'
 
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   type AssistantAccessMode,
   AssistantStatus,
@@ -15,10 +15,11 @@ import {
   useAssistantState,
   useChat,
 } from '@/features/assistant'
-import { OS_TARGETS, type OsTargetValue } from '@/features/playbooks'
+import { asTargets, OS_TARGETS, type OsTargetValue } from '@/features/playbooks'
 import { useCurrentWorkspace, useSwitchWorkspace } from '@/features/workspaces'
 import { type AssistantMode, routes } from '@/shared/config/routes'
 import { useRouter } from '@/shared/i18n/navigation'
+import { clearAssistantStart, peekAssistantStart } from '@/shared/lib/assistant-handoff'
 import { AssistantComposeOptions } from './assistant-compose-options'
 import { renderCard } from './cards'
 
@@ -41,6 +42,10 @@ export function AssistantPage({
     value: AssistantAccessMode
   } | null>(null)
   const firstPlaybookTurn = sessionId === null && (modeHere ?? mode) === 'playbook'
+  const [handedOver] = useState(() =>
+    sessionId === null && mode === 'playbook' ? peekAssistantStart() : null,
+  )
+  const handOverSent = useRef(false)
   const chat = useChat(
     sessionId,
     firstPlaybookTurn
@@ -68,7 +73,7 @@ export function AssistantPage({
   const targets =
     pickedTargets !== null && pickedTargets.sessionId === sessionId
       ? pickedTargets.value
-      : (previous?.targets ?? [...OS_TARGETS])
+      : (previous?.targets ?? startTargets(handedOver?.targets))
   const playbookMode = activeMode === 'playbook'
   const { current, workspaces } = useCurrentWorkspace()
   const switchWorkspace = useSwitchWorkspace()
@@ -92,6 +97,21 @@ export function AssistantPage({
         : chat.send(request.text, request.context, access)
     },
   }
+
+  const sendHandedOver = useEffectEvent((text: string) => {
+    void activeChat.send(text, null)
+  })
+
+  useEffect(() => {
+    clearAssistantStart()
+  }, [])
+
+  useEffect(() => {
+    if (handedOver === null || handOverSent.current || workspaceId === null) return
+    if (assistant.data === undefined) return
+    handOverSent.current = true
+    sendHandedOver(handedOver.text)
+  }, [handedOver, workspaceId, assistant.data])
 
   useEffect(() => {
     if (chatWorkspaceId === null || current === undefined || chatWorkspaceId === current.id) return
@@ -133,4 +153,9 @@ export function AssistantPage({
       </section>
     </div>
   )
+}
+
+function startTargets(targets: readonly string[] | undefined): OsTargetValue[] {
+  const picked = asTargets(targets ?? [])
+  return picked.length === 0 ? [...OS_TARGETS] : picked
 }

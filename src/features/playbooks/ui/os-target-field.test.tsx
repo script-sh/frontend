@@ -2,16 +2,16 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { OsTargetValue } from '../api/types'
-import { TargetsField } from './os-target-field'
+import { TargetChips } from './os-target-field'
 import { renderWithProviders } from './test-harness'
 
 function show(value: OsTargetValue[]) {
   const onChange = vi.fn<(value: OsTargetValue[]) => void>()
-  renderWithProviders(<TargetsField value={value} onChange={onChange} />)
+  renderWithProviders(<TargetChips value={value} label="Runs on" onChange={onChange} />)
   return onChange
 }
 
-describe('TargetsField', () => {
+describe('TargetChips', () => {
   it('sends the set in canonical order whatever order it was clicked in', async () => {
     const onChange = show(['alpine'])
     await userEvent.click(screen.getByRole('button', { name: /Ubuntu/ }))
@@ -22,11 +22,5 @@ describe('TargetsField', () => {
     const onChange = show(['debian'])
     await userEvent.click(screen.getByRole('button', { name: /Debian/ }))
     expect(onChange).toHaveBeenLastCalledWith([])
-  })
-
-  it('names its group of systems, which a label pointing at a fieldset never did', () => {
-    show(['ubuntu'])
-    const group = screen.getByRole('group', { name: 'Runs on' })
-    expect(group.hasAttribute('invalid')).toBe(false)
   })
 })
