@@ -209,7 +209,33 @@
   animation: version-bump 3s var(--easing-in-out) both;
 }
 
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+.tooltip-in {
+  animation: tooltip-in var(--duration-fast) var(--easing) both;
+}
+
+@keyframes widget-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.widget-in {
+  animation: widget-in var(--duration-medium) var(--easing) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tooltip-in,
+  .widget-in {
+    animation: none;
+  }
   .dictation-dot {
     animation: none;
   }

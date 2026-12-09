@@ -69,6 +69,24 @@
       "url": "Copy the URL",
       "checksum": "Copy the checksum"
     },
+    "board": {
+      "customize": "Customize",
+      "customizeHint": "Choose, move and resize the blocks on this page",
+      "done": "Done",
+      "add": "Add block",
+      "allShown": "Every block is already on the page.",
+      "reset": "Reset",
+      "resetHint": "Back to the default layout",
+      "editingHint": "Drag a block by its handle, pull its right or bottom edge to resize, hide what you do not need.",
+      "drag": "Drag to move",
+      "dragNamed": "Move {name}",
+      "resize": "Drag to resize · ← → with the keyboard",
+      "hide": "Hide block",
+      "collapse": "Collapse",
+      "expand": "Expand",
+      "about": "About {name}",
+      "resizeHeight": "Drag to change the height · ↑ ↓ with the keyboard"
+    },
     "sidebar": "Sidebar",
     "hideSidebar": "Hide sidebar (Ctrl+\\)",
     "showSidebar": "Show sidebar (Ctrl+\\)",
@@ -319,7 +337,9 @@
       "restoreBody": "Publish version {number}'s steps again as version {next}?",
       "restoreConfirm": "Publish version {next}",
       "restoredFrom": "Restores an earlier version",
-      "restoreUnchanged": "The current version is already the same."
+      "restoreUnchanged": "The current version is already the same.",
+      "revokedShort": "revoked",
+      "seeAll": "All {count} versions"
     },
     "errors": {
       "invalidOsTarget": "That operating system is not supported.",
@@ -607,7 +627,8 @@
       "steps": "Steps",
       "versions": "Versions",
       "settings": "Settings",
-      "edit": "Edit"
+      "edit": "Edit",
+      "overview": "Overview"
     },
     "about": {
       "title": "About this playbook",
@@ -832,6 +853,24 @@
       "curl": {
         "title": "Without the CLI",
         "caveat": "Public playbooks only. Skips the signature check."
+      },
+      "widgets": {
+        "run": {
+          "title": "Run it yourself",
+          "description": "The command to copy onto a server",
+          "hint": "Paste it on a server with the scriptsh CLI. To send it to enrolled machines, open Run.",
+          "machines": "Send to machines"
+        },
+        "usage": {
+          "title": "Usage",
+          "description": "Fetches, machines and runs over 30 days",
+          "hint": "Counted from downloads of the script and the run reports it sends back.",
+          "runs": "Runs, {days} days"
+        },
+        "reports": {
+          "title": "Run reports",
+          "description": "What the script reported after running"
+        }
       }
     },
     "tags": {
@@ -1248,7 +1287,45 @@
     },
     "view": {
       "showScript": "Show the compiled script",
-      "showSteps": "Show the steps"
+      "showSteps": "Show the steps",
+      "more": "More actions"
+    },
+    "board": {
+      "label": "Playbook overview",
+      "steps": {
+        "title": "Steps",
+        "description": "What the playbook does, step by step"
+      },
+      "facts": {
+        "title": "Facts",
+        "description": "Systems, access, dates, tags",
+        "access": "Access"
+      },
+      "safety": {
+        "title": "Safety review",
+        "description": "The model's advisory risk check",
+        "hint": "Written by a model, advisory only. The gate and approval still decide."
+      },
+      "modules": {
+        "title": "Step types",
+        "description": "Which kinds of steps it is made of"
+      },
+      "runsChart": {
+        "title": "Runs per day",
+        "description": "Finished and failed runs, 30 days"
+      },
+      "jobs": {
+        "title": "Jobs",
+        "description": "The last jobs sent to machines"
+      },
+      "versions": {
+        "title": "Versions",
+        "description": "Every published version"
+      },
+      "machines": {
+        "title": "Who fetched it",
+        "description": "Machines and tokens that downloaded it"
+      }
     }
   },
   "account": {

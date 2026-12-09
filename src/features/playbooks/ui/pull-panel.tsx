@@ -9,7 +9,7 @@ import { CopyBlock } from '@/shared/ui/copy-block'
 import { CopyButton } from '@/shared/ui/copy-button'
 import { IconAlert, IconTerminal } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
-import { Panel, PanelHeader } from '@/shared/ui/panel'
+import { Panel, PanelHeader, useEmbedded } from '@/shared/ui/panel'
 import { Segmented } from '@/shared/ui/segmented'
 import type { VisibilityValue } from '../api/types'
 import {
@@ -238,6 +238,7 @@ export function PullPanel({
   const [kind, setKind] = useState<PullTarget['kind']>('pinned')
   const script = useQuery({ ...versionScriptQueryOptions(versionId), enabled: pullable })
   const compilerVersion = script.data?.compiler_version ?? null
+  const embedded = useEmbedded()
 
   if (revokedAt !== null) {
     return (
@@ -266,12 +267,16 @@ export function PullPanel({
     <Panel as="div" className="overflow-hidden">
       <div className="flex flex-col gap-4 px-5 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="m-0 inline-flex items-center gap-2 text-title-small">
-            <span className="text-fg-accent">
-              <IconTerminal />
-            </span>
-            {t('title')}
-          </h2>
+          {embedded ? (
+            <span />
+          ) : (
+            <h2 className="m-0 inline-flex items-center gap-2 text-title-small">
+              <span className="text-fg-accent">
+                <IconTerminal />
+              </span>
+              {t('title')}
+            </h2>
+          )}
           {offerLatest ? (
             <Segmented<PullTarget['kind']>
               label={t('form.label')}

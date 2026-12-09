@@ -1,10 +1,12 @@
 import {
+  Activity,
   AlertTriangle,
   ArrowDown,
   ArrowRight,
   ArrowUp,
   Box,
   ChartColumn,
+  ChartPie,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -12,11 +14,13 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ChevronsUpDown,
+  ChevronUp,
   Circle,
   CircleCheck,
   CircleHelp,
   Clock,
   CloudDownload,
+  Command,
   Copy,
   Download,
   Eye,
@@ -24,7 +28,9 @@ import {
   FileCode,
   FileCog,
   FileText,
+  Fingerprint,
   Folder,
+  Gauge,
   GitCompare,
   GitFork,
   Github,
@@ -34,6 +40,7 @@ import {
   Inbox,
   Laptop,
   Layers,
+  LayoutDashboard,
   Lock,
   LogOut,
   type LucideIcon,
@@ -42,10 +49,15 @@ import {
   Monitor,
   Moon,
   MoreHorizontal,
+  MoveHorizontal,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pencil,
   Plus,
   Power,
+  RotateCcw,
+  Rows3,
   Search,
   Server,
   Settings,
@@ -69,7 +81,7 @@ import {
 } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 
-type IconProps = Omit<ComponentProps<'svg'>, 'ref'> & { size?: 16 | 24 }
+type IconProps = Omit<ComponentProps<'svg'>, 'ref'> & { size?: 12 | 14 | 16 | 20 | 24 }
 
 const DEFAULT_SIZE = 16
 const STROKE_WIDTH = 2
@@ -169,3 +181,15 @@ export function IconGoogle({ size = DEFAULT_SIZE, ...props }: IconProps): ReactN
 }
 export const IconMic = createIcon(Mic)
 export const IconChart = createIcon(ChartColumn)
+export const IconBoard = createIcon(LayoutDashboard)
+export const IconResize = createIcon(MoveHorizontal)
+export const IconReset = createIcon(RotateCcw)
+export const IconPie = createIcon(ChartPie)
+export const IconActivity = createIcon(Activity)
+export const IconGauge = createIcon(Gauge)
+export const IconRailCollapse = createIcon(PanelLeftClose)
+export const IconRailExpand = createIcon(PanelLeftOpen)
+export const IconCommand = createIcon(Command)
+export const IconChevronUp = createIcon(ChevronUp)
+export const IconFingerprint = createIcon(Fingerprint)
+export const IconRows = createIcon(Rows3)
