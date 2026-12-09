@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/shared/lib/http/api-error'
@@ -89,9 +89,36 @@ describe('adding a step', () => {
   it('moves the caret into the new step so the keyboard never has to hunt for it', async () => {
     await openEditor()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Add step' }))
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Directory' }))
+    await userEvent.click(screen.getByRole('button', { name: /Add step/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^Directory/ }))
 
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Path')))
+  })
+
+  it('takes the quick-add line from the picker search and opens the step it made', async () => {
+    await openEditor()
+
+    await userEvent.click(screen.getByRole('button', { name: /Add step/ }))
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: 'Search step types' }),
+      'package nginx{Enter}',
+    )
+
+    expect(await screen.findByLabelText('Package name')).toHaveValue('nginx')
+  })
+
+  it('opens the neighbour after the open step is removed, never an empty pane', async () => {
+    await openEditor()
+    await userEvent.click(screen.getByRole('button', { name: /Add step/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^Directory/ }))
+    await screen.findByLabelText('Path')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Step actions' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Remove step' }))
+
+    const rows = within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')
+    expect(rows).toHaveLength(1)
+    expect(screen.queryByLabelText('Path')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Step 1' })).toBeInTheDocument()
   })
 })

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { ChangeRequestCard } from '@/features/change-requests'
+import { targetsLabel } from '@/features/playbooks'
 import { useCurrentWorkspace, useSwitchWorkspace } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { useRouter } from '@/shared/i18n/navigation'
@@ -17,6 +18,7 @@ import type { HeldPart } from '../model/chat-parts'
 import { focusOf, isDestination, resolveDestination } from '../model/destinations'
 import { knownAgent, toolInputText } from '../model/labels'
 import { errorCopyKeyFor, pauseCopyKey } from '../model/pause-copy'
+import { readPlaybookMessage } from '../model/playbook-mode'
 import { useAssistantState } from '../model/use-assistant'
 import { useCardRenderer } from './card-renderer'
 import { ChartView, TableView } from './displays'
@@ -182,13 +184,24 @@ function Handoff({ part }: { part: Extract<HeldPart, { kind: 'handoff' }> }): Re
 function PersonText({ part }: { part: Extract<HeldPart, { kind: 'text' }> }): ReactNode {
   const t = useTranslations('assistant')
   const destinations = useTranslations('assistant.destinations')
+  const playbooks = useTranslations('playbooks')
   const destination = part.context?.destination
+  const playbook = readPlaybookMessage(part.text, part.context)
   return (
     <div className="flex flex-col items-end gap-1">
       <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-large bg-selected px-4 py-2.5 text-body-medium">
-        {part.text}
+        {playbook?.text ?? part.text}
       </div>
-      {destination !== undefined && isDestination(destination) ? (
+      {part.accessMode === undefined || part.accessMode === 'normal' ? null : (
+        <span className="text-body-small text-fg-subtle">
+          {t('access.current', { mode: t(`access.${part.accessMode}`) })}
+        </span>
+      )}
+      {playbook !== null ? (
+        <span className="text-body-small text-fg-subtle">
+          {t('modes.targets', { targets: targetsLabel(playbook.targets, playbooks('anyLinux')) })}
+        </span>
+      ) : destination !== undefined && isDestination(destination) ? (
         <span className="text-body-small text-fg-subtle">
           {t('parts.onDestination', { destination: translateKey(destinations, destination) })}
         </span>

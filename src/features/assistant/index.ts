@@ -1,7 +1,13 @@
-export type { AssistantState } from './api/assistant'
+export type { AssistantAccessMode, AssistantState } from './api/assistant'
 export type { CardValue } from './model/cards'
 export { offerComposerDraft } from './model/composer-draft'
 export { chatIdOfPath, isAssistantPath } from './model/navigation'
+export {
+  isAutoApplyCommand,
+  lastPlaybookMessage,
+  MAX_PLAYBOOK_MESSAGE,
+  playbookMessage,
+} from './model/playbook-mode'
 export { setPanelChat, setPanelOpen, useAssistantPrefs } from './model/store'
 export { useAssistantState, useAssistantSwitch } from './model/use-assistant'
 export { type Chat, useChat } from './model/use-chat'

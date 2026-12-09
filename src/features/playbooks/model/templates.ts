@@ -1,4 +1,5 @@
 import type { OsTargetValue } from '../api/types'
+import { COMPOSE_TEMPLATES } from './compose-templates'
 import {
   type EditorState,
   type StepDraft,
@@ -6,7 +7,14 @@ import {
   withFreshKeys,
 } from './step-draft'
 
-export type TemplateId = 'nginx' | 'docker' | 'postgres' | 'toolbox' | 'firewall' | 'alpineNginx'
+export type TemplateId =
+  | 'nginx'
+  | 'docker'
+  | 'postgres'
+  | 'toolbox'
+  | 'firewall'
+  | 'alpineNginx'
+  | (typeof COMPOSE_TEMPLATES)[number]['id']
 
 export type PlaybookTemplate = {
   id: TemplateId
@@ -75,6 +83,7 @@ export const PLAYBOOK_TEMPLATES: readonly PlaybookTemplate[] = [
       shellStep('rc-update add nginx default'),
     ],
   },
+  ...COMPOSE_TEMPLATES,
 ]
 
 export function templateEditorState(template: PlaybookTemplate, title: string): EditorState {

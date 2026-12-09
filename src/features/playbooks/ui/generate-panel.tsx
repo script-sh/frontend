@@ -1,14 +1,12 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { type FormEvent, type KeyboardEvent, type ReactNode, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
-import { Field } from '@/shared/ui/field'
+import { ChatComposer, ChatSendButton } from '@/shared/ui/chat-composer'
 import { Flash } from '@/shared/ui/flash'
 import { IconSparkles } from '@/shared/ui/icon'
-import { Panel } from '@/shared/ui/panel'
-import { Textarea } from '@/shared/ui/textarea'
 import type { ChatTurn } from '../model/chat'
 import { readGateFinding } from '../model/gate-findings'
 import { generationFailure, remainingToday } from '../model/generation-status'
@@ -24,6 +22,7 @@ export function GeneratePanel({
   revising: boolean
 }): ReactNode {
   const t = useTranslations('playbooks.generate')
+  const inputRef = useRef<HTMLTextAreaElement>(null)
   const [description, setDescription] = useState('')
   const { status, state } = generation
 
@@ -31,78 +30,69 @@ export function GeneratePanel({
 
   const remaining = remainingToday(status)
   const generating = state.status === 'generating'
-  const blank = description.trim().length === 0
+  const canSend = description.trim().length > 0 && !generating && remaining !== 0
 
-  const submit = (event?: FormEvent): void => {
-    event?.preventDefault()
-    if (blank || generating) return
+  const submit = (): void => {
+    if (!canSend) return
     generation.generate(description)
     setDescription('')
   }
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) submit()
-  }
+
+  const lead = generating ? t('working') : t('footnote')
+  const facts = [
+    remaining === null || status.daily_limit === null
+      ? null
+      : t('remaining', { remaining, limit: status.daily_limit }),
+    status.model === null ? null : t('usesModel', { model: status.model }),
+  ].filter((fact) => fact !== null)
 
   return (
-    <Panel className="flex flex-col gap-4 p-5">
-      <div className="flex flex-col gap-1">
-        <h2 className="m-0 inline-flex items-center gap-2 text-title-small">
+    <section
+      aria-label={t('heading')}
+      className="flex flex-col gap-3 rounded-large border border-border-default bg-default p-3 shadow-[var(--shadow-resting-small)]"
+    >
+      <header className="flex items-center justify-between gap-2 px-1">
+        <span className="inline-flex items-center gap-1.5 text-body-small text-fg-default text-weight-medium">
           <span className="text-fg-accent">
             <IconSparkles />
           </span>
-          {revising ? t('reviseTitle') : t('title')}
-        </h2>
-        <p className="m-0 text-body-medium text-fg-muted">
-          {revising ? t('reviseSubtitle') : t('subtitle')}
-        </p>
-      </div>
-      {generation.chat.length === 0 ? null : (
-        <Conversation turns={generation.chat} onNew={generation.newChat} />
-      )}
-      <form className="flex flex-col gap-3" onSubmit={submit}>
-        <Field label={t('label')}>
-          <Textarea
-            value={description}
-            minRows={3}
-            maxLength={MAX_DESCRIPTION_LENGTH}
-            placeholder={revising ? t('revisePlaceholder') : t('placeholder')}
-            disabled={generating}
-            onChange={(event) => setDescription(event.target.value)}
-            onKeyDown={onKeyDown}
-          />
-        </Field>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            type="submit"
-            variant="primary"
-            loading={generating}
-            disabled={blank || remaining === 0}
-          >
-            {revising ? t('revise') : t('submit')}
+          {t('heading')}
+        </span>
+        {generation.chat.length === 0 ? null : (
+          <Button size="small" variant="invisible" onClick={generation.newChat}>
+            {t('newConversation')}
           </Button>
-          <span className="text-body-small text-fg-muted">
-            {generating
-              ? t('working')
-              : remaining === null || status.daily_limit === null
-                ? null
-                : t('remaining', { remaining, limit: status.daily_limit })}
-          </span>
-          {status.model === null ? null : (
-            <span className="text-body-small text-fg-muted">
-              {t('usesModel', { model: status.model })}
-            </span>
-          )}
-        </div>
-      </form>
-      <Outcome state={state} onUndo={generation.undo} />
-    </Panel>
+        )}
+      </header>
+      {generation.chat.length === 0 ? null : <Conversation turns={generation.chat} />}
+      <GenerationOutcome state={state} onUndo={generation.canUndo ? generation.undo : undefined} />
+      <ChatComposer
+        inputRef={inputRef}
+        label={t('label')}
+        placeholder={revising ? t('revisePlaceholder') : t('placeholder')}
+        value={description}
+        maxLength={MAX_DESCRIPTION_LENGTH}
+        onChange={setDescription}
+        onSend={submit}
+      >
+        <ChatSendButton label={t('send')} enabled={canSend} sending={generating} onSend={submit} />
+      </ChatComposer>
+      <div className="flex flex-col gap-0.5 px-1 text-body-small text-fg-muted">
+        <p className="m-0">{lead}</p>
+        {facts.map((fact) => (
+          <p key={fact} className="m-0">
+            {fact}
+          </p>
+        ))}
+      </div>
+    </section>
   )
 }
 
-function Conversation({ turns, onNew }: { turns: ChatTurn[]; onNew(): void }): ReactNode {
+function Conversation({ turns }: { turns: ChatTurn[] }): ReactNode {
   const t = useTranslations('playbooks.generate')
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex max-h-64 flex-col gap-2 overflow-y-auto">
       <ol aria-label={t('conversation')} className="m-0 flex list-none flex-col gap-2 p-0">
         {turns.map((turn) => (
           <li
@@ -119,27 +109,24 @@ function Conversation({ turns, onNew }: { turns: ChatTurn[]; onNew(): void }): R
           </li>
         ))}
       </ol>
-      <div>
-        <Button size="small" variant="invisible" onClick={onNew}>
-          {t('newConversation')}
-        </Button>
-      </div>
     </div>
   )
 }
 
-function Outcome({ state, onUndo }: { state: GenerationState; onUndo(): void }): ReactNode {
+export function GenerationOutcome({
+  state,
+  onUndo,
+}: {
+  state: GenerationState
+  onUndo?: (() => void) | undefined
+}): ReactNode {
   const t = useTranslations('playbooks.generate')
   const check = useTranslations('playbooks.check')
 
   if (state.status === 'idle' || state.status === 'generating') return null
 
   if (state.status === 'blocked') {
-    return (
-      <Flash tone="warning">
-        {state.reason === 'noTarget' ? t('noTarget') : t('draftInvalid')}
-      </Flash>
-    )
+    return <Flash tone="warning">{t(state.reason)}</Flash>
   }
 
   if (state.status === 'error') {
@@ -181,9 +168,11 @@ function Outcome({ state, onUndo }: { state: GenerationState; onUndo(): void }):
               ))}
             </ul>
           )}
-          <Button size="small" onClick={onUndo}>
-            {t('undo')}
-          </Button>
+          {onUndo === undefined ? null : (
+            <Button size="small" onClick={onUndo}>
+              {t('undo')}
+            </Button>
+          )}
         </div>
       </Flash>
     </div>

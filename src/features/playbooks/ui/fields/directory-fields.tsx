@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Field } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
-import { Select } from '@/shared/ui/select'
 import type { DirectoryDraft } from '../../model/step-draft'
 import type { StepFieldProps } from './types'
 
@@ -27,20 +26,7 @@ export function DirectoryFields({
           onChange={(event) => onPatch({ path: event.target.value })}
         />
       </Field>
-      <div className="grid items-start gap-4 sm:grid-cols-3">
-        <Field label={t('state')}>
-          <Select
-            size="large"
-            value={payload.state}
-            options={[
-              { value: 'present', label: t('statePresent') },
-              { value: 'absent', label: t('stateAbsent') },
-            ]}
-            onChange={(event) =>
-              onPatch({ state: event.target.value === 'absent' ? 'absent' : 'present' })
-            }
-          />
-        </Field>
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <Field
           label={t('mode')}
           description={t('modeHelp')}
