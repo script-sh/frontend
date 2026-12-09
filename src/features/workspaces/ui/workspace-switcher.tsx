@@ -3,9 +3,10 @@
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 import { routes } from '@/shared/config/routes'
-import { useRouter } from '@/shared/i18n/navigation'
+import { usePathname, useRouter } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
-import { IconChevronsUpDown, IconGear, IconGroup, IconPerson, IconPlus } from '@/shared/ui/icon'
+import { identiconCells } from '@/shared/lib/identicon'
+import { IconChevronsUpDown, IconGear, IconPlus } from '@/shared/ui/icon'
 import {
   Menu,
   MenuContent,
@@ -16,17 +17,57 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from '@/shared/ui/menu'
+import type { Workspace } from '../api/workspaces'
+import { sectionAfterSwitch } from '../model/section'
 import { useCurrentWorkspace, useSwitchWorkspace } from '../model/use-workspaces'
 import { CreateOrganizationDialog } from './create-organization-dialog'
 
-export function WorkspaceSwitcher(): ReactNode {
+const MARK_COLOR_VAR: readonly string[] = [
+  'var(--avatar-1)',
+  'var(--avatar-2)',
+  'var(--avatar-3)',
+  'var(--avatar-4)',
+  'var(--avatar-5)',
+  'var(--avatar-6)',
+  'var(--avatar-7)',
+  'var(--avatar-8)',
+]
+
+function NamespaceMark({
+  seed,
+  label,
+  size,
+}: {
+  seed: string
+  label: string
+  size: 'small' | 'medium'
+}): ReactNode {
+  const { colorIndex } = identiconCells(seed)
+  const initial = Array.from(label.trim())[0]?.toUpperCase() ?? '·'
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'inline-flex shrink-0 items-center justify-center rounded-medium text-fg-onEmphasis text-weight-semibold',
+        size === 'medium' ? 'size-7 text-body-medium' : 'size-5 text-body-small',
+      )}
+      style={{ backgroundColor: MARK_COLOR_VAR[colorIndex] ?? MARK_COLOR_VAR[0] }}
+    >
+      {initial}
+    </span>
+  )
+}
+
+export function WorkspaceSwitcher({ className }: { className?: string }): ReactNode {
   const t = useTranslations('workspaces')
   const router = useRouter()
+  const pathname = usePathname()
   const { workspaces, current } = useCurrentWorkspace()
   const switchWorkspace = useSwitchWorkspace()
   const [creating, setCreating] = useState(false)
 
-  const label = (kind: string, name: string): string => (kind === 'personal' ? t('personal') : name)
+  const label = (workspace: Pick<Workspace, 'kind' | 'name'>): string =>
+    workspace.kind === 'personal' ? t('personal') : workspace.name
 
   return (
     <>
@@ -34,17 +75,20 @@ export function WorkspaceSwitcher(): ReactNode {
         <MenuTrigger
           aria-label={t('switcher')}
           className={cn(
-            'flex w-full items-center gap-2.5 rounded-medium border border-border-default px-2.5 py-2 text-left outline-none',
+            'flex min-w-0 items-center gap-2.5 rounded-medium px-1.5 py-1.5 text-left outline-none',
             'transition-colors duration-[var(--duration-fast)] hover:bg-hover data-[state=open]:bg-hover',
             'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-outlineColor)]',
+            className,
           )}
         >
-          <span className="text-fg-muted">
-            {current?.kind === 'organization' ? <IconGroup /> : <IconPerson />}
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-body-medium text-fg-default text-weight-medium">
-              {current === undefined ? '…' : label(current.kind, current.name)}
+          {current === undefined ? (
+            <span className="size-7 shrink-0 rounded-medium bg-muted" />
+          ) : (
+            <NamespaceMark seed={current.id} label={label(current)} size="medium" />
+          )}
+          <span className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="truncate text-body-medium text-fg-default text-weight-semibold">
+              {current === undefined ? '…' : label(current)}
             </span>
             <span className="truncate text-body-small text-fg-subtle">
               {current === undefined ? '' : t(`roles.${current.role}`)}
@@ -54,18 +98,23 @@ export function WorkspaceSwitcher(): ReactNode {
             <IconChevronsUpDown />
           </span>
         </MenuTrigger>
-        <MenuContent align="start" side="bottom">
+        <MenuContent align="start" side="bottom" className="w-64">
           <MenuLabel>{t('switcherLabel')}</MenuLabel>
           <MenuRadioGroup
             value={current?.id ?? ''}
             onValueChange={(id) => {
               switchWorkspace(id)
-              router.push(routes.home())
+              const next = sectionAfterSwitch(pathname, id)
+              if (next !== null) router.push(next)
             }}
           >
             {(workspaces ?? []).map((workspace) => (
               <MenuRadioItem key={workspace.id} value={workspace.id}>
-                <span className="truncate">{label(workspace.kind, workspace.name)}</span>
+                <NamespaceMark seed={workspace.id} label={label(workspace)} size="small" />
+                <span className="min-w-0 flex-1 truncate">{label(workspace)}</span>
+                <span className="text-body-small text-fg-subtle">
+                  {t(`roles.${workspace.role}`)}
+                </span>
               </MenuRadioItem>
             ))}
           </MenuRadioGroup>

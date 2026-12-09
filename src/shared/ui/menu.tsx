@@ -23,7 +23,7 @@ export function MenuContent({
         sideOffset={sideOffset}
         collisionPadding={8}
         className={cn(
-          'z-50 min-w-56 rounded-large border border-border-default bg-overlay p-1.5 text-body-medium shadow-[var(--shadow-floating-small)] backdrop-blur-xl',
+          'menu-surface z-50 min-w-56 rounded-large border border-border-default bg-overlay p-1.5 text-body-medium shadow-[var(--shadow-floating-small)] backdrop-blur-xl',
           className,
         )}
         {...props}

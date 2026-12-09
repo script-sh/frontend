@@ -68,7 +68,11 @@
       "machineId": "Copy the machine ID",
       "url": "Copy the URL",
       "checksum": "Copy the checksum"
-    }
+    },
+    "sidebar": "Sidebar",
+    "hideSidebar": "Hide sidebar (Ctrl+\\)",
+    "showSidebar": "Show sidebar (Ctrl+\\)",
+    "namespaceSettings": "Settings"
   },
   "preferences": {
     "theme": {
@@ -1154,7 +1158,7 @@
       "fromLinkIntro": "Paste a link to a shared version to copy its steps.",
       "reference": "Link or version id",
       "badReference": "This is not a version link. Use a link to a specific version.",
-      "target": "Workspace",
+      "target": "Namespace",
       "name": "Title",
       "nameHint": "Leave empty to name it after the original.",
       "submit": "Fork",
@@ -1344,10 +1348,10 @@
       "operators": "Operators",
       "ai": "AI"
     },
-    "switcher": "Switch workspace",
-    "switcherLabel": "Workspaces",
+    "switcher": "Switch namespace",
+    "switcherLabel": "Namespaces",
     "personal": "Personal",
-    "settingsLink": "Workspace settings",
+    "settingsLink": "Namespace settings",
     "roles": {
       "owner": "Owner",
       "admin": "Admin",
@@ -1363,7 +1367,7 @@
       "confirm": "Create"
     },
     "settings": {
-      "title": "Workspace",
+      "title": "Namespace",
       "subtitle": "{count, plural, one {# member} other {# members}}",
       "renameSection": "Name",
       "name": "Organisation name",
@@ -1415,11 +1419,11 @@
       "missing": "Open the link from the invitation email."
     },
     "move": {
-      "section": "Workspace",
+      "section": "Namespace",
       "intro": "Links keep working. Versions, access rules and tags move with it.",
       "target": "Move to",
       "submit": "Move",
-      "none": "No other workspace you can publish to.",
+      "none": "No other namespace you can publish to.",
       "moved": "Moved to {name}."
     },
     "errors": {
@@ -1428,7 +1432,7 @@
       "already_member": "That address already belongs to a member.",
       "invitation_limit": "Member or invitation limit reached.",
       "workspace_limit": "You already own ten organisations, the maximum.",
-      "personal_workspace": "A personal workspace cannot be shared, renamed or deleted.",
+      "personal_workspace": "A personal namespace cannot be shared, renamed or deleted.",
       "invitation_mismatch": "This invitation was sent to a different address.",
       "invitation_not_found": "This invitation is no longer valid. Ask for a new one.",
       "invalid_workspace_name": "Use 1 to 64 characters.",
@@ -1784,7 +1788,7 @@
       "byMachines": "Pick machines",
       "selector": "Labels",
       "selectorHint": "Every pair must match, e.g. role=web,env=prod.",
-      "noMachines": "No machines connected to this workspace yet.",
+      "noMachines": "No machines connected to this namespace yet.",
       "followingNote": "Machines that follow the latest version will switch back to it.",
       "sent": "Sent to {count, plural, one {# machine} other {# machines}}.",
       "skipped": "Skipped {name}: {reason}",
@@ -1800,7 +1804,7 @@
     },
     "dispatchErrors": {
       "no_machines": "No machine can take this job.",
-      "unknown_machines": "Some chosen machines are no longer in this workspace.",
+      "unknown_machines": "Some chosen machines are no longer in this namespace.",
       "version_revoked": "This version was revoked.",
       "version_rejected": "This version was rejected.",
       "awaiting_approval": "This version is waiting for approval.",
@@ -1890,7 +1894,7 @@
       "selectorHint": "Comma-separated key=value pairs. A machine must match all.",
       "playbooks": "Playbooks",
       "allPlaybooks": "All playbooks",
-      "noPlaybooks": "This workspace has no playbooks yet.",
+      "noPlaybooks": "This namespace has no playbooks yet.",
       "limits": "Limits",
       "limitsSummary": "{calls_per_minute} calls a minute, {max_machines} machines a request, {open_change_requests} open requests, {checks_per_day} checks a day",
       "limitNames": {
@@ -1925,7 +1929,7 @@
     "page": {
       "title": "Operator",
       "back": "Operators",
-      "notFound": "This workspace has no such operator.",
+      "notFound": "This namespace has no such operator.",
       "revokedNote": "Revoked. Its keys no longer work.",
       "bounds": "Bounds",
       "saved": "Saved.",
@@ -1971,7 +1975,7 @@
     },
     "errors": {
       "operator_name_taken": "Another operator here has this name.",
-      "operator_limit": "At most 20 operators per workspace.",
+      "operator_limit": "At most 20 operators per namespace.",
       "key_limit": "At most five live keys per operator.",
       "operator_not_paused": "This operator is not paused.",
       "operator_revoked": "This operator was revoked.",
@@ -2069,7 +2073,7 @@
       "versionRevoked": "The version was revoked.",
       "versionRejected": "The version was rejected by a second admin.",
       "versionSuperseded": "A newer version came first; applying this one would undo it.",
-      "playbookMoved": "The playbook moved to another workspace.",
+      "playbookMoved": "The playbook moved to another namespace.",
       "operatorsFrozen": "Operators were frozen.",
       "operatorPaused": "The operator was paused.",
       "operatorRevoked": "The operator was revoked.",
@@ -2105,7 +2109,7 @@
   "ai": {
     "providers": {
       "section": "Model providers",
-      "intro": "Your workspace's AI keys. A saved key is never shown again.",
+      "intro": "Your namespace's AI keys. A saved key is never shown again.",
       "empty": "No provider yet.",
       "kinds": {
         "openrouter": "OpenRouter",
@@ -2355,11 +2359,11 @@
         "tooLarge": "The recording is too large",
         "unreadable": "The recording could not be read",
         "tooLong": "Recordings are limited to 2 minutes",
-        "budget": "The workspace's AI budget does not allow this",
+        "budget": "The namespace's AI budget does not allow this",
         "allowanceSpent": "Today's free allowance is spent",
         "modelNotWorking": "The dictation model is not working; an admin can fix it on the AI tab",
         "unavailable": "Dictation is not available here",
-        "disabled": "The assistant is off in this workspace",
+        "disabled": "The assistant is off in this namespace",
         "generic": "Dictation failed",
         "personLimit": "You have used your share of today's AI budget"
       }
@@ -2384,20 +2388,20 @@
       "category": "Label"
     },
     "gate": {
-      "off": "The assistant is off in this workspace",
+      "off": "The assistant is off in this namespace",
       "turnOn": "Turn it on",
       "no-model": "No model can answer here",
       "allowance-spent": "Today's free allowance is used up",
-      "workspace-model": "The workspace's assistant model cannot answer right now",
+      "workspace-model": "The namespace's assistant model cannot answer right now",
       "aiTab": "Open the AI settings"
     },
     "status": {
       "allowance": "Free today: {left} of {limit} left",
-      "ownModel": "Runs on the workspace's model {model}"
+      "ownModel": "Runs on the namespace's model {model}"
     },
     "state": {
       "notFound": "This chat no longer exists",
-      "forbidden": "You are not a member of this workspace",
+      "forbidden": "You are not a member of this namespace",
       "error": "The chat could not be loaded.",
       "newChat": "New chat"
     },
@@ -2451,7 +2455,7 @@
       "machine": "a machine",
       "requests": "Requests",
       "request": "a request",
-      "workspace_settings": "workspace settings",
+      "workspace_settings": "namespace settings",
       "operator": "an operator",
       "account_settings": "account settings"
     },
@@ -2463,15 +2467,15 @@
     "pause": {
       "session_cap": "This chat reached its limit.",
       "ai_allowance_spent": "Today's free allowance is used up.",
-      "ai_budget_exceeded": "The workspace's AI budget is spent.",
+      "ai_budget_exceeded": "The namespace's AI budget is spent.",
       "ai_insufficient_funds": "The AI provider account is out of credit.",
-      "ai_cost_unknown": "The workspace's model has no price, so the budget cannot track it.",
-      "ai_invalid_key": "The AI provider rejected the workspace's key.",
+      "ai_cost_unknown": "The namespace's model has no price, so the budget cannot track it.",
+      "ai_invalid_key": "The AI provider rejected the namespace's key.",
       "ai_unassigned": "No model is set for the assistant here.",
       "ai_provider_disabled": "The AI provider for the assistant is switched off.",
-      "ai_providers_disabled": "Workspace AI keys are not supported here.",
-      "workspace_frozen": "Operators are frozen in this workspace.",
-      "operator_paused": "The assistant is paused in this workspace.",
+      "ai_providers_disabled": "Namespace AI keys are not supported here.",
+      "workspace_frozen": "Operators are frozen in this namespace.",
+      "operator_paused": "The assistant is paused in this namespace.",
       "ai_rate_limited": "The AI provider is limiting requests.",
       "ai_provider_down": "The AI provider is not answering.",
       "ai_allowance_unavailable": "The free allowance cannot be checked right now.",
@@ -2486,8 +2490,8 @@
       "invalid_route": "The assistant could not reach a model.",
       "tools_unavailable": "The assistant could not reach its tools.",
       "session_ended": "This chat has ended.",
-      "operator_kind": "This chat can no longer act — you may have left the workspace, or it was stopped.",
-      "session_required": "This chat can no longer act — you may have left the workspace, or it was stopped.",
+      "operator_kind": "This chat can no longer act — you may have left the namespace, or it was stopped.",
+      "session_required": "This chat can no longer act — you may have left the namespace, or it was stopped.",
       "failed": "This answer failed.",
       "unknown": "The answer ended with an error ({code}).",
       "ai_person_limit_reached": "You have used your share of today's AI budget."
@@ -2567,8 +2571,8 @@
           "body": "Proposed changes wait here until a person approves them."
         },
         "settings": {
-          "title": "Settings",
-          "body": "Sign-in, two-factor and access tokens."
+          "title": "Namespace settings",
+          "body": "Members, server tokens, operators, policy and AI."
         }
       }
     },
@@ -2626,8 +2630,8 @@
       "workspace": "The server joins {name}.",
       "noManage": {
         "title": "You cannot connect servers to {name}",
-        "body": "Only an organisation admin can. You can use your personal workspace.",
-        "switch": "Use my personal workspace",
+        "body": "Only an organisation admin can. You can use your personal namespace.",
+        "switch": "Use my personal namespace",
         "nobody": "Ask an organisation admin to connect it."
       },
       "command": {
