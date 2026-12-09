@@ -104,7 +104,10 @@ export function toolCopy(step: ToolStep): ToolCopy {
         ? { key: `assistant.capabilities.${step.capability}` }
         : { text: step.capability },
       refused: step.outcome === 'refused',
-      refusal: null,
+      refusal:
+        step.outcome === 'refused' && step.code === 'mode_restricted'
+          ? { key: 'assistant.parts.modeRestricted', code: step.code }
+          : null,
     }
   }
   const code = step.code ?? ''

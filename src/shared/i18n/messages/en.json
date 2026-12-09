@@ -2319,24 +2319,16 @@
     }
   },
   "assistant": {
-    "access": {
-      "label": "Assistant permissions",
-      "current": "Access: {mode}",
-      "normal": "Normal",
-      "read": "Read",
-      "auto": "Auto",
-      "normalHint": "Prepares changes for approval.",
-      "readHint": "Looks up data and suggests changes in chat.",
-      "autoHint": "Runs approved versions on staging through a configured rule.",
-      "autoCommand": "Ask for available rules, then type /apply followed by the rule ID.",
-      "unavailable": "This access mode is unavailable. Choose a mode to send."
-    },
     "modes": {
-      "label": "Task",
+      "label": "Mode",
       "composeOptions": "Message options",
       "currentMode": "Mode: {mode}",
-      "general": "Chat",
+      "ask": "Ask",
       "playbook": "Playbook",
+      "normal": "Normal",
+      "askHint": "Answers and explains; changes nothing.",
+      "playbookHint": "Drafts and proposes playbooks; never touches machines.",
+      "normalHint": "Can propose changes and checks for approval.",
       "heading": "Playbook assistant",
       "intro": "What would you like to configure?",
       "targetLabel": "Target systems",
@@ -2488,7 +2480,8 @@
       "answering": "{agent} is answering",
       "stopped": "Stopped.",
       "refused": "refused",
-      "cannotOpen": "cannot be opened"
+      "cannotOpen": "cannot be opened",
+      "modeRestricted": "not in Playbook mode"
     },
     "agents": {
       "supervisor": "Assistant",
@@ -2560,7 +2553,8 @@
       "hops": "This answer passed between specialists too often.",
       "failed": "This answer failed three times.",
       "unknown": "The assistant paused ({code}).",
-      "ai_person_limit_reached": "You have used your share of today's AI budget. Write again tomorrow to continue."
+      "ai_person_limit_reached": "You have used your share of today's AI budget. Write again tomorrow to continue.",
+      "turn_message_missing": "The message this answer was for is gone. Send it again."
     },
     "errors": {
       "assistant_unavailable": "The assistant is not available here.",

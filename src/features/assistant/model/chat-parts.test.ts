@@ -51,3 +51,19 @@ describe('parsePart', () => {
     expect(card({ playbook_id: '33333333-3333-4333-8333-333333333333' }).kind).toBe('card')
   })
 })
+
+describe('the choice a person message carries', () => {
+  it('reads an unknown mode as normal and keeps the text and the targets', () => {
+    const part = (body: Record<string, unknown>) =>
+      parsePart(
+        rawPart({ seq: 1, role: 'person', kind: 'text', body: { schema: 1, text: 'x', ...body } }),
+      )
+    expect(part({ mode: 'auto' })).toMatchObject({ kind: 'text', mode: 'normal', targets: null })
+    expect(part({ mode: 'playbook', targets: ['debian'] })).toMatchObject({
+      kind: 'text',
+      text: 'x',
+      mode: 'playbook',
+      targets: ['debian'],
+    })
+  })
+})
