@@ -6,11 +6,15 @@ export function getGenerationStatus(workspace: string | null): Promise<Generatio
   return apiJson<GenerationStatus>({ path: apiPaths.generation(workspace), auth: 'required' })
 }
 
-export function postGenerate(body: GenerateRequest): Promise<GenerateResponse> {
+export function postGenerate(
+  body: GenerateRequest,
+  signal?: AbortSignal,
+): Promise<GenerateResponse> {
   return apiJson<GenerateResponse>({
     path: apiPaths.playbookGenerate,
     method: 'POST',
     body,
     auth: 'required',
+    ...(signal === undefined ? {} : { signal }),
   })
 }

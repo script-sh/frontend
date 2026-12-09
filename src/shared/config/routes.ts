@@ -34,6 +34,7 @@ export type ExploreQuery = {
 }
 
 export type PlaybookViewMode = 'steps' | 'script'
+export type AssistantMode = 'general' | 'playbook'
 
 export type LegacyPlaybookTab = 'steps' | 'script' | 'machines'
 
@@ -44,7 +45,8 @@ export const routes: {
     q?: string | undefined
     tag?: string | undefined
   }): Href
-  assistantChat(id: string): Href
+  assistantChat(id: string, q?: { mode?: AssistantMode }): Href
+  assistantPlaybook(): Href
   login(q?: { next?: string; notice?: LoginNotice }): Href
   loginCode(q?: { next?: string }): Href
   signup(): Href
@@ -78,7 +80,8 @@ export const routes: {
 } = {
   home: () => href('/'),
   playbooks: (q) => withQuery('/playbooks', { q: q?.q, tag: q?.tag, page: pageParam(q?.page) }),
-  assistantChat: (id) => href(`/assistant/${encodeURIComponent(id)}`),
+  assistantChat: (id, q) => withQuery(`/assistant/${encodeURIComponent(id)}`, { mode: q?.mode }),
+  assistantPlaybook: () => href('/assistant/playbook'),
   login: (q) => withQuery('/login', { next: q?.next, notice: q?.notice }),
   loginCode: (q) => withQuery('/login/code', { next: q?.next }),
   signup: () => href('/signup'),

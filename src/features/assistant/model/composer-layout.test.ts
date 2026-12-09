@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { composerAction, composerSize } from './composer-layout'
+import { composerSize } from '@/shared/ui/chat-composer-size'
+import { composerAction } from './composer-layout'
 
 describe('composerSize', () => {
   it('follows the content up to 40% of the viewport and scrolls inside beyond it', () => {

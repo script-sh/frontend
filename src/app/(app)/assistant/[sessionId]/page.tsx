@@ -9,7 +9,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t('assistant.title')} · ${t('common.appName')}` }
 }
 
-export default async function ChatPage({ params }: { params: Promise<{ sessionId: string }> }) {
+export default async function ChatPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ sessionId: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const { sessionId } = await params
-  return <AssistantPage sessionId={sessionId} />
+  const { mode } = await searchParams
+  return (
+    <AssistantPage
+      sessionId={sessionId}
+      mode={mode === 'playbook' || mode === 'general' ? mode : undefined}
+    />
+  )
 }

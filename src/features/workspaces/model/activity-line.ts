@@ -10,6 +10,7 @@ const TEXT_DETAILS = [
   'cidr',
   'title',
   'analysis_gate',
+  'rule',
 ] as const
 
 const KNOWN_ACTIONS = new Set([
@@ -61,6 +62,7 @@ const KNOWN_ACTIONS = new Set([
   'ai_budget.set',
   'ai_person_limit.set',
   'assistant.created',
+  'assistant.auto_apply',
   'assistant.off',
   'assistant.on',
 ])
@@ -76,6 +78,9 @@ export function activityLine(entry: ActivityEntry): ActivityLine {
   const maxPulls = entry.details.max_pulls
   values.max_pulls = typeof maxPulls === 'number' ? String(maxPulls) : ''
   values.rules = describeRules(entry.details.added, '+') + describeRules(entry.details.removed, '−')
+  if (entry.action === 'assistant.auto_apply' && entry.details.result === 'refused') {
+    return { key: 'workspaces.activity.actions.assistant_auto_apply_refused', values }
+  }
   const key = KNOWN_ACTIONS.has(entry.action)
     ? `workspaces.activity.actions.${entry.action.replace('.', '_')}`
     : null

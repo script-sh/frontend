@@ -1,29 +1,21 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import {
-  type KeyboardEvent,
-  type ReactNode,
-  type RefObject,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import type { ApiError } from '@/shared/lib/http/api-error'
 import { Button } from '@/shared/ui/button'
+import { ChatComposer, ChatSendButton, COMPOSER_ACTION_CLASS } from '@/shared/ui/chat-composer'
 import { Flash } from '@/shared/ui/flash'
-import { IconArrowUp, IconMic, IconStop } from '@/shared/ui/icon'
+import { IconMic, IconStop } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { Spinner } from '@/shared/ui/spinner'
 import { composerGate } from '../model/allowance'
 import { clearComposerDraft, peekComposerDraft } from '../model/composer-draft'
-import { composerAction, composerSize } from '../model/composer-layout'
+import { composerAction, MAX_MESSAGE } from '../model/composer-layout'
 import { insertAtCaret } from '../model/insert-at-caret'
 import { canRecord } from '../model/recorder'
 import { useAssistantState, useAssistantSwitch } from '../model/use-assistant'
@@ -38,8 +30,6 @@ import {
   type DictationNotice,
   isBusy,
 } from './dictation-controls'
-
-export const MAX_MESSAGE = 4000
 
 function Gate({ workspaceId }: { workspaceId: string }): ReactNode {
   const t = useTranslations('assistant.gate')
@@ -77,35 +67,26 @@ function SendError({ error, cooldown }: { error: ApiError; cooldown: number }): 
   return <Flash tone="danger">{translateKey(root, errorCopyKey(error, 'generic'))}</Flash>
 }
 
-const ACTION_BUTTON =
-  'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 transition-colors duration-[var(--duration-fast)] ease-[var(--easing)] aria-disabled:cursor-not-allowed'
-
-function useAutoHeight(text: string): RefObject<HTMLTextAreaElement | null> {
-  const ref = useRef<HTMLTextAreaElement>(null)
-  useLayoutEffect(() => {
-    const box = ref.current
-    if (!box) return
-    box.style.height = 'auto'
-    if (text.length === 0) {
-      box.style.height = ''
-      box.style.overflowY = 'hidden'
-      return
-    }
-    const size = composerSize(box.scrollHeight, window.innerHeight)
-    box.style.height = `${size.height}px`
-    box.style.overflowY = size.scrolls ? 'auto' : 'hidden'
-  }, [text])
-  return ref
-}
-
 const DEFAULT_MAX_SECONDS = 120
 
-export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: string }): ReactNode {
+export function Composer({
+  chat,
+  workspaceId,
+  maxLength = MAX_MESSAGE,
+  accessBlocked = false,
+  controls,
+}: {
+  chat: Chat
+  workspaceId: string
+  maxLength?: number | undefined
+  accessBlocked?: boolean
+  controls?: ReactNode
+}): ReactNode {
   const t = useTranslations('assistant.composer')
   const dt = useTranslations('assistant.dictation')
   const state = useAssistantState(workspaceId)
   const [text, setText] = useState(() => peekComposerDraft() ?? '')
-  const boxRef = useAutoHeight(text)
+  const boxRef = useRef<HTMLTextAreaElement>(null)
   const cooldown = useCooldown(chat.sendError)
   const pageContext = usePageContext()
   const ended = chat.session?.state === 'ended'
@@ -121,7 +102,7 @@ export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: strin
       box?.selectionStart ?? text.length,
       box?.selectionEnd ?? text.length,
       spoken,
-      MAX_MESSAGE,
+      maxLength,
     )
     setText(result.text)
     setPendingCaret(result.caret)
@@ -152,7 +133,7 @@ export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: strin
       box.setSelectionRange(pendingCaret, pendingCaret)
     }
     setPendingCaret(null)
-  }, [pendingCaret, boxRef])
+  }, [pendingCaret])
 
   if (chat.sessionId !== null && chat.loadState !== 'ready') return null
 
@@ -179,7 +160,13 @@ export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: strin
 
   const trimmed = text.trim()
   const dictating = isBusy(dictation.phase)
-  const canSend = trimmed.length > 0 && !chat.sending && cooldown === 0 && !dictating
+  const canSend =
+    trimmed.length > 0 &&
+    trimmed.length <= maxLength &&
+    !accessBlocked &&
+    !chat.sending &&
+    cooldown === 0 &&
+    !dictating
   const canDictate = canRecord() && state.data.dictation?.usable === true
   const action = composerAction(text, canDictate)
 
@@ -194,35 +181,32 @@ export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: strin
     if (sent) setText('')
   }
 
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
-    event.preventDefault()
-    void submit()
-  }
-
   return (
     <div className="flex flex-col gap-2">
       {chat.session?.state === 'paused' ? (
         <p className="m-0 text-body-small text-fg-muted">{t('continues')}</p>
       ) : null}
       {chat.sendError === null ? null : <SendError error={chat.sendError} cooldown={cooldown} />}
+      {trimmed.length > maxLength ? (
+        <p role="status" className="m-0 text-body-small text-fg-muted">
+          {t('textTooLong', { limit: maxLength })}
+        </p>
+      ) : null}
       <DictationFailure dictation={dictation} />
       {notice === 'truncated' ? (
         <p className="m-0 text-body-small text-fg-muted">{dt('truncated')}</p>
       ) : null}
       <DictationAnnouncer dictation={dictation} maxSeconds={maxSeconds} notice={notice} />
-      <div className="flex items-end gap-2 rounded-xlarge border border-border-default bg-control p-2 shadow-[var(--shadow-resting-medium)] transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--easing)] focus-within:border-[var(--borderColor-accent-emphasis)] focus-within:shadow-[0_0_0_3px_var(--focus-ringColor)]">
-        <textarea
-          ref={boxRef}
-          rows={1}
-          aria-label={t('label')}
-          placeholder={t('placeholder')}
-          maxLength={MAX_MESSAGE}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={onKeyDown}
-          className="block min-w-0 flex-1 resize-none self-stretch border-0 bg-transparent px-2 py-1 text-body-medium text-fg-default placeholder:text-fg-subtle focus:outline-none focus-visible:border-transparent focus-visible:shadow-none!"
-        />
+      <ChatComposer
+        controls={controls}
+        inputRef={boxRef}
+        label={t('label')}
+        placeholder={t('placeholder')}
+        maxLength={maxLength}
+        value={text}
+        onChange={setText}
+        onSend={() => void submit()}
+      >
         {chat.working ? (
           <Button
             size="small"
@@ -240,26 +224,19 @@ export function Composer({ chat, workspaceId }: { chat: Chat; workspaceId: strin
             type="button"
             aria-label={t('dictate')}
             onClick={startDictation}
-            className={`${ACTION_BUTTON} bg-transparent text-fg-muted hover:bg-hover hover:text-fg-default`}
+            className={`${COMPOSER_ACTION_CLASS} bg-transparent text-fg-muted hover:bg-hover hover:text-fg-default`}
           >
             <IconMic />
           </button>
         ) : (
-          <button
-            type="button"
-            aria-label={t('send')}
-            aria-disabled={!canSend}
-            onClick={() => void submit()}
-            className={`${ACTION_BUTTON} ${
-              canSend
-                ? 'bg-[var(--button-primary-bgColor-rest)] text-[var(--button-primary-fgColor)] hover:bg-[var(--button-primary-bgColor-hover)]'
-                : 'bg-[var(--control-bgColor-disabled)] text-fg-disabled'
-            }`}
-          >
-            {chat.sending ? <Spinner /> : <IconArrowUp />}
-          </button>
+          <ChatSendButton
+            label={t('send')}
+            enabled={canSend}
+            sending={chat.sending}
+            onSend={() => void submit()}
+          />
         )}
-      </div>
+      </ChatComposer>
     </div>
   )
 }

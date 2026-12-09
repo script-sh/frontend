@@ -26,7 +26,7 @@ function routeFor(pathname: string, playbookId: string): ChromeRoute {
   const versions = routes.playbookVersions(playbookId)
 
   if (pathname === routes.playbookEdit(playbookId)) {
-    return { tab: null, width: 'md', titleIsCurrent: false }
+    return { tab: null, width: 'lg', titleIsCurrent: false }
   }
   if (pathname === routes.playbookCompare(playbookId)) {
     return { tab: 'versions', width: 'lg', titleIsCurrent: false }
