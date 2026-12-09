@@ -25,7 +25,7 @@ test('an agent proposes over MCP with a key made here, and an admin approves it 
   account,
 }) => {
   expect(account.username).not.toBe('')
-  await page.getByRole('button', { name: 'Switch workspace' }).click()
+  await page.getByRole('button', { name: 'Switch namespace' }).click()
   await page.getByRole('menuitem', { name: 'New organisation' }).click()
   await page.getByLabel('Name', { exact: true }).fill(`Agents ${Date.now().toString(36)}`)
   await page.getByRole('button', { name: 'Create', exact: true }).click()
