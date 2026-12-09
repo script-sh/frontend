@@ -2,16 +2,14 @@
 
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
-  type AssistantAccessMode,
   AssistantStatus,
   CardRendererProvider,
   type Chat,
+  type ChatMode,
   Composer,
   Conversation,
-  isAutoApplyCommand,
-  lastPlaybookMessage,
-  MAX_PLAYBOOK_MESSAGE,
-  playbookMessage,
+  lastChoice,
+  offeredMode,
   useAssistantState,
   useChat,
 } from '@/features/assistant'
@@ -23,6 +21,8 @@ import { clearAssistantStart, peekAssistantStart } from '@/shared/lib/assistant-
 import { AssistantComposeOptions } from './assistant-compose-options'
 import { renderCard } from './cards'
 
+type Picked<T> = { sessionId: string | null; value: T } | null
+
 export function AssistantPage({
   sessionId,
   mode,
@@ -31,24 +31,14 @@ export function AssistantPage({
   mode?: AssistantMode | undefined
 }): ReactNode {
   const router = useRouter()
-  const [pickedMode, setPickedMode] = useState<{
-    sessionId: string | null
-    value: AssistantMode
-  } | null>(null)
-  const modeHere =
-    pickedMode !== null && pickedMode.sessionId === sessionId ? pickedMode.value : undefined
-  const [pickedAccess, setPickedAccess] = useState<{
-    sessionId: string | null
-    value: AssistantAccessMode
-  } | null>(null)
-  const firstPlaybookTurn = sessionId === null && (modeHere ?? mode) === 'playbook'
-  const [handedOver] = useState(() =>
-    sessionId === null && mode === 'playbook' ? peekAssistantStart() : null,
-  )
+  const [pickedMode, setPickedMode] = useState<Picked<ChatMode>>(null)
+  const [pickedTargets, setPickedTargets] = useState<Picked<OsTargetValue[]>>(null)
+  const startsInPlaybook = sessionId === null && mode === 'playbook'
+  const [handedOver] = useState(() => (startsInPlaybook ? peekAssistantStart() : null))
   const handOverSent = useRef(false)
   const chat = useChat(
     sessionId,
-    firstPlaybookTurn
+    startsInPlaybook
       ? {
           onCreated: (session) =>
             router.replace(routes.assistantChat(session.id, { mode: 'playbook' })),
@@ -56,46 +46,28 @@ export function AssistantPage({
       : undefined,
   )
   const parts = chat.parts?.parts ?? []
-  const lastMessage = parts.filter((part) => part.role === 'person' && part.kind === 'text').at(-1)
-  const lastAccess = lastMessage?.kind === 'text' ? lastMessage.accessMode : undefined
-  const access =
-    pickedAccess?.sessionId === sessionId ? pickedAccess.value : (lastAccess ?? 'normal')
-  const previous = lastPlaybookMessage(parts)
-  const hasHistory = parts.some(
-    (part) => part.role === 'person' && part.kind === 'text' && !isAutoApplyCommand(part.text),
-  )
-  const activeMode =
-    modeHere ?? (hasHistory ? (previous === null ? 'general' : 'playbook') : (mode ?? 'general'))
-  const [pickedTargets, setPickedTargets] = useState<{
-    sessionId: string | null
-    value: OsTargetValue[]
-  } | null>(null)
-  const targets =
-    pickedTargets !== null && pickedTargets.sessionId === sessionId
-      ? pickedTargets.value
-      : (previous?.targets ?? startTargets(handedOver?.targets))
-  const playbookMode = activeMode === 'playbook'
+  const previous = lastChoice(parts)
   const { current, workspaces } = useCurrentWorkspace()
   const switchWorkspace = useSwitchWorkspace()
   const chatWorkspaceId = chat.session?.workspace_id ?? null
   const workspaceId = chatWorkspaceId ?? current?.id ?? null
-
   const assistant = useAssistantState(workspaceId)
-  const accessModes = assistant.data?.access_modes ?? ['normal']
-  const blocked = access !== 'normal' && (assistant.isError || !accessModes.includes(access))
+  const modes = assistant.data?.modes ?? ['normal']
+
+  const wanted =
+    pickedMode?.sessionId === sessionId
+      ? pickedMode.value
+      : (previous?.mode ?? (mode === 'playbook' ? 'playbook' : 'normal'))
+  const activeMode = assistant.data === undefined ? wanted : offeredMode(wanted, modes)
+  const targets =
+    pickedTargets?.sessionId === sessionId
+      ? pickedTargets.value
+      : startTargets(previous?.targets ?? handedOver?.targets)
+  const playbookMode = activeMode === 'playbook'
   const activeChat: Chat = {
     ...chat,
-    send: (text, context) => {
-      if (blocked || (playbookMode && text.trim().length > MAX_PLAYBOOK_MESSAGE)) {
-        return Promise.resolve(false)
-      }
-      const applyCommand = access === 'auto' && isAutoApplyCommand(text)
-      const request =
-        playbookMode && !applyCommand ? playbookMessage(text, targets) : { text, context }
-      return access === 'normal'
-        ? chat.send(request.text, request.context)
-        : chat.send(request.text, request.context, access)
-    },
+    send: (text, context) =>
+      chat.send(text, context, playbookMode ? { mode: activeMode, targets } : { mode: activeMode }),
   }
 
   const sendHandedOver = useEffectEvent((text: string) => {
@@ -131,15 +103,10 @@ export function AssistantPage({
             <Composer
               chat={activeChat}
               workspaceId={workspaceId}
-              maxLength={playbookMode ? MAX_PLAYBOOK_MESSAGE : undefined}
-              accessBlocked={blocked}
               controls={
                 <AssistantComposeOptions
                   mode={activeMode}
-                  access={access}
-                  accessModes={accessModes}
-                  accessBlocked={blocked}
-                  onAccessChange={(value) => setPickedAccess({ sessionId, value })}
+                  modes={modes}
                   targets={targets}
                   disabled={chat.sending}
                   onModeChange={(value) => setPickedMode({ sessionId, value })}

@@ -1,10 +1,23 @@
 import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson, apiStream, apiUpload, apiVoid } from '@/shared/lib/http/client'
 
-export type AssistantAccessMode = 'normal' | 'read' | 'auto'
+export type ChatMode = 'ask' | 'playbook' | 'normal'
+
+export type ChatChoice = { mode: ChatMode; targets?: readonly string[] }
+
+export const NORMAL_CHOICE: ChatChoice = { mode: 'normal' }
+
+function choiceBody(choice: ChatChoice): { mode?: ChatMode; targets?: readonly string[] } {
+  return {
+    ...(choice.mode === 'normal' ? {} : { mode: choice.mode }),
+    ...(choice.mode === 'playbook' && choice.targets !== undefined
+      ? { targets: choice.targets }
+      : {}),
+  }
+}
 
 export type AssistantState = {
-  access_modes?: AssistantAccessMode[]
+  modes?: ChatMode[]
   enabled: boolean
   operator_id: string | null
   usable: boolean
@@ -100,7 +113,7 @@ export function postSession(
   workspaceId: string,
   text: string,
   context: ChatContext | null,
-  accessMode: AssistantAccessMode = 'normal',
+  choice: ChatChoice = NORMAL_CHOICE,
 ): Promise<Session> {
   return apiJson<Session>({
     path: apiPaths.assistantSessions(workspaceId),
@@ -108,7 +121,7 @@ export function postSession(
     body: {
       text,
       ...(context === null ? {} : { context }),
-      ...(accessMode === 'normal' ? {} : { access_mode: accessMode }),
+      ...choiceBody(choice),
     },
     auth: 'required',
   })
@@ -135,7 +148,7 @@ export function postMessage(
   id: string,
   text: string,
   context: ChatContext | null,
-  accessMode: AssistantAccessMode = 'normal',
+  choice: ChatChoice = NORMAL_CHOICE,
 ): Promise<{ seq: number }> {
   return apiJson<{ seq: number }>({
     path: apiPaths.assistantMessages(id),
@@ -143,7 +156,7 @@ export function postMessage(
     body: {
       text,
       ...(context === null ? {} : { context }),
-      ...(accessMode === 'normal' ? {} : { access_mode: accessMode }),
+      ...choiceBody(choice),
     },
     auth: 'required',
   })
