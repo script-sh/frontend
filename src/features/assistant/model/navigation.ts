@@ -1,4 +1,4 @@
-import type { Href } from '@/shared/config/routes'
+import { type Href, routes } from '@/shared/config/routes'
 import type { HeldPart } from './chat-parts'
 import { focusOf, resolveDestination, runsItself } from './destinations'
 import { chatMarks, markExecuted, markPushed } from './store'
@@ -20,7 +20,8 @@ export function isAssistantPath(pathname: string | null): boolean {
 
 export function chatIdOfPath(pathname: string | null): string | null {
   const prefix = '/assistant/'
-  if (pathname === null || !pathname.startsWith(prefix)) return null
+  if (pathname === null || pathname === routes.assistantPlaybook() || !pathname.startsWith(prefix))
+    return null
   return pathname.slice(prefix.length).split('/')[0] || null
 }
 

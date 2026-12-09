@@ -37,9 +37,11 @@ function Notice({ chat }: { chat: Chat }): ReactNode {
 export function Conversation({
   chat,
   compact = false,
+  playbookMode = false,
 }: {
   chat: Chat
   compact?: boolean
+  playbookMode?: boolean
 }): ReactNode {
   const t = useTranslations('assistant')
   const scroller = useRef<HTMLDivElement>(null)
@@ -47,7 +49,7 @@ export function Conversation({
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div ref={scroller} onScroll={follow.onScroll} className="min-h-0 flex-1 overflow-y-auto">
-        <ConversationBody chat={chat} compact={compact} />
+        <ConversationBody chat={chat} compact={compact} playbookMode={playbookMode} />
       </div>
       {follow.pinned ? null : (
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
@@ -71,14 +73,22 @@ export function Conversation({
   )
 }
 
-function ConversationBody({ chat, compact }: { chat: Chat; compact: boolean }): ReactNode {
+function ConversationBody({
+  chat,
+  compact,
+  playbookMode,
+}: {
+  chat: Chat
+  compact: boolean
+  playbookMode: boolean
+}): ReactNode {
   const t = useTranslations('assistant')
   const { session, parts } = chat
   const workspaceId = session?.workspace_id ?? ''
   const role = useWorkspaceRole(session?.workspace_id)
   const manager = allows(role, 'manage')
 
-  if (chat.sessionId === null) return <Welcome chat={chat} />
+  if (chat.sessionId === null) return <Welcome chat={chat} playbookMode={playbookMode} />
 
   if (
     chat.loadState === 'not-found' ||
@@ -148,27 +158,34 @@ function ConversationBody({ chat, compact }: { chat: Chat; compact: boolean }): 
 }
 
 const STARTERS = ['inventory', 'playbook', 'drift', 'offline'] as const
+const PLAYBOOK_STARTERS = ['webServer', 'dockerHost', 'review'] as const
 
-function Welcome({ chat }: { chat: Chat }): ReactNode {
+function Welcome({ chat, playbookMode }: { chat: Chat; playbookMode: boolean }): ReactNode {
   const t = useTranslations('assistant.welcome')
+  const modes = useTranslations('assistant.modes')
   const workspaceId = useCurrentWorkspace().current?.id ?? ''
   const open = useComposerOpen(chat, workspaceId)
   const pageContext = usePageContext()
   const disabled = !open || chat.working || chat.sending
+  const starters = playbookMode
+    ? PLAYBOOK_STARTERS.map((starter) => modes(`starters.${starter}`))
+    : STARTERS.map((starter) => t(`starters.${starter}`))
   return (
     <div className="mx-auto flex w-full max-w-[var(--container-md)] flex-col gap-2 px-6 py-16">
-      <h1 className="m-0 text-title-page">{t('title')}</h1>
-      <p className="m-0 text-body-medium text-fg-muted">{t('subtitle')}</p>
+      <h1 className="m-0 text-title-page">{playbookMode ? modes('heading') : t('title')}</h1>
+      <p className="m-0 text-body-medium text-fg-muted">
+        {playbookMode ? modes('intro') : t('subtitle')}
+      </p>
       <ul aria-label={t('startersLabel')} className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
-        {STARTERS.map((starter) => (
+        {starters.map((starter) => (
           <li key={starter}>
             <button
               type="button"
               disabled={disabled}
-              onClick={() => void chat.send(t(`starters.${starter}`), pageContext)}
+              onClick={() => void chat.send(starter, pageContext)}
               className="cursor-pointer rounded-full border border-border-default bg-control px-3 py-1.5 text-left text-body-small text-fg-default transition-colors duration-[var(--duration-fast)] ease-[var(--easing)] hover:bg-muted disabled:cursor-not-allowed disabled:text-fg-disabled"
             >
-              {t(`starters.${starter}`)}
+              {starter}
             </button>
           </li>
         ))}

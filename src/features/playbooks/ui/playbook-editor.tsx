@@ -2,40 +2,44 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useWorkspaceScope } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
-import { notFound } from '@/shared/i18n/navigation'
+import { notFound, useRouter } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
+import { offerAssistantStart } from '@/shared/lib/assistant-handoff'
+import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Flash } from '@/shared/ui/flash'
 import { IconChevronLeft } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { describeStep } from '../model/describe-step'
+import type { OsTargetValue } from '../api/types'
+import { distinctFindings } from '../model/check-groups'
 import { firstErroredStepIndex, indexStepIssues } from '../model/playbook-error'
 import { duplicateOf } from '../model/playbook-export'
 import { playbookQueryOptions } from '../model/queries'
-import { isEmptyDraft, templateEditorState } from '../model/templates'
+import type { TemplateCategory } from '../model/template-catalog'
+import { isEmptyDraft, type TemplateId, templateEditorState } from '../model/templates'
 import { useGeneration } from '../model/use-generation'
 import { usePlaybookDraft } from '../model/use-playbook-draft'
 import { usePlaybookEditor } from '../model/use-playbook-editor'
-import { AddStepMenu } from './add-step-menu'
-import { CheckPanel } from './check-panel'
+import { EditorStudio, type EditorTab } from './editor-studio'
 import { EditorToolbar } from './editor-toolbar'
 import { ForkPanel } from './fork-panel'
-import { GeneratePanel } from './generate-panel'
-import { TargetsField } from './os-target-field'
-import { QuickAddLine } from './quick-add-line'
+import { TargetChips } from './os-target-field'
 import { SetAsideBanner } from './set-aside-banner'
 import { StaleDraftDialog } from './stale-draft-dialog'
-import { type StartChoice, StartChooser } from './start-chooser'
-import { StepList } from './step-list'
-import { stepDomId } from './step-row'
+import { StartScreen } from './start-screen'
 import { TemplateGallery } from './template-gallery'
 import { TitleField } from './title-field'
 
 const SKELETON_BLOCKS = [1, 2, 3]
+
+type StartView =
+  | { kind: 'gallery'; category: TemplateCategory | null; selected: TemplateId | null }
+  | { kind: 'blank' }
+  | { kind: 'fork' }
 
 export function PlaybookEditorSkeleton(): ReactNode {
   return (
@@ -56,6 +60,7 @@ export type PlaybookEditorProps = {
 
 export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorProps): ReactNode {
   const t = useTranslations()
+  const router = useRouter()
   const editorCopy = useTranslations('playbooks.editor')
   const draftCopy = useTranslations('playbooks.draft')
   const publishCopy = useTranslations('playbooks.publish')
@@ -75,8 +80,17 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
     workspace: mode === 'edit' ? query.data?.workspace_id : scope,
   })
   const startCopy = useTranslations('playbooks.start')
-  const [start, setStart] = useState<StartChoice | null>(null)
+  const [start, setStart] = useState<StartView | null>(null)
   const choosing = mode === 'create' && seedFrom === undefined && isEmptyDraft(draft.state)
+  const startView = choosing && start?.kind !== 'blank' ? (start?.kind ?? 'chooser') : 'editor'
+  const hasChosen = useRef(false)
+  const choose = (next: StartView | null): void => {
+    hasChosen.current = true
+    setStart(next)
+  }
+  const focusStartContent = useCallback((node: HTMLDivElement | null) => {
+    if (hasChosen.current) node?.focus()
+  }, [])
   const shareCopy = useTranslations('playbooks.share')
 
   const source = useQuery({
@@ -96,25 +110,10 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
     })
   }, [sourcePlaybook, draftState, draftPhase, dispatch, shareCopy])
 
-  const [stepsAdded, setStepsAdded] = useState(0)
-  const stepCount = draft.state.steps.length
   const issues = indexStepIssues(editor.errors.steps)
   const erroredStep = firstErroredStepIndex(editor.errors.steps)
-
-  useEffect(() => {
-    if (stepsAdded === 0) return
-    queueMicrotask(() => {
-      const row = document.getElementById(stepDomId(stepCount - 1))
-      row?.querySelector<HTMLElement>('input, textarea, select')?.focus()
-    })
-  }, [stepsAdded, stepCount])
-
-  useEffect(() => {
-    if (erroredStep === null) return
-    const node = document.getElementById(stepDomId(erroredStep))
-    node?.scrollIntoView({ block: 'center' })
-    node?.querySelector<HTMLElement>('input, textarea, select')?.focus()
-  }, [erroredStep])
+  const [tab, setTab] = useState<EditorTab>('steps')
+  const checkStatus = editor.checkState.status
 
   if (mode === 'edit' && query.data === undefined) {
     const loadError = query.error
@@ -127,6 +126,8 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
       />
     )
   }
+
+  if (draft.phase === 'loading') return <PlaybookEditorSkeleton />
 
   if (editor.errors.panel !== null) {
     return (
@@ -141,21 +142,67 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
     )
   }
 
-  const lastRemoved = draft.lastRemoved
-
   return (
     <div className="pb-20">
-      <EditorToolbar
-        actionable={!choosing || start === 'blank'}
-        mode={mode}
-        dirty={draft.dirty}
-        canDiscard={draft.phase === 'dirty'}
-        publishing={editor.publishing}
-        checking={editor.checkState.status === 'checking'}
-        onPublish={editor.publish}
-        onCheck={editor.check}
-        onDiscard={draft.discardChanges}
-      />
+      {startView === 'editor' ? (
+        <EditorToolbar
+          title={
+            mode === 'create' ? (
+              <TitleField
+                value={draft.state.title}
+                error={fieldMessage(t, editor.errors.fields.title)}
+                onChange={(value) => draft.dispatch({ type: 'setTitle', value })}
+              />
+            ) : undefined
+          }
+          details={
+            <TargetsBar
+              value={draft.state.targets}
+              error={fieldMessage(t, editor.errors.fields.os_target)}
+              onChange={(value) => draft.dispatch({ type: 'setTargets', value })}
+            />
+          }
+          status={
+            checkStatus === 'passed' || checkStatus === 'failed' ? (
+              <button
+                type="button"
+                onClick={() => setTab('check')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-body-small text-weight-medium',
+                  checkStatus === 'passed'
+                    ? 'border-[var(--borderColor-success-muted)] text-fg-success'
+                    : 'border-[var(--borderColor-danger-muted)] text-fg-danger',
+                )}
+              >
+                {checkStatus === 'passed'
+                  ? editorCopy('checkPassed')
+                  : editorCopy('checkProblems', {
+                      count:
+                        editor.checkState.status === 'failed'
+                          ? distinctFindings(editor.checkState.findings).length
+                          : 0,
+                    })}
+              </button>
+            ) : null
+          }
+          actionable={startView === 'editor'}
+          mode={mode}
+          dirty={draft.dirty}
+          canDiscard={draft.phase === 'dirty'}
+          publishing={editor.publishing}
+          checking={editor.checkState.status === 'checking'}
+          onPublish={editor.publish}
+          onCheck={editor.check}
+          onDiscard={() => {
+            if (mode === 'create') {
+              generation.cancel()
+              generation.newChat()
+              setStart(null)
+            }
+            draft.discardChanges()
+          }}
+        />
+      ) : null}
 
       <div className="flex flex-col gap-6 pt-6">
         {draft.storageAvailable ? null : (
@@ -196,84 +243,74 @@ export function PlaybookEditor({ mode, playbookId, seedFrom }: PlaybookEditorPro
           </div>
         )}
 
-        <CheckPanel state={editor.checkState} />
-
         {editor.errors.formKey === null ? null : (
           <Flash tone="danger">{translateKey(t, editor.errors.formKey)}</Flash>
         )}
 
-        {choosing && start !== 'blank' ? (
-          start === null ? (
-            <StartChooser describable={generation.status?.available === true} onChoose={setStart} />
-          ) : (
+        <div
+          key={startView}
+          ref={focusStartContent}
+          tabIndex={-1}
+          className="flex min-w-0 flex-col gap-6 outline-none"
+        >
+          {startView === 'fork' ? (
             <Button
               size="small"
               variant="invisible"
-              className="self-start"
+              className="-ml-2 self-start"
               leadingIcon={<IconChevronLeft />}
-              onClick={() => setStart(null)}
+              onClick={() => {
+                generation.cancel()
+                generation.newChat()
+                setStart(null)
+              }}
             >
               {startCopy('back')}
             </Button>
-          )
-        ) : null}
+          ) : null}
 
-        {!choosing || start === 'blank' || start === 'describe' ? (
-          <GeneratePanel generation={generation} revising={draft.state.steps.length > 0} />
-        ) : null}
-
-        {choosing && start === 'template' ? (
-          <TemplateGallery
-            onPick={(template, title) =>
-              draft.dispatch({ type: 'replaceAll', state: templateEditorState(template, title) })
-            }
-            onImport={(state) => draft.dispatch({ type: 'replaceAll', state })}
-          />
-        ) : null}
-
-        {choosing && start === 'fork' ? <ForkPanel source={null} /> : null}
-
-        {choosing && start !== 'blank' ? null : (
-          <>
-            {mode === 'create' ? (
-              <TitleField
-                value={draft.state.title}
-                error={fieldMessage(t, editor.errors.fields.title)}
-                onChange={(value) => draft.dispatch({ type: 'setTitle', value })}
-              />
-            ) : null}
-
-            <TargetsField
-              value={draft.state.targets}
-              error={fieldMessage(t, editor.errors.fields.os_target)}
-              onChange={(value) => draft.dispatch({ type: 'setTargets', value })}
+          {startView === 'chooser' ? (
+            <StartScreen
+              describable={generation.status?.available === true}
+              onDescribe={(text, targets) => {
+                offerAssistantStart({ text, targets })
+                router.push(routes.assistantPlaybook())
+              }}
+              onBrowse={(category, selected) => choose({ kind: 'gallery', category, selected })}
+              onBlank={() => choose({ kind: 'blank' })}
+              onFork={() => choose({ kind: 'fork' })}
+              onImport={(state) => draft.dispatch({ type: 'replaceAll', state })}
             />
+          ) : null}
 
-            <QuickAddLine onAdd={(step) => draft.dispatch({ type: 'quickAdd', step })} />
+          {start?.kind === 'gallery' && startView === 'gallery' ? (
+            <TemplateGallery
+              initialCategory={start.category}
+              initialSelected={start.selected}
+              onBack={() => choose(null)}
+              onPick={(template, title) =>
+                draft.dispatch({ type: 'replaceAll', state: templateEditorState(template, title) })
+              }
+              onImport={(state) => draft.dispatch({ type: 'replaceAll', state })}
+            />
+          ) : null}
 
-            {lastRemoved === null ? null : (
-              <Flash tone="info">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span>{editorCopy('removed', { summary: describeStep(lastRemoved.step) })}</span>
-                  <Button size="small" onClick={() => draft.dispatch({ type: 'undoRemove' })}>
-                    {editorCopy('undo')}
-                  </Button>
-                </div>
-              </Flash>
-            )}
+          {startView === 'fork' ? <ForkPanel source={null} /> : null}
 
-            <StepList steps={draft.state.steps} issues={issues} dispatch={draft.dispatch} />
-
-            <div>
-              <AddStepMenu
-                onAdd={(module) => {
-                  draft.dispatch({ type: 'addStep', module })
-                  setStepsAdded((count) => count + 1)
-                }}
-              />
-            </div>
-          </>
-        )}
+          {startView === 'editor' ? (
+            <EditorStudio
+              mode={mode}
+              draft={draft}
+              generation={generation}
+              checkState={editor.checkState}
+              onCheck={editor.check}
+              issues={issues}
+              erroredStep={erroredStep}
+              tab={tab}
+              onTab={setTab}
+            />
+          ) : null}
+        </div>
       </div>
 
       {draft.phase === 'stalePrompt' ? (
@@ -295,6 +332,29 @@ function fieldMessage(
   if (message === null || message === undefined) return undefined
   if (message.messageKey !== null) return translateKey(t, message.messageKey)
   return message.message ?? undefined
+}
+
+function TargetsBar({
+  value,
+  error,
+  onChange,
+}: {
+  value: OsTargetValue[]
+  error: string | undefined
+  onChange(value: OsTargetValue[]): void
+}): ReactNode {
+  const t = useTranslations('playbooks.editor')
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-body-small text-fg-muted">{t('osTargetLabel')}</span>
+      <TargetChips value={value} label={t('osTargetLabel')} onChange={onChange} />
+      {error === undefined ? null : (
+        <span role="alert" className="text-body-small text-fg-danger">
+          {error}
+        </span>
+      )}
+    </div>
+  )
 }
 
 function ErrorPanel({

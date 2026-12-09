@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Field } from '@/shared/ui/field'
 import type { GroupDraft } from '../../model/step-draft'
-import { CodeInput, PresenceSelect } from './text-input'
+import { CodeInput } from './text-input'
 import type { StepFieldProps } from './types'
 
 export function GroupFields({ payload, errorFor, onPatch }: StepFieldProps<GroupDraft>): ReactNode {
@@ -12,20 +12,12 @@ export function GroupFields({ payload, errorFor, onPatch }: StepFieldProps<Group
 
   return (
     <div className="grid gap-4">
-      <div className="grid items-start gap-4 sm:grid-cols-[2fr_1fr]">
+      <div className="grid gap-4">
         <Field label={t('groupName')} required error={errorFor('name')}>
           <CodeInput
             value={payload.name}
             placeholder="deploy"
             onChange={(name) => onPatch({ name })}
-          />
-        </Field>
-        <Field label={t('state')}>
-          <PresenceSelect
-            value={payload.state}
-            presentLabel={t('statePresent')}
-            absentLabel={t('stateAbsent')}
-            onChange={(state) => onPatch({ state })}
           />
         </Field>
       </div>

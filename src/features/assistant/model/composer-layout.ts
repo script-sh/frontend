@@ -1,17 +1,4 @@
-export const COMPOSER_MAX_VIEWPORT_RATIO = 0.4
-
-export type ComposerSize = { height: number; scrolls: boolean }
-
-export function composerSize(
-  contentHeight: number,
-  viewportHeight: number,
-  ratio: number = COMPOSER_MAX_VIEWPORT_RATIO,
-): ComposerSize {
-  const limit = Math.floor(viewportHeight * ratio)
-  return contentHeight > limit
-    ? { height: limit, scrolls: true }
-    : { height: contentHeight, scrolls: false }
-}
+export const MAX_MESSAGE = 4000
 
 export type ComposerAction = 'send' | 'dictate'
 

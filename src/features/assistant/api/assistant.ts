@@ -1,7 +1,10 @@
 import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson, apiStream, apiUpload, apiVoid } from '@/shared/lib/http/client'
 
+export type AssistantAccessMode = 'normal' | 'read' | 'auto'
+
 export type AssistantState = {
+  access_modes?: AssistantAccessMode[]
   enabled: boolean
   operator_id: string | null
   usable: boolean
@@ -97,11 +100,16 @@ export function postSession(
   workspaceId: string,
   text: string,
   context: ChatContext | null,
+  accessMode: AssistantAccessMode = 'normal',
 ): Promise<Session> {
   return apiJson<Session>({
     path: apiPaths.assistantSessions(workspaceId),
     method: 'POST',
-    body: context === null ? { text } : { text, context },
+    body: {
+      text,
+      ...(context === null ? {} : { context }),
+      ...(accessMode === 'normal' ? {} : { access_mode: accessMode }),
+    },
     auth: 'required',
   })
 }
@@ -127,11 +135,16 @@ export function postMessage(
   id: string,
   text: string,
   context: ChatContext | null,
+  accessMode: AssistantAccessMode = 'normal',
 ): Promise<{ seq: number }> {
   return apiJson<{ seq: number }>({
     path: apiPaths.assistantMessages(id),
     method: 'POST',
-    body: context === null ? { text } : { text, context },
+    body: {
+      text,
+      ...(context === null ? {} : { context }),
+      ...(accessMode === 'normal' ? {} : { access_mode: accessMode }),
+    },
     auth: 'required',
   })
 }

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { isAutoApplyCommand } from '../model/playbook-mode'
 import type { Chat } from '../model/use-chat'
 import { useComposerOpen } from '../model/use-composer-open'
 import { usePageContext } from '../model/use-page-context'
@@ -19,11 +20,13 @@ export function SuggestionChips({
   const open = useComposerOpen(chat, workspaceId)
   const pageContext = usePageContext()
   const disabled = !open || chat.working || chat.sending
+  const suggestions = items.filter((item) => !isAutoApplyCommand(item))
+  if (suggestions.length === 0) return null
   return (
     <div className="step-arrive flex flex-col gap-1.5">
       <span className="text-body-small text-fg-subtle">{t('caption')}</span>
       <ul aria-label={t('label')} className="m-0 flex list-none flex-wrap gap-2 p-0">
-        {items.map((item) => (
+        {suggestions.map((item) => (
           <li key={item}>
             <button
               type="button"

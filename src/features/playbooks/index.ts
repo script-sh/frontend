@@ -1,6 +1,13 @@
 export { getSigningKey } from './api/signing-key'
-export type { StepContextJson, StepResponse } from './api/types'
+export type { OsTargetValue, StepContextJson, StepResponse } from './api/types'
 export { describeStep } from './model/describe-step'
+export {
+  asTargets,
+  isEveryTarget,
+  OS_TARGET_LABEL,
+  OS_TARGETS,
+  targetsLabel,
+} from './model/os-target'
 export { playbookQueryOptions, playbooksQueryOptions, versionQueryOptions } from './model/queries'
 export { type DiffSide, diffParts, type VersionDiff } from './model/version-diff'
 export { CatalogBrowser } from './ui/catalog-browser'
