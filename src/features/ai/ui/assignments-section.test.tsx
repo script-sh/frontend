@@ -2,7 +2,6 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/shared/lib/http/api-error'
-import { apiJson } from '@/shared/lib/http/client'
 import { renderWithProviders } from '@/shared/lib/test/render-with-providers'
 import { deleteAssignment, getAssignments, getRoutes, putAssignment } from '../api/assignments'
 import { getProviders, type Provider } from '../api/providers'
@@ -14,10 +13,6 @@ vi.mock('../api/assignments', async (original) => ({
   getRoutes: vi.fn(),
   putAssignment: vi.fn(),
   deleteAssignment: vi.fn(),
-}))
-vi.mock('@/shared/lib/http/client', async (original) => ({
-  ...(await original<typeof import('@/shared/lib/http/client')>()),
-  apiJson: vi.fn(),
 }))
 vi.mock('../api/providers', async (original) => ({
   ...(await original<typeof import('../api/providers')>()),
@@ -114,44 +109,13 @@ describe('choosing a model per purpose', () => {
     await screen.findByText(/The provider does not know this model/)
   })
 
-  it('offers the assistant as a purpose and calls the platform route free only when it is one', async () => {
-    const assistant = {
-      enabled: true,
-      operator_id: 'op-1',
-      usable: true,
-      model: null,
-      allowance: null,
-    }
-    vi.mocked(apiJson).mockResolvedValue({ ...assistant, source: 'platform' })
-    renderWithProviders(<AssignmentsSection workspaceId="ws-1" />)
-
-    await screen.findByText('Assistant')
-    await screen.findByText("Platform's model, free daily allowance per person")
-  })
-
-  it('does not claim the free allowance for an assistant on its own model', async () => {
-    vi.mocked(apiJson).mockResolvedValue({
-      enabled: true,
-      operator_id: 'op-1',
-      usable: true,
-      model: 'x',
-      allowance: null,
-      source: 'workspace',
-    })
-    renderWithProviders(<AssignmentsSection workspaceId="ws-1" />)
-
-    await screen.findByText('Assistant')
-    await waitFor(() => expect(apiJson).toHaveBeenCalled())
-    expect(screen.queryByText(/free daily allowance/)).toBeNull()
-  })
-
   it('offers dictation only providers that can transcribe, and says so when there is none', async () => {
     renderWithProviders(<AssignmentsSection workspaceId="ws-1" />)
 
     await screen.findByText(
       /Your own dictation model needs an OpenAI or OpenAI-compatible provider/,
     )
-    expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(4)
+    expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(3)
     expect(screen.queryByPlaceholderText('gpt-4o-mini-transcribe')).toBeNull()
   })
 

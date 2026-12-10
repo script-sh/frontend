@@ -3,7 +3,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { type FormEvent, type ReactNode, useState } from 'react'
-import { useAssistantState } from '@/features/assistant'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { ApiError } from '@/shared/lib/http/api-error'
@@ -63,17 +62,8 @@ function useFailureText(): (cause: unknown) => string | null {
   }
 }
 
-function RouteLine({
-  route,
-  platformAgent,
-}: {
-  route: Route | undefined
-  platformAgent: boolean
-}): ReactNode {
+function RouteLine({ route }: { route: Route | undefined }): ReactNode {
   const t = useTranslations('ai.assignments')
-  if (platformAgent) {
-    return <p className="m-0 text-body-small text-fg-muted">{t('sources.platformAgent')}</p>
-  }
   if (route === undefined) return null
   return (
     <p className="m-0 text-body-small text-fg-muted">
@@ -95,7 +85,6 @@ function PurposeRow({
   assignment,
   route,
   providers,
-  platformAgent,
   refresh,
 }: {
   workspaceId: string
@@ -103,7 +92,6 @@ function PurposeRow({
   assignment: Assignment | undefined
   route: Route | undefined
   providers: readonly Provider[]
-  platformAgent: boolean
   refresh: () => void
 }): ReactNode {
   const t = useTranslations('ai.assignments')
@@ -142,7 +130,7 @@ function PurposeRow({
     <li className="flex flex-col gap-3 px-4 py-3">
       <div className="flex flex-col gap-0.5">
         <span className="text-body-medium text-weight-medium">{t(`purposes.${purpose}`)}</span>
-        <RouteLine route={route} platformAgent={platformAgent} />
+        <RouteLine route={route} />
         {route !== undefined && route.source === 'workspace' && !route.usable ? (
           <p className="m-0 text-body-small text-fg-danger">{t('notUsable')}</p>
         ) : null}
@@ -258,7 +246,6 @@ export function AssignmentsSection({ workspaceId }: { workspaceId: string }): Re
     queryKey: queryKeys.aiProviders(workspaceId),
     queryFn: () => getProviders(workspaceId),
   })
-  const assistant = useAssistantState(workspaceId)
   const refresh = (): void => {
     for (const queryKey of [
       queryKeys.assistant(workspaceId),
@@ -294,11 +281,6 @@ export function AssignmentsSection({ workspaceId }: { workspaceId: string }): Re
                 assignment={assignment}
                 route={routes.data?.items.find((item) => item.purpose === purpose)}
                 providers={items}
-                platformAgent={
-                  purpose === 'agent' &&
-                  assignment === undefined &&
-                  assistant.data?.source === 'platform'
-                }
                 refresh={refresh}
               />
             )

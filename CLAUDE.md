@@ -653,3 +653,19 @@ title, so a panel becomes a block without changes (`useEmbedded` hides an inner 
 with sparklines), Runs per day, Jobs, Versions (a timeline of six), and, hidden by default, Who fetched it and Run reports.
 Export, Fork and Duplicate moved into a `…` menu. New in `shared/ui`: `Tooltip`, `HelpTip`/`Popover` (Radix), `StatusPill`,
 `Tag`, `chart/donut`, `chart/composition-bar`, `chart/meter`, `chart/sparkline`.
+
+**`feature/chat-models`** (`.plans/CHAT_MODES_MODELS_SPEC.r4.md` §13, console stage 2c; the backend's chat-model allow-list and
+per-message `model` / `effort`): the composer's options gain a **model picker** (`ModelPicker`: only `usable` entries of
+`GET …/assistant` `models`, grouped by provider with the platform first, a static label when there is one) and an **effort**
+menu (*Default · Low · Medium · High*, only when the chosen entry's `efforts` is non-empty). The choice (`HeldChoice`: mode,
+targets, model, effort) lives in `useChatChoice` and is stored per workspace in `localStorage` `sh:assistant:choice:<workspace
+id>`; every render passes it through `restoreChoice(stored, status)` (an unusable or unlisted model → the default, which is
+sent as no `model`; an effort the effective model does not offer → none; a mode not offered → Normal; targets only in
+Playbook). A `422 ai_model_not_allowed` / `ai_effort_unsupported` keeps the text, refetches the status (so the restore drops
+the choice) and shows one sentence. A person bubble names its model and effort when it sent one. The AI tab loses the
+`agent` row of *Which model does what*; **Assistant models** (`ChatModelsSection`) lists the allow-list (star = default,
+remove, the unusable reason kept) and **Add models** opens `ModelBrowser`: providers with their catalogue state and
+**Refresh** (`429` → wait a minute), the platform entry, and a card grid with search and filter chips. Selection spans
+providers; a model that cannot call tools cannot be picked, an unknown tool calling needs the paid test ticked, a model
+without a price (anything but OpenRouter) needs both prices, and an unknown effort may be asked for. **Add** posts the picks
+one by one; a refused one stays selected with its reason on its card.
