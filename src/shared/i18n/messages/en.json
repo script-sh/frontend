@@ -2691,6 +2691,7 @@
       "label": "Model",
       "current": "Model: {model}",
       "platform": "script.sh model",
+      "platformGroup": "script.sh",
       "default": "Default",
       "context": "{tokens} context",
       "prices": "{input} in · {output} out per 1M tokens",

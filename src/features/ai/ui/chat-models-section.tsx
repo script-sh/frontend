@@ -66,9 +66,9 @@ function AllowedRow({
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-body-medium text-weight-medium">{name}</span>
-            <span className="text-body-small text-fg-muted">
-              {entry.source === 'platform' ? t('platform') : (entry.provider_name ?? '')}
-            </span>
+            {entry.source === 'platform' ? null : (
+              <span className="text-body-small text-fg-muted">{entry.provider_name ?? ''}</span>
+            )}
             {entry.is_default ? (
               <span className="text-body-small text-fg-muted">{t('default')}</span>
             ) : null}
@@ -77,7 +77,7 @@ function AllowedRow({
             contextWindow={entry.context_window}
             input={entry.input_usd_per_mtok}
             output={entry.output_usd_per_mtok}
-            priced={entry.price_known}
+            priced={entry.price_known || entry.source === 'platform'}
             extra={entry.efforts.length === 0 ? [] : [t('efforts', { levels })]}
           />
           {entry.source === 'platform' ? (

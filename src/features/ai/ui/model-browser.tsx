@@ -261,7 +261,7 @@ function CatalogGrid({
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-48 flex-1">
-          <IconSearch className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2.5 text-fg-muted" />
+          <IconSearch className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2.5 z-10 text-fg-muted" />
           <Input
             aria-label={t('search')}
             placeholder={t('search')}
@@ -292,7 +292,7 @@ function CatalogGrid({
       {catalog.data === undefined ? null : shown.length === 0 ? (
         <p className="m-0 text-body-small text-fg-muted">{t('noMatch')}</p>
       ) : (
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2 p-0">
+        <ul className="m-0 grid max-h-[32rem] list-none grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2 overflow-y-auto p-0 pr-1">
           {shown.slice(0, CARD_LIMIT).map((entry) => {
             const key = pickKey(provider.id, entry.model)
             return (

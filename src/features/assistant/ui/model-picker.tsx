@@ -129,7 +129,7 @@ export function ModelPicker({
               {groups.map((group, index) => (
                 <div key={group.provider ?? 'platform'}>
                   {index > 0 ? <MenuSeparator /> : null}
-                  <MenuLabel>{group.provider ?? t('platform')}</MenuLabel>
+                  <MenuLabel>{group.provider ?? t('platformGroup')}</MenuLabel>
                   {group.entries.map((entry) => (
                     <MenuRadioItem key={entry.id} value={entry.id}>
                       <span className="flex min-w-0 flex-col">

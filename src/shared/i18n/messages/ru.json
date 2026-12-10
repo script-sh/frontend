@@ -2691,6 +2691,7 @@
       "label": "Модель",
       "current": "Модель: {model}",
       "platform": "Модель script.sh",
+      "platformGroup": "script.sh",
       "default": "По умолчанию",
       "context": "контекст {tokens}",
       "prices": "{input} ввод · {output} вывод за 1M токенов",
