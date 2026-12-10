@@ -4,15 +4,9 @@ import type { ProviderKind } from './providers'
 
 export const TRANSCRIBING_KINDS: readonly ProviderKind[] = ['openai', 'openai_compatible']
 
-export const CONFIGURABLE_PURPOSES = [
-  'generate',
-  'explain',
-  'analyze',
-  'agent',
-  'transcribe',
-] as const
+export const CONFIGURABLE_PURPOSES = ['generate', 'explain', 'analyze', 'transcribe'] as const
 
-export type Purpose = (typeof CONFIGURABLE_PURPOSES)[number]
+export type Purpose = (typeof CONFIGURABLE_PURPOSES)[number] | 'agent'
 
 export type Assignment = {
   purpose: Purpose

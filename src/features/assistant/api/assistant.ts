@@ -3,17 +3,54 @@ import { apiJson, apiStream, apiUpload, apiVoid } from '@/shared/lib/http/client
 
 export type ChatMode = 'ask' | 'playbook' | 'normal'
 
-export type ChatChoice = { mode: ChatMode; targets?: readonly string[] }
+export type Effort = 'low' | 'medium' | 'high'
+
+export const EFFORTS: readonly Effort[] = ['low', 'medium', 'high']
+
+export type ModelRef = { platform: true } | { provider_id: string; id: string }
+
+export type ChatChoice = {
+  mode: ChatMode
+  targets?: readonly string[]
+  model?: ModelRef
+  effort?: Effort
+}
 
 export const NORMAL_CHOICE: ChatChoice = { mode: 'normal' }
 
-function choiceBody(choice: ChatChoice): { mode?: ChatMode; targets?: readonly string[] } {
+function choiceBody(choice: ChatChoice): {
+  mode?: ChatMode
+  targets?: readonly string[]
+  model?: ModelRef
+  effort?: Effort
+} {
   return {
     ...(choice.mode === 'normal' ? {} : { mode: choice.mode }),
     ...(choice.mode === 'playbook' && choice.targets !== undefined
       ? { targets: choice.targets }
       : {}),
+    ...(choice.model === undefined ? {} : { model: choice.model }),
+    ...(choice.effort === undefined ? {} : { effort: choice.effort }),
   }
+}
+
+export type ChatModelChoice = {
+  id: string
+  source: 'platform' | 'workspace'
+  provider_id: string | null
+  provider_name: string | null
+  provider_kind: string | null
+  model: string | null
+  name: string | null
+  label: string | null
+  is_default: boolean
+  efforts: Effort[]
+  context_window: number | null
+  input_usd_per_mtok: string | null
+  output_usd_per_mtok: string | null
+  price_known: boolean
+  usable: boolean
+  unavailable_reason: 'missing' | 'no_tools' | 'provider' | 'price' | null
 }
 
 export type AssistantState = {
@@ -25,6 +62,8 @@ export type AssistantState = {
   model: string | null
   allowance: { limit_usd: number; spent_usd: number } | null
   dictation?: Dictation
+  models?: ChatModelChoice[]
+  default_model?: string | null
 }
 
 export type Dictation = {

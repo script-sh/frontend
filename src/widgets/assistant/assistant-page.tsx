@@ -5,13 +5,13 @@ import {
   AssistantStatus,
   CardRendererProvider,
   type Chat,
-  type ChatMode,
   Composer,
   Conversation,
+  chatChoiceOf,
   lastChoice,
-  offeredMode,
-  useAssistantState,
+  ModelPicker,
   useChat,
+  useChatChoice,
 } from '@/features/assistant'
 import { asTargets, OS_TARGETS, type OsTargetValue } from '@/features/playbooks'
 import { useCurrentWorkspace, useSwitchWorkspace } from '@/features/workspaces'
@@ -21,8 +21,6 @@ import { clearAssistantStart, peekAssistantStart } from '@/shared/lib/assistant-
 import { AssistantComposeOptions } from './assistant-compose-options'
 import { renderCard } from './cards'
 
-type Picked<T> = { sessionId: string | null; value: T } | null
-
 export function AssistantPage({
   sessionId,
   mode,
@@ -31,8 +29,6 @@ export function AssistantPage({
   mode?: AssistantMode | undefined
 }): ReactNode {
   const router = useRouter()
-  const [pickedMode, setPickedMode] = useState<Picked<ChatMode>>(null)
-  const [pickedTargets, setPickedTargets] = useState<Picked<OsTargetValue[]>>(null)
   const startsInPlaybook = sessionId === null && mode === 'playbook'
   const [handedOver] = useState(() => (startsInPlaybook ? peekAssistantStart() : null))
   const handOverSent = useRef(false)
@@ -51,23 +47,20 @@ export function AssistantPage({
   const switchWorkspace = useSwitchWorkspace()
   const chatWorkspaceId = chat.session?.workspace_id ?? null
   const workspaceId = chatWorkspaceId ?? current?.id ?? null
-  const assistant = useAssistantState(workspaceId)
-  const modes = assistant.data?.modes ?? ['normal']
-
-  const wanted =
-    pickedMode?.sessionId === sessionId
-      ? pickedMode.value
-      : (previous?.mode ?? (mode === 'playbook' ? 'playbook' : 'normal'))
-  const activeMode = assistant.data === undefined ? wanted : offeredMode(wanted, modes)
-  const targets =
-    pickedTargets?.sessionId === sessionId
-      ? pickedTargets.value
-      : startTargets(previous?.targets ?? handedOver?.targets)
-  const playbookMode = activeMode === 'playbook'
+  const { choice, status, pick } = useChatChoice({
+    workspaceId,
+    sessionId,
+    previous,
+    startInPlaybook: startsInPlaybook,
+    startTargets: handedOver?.targets ?? null,
+  })
+  const modes = status?.modes ?? ['normal']
+  const targets = startTargets(choice.targets ?? undefined)
+  const playbookMode = choice.mode === 'playbook'
   const activeChat: Chat = {
     ...chat,
     send: (text, context) =>
-      chat.send(text, context, playbookMode ? { mode: activeMode, targets } : { mode: activeMode }),
+      chat.send(text, context, chatChoiceOf(playbookMode ? { ...choice, targets } : choice)),
   }
 
   const sendHandedOver = useEffectEvent((text: string) => {
@@ -80,10 +73,10 @@ export function AssistantPage({
 
   useEffect(() => {
     if (handedOver === null || handOverSent.current || workspaceId === null) return
-    if (assistant.data === undefined) return
+    if (status === undefined) return
     handOverSent.current = true
     sendHandedOver(handedOver.text)
-  }, [handedOver, workspaceId, assistant.data])
+  }, [handedOver, workspaceId, status])
 
   useEffect(() => {
     if (chatWorkspaceId === null || current === undefined || chatWorkspaceId === current.id) return
@@ -105,13 +98,23 @@ export function AssistantPage({
               workspaceId={workspaceId}
               controls={
                 <AssistantComposeOptions
-                  mode={activeMode}
+                  mode={choice.mode}
                   modes={modes}
                   targets={targets}
                   disabled={chat.sending}
-                  onModeChange={(value) => setPickedMode({ sessionId, value })}
-                  onTargetsChange={(value) => setPickedTargets({ sessionId, value })}
-                />
+                  onModeChange={(value) => pick({ mode: value })}
+                  onTargetsChange={(value) => pick({ targets: value })}
+                >
+                  {status === undefined ? null : (
+                    <ModelPicker
+                      status={status}
+                      choice={choice}
+                      disabled={chat.sending}
+                      onModelChange={(model) => pick({ model })}
+                      onEffortChange={(effort) => pick({ effort })}
+                    />
+                  )}
+                </AssistantComposeOptions>
               }
             />
           )}

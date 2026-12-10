@@ -85,6 +85,26 @@ describe('send', () => {
     expect(result.current.sendError?.code).toBe('invalid_context')
   })
 
+  it('refetches the status after a refused model, so the composer drops the choice', async () => {
+    const client = newClient()
+    client.setQueryData(queryKeys.assistantSession(chat.id), chat)
+    client.setQueryData(queryKeys.assistant(chat.workspace_id), { enabled: true })
+    vi.mocked(postMessage).mockRejectedValue(
+      new ApiError({ status: 422, code: 'ai_model_not_allowed', message: '' }),
+    )
+    const { result } = renderHook(() => useChat(chat.id), { wrapper: wrapperFor(client) })
+
+    await act(async () => {
+      await result.current.send('hello', null, {
+        mode: 'normal',
+        model: { provider_id: 'p', id: 'gone' },
+      })
+    })
+
+    expect(result.current.sendError?.code).toBe('ai_model_not_allowed')
+    expect(client.getQueryState(queryKeys.assistant(chat.workspace_id))?.isInvalidated).toBe(true)
+  })
+
   it('marks the cached chat active when a message continues a paused one', async () => {
     const client = newClient()
     client.setQueryData(

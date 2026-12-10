@@ -2252,8 +2252,7 @@
       "sources": {
         "workspace": "Your provider {provider}: {model}",
         "platform": "The platform's model: {model}",
-        "none": "Off",
-        "platformAgent": "Platform's model, free daily allowance per person"
+        "none": "Off"
       },
       "notUsable": "Not working — check the provider below.",
       "provider": "Provider",
@@ -2315,6 +2314,78 @@
         "title": "By person, last {days} days",
         "person": "Person",
         "removed": "a removed account"
+      }
+    },
+    "chatModels": {
+      "section": "Assistant models",
+      "intro": "The models members may pick for a chat message. The starred one answers when nobody picks.",
+      "empty": "No model is allowed, so the assistant cannot answer here.",
+      "platform": "script.sh model",
+      "platformNote": "The platform's own model. Members can pick it while the platform offers it.",
+      "default": "Default",
+      "makeDefault": "Make {name} the default",
+      "remove": "Remove {name}",
+      "context": "{tokens} context",
+      "prices": "{input} in · {output} out per 1M tokens",
+      "noPrice": "No price",
+      "efforts": "Effort: {levels}",
+      "levels": {
+        "low": "low",
+        "medium": "medium",
+        "high": "high"
+      },
+      "reasons": {
+        "missing": "Its provider no longer lists this model.",
+        "no_tools": "This model cannot call tools.",
+        "provider": "Its provider is disabled or not working.",
+        "price": "No price, and this workspace has a budget: enter prices."
+      },
+      "add": "Add models",
+      "close": "Done",
+      "providers": "Where from",
+      "noProviders": "Add a provider above to choose from its models.",
+      "refresh": "Refresh",
+      "refreshQueued": "Reading the list…",
+      "refreshLimited": "Wait a minute before refreshing again.",
+      "refreshed": "Listed {time}",
+      "neverRefreshed": "Not listed yet",
+      "outcomes": {
+        "invalid_key": "The key was rejected",
+        "unsupported": "This server does not list its models"
+      },
+      "incomplete": "The list is incomplete; a model may be missing from it.",
+      "search": "Search models",
+      "filters": {
+        "tools": "Calls tools",
+        "priced": "Priced",
+        "effort": "Effort"
+      },
+      "noMatch": "No model matches.",
+      "added": "Added",
+      "noTools": "Cannot call tools",
+      "toolsUnknown": "Tool calling unknown",
+      "select": "Select {name}",
+      "testTools": "Test tool calling with one paid call",
+      "askEffort": "Offer reasoning effort (tested with a paid call)",
+      "inputPrice": "Input, USD per 1M tokens",
+      "outputPrice": "Output, USD per 1M tokens",
+      "needsDetails": "Fill in the missing details.",
+      "addSelected": "Add {count, plural, one {# model} other {# models}}",
+      "addPlatform": "Add the script.sh model",
+      "errors": {
+        "ai_model_not_in_catalog": "Its provider does not list this model.",
+        "ai_model_unavailable": "Its provider no longer lists this model.",
+        "ai_model_no_tools": "This model cannot call tools.",
+        "ai_model_needs_details": "Fill in the missing details.",
+        "ai_effort_unsupported": "This model does not take an effort level.",
+        "ai_chat_model_exists": "Already allowed.",
+        "ai_chat_model_limit": "At most 30 models can be allowed.",
+        "ai_chat_model_is_default": "Make another model the default first.",
+        "ai_provider_is_disabled": "Its provider is disabled.",
+        "ai_budget_needs_cost": "The budget needs a price for this model.",
+        "no_tool_calls": "The test call did not call the tool.",
+        "effort_rejected": "The model refused an effort level.",
+        "testFailed": "The test call failed: {outcome}"
       }
     }
   },
@@ -2394,7 +2465,9 @@
       "continues": "Your next message continues this chat",
       "rateLimited": "Too many messages — try again in {seconds} s",
       "unavailable": "The assistant is not available here",
-      "stateFailed": "The assistant's state could not be loaded."
+      "stateFailed": "The assistant's state could not be loaded.",
+      "ai_model_not_allowed": "That model is no longer offered here. The default model is selected; send the message again.",
+      "ai_effort_unsupported": "This model no longer takes an effort level. Effort is back to the default; send the message again."
     },
     "dictation": {
       "starting": "Waiting for the microphone",
@@ -2554,7 +2627,9 @@
       "failed": "This answer failed three times.",
       "unknown": "The assistant paused ({code}).",
       "ai_person_limit_reached": "You have used your share of today's AI budget. Write again tomorrow to continue.",
-      "turn_message_missing": "The message this answer was for is gone. Send it again."
+      "turn_message_missing": "The message this answer was for is gone. Send it again.",
+      "ai_model_not_allowed": "The model chosen for this message is no longer offered here.",
+      "ai_model_unavailable": "The chosen model is not available from its provider right now."
     },
     "errors": {
       "assistant_unavailable": "The assistant is not available here.",
@@ -2611,6 +2686,24 @@
         "unknown": "refused ({code})"
       },
       "steered": "The assistant was never shown this id — text it read may be trying to steer it."
+    },
+    "models": {
+      "label": "Model",
+      "current": "Model: {model}",
+      "platform": "script.sh model",
+      "default": "Default",
+      "context": "{tokens} context",
+      "prices": "{input} in · {output} out per 1M tokens",
+      "noPrice": "Price not listed",
+      "effortLabel": "Effort",
+      "effortHint": "How long the model reasons before it answers.",
+      "effort": "Effort: {effort}",
+      "efforts": {
+        "default": "Default",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      }
     }
   },
   "onboarding": {
