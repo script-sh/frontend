@@ -40,6 +40,7 @@ export const queryKeys = {
   tags: (workspace: string | null) => ['tags', workspace] as const,
   overview: (workspace: string | null) => ['playbooks', 'overview', workspace] as const,
   workspaces: ['workspaces'] as const,
+  organizations: ['organizations'] as const,
   workspaceMembers: (id: string) => ['workspace-members', id] as const,
   workspaceInvitations: (id: string) => ['workspace-invitations', id] as const,
   invitation: (token: string) => ['invitation', token] as const,

@@ -1729,7 +1729,8 @@
     "personalSubtitle": "Your own AI clients and models, acting only for you.",
     "groups": {
       "personal": "Personal",
-      "teams": "Teams"
+      "teams": "Teams",
+      "noTeams": "No teams yet"
     },
     "console": "Console {name}",
     "orgMembers": {
@@ -1763,8 +1764,7 @@
       "decline": "Not now",
       "missing": "Open the link from the invitation email.",
       "joined": "You are in {name}.",
-      "askAdmin": "Ask an admin to add you to a team.",
-      "openTeam": "Open my team"
+      "askAdmin": "Ask an admin to add you to a team."
     }
   },
   "fleet": {

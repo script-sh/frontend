@@ -24,6 +24,7 @@ export function useAddTeamMember(workspaceId: string) {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceMembers(workspaceId) })
       void queryClient.invalidateQueries({ queryKey: queryKeys.workspaces })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.organizations })
     },
   })
   return {

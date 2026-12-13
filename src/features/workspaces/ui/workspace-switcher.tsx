@@ -24,7 +24,7 @@ import { workspaceErrorKey } from '../model/error-message'
 import { groupWorkspaces } from '../model/groups'
 import { sectionAfterSwitch } from '../model/section'
 import { useOpenConsole } from '../model/use-open-console'
-import { useCurrentWorkspace, useSwitchWorkspace } from '../model/use-workspaces'
+import { useCurrentWorkspace, useOrganizations, useSwitchWorkspace } from '../model/use-workspaces'
 import { CreateTeamDialog } from './create-team-dialog'
 import { TeamMark } from './namespace-mark'
 
@@ -37,7 +37,11 @@ export function WorkspaceSwitcher({ className }: { className?: string }): ReactN
   const switchWorkspace = useSwitchWorkspace()
   const handoff = useOpenConsole()
   const [creating, setCreating] = useState(false)
-  const groups = useMemo(() => groupWorkspaces(workspaces ?? []), [workspaces])
+  const organizations = useOrganizations()
+  const groups = useMemo(
+    () => groupWorkspaces(workspaces ?? [], organizations ?? []),
+    [workspaces, organizations],
+  )
   const consoleOrganizations = consoleEnabled
     ? groups.organizations.filter((group) => managesOrganization(group.role))
     : []
@@ -116,7 +120,13 @@ export function WorkspaceSwitcher({ className }: { className?: string }): ReactN
             {groups.organizations.map((group) => (
               <Fragment key={group.id}>
                 <MenuLabel className="truncate">{group.name}</MenuLabel>
-                {group.teams.map(item)}
+                {group.teams.length === 0 ? (
+                  <span className="block px-2 py-1.5 text-body-small text-fg-subtle">
+                    {t('groups.noTeams')}
+                  </span>
+                ) : (
+                  group.teams.map(item)
+                )}
               </Fragment>
             ))}
           </MenuRadioGroup>

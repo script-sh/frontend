@@ -44,3 +44,38 @@ describe('groupWorkspaces', () => {
     expect(groups.organizations).toHaveLength(2)
   })
 })
+
+describe('groupWorkspaces with the organisations list', () => {
+  const organization = (id: string, name: string, role: 'owner' | 'admin' | 'member') => ({
+    id,
+    name,
+    role,
+    member_count: 1,
+    team_count: 0,
+    created_at: '2026-10-30T00:00:00Z',
+  })
+
+  it('gives an organisation with no visible teams its own empty group', () => {
+    const groups = groupWorkspaces([], [organization('o1', 'Acme', 'member')])
+    expect(groups.organizations).toEqual([{ id: 'o1', name: 'Acme', role: 'member', teams: [] }])
+  })
+
+  it('takes the role from the organisation and orders teams by name', () => {
+    const groups = groupWorkspaces(
+      [inOrganization('t1', 'Infra', 'Acme', 'o1'), inOrganization('t2', 'data', 'Acme', 'o1')],
+      [organization('o1', 'Acme', 'admin')],
+    )
+    expect(groups.organizations).toHaveLength(1)
+    expect(groups.organizations[0]?.role).toBe('admin')
+    expect(groups.organizations[0]?.teams.map((w) => w.id)).toEqual(['t2', 't1'])
+  })
+
+  it('still groups a team whose organisation is missing from the list', () => {
+    const groups = groupWorkspaces(
+      [inOrganization('t1', 'Infra', 'Ghost', 'o9')],
+      [organization('o1', 'Acme', 'owner')],
+    )
+    expect(groups.organizations.map((g) => g.id)).toEqual(['o1', 'o9'])
+    expect(groups.organizations[1]).toMatchObject({ name: 'Ghost', role: 'member' })
+  })
+})

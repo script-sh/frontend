@@ -13,6 +13,7 @@ export function useCreateTeam(onCreated: (team: Workspace) => void) {
     mutationFn: postWorkspace,
     onSuccess: async (created) => {
       select(created.id)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.organizations })
       await queryClient.invalidateQueries({ queryKey: queryKeys.workspaces })
       onCreated(created)
     },

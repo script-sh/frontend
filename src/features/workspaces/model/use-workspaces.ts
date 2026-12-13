@@ -4,7 +4,13 @@ import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSession } from '@/features/session'
 import type { ApiError } from '@/shared/lib/http/api-error'
 import { queryKeys } from '@/shared/lib/query/query-keys'
-import { getWorkspaces, type Workspace, type WorkspaceRole } from '../api/workspaces'
+import {
+  getOrganizations,
+  getWorkspaces,
+  type Organization,
+  type Workspace,
+  type WorkspaceRole,
+} from '../api/workspaces'
 import { resolveCurrent, scopeOf, storeWorkspace, useStoredWorkspace } from './current-workspace'
 
 export function workspacesQueryOptions() {
@@ -13,6 +19,18 @@ export function workspacesQueryOptions() {
     queryFn: getWorkspaces,
     staleTime: 30_000,
   })
+}
+
+export function organizationsQueryOptions() {
+  return queryOptions<{ items: Organization[] }, ApiError>({
+    queryKey: queryKeys.organizations,
+    queryFn: getOrganizations,
+    staleTime: 30_000,
+  })
+}
+
+export function useOrganizations(): Organization[] | undefined {
+  return useQuery(organizationsQueryOptions()).data?.items
 }
 
 export type CurrentWorkspace = {

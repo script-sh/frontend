@@ -50,8 +50,10 @@ export type WorkspaceAdmin = {
 export function useWorkspaceAdmin(id: string, canManage: boolean, isTeam: boolean): WorkspaceAdmin {
   const queryClient = useQueryClient()
   const { select } = useCurrentWorkspace()
-  const refreshWorkspaces = (): void =>
+  const refreshWorkspaces = (): void => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.workspaces })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.organizations })
+  }
   const refreshMembers = (): void => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceMembers(id) })
     refreshWorkspaces()

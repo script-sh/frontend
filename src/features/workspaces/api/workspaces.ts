@@ -49,6 +49,10 @@ export function getWorkspaces(): Promise<{ items: Workspace[] }> {
   return apiJson<{ items: Workspace[] }>({ path: apiPaths.workspaces, auth: 'required' })
 }
 
+export function getOrganizations(): Promise<{ items: Organization[] }> {
+  return apiJson<{ items: Organization[] }>({ path: apiPaths.organizations, auth: 'required' })
+}
+
 export function postWorkspace(name: string): Promise<Workspace> {
   return apiJson<Workspace>({
     path: apiPaths.workspaces,

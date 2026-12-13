@@ -156,6 +156,7 @@ export const apiPaths: {
   accessTokens: ApiPath
   accessToken(id: number): ApiPath
   workspaces: ApiPath
+  organizations: ApiPath
   workspace(id: string): ApiPath
   workspaceRestore(id: string): ApiPath
   workspaceMembers(id: string): ApiPath
@@ -337,6 +338,7 @@ export const apiPaths: {
   accessTokens: path('/users/me/tokens'),
   accessToken: (id) => path(`/users/me/tokens/${encodeURIComponent(String(id))}`),
   workspaces: path('/workspaces'),
+  organizations: path('/organizations'),
   workspace: (id) => path(`/workspaces/${encodeURIComponent(id)}`),
   workspaceRestore: (id) => path(`/workspaces/${encodeURIComponent(id)}/restore`),
   workspaceMembers: (id) => path(`/workspaces/${encodeURIComponent(id)}/members`),

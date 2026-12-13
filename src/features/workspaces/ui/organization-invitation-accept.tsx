@@ -20,11 +20,11 @@ import {
   type Workspace,
 } from '../api/workspaces'
 import { workspaceErrorKey } from '../model/error-message'
-import { type InvitationLanding, invitationLanding } from '../model/organization-invitation-result'
+import { invitationLanding } from '../model/organization-invitation-result'
 import { asApiError } from '../model/use-workspace-admin'
 import { useCurrentWorkspace } from '../model/use-workspaces'
 
-type Joined = { result: OrganizationInvitationResult; landing: InvitationLanding }
+type Joined = { result: OrganizationInvitationResult }
 
 const SECTION =
   'flex flex-col gap-4 rounded-large border border-border-default bg-default p-5 shadow-[var(--shadow-resting-medium)] sm:p-6'
@@ -47,16 +47,19 @@ export function OrganizationInvitationAccept({ token }: { token: string }): Reac
   const accept = useMutation({
     mutationFn: () => postOrganizationInvitationAccept(token),
     onSuccess: async (result) => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.workspaces })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.workspaces }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.organizations }),
+      ])
       void queryClient.invalidateQueries({ queryKey: ['playbooks'] })
       const workspaces = queryClient.getQueryData<{ items: Workspace[] }>(queryKeys.workspaces)
       const landing = invitationLanding(result, workspaces?.items ?? [])
-      if (landing.kind === 'team') {
+      if (landing.kind !== 'home') {
         select(landing.workspaceId)
         router.push(routes.workspace(landing.workspaceId))
         return
       }
-      setJoined({ result, landing })
+      setJoined({ result })
     },
   })
   const acceptError = asApiError(accept.error)
@@ -76,25 +79,13 @@ export function OrganizationInvitationAccept({ token }: { token: string }): Reac
       )
     }
     if (joined !== null) {
-      const { landing, result } = joined
+      const { result } = joined
       return (
         <section className={SECTION}>
           <p className="m-0 text-body-large">{t('joined', { name: result.organization.name })}</p>
           <p className="m-0 text-body-small text-fg-muted">{t('askAdmin')}</p>
           <div>
-            {landing.kind === 'organization-team' ? (
-              <Button
-                variant="primary"
-                onClick={() => {
-                  select(landing.workspaceId)
-                  router.push(routes.home())
-                }}
-              >
-                {t('openTeam')}
-              </Button>
-            ) : (
-              <Link href={routes.home()}>{root('errors.goHome')}</Link>
-            )}
+            <Link href={routes.home()}>{root('errors.goHome')}</Link>
           </div>
         </section>
       )

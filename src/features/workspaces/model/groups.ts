@@ -1,4 +1,4 @@
-import type { OrganizationRole, Workspace } from '../api/workspaces'
+import type { Organization, OrganizationRole, Workspace } from '../api/workspaces'
 
 export type OrganizationGroup = {
   id: string
@@ -16,10 +16,16 @@ export type WorkspaceGroups = {
 const byName = (a: { name: string }, b: { name: string }): number =>
   a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
 
-export function groupWorkspaces(workspaces: readonly Workspace[]): WorkspaceGroups {
+export function groupWorkspaces(
+  workspaces: readonly Workspace[],
+  organizationList: readonly Organization[] = [],
+): WorkspaceGroups {
   const personal: Workspace[] = []
   const teams: Workspace[] = []
   const organizations = new Map<string, OrganizationGroup>()
+  for (const { id, name, role } of organizationList) {
+    organizations.set(id, { id, name, role, teams: [] })
+  }
   for (const workspace of workspaces) {
     if (workspace.kind === 'personal') {
       personal.push(workspace)
