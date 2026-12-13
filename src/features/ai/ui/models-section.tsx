@@ -319,7 +319,7 @@ export function ModelsSection({
   adding: AddState
   onAdd: () => void
   onAddingChange: (open: boolean) => void
-  onConnectKey: () => void
+  onConnectKey: (() => void) | null
 }): ReactNode {
   const t = useTranslations('aiSettings.models')
   const queryClient = useQueryClient()
@@ -437,10 +437,14 @@ export function ModelsSection({
           allowed={items}
           providers={providerItems.filter((provider) => !provider.disabled)}
           refresh={refresh}
-          onConnectKey={() => {
-            onAddingChange(false)
-            onConnectKey()
-          }}
+          onConnectKey={
+            onConnectKey === null
+              ? null
+              : () => {
+                  onAddingChange(false)
+                  onConnectKey()
+                }
+          }
         />
       ) : null}
     </AiSection>

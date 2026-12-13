@@ -7,6 +7,7 @@ import {
   Bot,
   Box,
   Brain,
+  Building2,
   ChartColumn,
   ChartPie,
   Check,
@@ -204,6 +205,7 @@ export const IconChevronUp = createIcon(ChevronUp)
 export const IconFingerprint = createIcon(Fingerprint)
 export const IconRows = createIcon(Rows3)
 export const IconBrain = createIcon(Brain)
+export const IconBuilding = createIcon(Building2)
 export const IconRefresh = createIcon(RefreshCw)
 export const IconStar = createIcon(Star)
 export const IconBot = createIcon(Bot)

@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { useSession } from '@/features/session'
+import { consoleEnabled } from '@/shared/config/console'
 import { routes } from '@/shared/config/routes'
 import { useRouter, useSearchParams } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
@@ -18,13 +19,21 @@ import { Link } from '@/shared/ui/link'
 import { Select } from '@/shared/ui/select'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { UnderlineNav, UnderlineNavItem } from '@/shared/ui/underline-nav'
-import type { Member, Workspace, WorkspaceKind, WorkspaceRole } from '../api/workspaces'
+import type {
+  Member,
+  Workspace,
+  WorkspaceKind,
+  WorkspaceOrganization,
+  WorkspaceRole,
+} from '../api/workspaces'
 import { workspaceErrorKey } from '../model/error-message'
 import { allows, grantableRoles, invitableRoles, outranks } from '../model/roles'
 import { useWorkspaceAdmin, type WorkspaceAdmin } from '../model/use-workspace-admin'
 import { useCurrentWorkspace } from '../model/use-workspaces'
 import { MachineTokensSection } from './machine-tokens-section'
 import { NotificationsSection } from './notifications-section'
+import { OrganizationMembersSection } from './organization-members-section'
+import { OrganizationUpgradeCard } from './organization-upgrade-card'
 import {
   ActivitySection,
   NetworkRulesSection,
@@ -365,7 +374,12 @@ export function WorkspaceSettingsSkeleton(): ReactNode {
   )
 }
 
-export type AiTabContext = { workspaceId: string; canEdit: boolean; perPerson: boolean }
+export type AiTabContext = {
+  workspaceId: string
+  canEdit: boolean
+  perPerson: boolean
+  organization: WorkspaceOrganization | null
+}
 
 type WorkspaceTab = 'members' | 'machines' | 'policy' | 'notifications' | 'ai'
 
@@ -402,8 +416,9 @@ function Loaded({
 }): ReactNode {
   const t = useTranslations('workspaces')
   const session = useSession()
-  const isOrganization = workspace.kind === 'organization'
-  const admin = useWorkspaceAdmin(workspace.id, allows(workspace.role, 'manage'), isOrganization)
+  const isTeam = workspace.kind === 'team'
+  const organization = workspace.organization
+  const admin = useWorkspaceAdmin(workspace.id, allows(workspace.role, 'manage'), isTeam)
   const selfId = session.status === 'authenticated' ? (session.user?.id ?? null) : null
   const manages = allows(workspace.role, 'manage')
   const tabs = workspaceTabs(workspace.role, workspace.kind)
@@ -417,12 +432,17 @@ function Loaded({
     <>
       <header className="flex flex-col gap-1.5">
         <h1 className="m-0 flex items-center gap-3 text-title-page">
-          {isOrganization ? workspace.name : t('personal')}
+          {isTeam ? workspace.name : t('personal')}
           <Badge>{t(`roles.${workspace.role}`)}</Badge>
         </h1>
         <p className="m-0 text-body-medium text-fg-muted">
-          {isOrganization
-            ? t('settings.subtitle', { count: workspace.member_count })
+          {isTeam
+            ? organization === null
+              ? t('settings.subtitle', { count: workspace.member_count })
+              : t('settings.subtitleInOrganization', {
+                  count: workspace.member_count,
+                  organization: organization.name,
+                })
             : t('personalSubtitle')}
         </p>
       </header>
@@ -444,9 +464,19 @@ function Loaded({
           <div data-spotlight="members">
             <MembersSection workspace={workspace} admin={admin} selfId={selfId} />
           </div>
-          {manages ? (
+          {manages && organization === null ? (
             <div data-spotlight="invitations">
               <InvitationsSection workspace={workspace} admin={admin} />
+            </div>
+          ) : null}
+          {manages && organization !== null ? (
+            <div data-spotlight="invitations">
+              <OrganizationMembersSection
+                workspaceId={workspace.id}
+                workspaceRole={workspace.role}
+                organization={organization}
+                teamMembers={admin.members}
+              />
             </div>
           ) : null}
           {manages ? (
@@ -458,6 +488,9 @@ function Loaded({
             <div data-spotlight="danger_zone">
               <DangerSection workspace={workspace} admin={admin} />
             </div>
+          ) : null}
+          {consoleEnabled && organization === null && allows(workspace.role, 'own') ? (
+            <OrganizationUpgradeCard />
           ) : null}
         </>
       ) : null}
@@ -494,6 +527,7 @@ function Loaded({
             workspaceId: workspace.id,
             canEdit: manages,
             perPerson: workspace.kind !== 'personal',
+            organization,
           })
         : null}
     </>

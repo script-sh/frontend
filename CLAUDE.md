@@ -402,6 +402,21 @@ link start, and read from the server for link start and finish) says to verify f
 lands on the key field). The verify-email page and the code step of `/login/code` say that a first verification removes
 providers, tokens and two-factor (and by code the password and other sessions).
 
+**`feature/org-app`** (`.plans/CONSOLE_UX_PLAN.md` §2-§6; `script-sh/monolith` `ORGANIZATIONS_SPEC` r5 and the handoff):
+workspace `kind` is `personal | team` and `workspace.organization` is `{id, name, role} | null`. The switcher groups
+*Personal*, *Teams* and one group per organisation (`groupWorkspaces`), shows the organisation tile as a badge on its teams'
+mark, and offers **Create team** only; organisations are created in Console. `NEXT_PUBLIC_CONSOLE_URL` (empty = unset)
+switches every Console link on: **Console <name>** for organisation owners and admins, **Console** beside the read-only
+*Keys provided by <org>* row of a managed team's AI tab, *Several teams? Create an organization* under a standalone team's
+Members (owners), and the *For a company* card. They all go through `useOpenConsole`: `POST /auth/handoff`, then the browser
+moves to the returned `url` only when it is on Console's origin (`consoleDestination`, which also puts `next` in the
+fragment). A team in an organisation adds people from the organisation (`OrganizationMembersSection`, `POST
+/workspaces/{id}/members`) and has no email invitation form or key controls (`409 organization_managed`).
+`/invite/organization?token=` is `OrganizationInvitationAccept`. `/welcome` (`widgets/welcome`) asks *Only me / With a team /
+For a company* once, when `onboarding_intent` is `null` and the person belongs to no team (the proxy for "came through an
+invitation"); `FirstServerOffer` sends them there before the connect step, and every answer, skip included (`solo`), is
+stored with `PUT /users/me/onboarding-intent`.
+
 `docs/planning/STATE.md` describes the world before any code was written and is kept only for the
 reasoning behind stages ① and ②; it is not a current status.
 
@@ -441,6 +456,8 @@ and is used as `var(--…)`, never as a literal.
 | `/oauth/[provider]` | `OAuthReturn` — where GitHub and Google send the browser back | auth layout |
 | `/workspaces/[id]?tab=` | `WorkspacePage` (`widgets/workspace-page`) → `WorkspaceSettings` — six tabs: Members (with rename and deletion at the bottom), Server tokens, Operators, Policy, Notifications (with the activity log), AI (providers with *which model does what* inside, then spending limits). The old `?tab=general` opens Members and `?tab=activity` Notifications | — |
 | `/invite?token=` | `InvitationAccept` | — |
+| `/invite/organization?token=` | `OrganizationInvitationAccept` | — |
+| `/welcome` | `Welcome` (`widgets/welcome`) — the first-run question | full screen |
 | `/fleet?q=&selector=&status=&page=` | `FleetList` — the current workspace's machines | — |
 | `/fleet/[id]?tab=` | `MachinePage` (`widgets/machine-page`) → `MachineDetail` — facts, labels, revoke, jobs | — |
 | `/workspaces/[id]/operators/[operatorId]` | `OperatorPage` — bounds, pause, revoke, keys, audit | — |
@@ -586,7 +603,7 @@ pnpm test:e2e       # playwright; needs ../monolith running
 ```
 
 `.env.local`, from `.env.example` — `env.ts` refuses to boot without the first; the second is
-optional (the MCP address shown when an operator's key is created; empty counts as unset):
+optional (the MCP address shown when an operator's key is created, and the address of Console, `NEXT_PUBLIC_CONSOLE_URL`, which switches the Console links on; empty counts as unset):
 
 ```
 NEXT_PUBLIC_API_URL=http://localhost:8000

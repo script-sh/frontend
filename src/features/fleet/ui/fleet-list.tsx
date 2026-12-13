@@ -40,7 +40,7 @@ function EnrolAction({ workspace }: { workspace: Workspace | undefined }): React
         <Link href={routes.connect()} variant="plain" tabIndex={-1}>
           <Button variant="primary">{t('emptyConnect')}</Button>
         </Link>
-        {workspace.kind === 'organization' ? (
+        {workspace.kind === 'team' ? (
           <Link
             href={routes.workspace(workspace.id, { tab: 'machines' })}
             variant="plain"

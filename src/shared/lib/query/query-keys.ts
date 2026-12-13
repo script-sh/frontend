@@ -40,9 +40,13 @@ export const queryKeys = {
   tags: (workspace: string | null) => ['tags', workspace] as const,
   overview: (workspace: string | null) => ['playbooks', 'overview', workspace] as const,
   workspaces: ['workspaces'] as const,
+  organizations: ['organizations'] as const,
   workspaceMembers: (id: string) => ['workspace-members', id] as const,
   workspaceInvitations: (id: string) => ['workspace-invitations', id] as const,
   invitation: (token: string) => ['invitation', token] as const,
+  organizationInvitation: (token: string) => ['organization-invitation', token] as const,
+  organizationMembers: (organizationId: string) =>
+    ['organization-members', organizationId] as const,
   machineTokens: (workspaceId: string) => ['machine-tokens', workspaceId] as const,
   machines: (playbookId: string) => ['playbook-machines', playbookId] as const,
   vulnerabilities: (playbookId: string) => ['playbook-vulnerabilities', playbookId] as const,

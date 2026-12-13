@@ -3,6 +3,8 @@ import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson } from '@/shared/lib/http/client'
 import { queryKeys } from '@/shared/lib/query/query-keys'
 
+export type OnboardingIntent = 'solo' | 'team' | 'company'
+
 export type UserResponse = {
   id: number
   email: string
@@ -11,6 +13,7 @@ export type UserResponse = {
   created_at: string
   has_password: boolean
   username_claimed: boolean
+  onboarding_intent?: OnboardingIntent | null
 }
 
 export type SessionStatusResponse = { authenticated: boolean; user?: UserResponse | null }

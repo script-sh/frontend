@@ -5,7 +5,7 @@ import type { StepResponse } from './types'
 export type CatalogItem = {
   playbook_id: string
   title: string
-  author: { kind: 'user' | 'organization'; name: string }
+  author: { kind: 'user' | 'team'; name: string }
   tags: string[]
   targets: string[]
   version_id: string

@@ -44,6 +44,7 @@ jobs:
           build-args: |
             NEXT_PUBLIC_API_URL=${{ vars.API_ORIGIN }}
             NEXT_PUBLIC_MCP_URL=${{ vars.MCP_ORIGIN }}
+            NEXT_PUBLIC_CONSOLE_URL=${{ vars.CONSOLE_ORIGIN }}
             GCS_LOGO_BUCKET=${{ vars.GCS_LOGO_BUCKET }}
             GCS_LOGO_OBJECT_LIGHT=${{ vars.GCS_LOGO_OBJECT_LIGHT }}
             GCS_LOGO_OBJECT_DARK=${{ vars.GCS_LOGO_OBJECT_DARK }}

@@ -16,7 +16,7 @@ export function useAssistantState(workspaceId: string | null) {
   return useQuery<AssistantState, ApiError>({
     queryKey: queryKeys.assistant(workspaceId ?? ''),
     queryFn: () => getAssistant(workspaceId ?? ''),
-    enabled: workspaceId !== null,
+    enabled: workspaceId !== null && workspaceId !== '',
     staleTime: STALE_MS,
   })
 }

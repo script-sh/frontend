@@ -156,6 +156,7 @@ export const apiPaths: {
   accessTokens: ApiPath
   accessToken(id: number): ApiPath
   workspaces: ApiPath
+  organizations: ApiPath
   workspace(id: string): ApiPath
   workspaceRestore(id: string): ApiPath
   workspaceMembers(id: string): ApiPath
@@ -197,6 +198,11 @@ export const apiPaths: {
   playbookMachineTimeline(id: string, identity: string): ApiPath
   invitationInspect: ApiPath
   invitationAccept: ApiPath
+  organizationInvitationInspect: ApiPath
+  organizationInvitationAccept: ApiPath
+  organizationMembers(organizationId: string): ApiPath
+  authHandoff: ApiPath
+  onboardingIntent: ApiPath
 } = {
   checkEmail: path('/auth/check-email'),
   session: path('/auth/session'),
@@ -332,6 +338,7 @@ export const apiPaths: {
   accessTokens: path('/users/me/tokens'),
   accessToken: (id) => path(`/users/me/tokens/${encodeURIComponent(String(id))}`),
   workspaces: path('/workspaces'),
+  organizations: path('/organizations'),
   workspace: (id) => path(`/workspaces/${encodeURIComponent(id)}`),
   workspaceRestore: (id) => path(`/workspaces/${encodeURIComponent(id)}/restore`),
   workspaceMembers: (id) => path(`/workspaces/${encodeURIComponent(id)}/members`),
@@ -413,6 +420,12 @@ export const apiPaths: {
     ),
   invitationInspect: path('/invitations/inspect'),
   invitationAccept: path('/invitations/accept'),
+  organizationInvitationInspect: path('/organization-invitations/inspect'),
+  organizationInvitationAccept: path('/organization-invitations/accept'),
+  organizationMembers: (organizationId) =>
+    path(`/organizations/${encodeURIComponent(organizationId)}/members`),
+  authHandoff: path('/auth/handoff'),
+  onboardingIntent: path('/users/me/onboarding-intent'),
 }
 
 export const originPaths: { installScript: ApiPath } = {

@@ -37,6 +37,7 @@ export function InvitationAccept({ token }: { token: string }): ReactNode {
     onSuccess: (joined) => {
       select(joined.id)
       void queryClient.invalidateQueries({ queryKey: queryKeys.workspaces })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.organizations })
       void queryClient.invalidateQueries({ queryKey: ['playbooks'] })
       router.push(routes.workspace(joined.id))
     },

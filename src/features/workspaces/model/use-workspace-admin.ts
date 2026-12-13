@@ -47,15 +47,13 @@ export type WorkspaceAdmin = {
   lifecycleError: ApiError | null
 }
 
-export function useWorkspaceAdmin(
-  id: string,
-  canManage: boolean,
-  isOrganization: boolean,
-): WorkspaceAdmin {
+export function useWorkspaceAdmin(id: string, canManage: boolean, isTeam: boolean): WorkspaceAdmin {
   const queryClient = useQueryClient()
   const { select } = useCurrentWorkspace()
-  const refreshWorkspaces = (): void =>
+  const refreshWorkspaces = (): void => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.workspaces })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.organizations })
+  }
   const refreshMembers = (): void => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceMembers(id) })
     refreshWorkspaces()
@@ -66,12 +64,12 @@ export function useWorkspaceAdmin(
   const members = useQuery({
     queryKey: queryKeys.workspaceMembers(id),
     queryFn: () => getMembers(id),
-    enabled: isOrganization,
+    enabled: isTeam,
   })
   const invitations = useQuery({
     queryKey: queryKeys.workspaceInvitations(id),
     queryFn: () => getInvitations(id),
-    enabled: canManage && isOrganization,
+    enabled: canManage && isTeam,
   })
 
   const rename = useMutation({

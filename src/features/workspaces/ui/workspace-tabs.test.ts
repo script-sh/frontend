@@ -6,11 +6,11 @@ describe('workspaceTabs', () => {
     ['viewer', ['members']],
     ['editor', ['members']],
   ] as const)('shows a %s only the members tab, the one it can use', (role, tabs) => {
-    expect(workspaceTabs(role, 'organization')).toEqual(tabs)
+    expect(workspaceTabs(role, 'team')).toEqual(tabs)
   })
 
   it('shows an admin every tab, members first because it is the default', () => {
-    expect(workspaceTabs('admin', 'organization')).toEqual([
+    expect(workspaceTabs('admin', 'team')).toEqual([
       'members',
       'machines',
       'policy',

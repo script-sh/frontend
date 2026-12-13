@@ -2,7 +2,14 @@ import { apiPaths } from '@/shared/config/api-paths'
 import { apiJson, apiVoid } from '@/shared/lib/http/client'
 
 export type WorkspaceRole = 'owner' | 'admin' | 'editor' | 'viewer'
-export type WorkspaceKind = 'personal' | 'organization'
+export type WorkspaceKind = 'personal' | 'team'
+export type OrganizationRole = 'owner' | 'admin' | 'member'
+
+export type WorkspaceOrganization = {
+  id: string
+  name: string
+  role: OrganizationRole | null
+}
 
 export type Workspace = {
   id: string
@@ -11,6 +18,7 @@ export type Workspace = {
   role: WorkspaceRole
   member_count: number
   created_at: string
+  organization: WorkspaceOrganization | null
 }
 
 export type Member = {
@@ -39,6 +47,10 @@ export type InvitationPreview = {
 
 export function getWorkspaces(): Promise<{ items: Workspace[] }> {
   return apiJson<{ items: Workspace[] }>({ path: apiPaths.workspaces, auth: 'required' })
+}
+
+export function getOrganizations(): Promise<{ items: Organization[] }> {
+  return apiJson<{ items: Organization[] }>({ path: apiPaths.organizations, auth: 'required' })
 }
 
 export function postWorkspace(name: string): Promise<Workspace> {
@@ -129,6 +141,93 @@ export function postInvitationAccept(token: string): Promise<Workspace> {
     path: apiPaths.invitationAccept,
     method: 'POST',
     body: { token },
+    auth: 'required',
+  })
+}
+
+export type OrganizationMember = {
+  user_id: number
+  username: string | null
+  email: string | null
+  role: OrganizationRole
+  team_ids: string[]
+  joined_at: string
+}
+
+export type Organization = {
+  id: string
+  name: string
+  role: OrganizationRole
+  member_count: number
+  team_count: number
+  created_at: string
+}
+
+export type OrganizationInvitationPreview = {
+  organization_name: string
+  role: 'admin' | 'member'
+  team_name: string | null
+  invited_by: string | null
+  email: string
+  expires_at: string
+}
+
+export type OrganizationInvitationResult = {
+  organization: Organization
+  team_id: string | null
+  team_granted: boolean
+}
+
+export type Handoff = { code: string; expires_in: number; url: string }
+
+export function getOrganizationMembers(
+  organizationId: string,
+): Promise<{ items: OrganizationMember[] }> {
+  return apiJson<{ items: OrganizationMember[] }>({
+    path: apiPaths.organizationMembers(organizationId),
+    auth: 'required',
+  })
+}
+
+export function postTeamMember(
+  id: string,
+  body: { user_id: number; role: WorkspaceRole },
+): Promise<Member> {
+  return apiJson<Member>({
+    path: apiPaths.workspaceMembers(id),
+    method: 'POST',
+    body,
+    auth: 'required',
+  })
+}
+
+export function postOrganizationInvitationInspect(
+  token: string,
+): Promise<OrganizationInvitationPreview> {
+  return apiJson<OrganizationInvitationPreview>({
+    path: apiPaths.organizationInvitationInspect,
+    method: 'POST',
+    body: { token },
+    auth: 'required',
+  })
+}
+
+export function postOrganizationInvitationAccept(
+  token: string,
+): Promise<OrganizationInvitationResult> {
+  return apiJson<OrganizationInvitationResult>({
+    path: apiPaths.organizationInvitationAccept,
+    method: 'POST',
+    body: { token },
+    auth: 'required',
+  })
+}
+
+export function postHandoff(organizationId: string | null): Promise<Handoff> {
+  return apiJson<Handoff>({
+    path: apiPaths.authHandoff,
+    method: 'POST',
+    body: organizationId === null ? {} : { organization_id: organizationId },
     auth: 'required',
   })
 }
