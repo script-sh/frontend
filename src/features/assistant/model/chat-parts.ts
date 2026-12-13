@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import type { AssistantAccessMode, ChatContext, RawPart } from '../api/assistant'
+import {
+  type ChatChoice,
+  type ChatContext,
+  type ChatMode,
+  NORMAL_CHOICE,
+  type RawPart,
+} from '../api/assistant'
 import { type CardValue, parseCard } from './cards'
 import { isDestination, strictParams } from './destinations'
 import {
@@ -21,7 +27,13 @@ type PartBase = {
 }
 
 type PartBody =
-  | { kind: 'text'; text: string; context: ChatContext | null; accessMode?: AssistantAccessMode }
+  | {
+      kind: 'text'
+      text: string
+      context: ChatContext | null
+      mode: ChatMode
+      targets: readonly string[] | null
+    }
   | { kind: 'handoff'; to: string; task: string }
   | {
       kind: 'tool'
@@ -69,7 +81,8 @@ const textBody = z.object({
   schema: schema1,
   text: z.string(),
   context: z.unknown().optional(),
-  access_mode: z.enum(['read', 'auto']).optional().catch(undefined),
+  mode: z.enum(['ask', 'playbook', 'normal']).optional().catch(undefined),
+  targets: z.array(z.string()).optional().catch(undefined),
 })
 const handoffBody = z.object({ schema: schema1, to: z.string(), task: z.string() })
 const toolBody = z.object({
@@ -110,7 +123,8 @@ function parsedBody(raw: RawPart): PartBody | null {
           kind: 'text',
           text: body.data.text,
           context: contextOf(body.data.context),
-          ...(body.data.access_mode === undefined ? {} : { accessMode: body.data.access_mode }),
+          mode: body.data.mode ?? 'normal',
+          targets: body.data.targets ?? null,
         }
       : null
   }
@@ -228,7 +242,7 @@ export function mergeOptimistic(
   seq: number,
   text: string,
   context: ChatContext | null,
-  accessMode: AssistantAccessMode = 'normal',
+  choice: ChatChoice = NORMAL_CHOICE,
 ): ChatParts {
   if (current.parts.some((part) => part.seq === seq)) return current
   const optimistic: HeldPart = {
@@ -240,7 +254,8 @@ export function mergeOptimistic(
     kind: 'text',
     text,
     context,
-    ...(accessMode === 'normal' ? {} : { accessMode }),
+    mode: choice.mode,
+    targets: choice.mode === 'playbook' ? (choice.targets ?? null) : null,
     via: 'history',
     optimistic: true,
     answersSeq: null,

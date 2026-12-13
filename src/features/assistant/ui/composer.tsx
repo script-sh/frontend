@@ -72,14 +72,10 @@ const DEFAULT_MAX_SECONDS = 120
 export function Composer({
   chat,
   workspaceId,
-  maxLength = MAX_MESSAGE,
-  accessBlocked = false,
   controls,
 }: {
   chat: Chat
   workspaceId: string
-  maxLength?: number | undefined
-  accessBlocked?: boolean
   controls?: ReactNode
 }): ReactNode {
   const t = useTranslations('assistant.composer')
@@ -102,7 +98,7 @@ export function Composer({
       box?.selectionStart ?? text.length,
       box?.selectionEnd ?? text.length,
       spoken,
-      maxLength,
+      MAX_MESSAGE,
     )
     setText(result.text)
     setPendingCaret(result.caret)
@@ -162,8 +158,7 @@ export function Composer({
   const dictating = isBusy(dictation.phase)
   const canSend =
     trimmed.length > 0 &&
-    trimmed.length <= maxLength &&
-    !accessBlocked &&
+    trimmed.length <= MAX_MESSAGE &&
     !chat.sending &&
     cooldown === 0 &&
     !dictating
@@ -187,9 +182,9 @@ export function Composer({
         <p className="m-0 text-body-small text-fg-muted">{t('continues')}</p>
       ) : null}
       {chat.sendError === null ? null : <SendError error={chat.sendError} cooldown={cooldown} />}
-      {trimmed.length > maxLength ? (
+      {trimmed.length > MAX_MESSAGE ? (
         <p role="status" className="m-0 text-body-small text-fg-muted">
-          {t('textTooLong', { limit: maxLength })}
+          {t('textTooLong', { limit: MAX_MESSAGE })}
         </p>
       ) : null}
       <DictationFailure dictation={dictation} />
@@ -202,7 +197,7 @@ export function Composer({
         inputRef={boxRef}
         label={t('label')}
         placeholder={t('placeholder')}
-        maxLength={maxLength}
+        maxLength={MAX_MESSAGE}
         value={text}
         onChange={setText}
         onSend={() => void submit()}

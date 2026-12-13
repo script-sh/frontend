@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
-import type { AssistantAccessMode } from '@/features/assistant'
+import type { ChatMode } from '@/features/assistant'
 import {
   isEveryTarget,
   OS_TARGET_LABEL,
@@ -8,9 +8,8 @@ import {
   type OsTargetValue,
   targetsLabel,
 } from '@/features/playbooks'
-import type { AssistantMode } from '@/shared/config/routes'
 import { cn } from '@/shared/lib/cn'
-import { IconChevronDown, IconFileCode, IconServer, IconSparkle } from '@/shared/ui/icon'
+import { IconChevronDown, IconEye, IconFileCode, IconServer, IconSparkle } from '@/shared/ui/icon'
 import {
   Menu,
   MenuCheckboxItem,
@@ -25,33 +24,29 @@ import {
 const CHIP =
   'inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full px-2.5 py-1.5 text-body-small text-weight-medium hover:bg-hover focus-visible:outline-2 disabled:opacity-60'
 
+const MODE_ICON = { ask: IconEye, playbook: IconFileCode, normal: IconSparkle } as const
+
 export function AssistantComposeOptions({
   mode,
-  access,
-  accessModes,
-  accessBlocked,
-  onAccessChange,
+  modes,
   targets,
   disabled,
   onModeChange,
   onTargetsChange,
 }: {
-  mode: AssistantMode
-  access: AssistantAccessMode
-  accessModes: AssistantAccessMode[]
-  accessBlocked: boolean
-  onAccessChange(value: AssistantAccessMode): void
+  mode: ChatMode
+  modes: readonly ChatMode[]
   targets: OsTargetValue[]
   disabled: boolean
-  onModeChange(value: AssistantMode): void
+  onModeChange(value: ChatMode): void
   onTargetsChange(value: OsTargetValue[]): void
 }): ReactNode {
   const t = useTranslations('assistant.modes')
-  const permissions = useTranslations('assistant.access')
   const playbooks = useTranslations('playbooks')
   const playbook = mode === 'playbook'
   const allTargets = isEveryTarget(targets)
   const targetLabel = targetsLabel(targets, playbooks('anyLinux'))
+  const Icon = MODE_ICON[mode]
 
   return (
     <fieldset
@@ -61,58 +56,31 @@ export function AssistantComposeOptions({
       <Menu modal={false}>
         <MenuTrigger
           type="button"
-          disabled={disabled}
+          disabled={disabled || modes.length < 2}
           aria-label={t('currentMode', { mode: t(mode) })}
-          className={cn(CHIP, playbook ? 'bg-accent-muted text-fg-accent' : 'text-fg-muted')}
+          className={cn(
+            CHIP,
+            mode === 'normal' ? 'text-fg-muted' : 'bg-accent-muted text-fg-accent',
+          )}
         >
-          {playbook ? <IconFileCode /> : <IconSparkle />}
+          <Icon />
           <span>{t(mode)}</span>
-          <IconChevronDown />
+          {modes.length > 1 ? <IconChevronDown /> : null}
         </MenuTrigger>
-        <MenuContent side="top" align="start" sideOffset={10}>
+        <MenuContent side="top" align="start" sideOffset={10} className="max-w-72">
           <MenuLabel>{t('label')}</MenuLabel>
           <MenuRadioGroup
             value={mode}
             onValueChange={(value) => {
-              if (value === 'general' || value === 'playbook') onModeChange(value)
+              const next = modes.find((item) => item === value)
+              if (next !== undefined) onModeChange(next)
             }}
           >
-            <MenuRadioItem value="general">{t('general')}</MenuRadioItem>
-            <MenuRadioItem value="playbook">{t('playbook')}</MenuRadioItem>
-          </MenuRadioGroup>
-        </MenuContent>
-      </Menu>
-      <Menu modal={false}>
-        <MenuTrigger
-          type="button"
-          disabled={disabled || (accessModes.length < 2 && access === 'normal')}
-          aria-label={permissions('current', { mode: permissions(access) })}
-          className={cn(
-            CHIP,
-            access === 'normal' && 'text-fg-muted',
-            access === 'read' && 'bg-accent-muted text-fg-accent',
-            access === 'auto' && 'bg-attention-muted text-fg-attention',
-          )}
-        >
-          <span>{permissions(access)}</span>
-          {accessModes.length > 1 || access !== 'normal' ? <IconChevronDown /> : null}
-        </MenuTrigger>
-        <MenuContent side="top" align="start" sideOffset={10} className="max-w-72">
-          <MenuLabel>{permissions('label')}</MenuLabel>
-          <MenuRadioGroup
-            value={access}
-            onValueChange={(value) => {
-              const next = accessModes.find((item) => item === value)
-              if (next !== undefined) onAccessChange(next)
-            }}
-          >
-            {accessModes.map((item) => (
+            {modes.map((item) => (
               <MenuRadioItem key={item} value={item}>
                 <span className="flex min-w-0 flex-col">
-                  <span>{permissions(item)}</span>
-                  <span className="text-body-small text-fg-muted">
-                    {permissions(`${item}Hint`)}
-                  </span>
+                  <span>{t(item)}</span>
+                  <span className="text-body-small text-fg-muted">{t(`${item}Hint`)}</span>
                 </span>
               </MenuRadioItem>
             ))}
@@ -159,15 +127,6 @@ export function AssistantComposeOptions({
             ))}
           </MenuContent>
         </Menu>
-      ) : null}
-      {accessBlocked ? (
-        <span role="status" className="basis-full px-2.5 text-body-small text-fg-muted">
-          {permissions('unavailable')}
-        </span>
-      ) : access === 'auto' ? (
-        <span className="basis-full px-2.5 text-body-small text-fg-muted">
-          {permissions('autoCommand')}
-        </span>
       ) : null}
     </fieldset>
   )

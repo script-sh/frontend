@@ -9,10 +9,11 @@ import { ApiError } from '@/shared/lib/http/api-error'
 import { normalizeThrown } from '@/shared/lib/http/normalize-error'
 import { queryKeys } from '@/shared/lib/query/query-keys'
 import {
-  type AssistantAccessMode,
+  type ChatChoice,
   type ChatContext,
   getParts,
   getSession,
+  NORMAL_CHOICE,
   openStream,
   postMessage,
   postSession,
@@ -35,11 +36,7 @@ export type Chat = {
   working: boolean
   stopping: boolean
   loadState: LoadState
-  send(
-    text: string,
-    context: ChatContext | null,
-    accessMode?: AssistantAccessMode,
-  ): Promise<boolean>
+  send(text: string, context: ChatContext | null, choice?: ChatChoice): Promise<boolean>
   stop(): void
   sending: boolean
   sendError: ApiError | null
@@ -176,13 +173,12 @@ export function useChat(sessionId: string | null, options: ChatOptions = {}): Ch
   const sendInto = async (
     text: string,
     context: ChatContext | null,
-    accessMode: AssistantAccessMode,
+    choice: ChatChoice,
   ): Promise<void> => {
-    const access: [AssistantAccessMode] | [] = accessMode === 'normal' ? [] : [accessMode]
     if (sessionId === null) {
       if (current === undefined) throw new ApiError({ status: 0, code: 'network', message: '' })
       const created = await withoutContextOnRefusal(context, (sent) =>
-        postSession(current.id, text, sent, ...access),
+        postSession(current.id, text, sent, choice),
       )
       markCreatedHere(created.id)
       client.setQueryData<Session>(queryKeys.assistantSession(created.id), created)
@@ -192,11 +188,11 @@ export function useChat(sessionId: string | null, options: ChatOptions = {}): Ch
       return
     }
     const { seq } = await withoutContextOnRefusal(context, (sent) =>
-      postMessage(sessionId, text, sent, ...access),
+      postMessage(sessionId, text, sent, choice),
     )
     markOwnSeq(sessionId, seq)
     client.setQueryData<ChatParts>(queryKeys.assistantParts(sessionId), (cached) =>
-      mergeOptimistic(cached ?? EMPTY_PARTS, seq, text, context, accessMode),
+      mergeOptimistic(cached ?? EMPTY_PARTS, seq, text, context, choice),
     )
     client.setQueryData<Session>(queryKeys.assistantSession(sessionId), (cached) =>
       cached === undefined ? cached : { ...cached, state: 'active', pause_reason: null },
@@ -210,13 +206,13 @@ export function useChat(sessionId: string | null, options: ChatOptions = {}): Ch
   const send = async (
     text: string,
     context: ChatContext | null,
-    accessMode: AssistantAccessMode = 'normal',
+    choice: ChatChoice = NORMAL_CHOICE,
   ): Promise<boolean> => {
     if (sending) return false
     setSending(true)
     setSendError(null)
     try {
-      await sendInto(text, context, accessMode)
+      await sendInto(text, context, choice)
       return true
     } catch (cause) {
       failWith(asApiError(cause))

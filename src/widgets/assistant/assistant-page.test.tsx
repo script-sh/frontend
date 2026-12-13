@@ -1,8 +1,8 @@
-import { act, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { playbookMessage, useChat } from '@/features/assistant'
+import { useChat } from '@/features/assistant'
 import { offerAssistantStart, peekAssistantStart } from '@/shared/lib/assistant-handoff'
 import { apiJson } from '@/shared/lib/http/client'
 import { renderWithProviders } from '@/shared/lib/test/render-with-providers'
@@ -53,6 +53,7 @@ beforeEach(() => {
     operator_id: 'operator',
     model: 'test',
     allowance: null,
+    modes: ['ask', 'playbook', 'normal'],
   })
   vi.mocked(useChat).mockReturnValue({
     sessionId: null,
@@ -68,8 +69,26 @@ beforeEach(() => {
   })
 })
 
-describe('assistant playbook mode', () => {
-  it('sends a prompt handed over from New playbook exactly once, with its targets', async () => {
+function personPart(mode: 'ask' | 'playbook' | 'normal', targets: string[] | null) {
+  return {
+    seq: 1,
+    turnId: null,
+    role: 'person' as const,
+    agent: null,
+    createdAt: null,
+    kind: 'text' as const,
+    text: 'Draft a playbook',
+    context: null,
+    mode,
+    targets,
+    via: 'history' as const,
+    optimistic: false,
+    answersSeq: null,
+  }
+}
+
+describe('assistant modes', () => {
+  it('sends a prompt handed over from New playbook exactly once, in Playbook with its targets', async () => {
     offerAssistantStart({ text: 'Nginx proxy', targets: ['alpine'] })
     const { unmount } = renderWithProviders(
       <StrictMode>
@@ -78,9 +97,11 @@ describe('assistant playbook mode', () => {
     )
 
     await vi.waitFor(() => expect(send).toHaveBeenCalled())
-    const payload = playbookMessage('Nginx proxy', ['alpine'])
     expect(send).toHaveBeenCalledTimes(1)
-    expect(send).toHaveBeenCalledWith(payload.text, payload.context)
+    expect(send).toHaveBeenCalledWith('Nginx proxy', null, {
+      mode: 'playbook',
+      targets: ['alpine'],
+    })
     expect(peekAssistantStart()).toBeNull()
     unmount()
 
@@ -89,31 +110,31 @@ describe('assistant playbook mode', () => {
     expect(send).toHaveBeenCalledTimes(1)
   })
 
-  it('preserves the prompt when switching modes and sends with the selected targets', async () => {
+  it('keeps the text across a mode switch and sends targets only in Playbook', async () => {
     const user = userEvent.setup()
     renderWithProviders(<AssistantPage sessionId={null} />)
     const input = await screen.findByRole('textbox', { name: 'Message the assistant' })
 
     await user.type(input, 'Show offline machines')
-    await user.click(screen.getByRole('button', { name: 'Mode: Chat' }))
-    await user.click(screen.getByRole('menuitemradio', { name: 'Playbook' }))
+    await user.click(await screen.findByRole('button', { name: 'Mode: Normal' }))
+    await user.click(screen.getByRole('menuitemradio', { name: /^Playbook/ }))
     expect(input).toHaveValue('Show offline machines')
     expect(replace).not.toHaveBeenCalled()
 
     await user.click(screen.getByRole('button', { name: 'Target systems: Any Linux' }))
     await user.click(screen.getByRole('menuitemcheckbox', { name: 'Alpine' }))
     await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Mode: Playbook' }))
+    await user.click(screen.getByRole('menuitemradio', { name: /^Ask/ }))
+    expect(screen.queryByRole('button', { name: /^Target systems/ })).toBeNull()
     await user.click(input)
     await user.keyboard('{Enter}')
-    const payload = playbookMessage('Show offline machines', ['ubuntu', 'debian'])
-    expect(send).toHaveBeenCalledWith(payload.text, payload.context)
-    act(() => vi.mocked(useChat).mock.calls.at(-1)?.[1]?.onCreated?.(session))
-    expect(replace).toHaveBeenCalledWith('/assistant/chat-1?mode=playbook')
+    expect(send).toHaveBeenCalledWith('Show offline machines', null, { mode: 'ask' })
     const options = screen.getByRole('group', { name: 'Message options' })
     expect(input.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('sends Read independently of the playbook task', async () => {
+  it('offers only the modes the status lists and falls back to Normal from one it does not', async () => {
     const user = userEvent.setup()
     vi.mocked(apiJson).mockResolvedValue({
       enabled: true,
@@ -122,48 +143,20 @@ describe('assistant playbook mode', () => {
       operator_id: 'operator',
       model: 'test',
       allowance: null,
-      access_modes: ['normal', 'read'],
+      modes: ['ask', 'normal'],
     })
     renderWithProviders(<AssistantPage sessionId={null} mode="playbook" />)
     const input = await screen.findByRole('textbox', { name: 'Message the assistant' })
+    await user.click(await screen.findByRole('button', { name: 'Mode: Normal' }))
+    expect(screen.queryByRole('menuitemradio', { name: /^Playbook/ })).toBeNull()
+    await user.keyboard('{Escape}')
     await user.type(input, 'Review the playbook')
-    await user.click(screen.getByRole('button', { name: 'Access: Normal' }))
-    expect(screen.queryByRole('menuitemradio', { name: /^Auto/ })).toBeNull()
-    await user.click(screen.getByRole('menuitemradio', { name: /^Read/ }))
-    expect(input).toHaveValue('Review the playbook')
-    expect(screen.getByRole('button', { name: 'Mode: Playbook' })).toBeVisible()
-    await user.click(input)
     await user.keyboard('{Enter}')
-    expect(send).toHaveBeenCalledWith(
-      expect.stringContaining('Review the playbook'),
-      expect.objectContaining({ destination: 'new_playbook' }),
-      'read',
-    )
+    expect(send).toHaveBeenCalledWith('Review the playbook', null, { mode: 'normal' })
   })
 
-  it('sends an explicit Auto rule command without adding OS instructions', async () => {
-    const user = userEvent.setup()
-    vi.mocked(apiJson).mockResolvedValue({
-      enabled: true,
-      usable: true,
-      source: 'workspace',
-      operator_id: 'operator',
-      model: 'test',
-      allowance: null,
-      access_modes: ['normal', 'read', 'auto'],
-    })
-    renderWithProviders(<AssistantPage sessionId={null} mode="playbook" />)
-    const input = await screen.findByRole('textbox', { name: 'Message the assistant' })
-    await user.click(screen.getByRole('button', { name: 'Access: Normal' }))
-    await user.click(screen.getByRole('menuitemradio', { name: /^Auto/ }))
-    await user.type(input, '/apply nginx-staging')
-    await user.keyboard('{Enter}')
-    expect(send).toHaveBeenCalledWith('/apply nginx-staging', null, 'auto')
-  })
-
-  it('restores the mode and target selection when the chat is reopened from the sidebar', async () => {
+  it('restores the mode and targets of the last message when the chat is reopened', async () => {
     const original = vi.mocked(useChat).getMockImplementation()
-    const { text, context } = playbookMessage('Draft a playbook', ['debian'])
     vi.mocked(useChat).mockImplementation((...args) => {
       const base = original?.(...args)
       if (base === undefined) throw new Error('missing test chat')
@@ -171,24 +164,7 @@ describe('assistant playbook mode', () => {
         ...base,
         sessionId: session.id,
         session,
-        parts: {
-          cursor: 1,
-          parts: [
-            {
-              seq: 1,
-              turnId: null,
-              role: 'person',
-              agent: null,
-              createdAt: null,
-              kind: 'text',
-              text,
-              context,
-              via: 'history',
-              optimistic: false,
-              answersSeq: null,
-            },
-          ],
-        },
+        parts: { cursor: 1, parts: [personPart('playbook', ['debian'])] },
       }
     })
 
@@ -197,6 +173,5 @@ describe('assistant playbook mode', () => {
     expect(await screen.findByRole('button', { name: 'Mode: Playbook' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Target systems: Debian' })).toBeVisible()
     expect(await screen.findByText('Draft a playbook')).toBeVisible()
-    expect(screen.queryByText(/OS targets:/)).not.toBeInTheDocument()
   })
 })
