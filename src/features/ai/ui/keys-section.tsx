@@ -532,12 +532,14 @@ export function KeysSection({
   connecting,
   onConnectingChange,
   onConnected,
+  managed,
 }: {
   workspaceId: string
   canEdit: boolean
   connecting: boolean
   onConnectingChange(open: boolean): void
   onConnected: (provider: Provider) => void
+  managed: ReactNode
 }): ReactNode {
   const t = useTranslations('aiSettings.keys')
   const queryClient = useQueryClient()
@@ -564,6 +566,21 @@ export function KeysSection({
   const testModelOf = (provider: Provider): string | null =>
     chat.data?.items.find((entry) => entry.provider_id === provider.id && entry.model !== null)
       ?.model ?? null
+
+  if (managed !== null) {
+    return (
+      <AiSection
+        id="keys"
+        icon={<IconKey size={20} />}
+        title={t('title')}
+        caption={t('caption')}
+        help={t('help')}
+        helpLabel={t('helpLabel')}
+      >
+        {managed}
+      </AiSection>
+    )
+  }
 
   return (
     <AiSection

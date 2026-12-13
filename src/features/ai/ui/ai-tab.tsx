@@ -11,11 +11,13 @@ export function AiTab({
   canEdit,
   perPerson,
   agents,
+  managedKeys = null,
 }: {
   workspaceId: string
   canEdit: boolean
   perPerson: boolean
   agents: ReactNode
+  managedKeys?: ReactNode
 }): ReactNode {
   return (
     <WorkspaceAiSettings
@@ -24,6 +26,7 @@ export function AiTab({
       canEdit={canEdit}
       perPerson={perPerson}
       agents={agents}
+      managedKeys={managedKeys}
     />
   )
 }
@@ -33,11 +36,13 @@ function WorkspaceAiSettings({
   canEdit,
   perPerson,
   agents,
+  managedKeys,
 }: {
   workspaceId: string
   canEdit: boolean
   perPerson: boolean
   agents: ReactNode
+  managedKeys: ReactNode
 }): ReactNode {
   const [connecting, setConnecting] = useState(false)
   const [adding, setAdding] = useState<AddState>({ open: false, source: 'all', nonce: 0 })
@@ -53,7 +58,7 @@ function WorkspaceAiSettings({
         adding={adding}
         onAdd={() => openAdd('all')}
         onAddingChange={(open) => setAdding((current) => ({ ...current, open }))}
-        onConnectKey={() => setConnecting(true)}
+        onConnectKey={managedKeys === null ? () => setConnecting(true) : null}
       />
       <KeysSection
         workspaceId={workspaceId}
@@ -61,6 +66,7 @@ function WorkspaceAiSettings({
         connecting={connecting}
         onConnectingChange={setConnecting}
         onConnected={chooseModels}
+        managed={managedKeys}
       />
       <SpendingSection workspaceId={workspaceId} canEdit={canEdit} perPerson={perPerson} />
       {agents}

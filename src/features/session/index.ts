@@ -1,6 +1,7 @@
 export type { AccessToken } from './model/access-token-store'
 export { accessTokenStore } from './model/access-token-store'
-export type { UserResponse } from './model/session-query'
+export { useStoreOnboardingIntent } from './model/onboarding-intent'
+export type { OnboardingIntent, UserResponse } from './model/session-query'
 export { hardSignOut, signOut } from './model/sign-out'
 export type { SessionState, SessionStatus } from './model/use-session'
 export { useSession } from './model/use-session'

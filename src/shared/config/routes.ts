@@ -77,6 +77,8 @@ export const routes: {
   requests(q?: { state?: 'all' | undefined; page?: number | undefined }): Href
   request(id: string): Href
   invite(q: { token: string }): Href
+  organizationInvite(q: { token: string }): Href
+  welcome(): Href
 } = {
   home: () => href('/'),
   playbooks: (q) => withQuery('/playbooks', { q: q?.q, tag: q?.tag, page: pageParam(q?.page) }),
@@ -136,6 +138,8 @@ export const routes: {
     withQuery(`/playbooks/${encodeURIComponent(id)}/compare`, { base: q?.base, head: q?.head }),
   workspace: (id, q) => withQuery(`/workspaces/${encodeURIComponent(id)}`, { tab: q?.tab }),
   invite: (q) => withQuery('/invite', { token: q.token }),
+  organizationInvite: (q) => withQuery('/invite/organization', { token: q.token }),
+  welcome: () => href('/welcome'),
 }
 
 export const legacyPlaybookList = (search: URLSearchParams): Href | null => {

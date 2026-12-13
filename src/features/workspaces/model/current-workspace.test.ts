@@ -9,8 +9,9 @@ const personal: Workspace = {
   role: 'owner',
   member_count: 1,
   created_at: '2026-10-30T00:00:00Z',
+  organization: null,
 }
-const team: Workspace = { ...personal, id: 'ws-team', kind: 'organization', name: 'Acme' }
+const team: Workspace = { ...personal, id: 'ws-team', kind: 'team', name: 'Acme' }
 
 describe('the current workspace', () => {
   it('falls back to the personal one when the remembered one is gone', () => {

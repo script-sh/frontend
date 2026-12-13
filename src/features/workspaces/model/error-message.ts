@@ -20,6 +20,11 @@ const OWN_CODES = new Set([
   'four_eyes_quorum',
   'invalid_channel',
   'channel_limit',
+  'organization_managed',
+  'not_organization_member',
+  'organization_required',
+  'console_unavailable',
+  'handoff_unavailable',
 ])
 
 export function workspaceErrorKey(error: ApiError): string {

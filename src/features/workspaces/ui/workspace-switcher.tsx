@@ -1,12 +1,13 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { type ReactNode, useState } from 'react'
+import { Fragment, type ReactNode, useMemo, useState } from 'react'
+import { consoleEnabled } from '@/shared/config/console'
 import { routes } from '@/shared/config/routes'
 import { usePathname, useRouter } from '@/shared/i18n/navigation'
+import { translateKey } from '@/shared/i18n/translate-key'
 import { cn } from '@/shared/lib/cn'
-import { identiconCells } from '@/shared/lib/identicon'
-import { IconChevronsUpDown, IconGear, IconPlus } from '@/shared/ui/icon'
+import { IconChevronsUpDown, IconExternal, IconGear, IconPlus } from '@/shared/ui/icon'
 import {
   Menu,
   MenuContent,
@@ -18,56 +19,44 @@ import {
   MenuTrigger,
 } from '@/shared/ui/menu'
 import type { Workspace } from '../api/workspaces'
+import { managesOrganization } from '../model/console-handoff'
+import { workspaceErrorKey } from '../model/error-message'
+import { groupWorkspaces } from '../model/groups'
 import { sectionAfterSwitch } from '../model/section'
+import { useOpenConsole } from '../model/use-open-console'
 import { useCurrentWorkspace, useSwitchWorkspace } from '../model/use-workspaces'
-import { CreateOrganizationDialog } from './create-organization-dialog'
-
-const MARK_COLOR_VAR: readonly string[] = [
-  'var(--avatar-1)',
-  'var(--avatar-2)',
-  'var(--avatar-3)',
-  'var(--avatar-4)',
-  'var(--avatar-5)',
-  'var(--avatar-6)',
-  'var(--avatar-7)',
-  'var(--avatar-8)',
-]
-
-function NamespaceMark({
-  seed,
-  label,
-  size,
-}: {
-  seed: string
-  label: string
-  size: 'small' | 'medium'
-}): ReactNode {
-  const { colorIndex } = identiconCells(seed)
-  const initial = Array.from(label.trim())[0]?.toUpperCase() ?? '·'
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-medium text-fg-onEmphasis text-weight-semibold',
-        size === 'medium' ? 'size-7 text-body-medium' : 'size-5 text-body-small',
-      )}
-      style={{ backgroundColor: MARK_COLOR_VAR[colorIndex] ?? MARK_COLOR_VAR[0] }}
-    >
-      {initial}
-    </span>
-  )
-}
+import { CreateTeamDialog } from './create-team-dialog'
+import { TeamMark } from './namespace-mark'
 
 export function WorkspaceSwitcher({ className }: { className?: string }): ReactNode {
   const t = useTranslations('workspaces')
+  const root = useTranslations()
   const router = useRouter()
   const pathname = usePathname()
   const { workspaces, current } = useCurrentWorkspace()
   const switchWorkspace = useSwitchWorkspace()
+  const handoff = useOpenConsole()
   const [creating, setCreating] = useState(false)
+  const groups = useMemo(() => groupWorkspaces(workspaces ?? []), [workspaces])
+  const consoleOrganizations = consoleEnabled
+    ? groups.organizations.filter((group) => managesOrganization(group.role))
+    : []
 
   const label = (workspace: Pick<Workspace, 'kind' | 'name'>): string =>
     workspace.kind === 'personal' ? t('personal') : workspace.name
+
+  const item = (workspace: Workspace): ReactNode => (
+    <MenuRadioItem key={workspace.id} value={workspace.id}>
+      <TeamMark
+        seed={workspace.id}
+        label={label(workspace)}
+        organization={workspace.organization}
+        size="small"
+      />
+      <span className="min-w-0 flex-1 truncate">{label(workspace)}</span>
+      <span className="text-body-small text-fg-subtle">{t(`roles.${workspace.role}`)}</span>
+    </MenuRadioItem>
+  )
 
   return (
     <>
@@ -84,7 +73,12 @@ export function WorkspaceSwitcher({ className }: { className?: string }): ReactN
           {current === undefined ? (
             <span className="size-7 shrink-0 rounded-medium bg-muted" />
           ) : (
-            <NamespaceMark seed={current.id} label={label(current)} size="medium" />
+            <TeamMark
+              seed={current.id}
+              label={label(current)}
+              organization={current.organization}
+              size="medium"
+            />
           )}
           <span className="flex min-w-0 flex-1 flex-col leading-tight">
             <span className="truncate text-body-medium text-fg-default text-weight-semibold">
@@ -99,7 +93,6 @@ export function WorkspaceSwitcher({ className }: { className?: string }): ReactN
           </span>
         </MenuTrigger>
         <MenuContent align="start" side="bottom" className="w-64">
-          <MenuLabel>{t('switcherLabel')}</MenuLabel>
           <MenuRadioGroup
             value={current?.id ?? ''}
             onValueChange={(id) => {
@@ -108,17 +101,44 @@ export function WorkspaceSwitcher({ className }: { className?: string }): ReactN
               if (next !== null) router.push(next)
             }}
           >
-            {(workspaces ?? []).map((workspace) => (
-              <MenuRadioItem key={workspace.id} value={workspace.id}>
-                <NamespaceMark seed={workspace.id} label={label(workspace)} size="small" />
-                <span className="min-w-0 flex-1 truncate">{label(workspace)}</span>
-                <span className="text-body-small text-fg-subtle">
-                  {t(`roles.${workspace.role}`)}
-                </span>
-              </MenuRadioItem>
+            {groups.personal.length === 0 ? null : (
+              <>
+                <MenuLabel>{t('groups.personal')}</MenuLabel>
+                {groups.personal.map(item)}
+              </>
+            )}
+            {groups.teams.length === 0 ? null : (
+              <>
+                <MenuLabel>{t('groups.teams')}</MenuLabel>
+                {groups.teams.map(item)}
+              </>
+            )}
+            {groups.organizations.map((group) => (
+              <Fragment key={group.id}>
+                <MenuLabel className="truncate">{group.name}</MenuLabel>
+                {group.teams.map(item)}
+              </Fragment>
             ))}
           </MenuRadioGroup>
           <MenuSeparator />
+          {consoleOrganizations.map((group) => (
+            <MenuItem
+              key={group.id}
+              disabled={handoff.pending}
+              onSelect={(event) => {
+                event.preventDefault()
+                handoff.open({ organizationId: group.id, next: null })
+              }}
+            >
+              <IconExternal />
+              <span className="min-w-0 flex-1 truncate">{t('console', { name: group.name })}</span>
+            </MenuItem>
+          ))}
+          {handoff.error === null ? null : (
+            <MenuLabel role="alert" className="text-fg-danger">
+              {translateKey(root, workspaceErrorKey(handoff.error))}
+            </MenuLabel>
+          )}
           {current === undefined ? null : (
             <MenuItem onSelect={() => router.push(routes.workspace(current.id))}>
               <IconGear />
@@ -131,7 +151,7 @@ export function WorkspaceSwitcher({ className }: { className?: string }): ReactN
           </MenuItem>
         </MenuContent>
       </Menu>
-      <CreateOrganizationDialog open={creating} onOpenChange={setCreating} />
+      <CreateTeamDialog open={creating} onOpenChange={setCreating} />
     </>
   )
 }

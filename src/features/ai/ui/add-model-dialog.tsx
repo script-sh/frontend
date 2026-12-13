@@ -342,7 +342,7 @@ export function AddModelDialog({
   allowed: readonly ChatModel[]
   providers: readonly Provider[]
   refresh: () => void
-  onConnectKey: () => void
+  onConnectKey: (() => void) | null
 }): ReactNode {
   const t = useTranslations('aiSettings.add')
   const close = useTranslations('common')
@@ -504,7 +504,7 @@ export function AddModelDialog({
                   <span className="text-body-medium text-fg-muted">
                     {providers.length === 0 ? t('noKeys') : t('noMatch')}
                   </span>
-                  {providers.length === 0 ? (
+                  {providers.length === 0 && onConnectKey !== null ? (
                     <Button size="small" variant="primary" onClick={onConnectKey}>
                       <IconKey />
                       {t('connectKey')}
@@ -553,7 +553,7 @@ export function AddModelDialog({
               ? t('showing', { shown: ROW_LIMIT, total: rows.length })
               : null}
           </span>
-          {providers.length === 0 ? null : (
+          {providers.length === 0 || onConnectKey === null ? null : (
             <Button size="small" variant="invisible" onClick={onConnectKey}>
               <IconKey />
               {t('connectKey')}

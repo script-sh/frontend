@@ -197,6 +197,11 @@ export const apiPaths: {
   playbookMachineTimeline(id: string, identity: string): ApiPath
   invitationInspect: ApiPath
   invitationAccept: ApiPath
+  organizationInvitationInspect: ApiPath
+  organizationInvitationAccept: ApiPath
+  organizationMembers(organizationId: string): ApiPath
+  authHandoff: ApiPath
+  onboardingIntent: ApiPath
 } = {
   checkEmail: path('/auth/check-email'),
   session: path('/auth/session'),
@@ -413,6 +418,12 @@ export const apiPaths: {
     ),
   invitationInspect: path('/invitations/inspect'),
   invitationAccept: path('/invitations/accept'),
+  organizationInvitationInspect: path('/organization-invitations/inspect'),
+  organizationInvitationAccept: path('/organization-invitations/accept'),
+  organizationMembers: (organizationId) =>
+    path(`/organizations/${encodeURIComponent(organizationId)}/members`),
+  authHandoff: path('/auth/handoff'),
+  onboardingIntent: path('/users/me/onboarding-intent'),
 }
 
 export const originPaths: { installScript: ApiPath } = {

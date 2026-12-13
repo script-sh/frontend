@@ -9,6 +9,7 @@ export {
   TOKEN_HOURS,
   TOKEN_SERVERS,
 } from './model/first-server'
+export { intentChoices, welcomeDue } from './model/intent'
 export { offerConnect, skipConnect, useOnboarding } from './model/onboarding-store'
 export { TOUR_ATTRIBUTE, type TourStep } from './model/tour'
 export { GettingStarted } from './ui/getting-started'

@@ -43,6 +43,9 @@ export const queryKeys = {
   workspaceMembers: (id: string) => ['workspace-members', id] as const,
   workspaceInvitations: (id: string) => ['workspace-invitations', id] as const,
   invitation: (token: string) => ['invitation', token] as const,
+  organizationInvitation: (token: string) => ['organization-invitation', token] as const,
+  organizationMembers: (organizationId: string) =>
+    ['organization-members', organizationId] as const,
   machineTokens: (workspaceId: string) => ['machine-tokens', workspaceId] as const,
   machines: (playbookId: string) => ['playbook-machines', playbookId] as const,
   vulnerabilities: (playbookId: string) => ['playbook-vulnerabilities', playbookId] as const,

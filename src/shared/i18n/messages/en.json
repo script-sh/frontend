@@ -1418,7 +1418,7 @@
   },
   "workspaces": {
     "tabs": {
-      "label": "Organisation sections",
+      "label": "Team sections",
       "members": "Members",
       "machines": "Server tokens",
       "policy": "Policy",
@@ -1427,7 +1427,6 @@
       "ai": "AI"
     },
     "switcher": "Switch namespace",
-    "switcherLabel": "Namespaces",
     "personal": "Personal",
     "settingsLink": "Namespace settings",
     "roles": {
@@ -1437,9 +1436,9 @@
       "viewer": "Viewer"
     },
     "create": {
-      "open": "New organisation",
-      "title": "New organisation",
-      "body": "Members share its playbooks. You become the owner.",
+      "open": "Create team",
+      "title": "New team",
+      "body": "Members share its playbooks and servers. You become the owner.",
       "name": "Name",
       "placeholder": "Acme Infra",
       "confirm": "Create"
@@ -1448,9 +1447,10 @@
       "title": "Namespace",
       "subtitle": "{count, plural, one {# member} other {# members}}",
       "renameSection": "Name",
-      "name": "Organisation name",
+      "name": "Team name",
       "rename": "Rename",
-      "notMember": "You are not a member of this organisation, or it no longer exists."
+      "notMember": "You are not a member of this team, or it no longer exists.",
+      "subtitleInOrganization": "{count, plural, one {# member} other {# members}} · {organization}"
     },
     "members": {
       "section": "Members",
@@ -1462,7 +1462,7 @@
       "leave": "Leave",
       "removeTitle": "Remove {name}?",
       "removeBody": "They lose access to every playbook here at once, tokens included.",
-      "leaveTitle": "Leave this organisation?",
+      "leaveTitle": "Leave this team?",
       "leaveBody": "You lose access to its playbooks until someone invites you again."
     },
     "invitations": {
@@ -1476,9 +1476,9 @@
       "revoke": "Revoke"
     },
     "danger": {
-      "section": "Delete organisation",
+      "section": "Delete team",
       "body": "All its links stop working. You can restore it within 30 days.",
-      "delete": "Delete organisation",
+      "delete": "Delete team",
       "confirmTitle": "Delete {name}?",
       "confirmBody": "All its links stop working at once.",
       "typeName": "Type {name} to confirm",
@@ -1492,7 +1492,7 @@
       "someone": "Someone",
       "details": "Sent to {email} · expires {time}",
       "mismatch": "Sent to {email}. Sign in with that address and confirm it.",
-      "accept": "Join organisation",
+      "accept": "Join team",
       "decline": "Not now",
       "missing": "Open the link from the invitation email."
     },
@@ -1505,29 +1505,34 @@
       "moved": "Moved to {name}."
     },
     "errors": {
-      "last_owner": "An organisation needs an owner. Make someone else an owner first.",
-      "sole_owner": "You are the only owner of an organisation with other members.",
+      "last_owner": "A team needs an owner. Make someone else an owner first.",
+      "sole_owner": "You are the only owner of a team with other members.",
       "already_member": "That address already belongs to a member.",
       "invitation_limit": "Member or invitation limit reached.",
-      "workspace_limit": "You already own ten organisations, the maximum.",
+      "workspace_limit": "You already own ten teams, the maximum.",
       "personal_workspace": "A personal namespace cannot be shared, renamed or deleted.",
       "invitation_mismatch": "This invitation was sent to a different address.",
       "invitation_not_found": "This invitation is no longer valid. Ask for a new one.",
       "invalid_workspace_name": "Use 1 to 64 characters.",
       "invalid_email": "Enter a valid email address.",
-      "forbidden": "Your role in this organisation does not allow that.",
+      "forbidden": "Your role in this team does not allow that.",
       "token_limit": "At most 50 active server tokens. Revoke one first.",
-      "invalid_token_scope": "Choose at least one playbook of this organisation.",
+      "invalid_token_scope": "Choose at least one playbook of this team.",
       "invalid_token_name": "Use 1 to 60 characters.",
       "ip_rule_exists": "This rule already exists.",
-      "ip_rule_limit": "At most 50 organisation-wide rules.",
+      "ip_rule_limit": "At most 50 team-wide rules.",
       "four_eyes_quorum": "Four-eyes approval needs two admins or owners. Promote someone or turn it off.",
       "channel_limit": "At most 10 notification channels. Remove one first.",
-      "invalid_channel": "This channel cannot be used."
+      "invalid_channel": "This channel cannot be used.",
+      "organization_managed": "This team is managed by its organisation. Change it in Console.",
+      "not_organization_member": "That person is not in the organisation yet.",
+      "organization_required": "This team does not belong to an organisation.",
+      "console_unavailable": "Console is not available right now.",
+      "handoff_unavailable": "Could not open Console. Try again in a moment."
     },
     "machineTokens": {
       "section": "Server tokens",
-      "intro": "Connect servers with a token that belongs to the organisation, not to a person.",
+      "intro": "Connect servers with a token that belongs to the team, not to a person.",
       "name": "Name",
       "namePlaceholder": "prod-web-01",
       "scope": "Playbooks",
@@ -1535,7 +1540,7 @@
       "scopeChosen": "Chosen playbooks",
       "scopeNone": "No playbooks left",
       "choose": "Playbooks this token opens",
-      "noPlaybooks": "This organisation has no playbooks yet.",
+      "noPlaybooks": "This team has no playbooks yet.",
       "expiry": "Expires",
       "never": "Never",
       "days": "{days, plural, one {In # day} other {In # days}}",
@@ -1611,10 +1616,10 @@
         "member_joined": "joined as {role}",
         "member_role_changed": "changed a role: {old} → {new}",
         "member_removed": "removed a {role}",
-        "member_left": "left the organisation",
-        "workspace_renamed": "renamed the organisation to {name}",
-        "workspace_deleted": "deleted the organisation",
-        "workspace_restored": "restored the organisation",
+        "member_left": "left the team",
+        "workspace_renamed": "renamed the team to {name}",
+        "workspace_deleted": "deleted the team",
+        "workspace_restored": "restored the team",
         "machine_token_created": "created the server token {name}",
         "machine_token_revoked": "revoked a server token",
         "ip_rule_added": "added a {mode} rule for {cidr}",
@@ -1721,7 +1726,46 @@
       "retry": "retry {time}",
       "attempts": "{count, plural, =0 {not tried yet} one {# attempt} other {# attempts}}"
     },
-    "personalSubtitle": "Your own AI clients and models, acting only for you."
+    "personalSubtitle": "Your own AI clients and models, acting only for you.",
+    "groups": {
+      "personal": "Personal",
+      "teams": "Teams"
+    },
+    "console": "Console {name}",
+    "orgMembers": {
+      "section": "Add from {name}",
+      "intro": "People already in the organisation.",
+      "search": "Search people",
+      "none": "Everyone in the organisation is already here.",
+      "noMatch": "No one matches.",
+      "add": "Add"
+    },
+    "managedKeys": {
+      "provided": "Keys provided by {name}",
+      "console": "Console"
+    },
+    "upgrade": {
+      "title": "Several teams? Create an organization",
+      "action": "Create an organization"
+    },
+    "organizationInvite": {
+      "title": "Organisation invitation",
+      "summary": "{inviter} invited you to {organization} as {role}.",
+      "roles": {
+        "admin": "admin",
+        "member": "member"
+      },
+      "team": "You will also join the team {team}.",
+      "someone": "Someone",
+      "details": "Sent to {email} · expires {time}",
+      "mismatch": "Sent to {email}. Sign in with that address and confirm it.",
+      "accept": "Join organisation",
+      "decline": "Not now",
+      "missing": "Open the link from the invitation email.",
+      "joined": "You are in {name}.",
+      "askAdmin": "Ask an admin to add you to a team.",
+      "openTeam": "Open my team"
+    }
   },
   "fleet": {
     "tabs": {
@@ -1803,7 +1847,7 @@
       "notLatest": "not the latest"
     },
     "emptyAction": "Create a server token",
-    "emptyWho": "Ask an organisation admin for a server token.",
+    "emptyWho": "Ask a team admin for a server token.",
     "emptyConnect": "Connect a server",
     "columns": {
       "machine": "Machine",
@@ -2796,9 +2840,9 @@
       "workspace": "The server joins {name}.",
       "noManage": {
         "title": "You cannot connect servers to {name}",
-        "body": "Only an organisation admin can. You can use your personal namespace.",
+        "body": "Only a team admin can. You can use your personal namespace.",
         "switch": "Use my personal namespace",
-        "nobody": "Ask an organisation admin to connect it."
+        "nobody": "Ask a team admin to connect it."
       },
       "command": {
         "title": "Run this on the server",
@@ -2836,6 +2880,32 @@
           "body": "{name} does not install security updates on its own.",
           "prompt": "Turn on automatic security updates on {name}."
         }
+      }
+    },
+    "welcome": {
+      "title": "How will you use script.sh?",
+      "choices": {
+        "solo": {
+          "title": "Only me",
+          "line": "Your own servers"
+        },
+        "team": {
+          "title": "With a team",
+          "line": "Shared servers and playbooks"
+        },
+        "company": {
+          "title": "For a company",
+          "line": "Several teams, one budget"
+        }
+      },
+      "changeLater": "You can change this at any time.",
+      "skip": "Skip for now",
+      "team": {
+        "title": "Name your team",
+        "name": "Team name",
+        "placeholder": "Acme Infra",
+        "create": "Create team",
+        "back": "Back"
       }
     }
   },

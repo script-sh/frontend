@@ -15,8 +15,7 @@ export function useChecklistFacts(
   const machines = useWorkspaceMachines(workspaceId)
   const playbooks = useQuery({ ...playbooksQueryOptions(scope, 1), enabled: current !== undefined })
   const chats = useSessionList(workspaceId)
-  const invites =
-    current !== undefined && current.kind === 'organization' && allows(current.role, 'manage')
+  const invites = current !== undefined && current.kind === 'team' && allows(current.role, 'manage')
 
   return {
     machines: machines.data === undefined ? undefined : machines.data.total > 0,
