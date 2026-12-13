@@ -14,6 +14,7 @@ import { IconArrowRight } from '@/shared/ui/icon'
 import { Link } from '@/shared/ui/link'
 import { Markdown } from '@/shared/ui/markdown'
 import { interimOf } from '../model/cards'
+import { isModel } from '../model/chat-choice'
 import type { HeldPart } from '../model/chat-parts'
 import { focusOf, isDestination, resolveDestination } from '../model/destinations'
 import { knownAgent, toolInputText } from '../model/labels'
@@ -21,6 +22,7 @@ import { errorCopyKeyFor, pauseCopyKey } from '../model/pause-copy'
 import { useAssistantState } from '../model/use-assistant'
 import { useCardRenderer } from './card-renderer'
 import { ChartView, TableView } from './displays'
+import { useModelName } from './model-picker'
 import { useToolText } from './use-tool-text'
 
 const MUTED = 'm-0 text-body-small text-fg-muted'
@@ -180,7 +182,41 @@ function Handoff({ part }: { part: Extract<HeldPart, { kind: 'handoff' }> }): Re
   )
 }
 
-function PersonText({ part }: { part: Extract<HeldPart, { kind: 'text' }> }): ReactNode {
+function ChoiceLine({
+  part,
+  workspaceId,
+}: {
+  part: Extract<HeldPart, { kind: 'text' }>
+  workspaceId: string
+}): ReactNode {
+  const t = useTranslations('assistant.models')
+  const nameOf = useModelName()
+  const status = useAssistantState(workspaceId).data
+  const { model, effort } = part
+  if (model === null && effort === null) return null
+  const entry = model === null ? undefined : status?.models?.find((item) => isModel(item, model))
+  const name =
+    model === null
+      ? null
+      : entry !== undefined
+        ? nameOf(entry)
+        : 'platform' in model
+          ? t('platform')
+          : model.id
+  const line = [
+    name === null ? null : t('current', { model: name }),
+    effort === null ? null : t('effort', { effort: t(`efforts.${effort}`) }),
+  ].filter((item) => item !== null)
+  return <span className="text-body-small text-fg-subtle">{line.join(' · ')}</span>
+}
+
+function PersonText({
+  part,
+  workspaceId,
+}: {
+  part: Extract<HeldPart, { kind: 'text' }>
+  workspaceId: string
+}): ReactNode {
   const t = useTranslations('assistant')
   const destinations = useTranslations('assistant.destinations')
   const playbooks = useTranslations('playbooks')
@@ -198,6 +234,7 @@ function PersonText({ part }: { part: Extract<HeldPart, { kind: 'text' }> }): Re
             : ` · ${targetsLabel(asTargets(part.targets), playbooks('anyLinux'))}`}
         </span>
       )}
+      <ChoiceLine part={part} workspaceId={workspaceId} />
       {destination !== undefined && isDestination(destination) ? (
         <span className="text-body-small text-fg-subtle">
           {t('parts.onDestination', { destination: translateKey(destinations, destination) })}
@@ -217,7 +254,11 @@ export function PartView({
   const root = useTranslations()
   switch (part.kind) {
     case 'text':
-      return part.role === 'person' ? <PersonText part={part} /> : <Markdown text={part.text} />
+      return part.role === 'person' ? (
+        <PersonText part={part} workspaceId={workspaceId} />
+      ) : (
+        <Markdown text={part.text} />
+      )
     case 'handoff':
       return <Handoff part={part} />
     case 'tool':

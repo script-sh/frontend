@@ -189,6 +189,11 @@ export const apiPaths: {
   aiBudget(workspaceId: string): ApiPath
   aiUsage(workspaceId: string, days: number): ApiPath
   aiPersonLimit(workspaceId: string): ApiPath
+  aiChatModels(workspaceId: string): ApiPath
+  aiChatModel(workspaceId: string, entryId: string): ApiPath
+  aiChatModelDefault(workspaceId: string): ApiPath
+  aiCatalog(workspaceId: string, providerId: string): ApiPath
+  aiCatalogRefresh(workspaceId: string, providerId: string): ApiPath
   playbookMachineTimeline(id: string, identity: string): ApiPath
   invitationInspect: ApiPath
   invitationAccept: ApiPath
@@ -385,6 +390,22 @@ export const apiPaths: {
   aiProviderTest: (workspaceId, providerId) =>
     path(
       `/workspaces/${encodeURIComponent(workspaceId)}/ai/providers/${encodeURIComponent(providerId)}/test`,
+    ),
+  aiChatModels: (workspaceId) =>
+    path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/chat-models`),
+  aiChatModel: (workspaceId, entryId) =>
+    path(
+      `/workspaces/${encodeURIComponent(workspaceId)}/ai/chat-models/${encodeURIComponent(entryId)}`,
+    ),
+  aiChatModelDefault: (workspaceId) =>
+    path(`/workspaces/${encodeURIComponent(workspaceId)}/ai/chat-models/default`),
+  aiCatalog: (workspaceId, providerId) =>
+    path(
+      `/workspaces/${encodeURIComponent(workspaceId)}/ai/catalog?${new URLSearchParams({ provider_id: providerId }).toString()}`,
+    ),
+  aiCatalogRefresh: (workspaceId, providerId) =>
+    path(
+      `/workspaces/${encodeURIComponent(workspaceId)}/ai/providers/${encodeURIComponent(providerId)}/catalog/refresh`,
     ),
   playbookMachineTimeline: (id, identity) =>
     path(

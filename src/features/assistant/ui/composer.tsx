@@ -64,6 +64,9 @@ function SendError({ error, cooldown }: { error: ApiError; cooldown: number }): 
       <Flash tone="warning">{t('rateLimited', { seconds: cooldown })}</Flash>
     ) : null
   }
+  if (error.code === 'ai_model_not_allowed' || error.code === 'ai_effort_unsupported') {
+    return <Flash tone="warning">{t(error.code)}</Flash>
+  }
   return <Flash tone="danger">{translateKey(root, errorCopyKey(error, 'generic'))}</Flash>
 }
 

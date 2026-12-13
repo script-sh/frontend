@@ -46,6 +46,7 @@ const session = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  localStorage.clear()
   vi.mocked(apiJson).mockResolvedValue({
     enabled: true,
     usable: true,
@@ -81,6 +82,8 @@ function personPart(mode: 'ask' | 'playbook' | 'normal', targets: string[] | nul
     context: null,
     mode,
     targets,
+    model: null,
+    effort: null,
     via: 'history' as const,
     optimistic: false,
     answersSeq: null,
@@ -173,5 +176,77 @@ describe('assistant modes', () => {
     expect(await screen.findByRole('button', { name: 'Mode: Playbook' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Target systems: Debian' })).toBeVisible()
     expect(await screen.findByText('Draft a playbook')).toBeVisible()
+  })
+
+  it('sends the picked model and effort, and never a stored model the status no longer offers', async () => {
+    const user = userEvent.setup()
+    const platform = {
+      id: 'platform-entry',
+      source: 'platform',
+      provider_id: null,
+      provider_name: null,
+      provider_kind: null,
+      model: null,
+      name: null,
+      label: null,
+      is_default: true,
+      efforts: [],
+      context_window: null,
+      input_usd_per_mtok: null,
+      output_usd_per_mtok: null,
+      price_known: true,
+      usable: true,
+      unavailable_reason: null,
+    }
+    const sonnet = {
+      ...platform,
+      id: 'sonnet-entry',
+      source: 'workspace',
+      provider_id: 'p1',
+      provider_name: 'Anthropic',
+      provider_kind: 'anthropic',
+      model: 'claude-sonnet',
+      name: 'Claude Sonnet',
+      is_default: false,
+      efforts: ['low', 'medium', 'high'],
+      input_usd_per_mtok: '3',
+      output_usd_per_mtok: '15',
+    }
+    const statusWith = (models: unknown[]) => ({
+      enabled: true,
+      usable: true,
+      source: 'workspace',
+      operator_id: 'operator',
+      model: 'test',
+      allowance: null,
+      modes: ['ask', 'playbook', 'normal'],
+      models,
+      default_model: 'platform-entry',
+    })
+    vi.mocked(apiJson).mockResolvedValue(statusWith([platform, sonnet]))
+    const { unmount } = renderWithProviders(<AssistantPage sessionId={null} />)
+    const input = await screen.findByRole('textbox', { name: 'Message the assistant' })
+
+    expect(screen.queryByRole('button', { name: /^Effort/ })).toBeNull()
+    await user.click(await screen.findByRole('button', { name: 'Model: script.sh model' }))
+    await user.click(screen.getByRole('menuitemradio', { name: /Claude Sonnet/ }))
+    await user.click(screen.getByRole('button', { name: 'Effort: Default' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'High' }))
+    await user.type(input, 'Plan the upgrade')
+    await user.keyboard('{Enter}')
+    expect(send).toHaveBeenLastCalledWith('Plan the upgrade', null, {
+      mode: 'normal',
+      model: { provider_id: 'p1', id: 'claude-sonnet' },
+      effort: 'high',
+    })
+    unmount()
+
+    vi.mocked(apiJson).mockResolvedValue(statusWith([platform]))
+    renderWithProviders(<AssistantPage sessionId={null} />)
+    const again = await screen.findByRole('textbox', { name: 'Message the assistant' })
+    await screen.findByText('script.sh model')
+    await user.type(again, 'Plan it again')
+    await user.keyboard('{Enter}')
+    expect(send).toHaveBeenLastCalledWith('Plan it again', null, { mode: 'normal' })
   })
 })

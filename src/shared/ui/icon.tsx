@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUp,
   Box,
+  Brain,
   ChartColumn,
   ChartPie,
   Check,
@@ -56,6 +57,7 @@ import {
   Pencil,
   Plus,
   Power,
+  RefreshCw,
   RotateCcw,
   Rows3,
   Search,
@@ -68,6 +70,7 @@ import {
   Sparkles,
   Square,
   SquareTerminal,
+  Star,
   Sun,
   Tag,
   Terminal,
@@ -193,3 +196,6 @@ export const IconCommand = createIcon(Command)
 export const IconChevronUp = createIcon(ChevronUp)
 export const IconFingerprint = createIcon(Fingerprint)
 export const IconRows = createIcon(Rows3)
+export const IconBrain = createIcon(Brain)
+export const IconRefresh = createIcon(RefreshCw)
+export const IconStar = createIcon(Star)

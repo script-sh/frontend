@@ -33,6 +33,7 @@ export function AssistantComposeOptions({
   disabled,
   onModeChange,
   onTargetsChange,
+  children,
 }: {
   mode: ChatMode
   modes: readonly ChatMode[]
@@ -40,6 +41,7 @@ export function AssistantComposeOptions({
   disabled: boolean
   onModeChange(value: ChatMode): void
   onTargetsChange(value: OsTargetValue[]): void
+  children?: ReactNode
 }): ReactNode {
   const t = useTranslations('assistant.modes')
   const playbooks = useTranslations('playbooks')
@@ -128,6 +130,7 @@ export function AssistantComposeOptions({
           </MenuContent>
         </Menu>
       ) : null}
+      {children}
     </fieldset>
   )
 }

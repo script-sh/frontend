@@ -3,6 +3,8 @@ import {
   type ChatChoice,
   type ChatContext,
   type ChatMode,
+  type Effort,
+  type ModelRef,
   NORMAL_CHOICE,
   type RawPart,
 } from '../api/assistant'
@@ -33,6 +35,8 @@ type PartBody =
       context: ChatContext | null
       mode: ChatMode
       targets: readonly string[] | null
+      model: ModelRef | null
+      effort: Effort | null
     }
   | { kind: 'handoff'; to: string; task: string }
   | {
@@ -83,6 +87,16 @@ const textBody = z.object({
   context: z.unknown().optional(),
   mode: z.enum(['ask', 'playbook', 'normal']).optional().catch(undefined),
   targets: z.array(z.string()).optional().catch(undefined),
+  model: z
+    .union([
+      z.object({ platform: z.literal(true) }).transform((): ModelRef => ({ platform: true })),
+      z
+        .object({ provider_id: z.string(), id: z.string() })
+        .transform((ref): ModelRef => ({ provider_id: ref.provider_id, id: ref.id })),
+    ])
+    .optional()
+    .catch(undefined),
+  effort: z.enum(['low', 'medium', 'high']).optional().catch(undefined),
 })
 const handoffBody = z.object({ schema: schema1, to: z.string(), task: z.string() })
 const toolBody = z.object({
@@ -125,6 +139,8 @@ function parsedBody(raw: RawPart): PartBody | null {
           context: contextOf(body.data.context),
           mode: body.data.mode ?? 'normal',
           targets: body.data.targets ?? null,
+          model: body.data.model ?? null,
+          effort: body.data.effort ?? null,
         }
       : null
   }
@@ -256,6 +272,8 @@ export function mergeOptimistic(
     context,
     mode: choice.mode,
     targets: choice.mode === 'playbook' ? (choice.targets ?? null) : null,
+    model: choice.model ?? null,
+    effort: choice.effort ?? null,
     via: 'history',
     optimistic: true,
     answersSeq: null,

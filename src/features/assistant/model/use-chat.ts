@@ -27,6 +27,11 @@ import { working as isWorking } from './turns'
 
 export const SESSION_POLL_MS = 30_000
 
+export const CHOICE_REFUSALS: ReadonlySet<string> = new Set([
+  'ai_model_not_allowed',
+  'ai_effort_unsupported',
+])
+
 export type LoadState = 'loading' | 'ready' | 'not-found' | 'forbidden' | 'error'
 
 export type Chat = {
@@ -157,6 +162,10 @@ export function useChat(sessionId: string | null, options: ChatOptions = {}): Ch
 
   const failWith = (error: ApiError) => {
     setSendError(error)
+    const workspaceId = session?.workspace_id ?? current?.id
+    if (CHOICE_REFUSALS.has(error.code) && workspaceId !== undefined) {
+      void client.invalidateQueries({ queryKey: queryKeys.assistant(workspaceId) })
+    }
     if (sessionId === null) return
     if (error.code === 'session_ended') {
       client.setQueryData<Session>(queryKeys.assistantSession(sessionId), (cached) =>

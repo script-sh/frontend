@@ -20,6 +20,8 @@ const PAUSE_ACTIONS = {
   hops: null,
   failed: null,
   turn_message_missing: null,
+  ai_model_not_allowed: 'ai',
+  ai_model_unavailable: 'ai',
 } as const satisfies Record<string, PauseAction>
 
 export type KnownPauseReason = keyof typeof PAUSE_ACTIONS
