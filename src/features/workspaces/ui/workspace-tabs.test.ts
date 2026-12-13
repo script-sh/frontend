@@ -13,14 +13,13 @@ describe('workspaceTabs', () => {
     expect(workspaceTabs('admin', 'organization')).toEqual([
       'members',
       'machines',
-      'operators',
       'policy',
       'notifications',
       'ai',
     ])
   })
 
-  it('gives a personal workspace only Operators and AI, with Operators first as the default', () => {
-    expect(workspaceTabs('owner', 'personal')).toEqual(['operators', 'ai'])
+  it('gives a personal workspace the AI page alone, which now holds the agents', () => {
+    expect(workspaceTabs('owner', 'personal')).toEqual(['ai'])
   })
 })

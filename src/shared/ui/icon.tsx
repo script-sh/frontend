@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
+  Bot,
   Box,
   Brain,
   ChartColumn,
@@ -24,6 +25,7 @@ import {
   Command,
   Copy,
   Download,
+  ExternalLink,
   Eye,
   EyeOff,
   FileCode,
@@ -39,6 +41,7 @@ import {
   GripVertical,
   History,
   Inbox,
+  KeyRound,
   Laptop,
   Layers,
   LayoutDashboard,
@@ -46,6 +49,7 @@ import {
   LogOut,
   type LucideIcon,
   Maximize2,
+  MessageSquare,
   Mic,
   Monitor,
   Moon,
@@ -54,7 +58,9 @@ import {
   Package,
   PanelLeftClose,
   PanelLeftOpen,
+  Pause,
   Pencil,
+  Play,
   Plus,
   Power,
   RefreshCw,
@@ -79,6 +85,7 @@ import {
   User,
   UserRound,
   UsersRound,
+  Wallet,
   X,
   Zap,
 } from 'lucide-react'
@@ -199,3 +206,10 @@ export const IconRows = createIcon(Rows3)
 export const IconBrain = createIcon(Brain)
 export const IconRefresh = createIcon(RefreshCw)
 export const IconStar = createIcon(Star)
+export const IconBot = createIcon(Bot)
+export const IconExternal = createIcon(ExternalLink)
+export const IconKey = createIcon(KeyRound)
+export const IconMessage = createIcon(MessageSquare)
+export const IconPause = createIcon(Pause)
+export const IconPlay = createIcon(Play)
+export const IconWallet = createIcon(Wallet)

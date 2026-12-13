@@ -365,38 +365,39 @@ export function WorkspaceSettingsSkeleton(): ReactNode {
   )
 }
 
-type WorkspaceTab = 'members' | 'machines' | 'operators' | 'policy' | 'notifications' | 'ai'
+export type AiTabContext = { workspaceId: string; canEdit: boolean; perPerson: boolean }
+
+type WorkspaceTab = 'members' | 'machines' | 'policy' | 'notifications' | 'ai'
 
 const FOLDED_TABS: Record<string, WorkspaceTab> = {
   general: 'members',
   activity: 'notifications',
+  operators: 'ai',
 }
 
 function requestedTab(requested: string | null): string | null {
   return requested === null ? null : (FOLDED_TABS[requested] ?? requested)
 }
 
-const PERSONAL_TABS: WorkspaceTab[] = ['operators', 'ai']
+const PERSONAL_TABS: WorkspaceTab[] = ['ai']
 
 function defaultTab(kind: WorkspaceKind): WorkspaceTab {
-  return kind === 'personal' ? 'operators' : 'members'
+  return kind === 'personal' ? 'ai' : 'members'
 }
 
 export function workspaceTabs(role: WorkspaceRole, kind: WorkspaceKind): WorkspaceTab[] {
   if (kind === 'personal') return PERSONAL_TABS
   if (!allows(role, 'manage')) return ['members']
-  return ['members', 'machines', 'operators', 'policy', 'notifications', 'ai']
+  return ['members', 'machines', 'policy', 'notifications', 'ai']
 }
 
 function Loaded({
   workspace,
-  operatorsTab,
   aiTab,
   tokenInstall,
 }: {
   workspace: Workspace
-  operatorsTab: (workspaceId: string) => ReactNode
-  aiTab: (workspaceId: string) => ReactNode
+  aiTab: (workspace: AiTabContext) => ReactNode
   tokenInstall: (secret: string) => ReactNode
 }): ReactNode {
   const t = useTranslations('workspaces')
@@ -425,17 +426,19 @@ function Loaded({
             : t('personalSubtitle')}
         </p>
       </header>
-      <UnderlineNav aria-label={t('tabs.label')}>
-        {tabs.map((tab) => (
-          <UnderlineNavItem
-            key={tab}
-            href={routes.workspace(workspace.id, { tab: tab === fallback ? undefined : tab })}
-            selected={selected === tab}
-          >
-            {t(`tabs.${tab}`)}
-          </UnderlineNavItem>
-        ))}
-      </UnderlineNav>
+      {tabs.length < 2 ? null : (
+        <UnderlineNav aria-label={t('tabs.label')}>
+          {tabs.map((tab) => (
+            <UnderlineNavItem
+              key={tab}
+              href={routes.workspace(workspace.id, { tab: tab === fallback ? undefined : tab })}
+              selected={selected === tab}
+            >
+              {t(`tabs.${tab}`)}
+            </UnderlineNavItem>
+          ))}
+        </UnderlineNav>
+      )}
       {selected === 'members' ? (
         <>
           <div data-spotlight="members">
@@ -463,7 +466,6 @@ function Loaded({
           <MachineTokensSection workspaceId={workspace.id} install={tokenInstall} />
         </div>
       ) : null}
-      {selected === 'operators' ? operatorsTab(workspace.id) : null}
       {selected === 'policy' ? (
         <>
           <div data-spotlight="pending_approvals">
@@ -487,20 +489,24 @@ function Loaded({
           </div>
         </>
       ) : null}
-      {selected === 'ai' ? aiTab(workspace.id) : null}
+      {selected === 'ai'
+        ? aiTab({
+            workspaceId: workspace.id,
+            canEdit: manages,
+            perPerson: workspace.kind !== 'personal',
+          })
+        : null}
     </>
   )
 }
 
 export function WorkspaceSettings({
   workspaceId,
-  operatorsTab,
   aiTab,
   tokenInstall,
 }: {
   workspaceId: string
-  operatorsTab: (workspaceId: string) => ReactNode
-  aiTab: (workspaceId: string) => ReactNode
+  aiTab: (workspace: AiTabContext) => ReactNode
   tokenInstall: (secret: string) => ReactNode
 }): ReactNode {
   const t = useTranslations('workspaces')
@@ -513,12 +519,7 @@ export function WorkspaceSettings({
   return (
     <div className="mx-auto flex w-full max-w-[var(--container-lg)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
       {workspace !== null ? (
-        <Loaded
-          workspace={workspace}
-          operatorsTab={operatorsTab}
-          aiTab={aiTab}
-          tokenInstall={tokenInstall}
-        />
+        <Loaded workspace={workspace} aiTab={aiTab} tokenInstall={tokenInstall} />
       ) : workspaces === undefined ? (
         <Skeleton height={160} radius="medium" />
       ) : (

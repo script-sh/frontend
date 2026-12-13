@@ -1,19 +1,69 @@
 'use client'
 
-import type { ReactNode } from 'react'
-import { AssignmentsSection } from './assignments-section'
-import { BudgetSection } from './budget-section'
-import { ChatModelsSection } from './chat-models-section'
-import { ProvidersSection } from './providers-section'
+import { type ReactNode, useState } from 'react'
+import type { Provider } from '../api/providers'
+import { KeysSection } from './keys-section'
+import { type AddState, ModelsSection } from './models-section'
+import { SpendingSection } from './spending-section'
 
-export function AiTab({ workspaceId }: { workspaceId: string }): ReactNode {
+export function AiTab({
+  workspaceId,
+  canEdit,
+  perPerson,
+  agents,
+}: {
+  workspaceId: string
+  canEdit: boolean
+  perPerson: boolean
+  agents: ReactNode
+}): ReactNode {
   return (
-    <>
-      <ProvidersSection workspaceId={workspaceId}>
-        <AssignmentsSection workspaceId={workspaceId} />
-        <ChatModelsSection workspaceId={workspaceId} />
-      </ProvidersSection>
-      <BudgetSection workspaceId={workspaceId} />
-    </>
+    <WorkspaceAiSettings
+      key={workspaceId}
+      workspaceId={workspaceId}
+      canEdit={canEdit}
+      perPerson={perPerson}
+      agents={agents}
+    />
+  )
+}
+
+function WorkspaceAiSettings({
+  workspaceId,
+  canEdit,
+  perPerson,
+  agents,
+}: {
+  workspaceId: string
+  canEdit: boolean
+  perPerson: boolean
+  agents: ReactNode
+}): ReactNode {
+  const [connecting, setConnecting] = useState(false)
+  const [adding, setAdding] = useState<AddState>({ open: false, source: 'all', nonce: 0 })
+  const openAdd = (source: string): void =>
+    setAdding((current) => ({ open: true, source, nonce: current.nonce + 1 }))
+  const chooseModels = (provider: Provider): void => openAdd(provider.id)
+
+  return (
+    <div className="flex flex-col gap-12">
+      <ModelsSection
+        workspaceId={workspaceId}
+        canEdit={canEdit}
+        adding={adding}
+        onAdd={() => openAdd('all')}
+        onAddingChange={(open) => setAdding((current) => ({ ...current, open }))}
+        onConnectKey={() => setConnecting(true)}
+      />
+      <KeysSection
+        workspaceId={workspaceId}
+        canEdit={canEdit}
+        connecting={connecting}
+        onConnectingChange={setConnecting}
+        onConnected={chooseModels}
+      />
+      <SpendingSection workspaceId={workspaceId} canEdit={canEdit} perPerson={perPerson} />
+      {agents}
+    </div>
   )
 }

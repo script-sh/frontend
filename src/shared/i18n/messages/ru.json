@@ -90,7 +90,8 @@
     "sidebar": "Боковая панель",
     "hideSidebar": "Скрыть панель (Ctrl+\\)",
     "showSidebar": "Показать панель (Ctrl+\\)",
-    "namespaceSettings": "Настройки"
+    "namespaceSettings": "Настройки",
+    "close": "Закрыть"
   },
   "preferences": {
     "theme": {
@@ -2836,6 +2837,261 @@
           "prompt": "Включи автоматическую установку обновлений безопасности на {name}."
         }
       }
+    }
+  },
+  "aiSettings": {
+    "models": {
+      "title": "Модели",
+      "caption": "Модели чата и помощники за кадром",
+      "help": "Модели чата отвечают вам, их можно выбрать на каждое сообщение. Каждый помощник делает одну задачу на одной модели.",
+      "helpLabel": "О моделях",
+      "add": "Добавить модель",
+      "loadError": "Не удалось загрузить модели.",
+      "retry": "Повторить",
+      "chat": "Чат",
+      "empty": "Модели для чата нет.",
+      "platform": "Модель script.sh",
+      "included": "включена",
+      "noPrice": "цены нет",
+      "price": "{input} / {output} за 1M",
+      "via": "через {name}",
+      "context": "контекст {tokens}",
+      "default": "Основная",
+      "actions": "Действия: {name}",
+      "makeDefault": "Сделать основной",
+      "copyId": "Скопировать ID модели",
+      "remove": "Убрать",
+      "removeDefaultFirst": "Сначала выберите другую основную",
+      "reasons": {
+        "missing": "Ключ больше её не предлагает",
+        "no_tools": "Не умеет вызывать инструменты",
+        "provider": "Ключ выключен или не работает",
+        "price": "Для бюджета нужна цена"
+      },
+      "off": "Выключено",
+      "scriptsh": "script.sh",
+      "notWorking": "Не работает",
+      "change": "Сменить",
+      "scriptshDefault": "По умолчанию script.sh",
+      "yourModels": "Ваши модели",
+      "chooseDictation": "Выбрать модель…",
+      "helpers": {
+        "generate": {
+          "name": "Автор",
+          "does": "Пишет плейбуки по вашему описанию"
+        },
+        "explain": {
+          "name": "Толкователь",
+          "does": "Простыми словами объясняет, что делает версия"
+        },
+        "analyze": {
+          "name": "Безопасник",
+          "does": "Проверяет каждую версию на риски"
+        },
+        "transcribe": {
+          "name": "Стенограф",
+          "does": "Превращает голос в текст"
+        }
+      },
+      "helpersGroup": "Помощники"
+    },
+    "add": {
+      "title": "Добавить модель",
+      "search": "Поиск моделей",
+      "searchCount": "Поиск среди {count} моделей",
+      "all": "Все",
+      "platformShort": "script.sh",
+      "platform": "Модель script.sh",
+      "platformNote": "Входит в сервис, ключ не нужен",
+      "filters": {
+        "tools": "Инструменты",
+        "effort": "Усилие",
+        "priced": "С ценой"
+      },
+      "context": "{tokens} конт.",
+      "noPrice": "цены нет",
+      "price": "{input} / {output}",
+      "added": "Добавлена",
+      "addShort": "Добавить",
+      "noTools": "Без инструментов",
+      "inputPrice": "Вход $/1M",
+      "outputPrice": "Выход $/1M",
+      "manual": "Нет в списке? Введите ID модели из {name}",
+      "modelId": "ID модели",
+      "noKeys": "Ключ ещё не подключён.",
+      "noMatch": "Ничего не найдено.",
+      "connectKey": "Подключить ключ",
+      "refresh": "Обновить список",
+      "keyRejected": "Ключ отклонён",
+      "showing": "Показано {shown} из {total}",
+      "catalogError": "Не удалось прочитать список моделей."
+    },
+    "dictation": {
+      "title": "Модель для диктовки",
+      "save": "Сохранить",
+      "needsKey": "Для диктовки нужен ключ OpenAI или совместимого сервиса.",
+      "provider": "Ключ",
+      "model": "Модель",
+      "price": "Цена за минуту, $",
+      "privacy": "Аудио уходит этому провайдеру. Мы его не храним."
+    },
+    "keys": {
+      "title": "API-ключи",
+      "caption": "Платите провайдеру напрямую",
+      "help": "Ключ позволяет script.sh обращаться к провайдеру от вашего имени. Токены оплачивает этот провайдер. Сохранённый ключ больше не показывается.",
+      "helpLabel": "О ключах",
+      "add": "Добавить ключ",
+      "loadError": "Не удалось загрузить ключи.",
+      "retry": "Повторить",
+      "empty": "Ключей пока нет. Чат работает на модели script.sh.",
+      "emptyReadOnly": "Ключи не подключены.",
+      "kinds": {
+        "openrouter": "OpenRouter",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "openai_compatible": "OpenAI-совместимый"
+      },
+      "other": "Другой",
+      "recommended": "Рекомендуем",
+      "openrouterHint": "300+ моделей",
+      "openaiHint": "GPT и диктовка",
+      "anthropicHint": "Модели Claude",
+      "otherHint": "Любое совместимое API",
+      "connectTitle": "Подключить провайдера",
+      "connectKind": "Подключить {name}",
+      "connected": "{name} подключён",
+      "connectedHint": "Выберите, какие его модели использовать.",
+      "later": "Позже",
+      "chooseModels": "Выбрать модели",
+      "connect": "Подключить",
+      "getKey": "Где взять ключ",
+      "baseUrl": "Базовый URL",
+      "apiKey": "API-ключ",
+      "name": "Название",
+      "keyHidden": "ключ скрыт",
+      "neverUsed": "не использовался",
+      "usedAt": "использован {time}",
+      "statuses": {
+        "ok": "Работает",
+        "unfunded": "Нет средств",
+        "invalid": "Ключ отклонён",
+        "down": "Недоступен",
+        "off": "Выключен"
+      },
+      "actions": "Действия: {name}",
+      "check": "Проверить",
+      "replace": "Заменить ключ",
+      "rename": "Переименовать",
+      "turnOn": "Включить",
+      "turnOff": "Выключить",
+      "delete": "Удалить",
+      "outcomes": {
+        "ok": "Работает",
+        "insufficient_funds": "Нет средств",
+        "invalid_key": "Ключ отклонён",
+        "rate_limited": "Слишком много запросов",
+        "provider_down": "Провайдер не ответил",
+        "model_rejected": "Модель неизвестна",
+        "no_structured_output": "Модель не отвечает в нужном формате"
+      },
+      "replaceTitle": "Новый ключ для {name}",
+      "replaceSubmit": "Заменить",
+      "renameTitle": "Переименовать ключ",
+      "save": "Сохранить",
+      "deleteTitle": "Удалить {name}?",
+      "deleteBody": "Модели и задачи, которые используют этот ключ, перестанут работать, пока вы не выберете другие.",
+      "cancel": "Отмена"
+    },
+    "spending": {
+      "title": "Расходы",
+      "caption": "Ваши ключи, за {days} дн.",
+      "help": "Лимиты действуют на вызовы через ваши ключи. Модель script.sh включена и не учитывается. Периоды считаются по UTC.",
+      "helpLabel": "О расходах",
+      "loadError": "Не удалось загрузить расходы.",
+      "retry": "Повторить",
+      "noLimit": "Без лимита",
+      "of": "из {amount}",
+      "setLimit": "Задать лимит",
+      "edit": "Изменить",
+      "reached": "Лимит исчерпан. Вызовы через ваши ключи остановлены.",
+      "amount": "Сумма в долларах",
+      "save": "Сохранить",
+      "cancel": "Отмена",
+      "removeLimit": "Убрать лимит",
+      "today": "Сегодня",
+      "month": "В этом месяце",
+      "person": "На человека в день",
+      "personNote": "Для каждого участника",
+      "held": "{amount} в резерве у выполняющихся запросов",
+      "noUsage": "Вызовов пока нет.",
+      "last": "За {days} дн.",
+      "requests": "{count, plural, one {# запрос} few {# запроса} many {# запросов} other {# запроса}}",
+      "share": "Расходы по моделям",
+      "platform": "Модель script.sh",
+      "included": "включена",
+      "showLess": "Свернуть",
+      "showAll": "Показать все {count}"
+    },
+    "agents": {
+      "title": "Агенты",
+      "caption": "Кто ещё действует здесь от вашего имени",
+      "help": "AI-клиенты вроде Claude Code или Cursor, у каждого свой ключ. Они читают данные или предлагают изменения, которые вы подтверждаете.",
+      "helpLabel": "Об агентах",
+      "connect": "Подключить",
+      "pauseAll": "Остановить всех",
+      "resumeAll": "Запустить всех",
+      "frozen": "Все агенты остановлены.",
+      "retry": "Повторить",
+      "assistant": "Ассистент",
+      "assistantOff": "Выключен",
+      "turnOn": "Включить",
+      "empty": "Агентов пока нет.",
+      "builtIn": "Встроенный",
+      "worksInChats": "Работает в чатах",
+      "neverUsed": "не использовался",
+      "usedAt": "использован {time}",
+      "risks": {
+        "read": "Только чтение",
+        "propose": "Предлагает изменения"
+      },
+      "riskHint": {
+        "read": "Видит машины, плейбуки и запросы. Ничего не меняет.",
+        "propose": "Ещё и предлагает изменения. Вы их подтверждаете."
+      },
+      "states": {
+        "active": "Работает",
+        "paused": "На паузе",
+        "revoked": "Отозван"
+      },
+      "actions": "Действия: {name}",
+      "manage": "Настройки",
+      "resume": "Продолжить",
+      "pause": "Пауза",
+      "revoke": "Отозвать",
+      "turnOffAssistant": "Выключить",
+      "turnOffTitle": "Выключить ассистента?",
+      "turnOffBody": "Чаты перестанут отвечать, пока вы его не включите.",
+      "revokeTitle": "Отозвать {name}?",
+      "revokeBody": "Его ключи перестанут работать сразу.",
+      "pauseAllTitle": "Остановить {count, plural, one {# агента} other {# агентов}}?",
+      "pauseAllBody": "Они не работают, пока вы их не запустите.",
+      "connectTitle": "Подключить агента",
+      "connectKind": "Подключить {name}",
+      "connected": "{name} подключён",
+      "done": "Готово",
+      "address": "Адрес",
+      "key": "Ключ",
+      "runInTerminal": "Вставьте в терминал",
+      "pasteConfig": "Добавьте в claude_desktop_config.json",
+      "askAddress": "Замените адрес на адрес вашего MCP.",
+      "shownOnce": "Показывается один раз.",
+      "can": "Доступ",
+      "clients": {
+        "claudeCode": "Claude Code",
+        "claudeDesktop": "Claude Desktop",
+        "other": "Другой MCP-клиент"
+      },
+      "connectAgent": "Подключить агента"
     }
   }
 }

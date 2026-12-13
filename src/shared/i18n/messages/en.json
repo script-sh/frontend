@@ -90,7 +90,8 @@
     "sidebar": "Sidebar",
     "hideSidebar": "Hide sidebar (Ctrl+\\)",
     "showSidebar": "Show sidebar (Ctrl+\\)",
-    "namespaceSettings": "Settings"
+    "namespaceSettings": "Settings",
+    "close": "Close"
   },
   "preferences": {
     "theme": {
@@ -2836,6 +2837,261 @@
           "prompt": "Turn on automatic security updates on {name}."
         }
       }
+    }
+  },
+  "aiSettings": {
+    "models": {
+      "title": "Models",
+      "caption": "Chat models and the helpers behind the scenes",
+      "help": "Chat models answer you and can be picked per message. Each helper does one job with one model.",
+      "helpLabel": "About models",
+      "add": "Add model",
+      "loadError": "Couldn't load models.",
+      "retry": "Retry",
+      "chat": "Chat",
+      "empty": "No chat model yet.",
+      "platform": "script.sh model",
+      "included": "included",
+      "noPrice": "no price",
+      "price": "{input} / {output} per 1M",
+      "via": "via {name}",
+      "context": "{tokens} context",
+      "default": "Default",
+      "actions": "Actions for {name}",
+      "makeDefault": "Make default",
+      "copyId": "Copy model ID",
+      "remove": "Remove",
+      "removeDefaultFirst": "Choose another default first",
+      "reasons": {
+        "missing": "No longer offered by its key",
+        "no_tools": "Can't call tools",
+        "provider": "Its key is off or not working",
+        "price": "Price needed for the budget"
+      },
+      "off": "Off",
+      "scriptsh": "script.sh",
+      "notWorking": "Not working",
+      "change": "Change",
+      "scriptshDefault": "script.sh default",
+      "yourModels": "Your models",
+      "chooseDictation": "Choose a model…",
+      "helpers": {
+        "generate": {
+          "name": "Author",
+          "does": "Writes playbooks from your description"
+        },
+        "explain": {
+          "name": "Explainer",
+          "does": "Tells what a version does, in plain words"
+        },
+        "analyze": {
+          "name": "Security",
+          "does": "Checks every version for risk"
+        },
+        "transcribe": {
+          "name": "Scribe",
+          "does": "Turns your voice into text"
+        }
+      },
+      "helpersGroup": "Helpers"
+    },
+    "add": {
+      "title": "Add a model",
+      "search": "Search models",
+      "searchCount": "Search {count} models",
+      "all": "All",
+      "platformShort": "script.sh",
+      "platform": "script.sh model",
+      "platformNote": "Included, no key needed",
+      "filters": {
+        "tools": "Tools",
+        "effort": "Effort",
+        "priced": "Priced"
+      },
+      "context": "{tokens} ctx",
+      "noPrice": "no price",
+      "price": "{input} / {output}",
+      "added": "Added",
+      "addShort": "Add",
+      "noTools": "No tools",
+      "inputPrice": "Input $/1M",
+      "outputPrice": "Output $/1M",
+      "manual": "Not listed? Add a model ID from {name}",
+      "modelId": "Model ID",
+      "noKeys": "No key connected yet.",
+      "noMatch": "No model matches.",
+      "connectKey": "Connect a key",
+      "refresh": "Refresh list",
+      "keyRejected": "Key rejected",
+      "showing": "Showing {shown} of {total}",
+      "catalogError": "Couldn't read a model list."
+    },
+    "dictation": {
+      "title": "Dictation model",
+      "save": "Save",
+      "needsKey": "Dictation needs an OpenAI or OpenAI-compatible key.",
+      "provider": "Key",
+      "model": "Model",
+      "price": "Price per minute, $",
+      "privacy": "Audio goes to this provider. We keep none."
+    },
+    "keys": {
+      "title": "API keys",
+      "caption": "Pay your provider directly",
+      "help": "A key lets script.sh call a provider for you. Tokens are billed to that provider. A saved key is never shown again.",
+      "helpLabel": "About API keys",
+      "add": "Add key",
+      "loadError": "Couldn't load keys.",
+      "retry": "Retry",
+      "empty": "No keys yet. Chat uses the script.sh model.",
+      "emptyReadOnly": "No keys connected.",
+      "kinds": {
+        "openrouter": "OpenRouter",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "openai_compatible": "OpenAI-compatible"
+      },
+      "other": "Other",
+      "recommended": "Recommended",
+      "openrouterHint": "300+ models",
+      "openaiHint": "GPT and dictation",
+      "anthropicHint": "Claude models",
+      "otherHint": "Any compatible API",
+      "connectTitle": "Connect a provider",
+      "connectKind": "Connect {name}",
+      "connected": "{name} connected",
+      "connectedHint": "Pick which of its models to use.",
+      "later": "Later",
+      "chooseModels": "Choose models",
+      "connect": "Connect",
+      "getKey": "Get a key",
+      "baseUrl": "Base URL",
+      "apiKey": "API key",
+      "name": "Name",
+      "keyHidden": "key hidden",
+      "neverUsed": "not used yet",
+      "usedAt": "used {time}",
+      "statuses": {
+        "ok": "Works",
+        "unfunded": "Out of credit",
+        "invalid": "Key rejected",
+        "down": "Unreachable",
+        "off": "Off"
+      },
+      "actions": "Actions for {name}",
+      "check": "Check now",
+      "replace": "Replace key",
+      "rename": "Rename",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "delete": "Delete",
+      "outcomes": {
+        "ok": "It works",
+        "insufficient_funds": "Out of credit",
+        "invalid_key": "Key rejected",
+        "rate_limited": "Too many requests",
+        "provider_down": "Provider did not answer",
+        "model_rejected": "Model not known",
+        "no_structured_output": "Model can't answer in the needed format"
+      },
+      "replaceTitle": "New key for {name}",
+      "replaceSubmit": "Replace",
+      "renameTitle": "Rename key",
+      "save": "Save",
+      "deleteTitle": "Delete {name}?",
+      "deleteBody": "Models and jobs that use this key stop working until you pick others.",
+      "cancel": "Cancel"
+    },
+    "spending": {
+      "title": "Spending",
+      "caption": "Your own keys, last {days} days",
+      "help": "Limits apply to calls made with your own keys. The script.sh model is included and not counted. Periods are in UTC.",
+      "helpLabel": "About spending",
+      "loadError": "Couldn't load spending.",
+      "retry": "Retry",
+      "noLimit": "No limit",
+      "of": "of {amount}",
+      "setLimit": "Set limit",
+      "edit": "Edit",
+      "reached": "Limit reached. Calls on your keys are blocked.",
+      "amount": "Amount in dollars",
+      "save": "Save",
+      "cancel": "Cancel",
+      "removeLimit": "Remove limit",
+      "today": "Today",
+      "month": "This month",
+      "person": "Per person, daily",
+      "personNote": "For each member",
+      "held": "{amount} held by running requests",
+      "noUsage": "No calls yet.",
+      "last": "Last {days} days",
+      "requests": "{count, plural, one {# request} other {# requests}}",
+      "share": "Spend by model",
+      "platform": "script.sh model",
+      "included": "included",
+      "showLess": "Show less",
+      "showAll": "Show all {count}"
+    },
+    "agents": {
+      "title": "Agents",
+      "caption": "Who else acts here on your behalf",
+      "help": "AI clients such as Claude Code or Cursor, each with its own key. They can read, or propose changes that you approve.",
+      "helpLabel": "About agents",
+      "connect": "Connect",
+      "pauseAll": "Pause all",
+      "resumeAll": "Resume all",
+      "frozen": "All agents are paused.",
+      "retry": "Retry",
+      "assistant": "Assistant",
+      "assistantOff": "Turned off",
+      "turnOn": "Turn on",
+      "empty": "No agents yet.",
+      "builtIn": "Built in",
+      "worksInChats": "Works in chats",
+      "neverUsed": "never used",
+      "usedAt": "used {time}",
+      "risks": {
+        "read": "Read only",
+        "propose": "Can propose"
+      },
+      "riskHint": {
+        "read": "Sees machines, playbooks and requests. Changes nothing.",
+        "propose": "Also proposes changes. You approve them."
+      },
+      "states": {
+        "active": "Active",
+        "paused": "Paused",
+        "revoked": "Revoked"
+      },
+      "actions": "Actions for {name}",
+      "manage": "Manage",
+      "resume": "Resume",
+      "pause": "Pause",
+      "revoke": "Revoke",
+      "turnOffAssistant": "Turn off",
+      "turnOffTitle": "Turn off the assistant?",
+      "turnOffBody": "Chats stop answering until you turn it on again.",
+      "revokeTitle": "Revoke {name}?",
+      "revokeBody": "Its keys stop working at once.",
+      "pauseAllTitle": "Pause all {count, plural, one {# agent} other {# agents}}?",
+      "pauseAllBody": "They stop until you resume them.",
+      "connectTitle": "Connect an agent",
+      "connectKind": "Connect {name}",
+      "connected": "{name} connected",
+      "done": "Done",
+      "address": "Address",
+      "key": "Key",
+      "runInTerminal": "Paste in your terminal",
+      "pasteConfig": "Add to claude_desktop_config.json",
+      "askAddress": "Replace the address with your MCP address.",
+      "shownOnce": "Shown once.",
+      "can": "Access",
+      "clients": {
+        "claudeCode": "Claude Code",
+        "claudeDesktop": "Claude Desktop",
+        "other": "Other MCP client"
+      },
+      "connectAgent": "Connect agent"
     }
   }
 }
