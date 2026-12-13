@@ -8,7 +8,7 @@ import { GettingStarted, TOUR_ATTRIBUTE, type TourStep } from '@/features/onboar
 import { PlaybookNavList } from '@/features/playbooks'
 import { useSession } from '@/features/session'
 import { useCurrentWorkspace, WorkspaceSwitcher } from '@/features/workspaces'
-import { type Href, routes } from '@/shared/config/routes'
+import { type Href, invitePathPrefix, routes } from '@/shared/config/routes'
 import { usePathname } from '@/shared/i18n/navigation'
 import { cn } from '@/shared/lib/cn'
 import { BrandMark } from '@/shared/ui/brand-mark'
@@ -106,6 +106,14 @@ function NavItem({
       {icon}
       {children}
     </Link>
+  )
+}
+
+const TOUR_SUPPRESSED_PREFIXES = [routes.connect(), routes.welcome(), invitePathPrefix]
+
+function tourSuppressed(pathname: string): boolean {
+  return TOUR_SUPPRESSED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   )
 }
 
@@ -256,7 +264,7 @@ function Sidebar({ sidebar }: { sidebar: SidebarState }): ReactNode {
       <GettingStarted
         userId={userId}
         facts={facts}
-        ready={current !== undefined && pathname !== routes.connect()}
+        ready={current !== undefined && !tourSuppressed(pathname)}
       />
       <FirstServerOffer userId={userId} machines={facts.machines} />
       <AccountMenu variant="card" />

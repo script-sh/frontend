@@ -142,6 +142,8 @@ export const routes: {
   welcome: () => href('/welcome'),
 }
 
+export const invitePathPrefix = '/invite'
+
 export const legacyPlaybookList = (search: URLSearchParams): Href | null => {
   const q = search.get('q')
   const tag = search.get('tag')
