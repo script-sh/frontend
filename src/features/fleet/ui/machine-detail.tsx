@@ -3,9 +3,10 @@
 import { notFound } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
+import { DEFAULT_RANGE, MachineMetrics, type MetricsRange, parseRange } from '@/features/metrics'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
-import { useSearchParams } from '@/shared/i18n/navigation'
+import { useRouter, useSearchParams } from '@/shared/i18n/navigation'
 import { translateKey } from '@/shared/i18n/translate-key'
 import { errorCopyKey } from '@/shared/lib/errors/error-copy'
 import { formatAbsolute, formatRelative } from '@/shared/lib/format/date'
@@ -305,7 +306,10 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
   const locale = useLocale()
   const query = useMachine(id)
   const machine = query.data
-  const requested = useSearchParams().get('tab')
+  const router = useRouter()
+  const params = useSearchParams()
+  const requested = params.get('tab')
+  const range = parseRange(params.get('range'))
   const selected = MACHINE_TABS.find((tab) => tab === requested) ?? 'overview'
   const admin = allows(useWorkspaceRole(machine?.workspace_id), 'manage')
 
@@ -360,6 +364,20 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
           </UnderlineNavItem>
         ))}
       </UnderlineNav>
+
+      {selected === 'overview' ? (
+        <MachineMetrics
+          machineId={machine.id}
+          range={range}
+          onRangeChange={(next: MetricsRange) =>
+            router.replace(
+              routes.fleetMachine(machine.id, {
+                range: next === DEFAULT_RANGE ? undefined : next,
+              }),
+            )
+          }
+        />
+      ) : null}
 
       {selected === 'jobs' ? (
         jobs(machine.id, machine.workspace_id)

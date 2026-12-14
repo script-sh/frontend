@@ -14,12 +14,13 @@ describe('workspaceTabs', () => {
       'members',
       'machines',
       'policy',
+      'alerts',
       'notifications',
       'ai',
     ])
   })
 
-  it('gives a personal workspace the AI page alone, which now holds the agents', () => {
-    expect(workspaceTabs('owner', 'personal')).toEqual(['ai'])
+  it('gives a personal workspace the AI page, which holds the agents, and its alerts', () => {
+    expect(workspaceTabs('owner', 'personal')).toEqual(['ai', 'alerts'])
   })
 })

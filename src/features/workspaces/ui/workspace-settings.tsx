@@ -374,6 +374,11 @@ export function WorkspaceSettingsSkeleton(): ReactNode {
   )
 }
 
+export type AlertsTabContext = {
+  workspaceId: string
+  canEdit: boolean
+}
+
 export type AiTabContext = {
   workspaceId: string
   canEdit: boolean
@@ -381,7 +386,7 @@ export type AiTabContext = {
   organization: WorkspaceOrganization | null
 }
 
-type WorkspaceTab = 'members' | 'machines' | 'policy' | 'notifications' | 'ai'
+type WorkspaceTab = 'members' | 'machines' | 'policy' | 'alerts' | 'notifications' | 'ai'
 
 const FOLDED_TABS: Record<string, WorkspaceTab> = {
   general: 'members',
@@ -393,7 +398,7 @@ function requestedTab(requested: string | null): string | null {
   return requested === null ? null : (FOLDED_TABS[requested] ?? requested)
 }
 
-const PERSONAL_TABS: WorkspaceTab[] = ['ai']
+const PERSONAL_TABS: WorkspaceTab[] = ['ai', 'alerts']
 
 function defaultTab(kind: WorkspaceKind): WorkspaceTab {
   return kind === 'personal' ? 'ai' : 'members'
@@ -402,16 +407,18 @@ function defaultTab(kind: WorkspaceKind): WorkspaceTab {
 export function workspaceTabs(role: WorkspaceRole, kind: WorkspaceKind): WorkspaceTab[] {
   if (kind === 'personal') return PERSONAL_TABS
   if (!allows(role, 'manage')) return ['members']
-  return ['members', 'machines', 'policy', 'notifications', 'ai']
+  return ['members', 'machines', 'policy', 'alerts', 'notifications', 'ai']
 }
 
 function Loaded({
   workspace,
   aiTab,
+  alertsTab,
   tokenInstall,
 }: {
   workspace: Workspace
   aiTab: (workspace: AiTabContext) => ReactNode
+  alertsTab: (workspace: AlertsTabContext) => ReactNode
   tokenInstall: (secret: string) => ReactNode
 }): ReactNode {
   const t = useTranslations('workspaces')
@@ -512,6 +519,11 @@ function Loaded({
           </div>
         </>
       ) : null}
+      {selected === 'alerts' ? (
+        <div data-spotlight="alerts">
+          {alertsTab({ workspaceId: workspace.id, canEdit: manages })}
+        </div>
+      ) : null}
       {selected === 'notifications' ? (
         <>
           <div data-spotlight="notifications">
@@ -537,10 +549,12 @@ function Loaded({
 export function WorkspaceSettings({
   workspaceId,
   aiTab,
+  alertsTab,
   tokenInstall,
 }: {
   workspaceId: string
   aiTab: (workspace: AiTabContext) => ReactNode
+  alertsTab: (workspace: AlertsTabContext) => ReactNode
   tokenInstall: (secret: string) => ReactNode
 }): ReactNode {
   const t = useTranslations('workspaces')
@@ -553,7 +567,12 @@ export function WorkspaceSettings({
   return (
     <div className="mx-auto flex w-full max-w-[var(--container-lg)] flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
       {workspace !== null ? (
-        <Loaded workspace={workspace} aiTab={aiTab} tokenInstall={tokenInstall} />
+        <Loaded
+          workspace={workspace}
+          aiTab={aiTab}
+          alertsTab={alertsTab}
+          tokenInstall={tokenInstall}
+        />
       ) : workspaces === undefined ? (
         <Skeleton height={160} radius="medium" />
       ) : (

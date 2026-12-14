@@ -686,3 +686,17 @@ remove, the unusable reason kept) and **Add models** opens `ModelBrowser`: provi
 providers; a model that cannot call tools cannot be picked, an unknown tool calling needs the paid test ticked, a model
 without a price (anything but OpenRouter) needs both prices, and an unknown effort may be asked for. **Add** posts the picks
 one by one; a refused one stays selected with its reason on its card.
+
+**`feature/machine-insight`** (`script-sh/monolith` `docs/MACHINE_INSIGHT_PLAN.md` PR 5, §3.4; the backend's metrics and alerts):
+`features/metrics` draws a machine's load - the Overview tab of `/fleet/[id]` opens with six tiles (CPU, memory, swap, load,
+fullest disk, network), four area charts and the disks as bars, over `?range=` (`1h 6h 24h 7d 30d`, `parseRange` falls back to
+24h; the range lives in the URL through `routes.fleetMachine(id, {range})`). A point whose `values` is `null` is a gap: `rowsOf`
+turns it into a row of nulls and every chart has `connectNulls={false}`, and `sparkSegments` splits a sparkline at a gap, so
+nothing is drawn across an outage. Units are bytes per second; the 7d and 30d rollups carry no cached memory. Fleet's list gains
+CPU, memory and disk *now* (only while the machine is online), a 24 h CPU sparkline from one `GET /fleet/metrics/sparklines`
+per page (at most 100 ids) and a red dot while an alert is firing. `features/alerts`: settings get an **Alerts** tab (admins; a
+personal workspace too) listing the rules with add, edit (the metric is fixed), mute for 1 h / 8 h / 24 h / 7 d, unmute and
+remove; a `silent` rule has no threshold or minutes (`requestOf` sends `>`, 0, 0 whatever the form held), a mount point only
+belongs to a disk or inode rule, and the labels are checked by the server alone. The bell beside the workspace switcher counts the
+*firing* alerts of the current workspace (refreshed each minute) and links each to its machine; a muted rule still shows there,
+it only stops notifying. `fleet` imports `metrics` and `alerts` through their indexes, neither imports `fleet`.

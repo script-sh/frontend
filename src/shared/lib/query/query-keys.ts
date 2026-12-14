@@ -9,6 +9,13 @@ export const queryKeys = {
   fleetByIds: (workspace: string, ids: string[]) => ['fleet', workspace, 'ids', ids] as const,
   fleetPlaybook: (id: string) => ['fleet-playbook', id] as const,
   fleetMachine: (id: string) => ['fleet-machine', id] as const,
+  machineMetrics: (id: string, range: string) => ['machine-metrics', id, range] as const,
+  machineMetricsSummary: (id: string, range: string) =>
+    ['machine-metrics', id, range, 'summary'] as const,
+  fleetSparklines: (workspace: string, metric: string, ids: readonly string[]) =>
+    ['fleet-sparklines', workspace, metric, ids] as const,
+  alertRules: (workspaceId: string) => ['alert-rules', workspaceId] as const,
+  openAlerts: (workspaceId: string) => ['open-alerts', workspaceId] as const,
   playbookJobs: (playbookId: string, dispatchId: string | null, limit: number) =>
     ['jobs', 'playbook', playbookId, dispatchId, limit] as const,
   jobsByIds: (ids: readonly string[]) => ['jobs', 'ids', ids] as const,

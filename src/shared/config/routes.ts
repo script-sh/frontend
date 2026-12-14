@@ -60,7 +60,7 @@ export const routes: {
   oauthReturn(provider: string): Href
   explore(q?: ExploreQuery): Href
   fleet(q?: FleetQuery): Href
-  fleetMachine(id: string, q?: { tab?: string | undefined }): Href
+  fleetMachine(id: string, q?: { tab?: string | undefined; range?: string | undefined }): Href
   connect(): Href
   exploreEntry(id: string): Href
   newPlaybook(q?: { from?: string }): Href
@@ -113,7 +113,8 @@ export const routes: {
       playbook: q?.playbook,
       page: pageParam(q?.page),
     }),
-  fleetMachine: (id, q) => withQuery(`/fleet/${encodeURIComponent(id)}`, { tab: q?.tab }),
+  fleetMachine: (id, q) =>
+    withQuery(`/fleet/${encodeURIComponent(id)}`, { tab: q?.tab, range: q?.range }),
   connect: () => href('/connect'),
   operator: (workspaceId, operatorId) =>
     href(
