@@ -1424,7 +1424,8 @@
       "policy": "Policy",
       "notifications": "Notifications",
       "operators": "Operators",
-      "ai": "AI"
+      "ai": "AI",
+      "alerts": "Alerts"
     },
     "switcher": "Switch namespace",
     "personal": "Personal",
@@ -1853,8 +1854,14 @@
       "machine": "Machine",
       "playbooks": "Playbooks",
       "system": "System",
-      "seen": "Last seen"
-    }
+      "seen": "Last seen",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "disk": "Disk",
+      "trend": "24 h",
+      "trendLabel": "CPU over the last 24 hours, {name}"
+    },
+    "alerting": "An alert is firing"
   },
   "jobs": {
     "kind": {
@@ -3162,6 +3169,121 @@
         "other": "Other MCP client"
       },
       "connectAgent": "Connect agent"
+    }
+  },
+  "metrics": {
+    "title": "Load",
+    "failed": "The load history could not be loaded.",
+    "empty": "No measurements yet. They arrive with the agent's next check-in, once the agent is up to date.",
+    "range": {
+      "label": "Time range",
+      "1h": "1 h",
+      "6h": "6 h",
+      "24h": "24 h",
+      "7d": "7 d",
+      "30d": "30 d"
+    },
+    "tiles": {
+      "cpu": "CPU",
+      "memory": "Memory",
+      "swap": "Swap",
+      "load": "Load (1 min)",
+      "disk": "Fullest disk",
+      "network": "Network",
+      "avgPeak": "avg {avg} · peak {peak}",
+      "avg": "avg {avg}",
+      "rxTx": "in {rx} · out {tx}"
+    },
+    "charts": {
+      "cpu": "CPU",
+      "memory": "Memory",
+      "diskIo": "Disk throughput",
+      "network": "Network",
+      "average": "Average",
+      "peak": "Peak",
+      "used": "Used",
+      "cached": "Cached",
+      "read": "Read",
+      "write": "Write",
+      "received": "Received",
+      "sent": "Sent"
+    },
+    "disks": {
+      "title": "Disk usage"
+    }
+  },
+  "alerts": {
+    "title": "Alerts",
+    "subtitle": "Rules that watch every machine's load and tell the channels in Notifications when one is crossed.",
+    "empty": "No rules.",
+    "add": "Add rule",
+    "edit": "Edit",
+    "remove": "Remove",
+    "unmute": "Unmute",
+    "removeTitle": "Remove {name}?",
+    "removeBody": "Open alerts of this rule disappear and nobody is told they resolved.",
+    "mutedUntil": "muted, ends {time}",
+    "only": "only machines with {labels}",
+    "mute": {
+      "label": "Mute notifications",
+      "placeholder": "Mute…",
+      "for60": "For 1 hour",
+      "for480": "For 8 hours",
+      "for1440": "For 24 hours",
+      "for10080": "For 7 days"
+    },
+    "severity": {
+      "info": "Info",
+      "warning": "Warning",
+      "critical": "Critical"
+    },
+    "metrics": {
+      "cpu": "CPU",
+      "memory_percent": "Memory",
+      "swap_mb": "Swap",
+      "disk_percent": "Disk usage",
+      "inodes_percent": "Inode usage",
+      "load_per_cpu": "Load per CPU",
+      "silent": "Machine silent"
+    },
+    "sentence": {
+      "silent": "The machine has stopped checking in.",
+      "rule": "{metric} {operator} {value} for {minutes} min"
+    },
+    "form": {
+      "name": "Name",
+      "metric": "Measures",
+      "operator": "Fires when it is",
+      "above": "above",
+      "below": "below",
+      "threshold": "Threshold {unit}",
+      "forMinutes": "For (minutes)",
+      "severity": "Severity",
+      "mount": "Mount point",
+      "mountHint": "Leave empty for every mount.",
+      "selector": "Only machines with these labels",
+      "selectorHint": "key=value, one per line. Empty means every machine.",
+      "silentHint": "Fires when a machine misses three of its own check-ins, so a slow agent does not alert forever.",
+      "add": "Add rule",
+      "save": "Save",
+      "cancel": "Cancel",
+      "problems": {
+        "name": "Give the rule a name of up to 100 characters.",
+        "threshold": "Enter a number.",
+        "range": "A percentage is between 0 and 100.",
+        "minutes": "Whole minutes, 1 to 1440.",
+        "mount": "A mount point starts with / and belongs to a disk rule."
+      }
+    },
+    "bell": {
+      "label": "{count, plural, =0 {No firing alerts} one {# firing alert} other {# firing alerts}}",
+      "title": "Firing alerts",
+      "none": "Nothing is firing."
+    },
+    "errors": {
+      "invalid": "Check the rule: the numbers, the mount point and the labels.",
+      "limit": "A workspace keeps at most 50 rules.",
+      "off": "Alerts are switched off on this server."
     }
   }
 }

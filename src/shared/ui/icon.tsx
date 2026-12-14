@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
+  Bell,
   Bot,
   Box,
   Brain,
@@ -113,6 +114,7 @@ function createIcon(LucideComponent: LucideIcon) {
 
 export const IconCheck = createIcon(Check)
 export const IconAlert = createIcon(AlertTriangle)
+export const IconBell = createIcon(Bell)
 export const IconDevice = createIcon(Laptop)
 export const IconChevronDown = createIcon(ChevronDown)
 export const IconChevronLeft = createIcon(ChevronLeft)

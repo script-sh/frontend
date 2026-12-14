@@ -17,6 +17,7 @@ function machine(id: string, name: string): MachineSummary {
     revoked_at: null,
     token: null,
     playbooks: [],
+    metrics_now: null,
   }
 }
 

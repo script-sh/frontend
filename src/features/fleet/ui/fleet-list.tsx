@@ -2,6 +2,8 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useOpenAlerts } from '@/features/alerts'
+import { MetricSparkline, useSparklines } from '@/features/metrics'
 import { allows, useCurrentWorkspace, type Workspace } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { useRouter, useSearchParams } from '@/shared/i18n/navigation'
@@ -181,11 +183,24 @@ function PlaybookCell({ playbooks }: { playbooks: MachineSummary['playbooks'] })
 }
 
 const ROW_GRID =
-  'grid grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-4'
+  'grid grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_3.5rem_3.5rem_3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-4'
 
-function Row({ machine }: { machine: MachineSummary }): ReactNode {
+function percent(value: number | null | undefined): string {
+  return value === null || value === undefined ? '—' : `${Math.round(value)}%`
+}
+
+function Row({
+  machine,
+  trend,
+  alerting,
+}: {
+  machine: MachineSummary
+  trend: readonly (number | null)[] | undefined
+  alerting: boolean
+}): ReactNode {
   const t = useTranslations('fleet')
   const locale = useLocale()
+  const now = machine.online ? machine.metrics_now : null
   return (
     <li>
       <Link
@@ -200,12 +215,36 @@ function Row({ machine }: { machine: MachineSummary }): ReactNode {
           <span className="flex items-center gap-2 text-body-medium text-weight-semibold">
             <OnlineDot online={machine.online} revoked={machine.revoked_at !== null} />
             <span className="truncate">{machine.name}</span>
+            {alerting ? (
+              <span
+                role="img"
+                aria-label={t('alerting')}
+                title={t('alerting')}
+                className="size-2 shrink-0 rounded-full bg-[var(--chart-critical)]"
+              />
+            ) : null}
           </span>
           <LabelChips labels={machine.labels} />
         </span>
         <PlaybookCell playbooks={machine.playbooks} />
         <span className="truncate text-body-small text-fg-muted">
           {[machine.os, machine.arch].filter(Boolean).join(' · ') || t('noFacts')}
+        </span>
+        <span className="text-body-small tabular-nums text-fg-muted">{percent(now?.cpu)}</span>
+        <span className="text-body-small tabular-nums text-fg-muted">
+          {percent(now?.memory_percent)}
+        </span>
+        <span className="text-body-small tabular-nums text-fg-muted">
+          {percent(now?.disk_max_percent)}
+        </span>
+        <span className="min-w-0">
+          {trend === undefined ? null : (
+            <MetricSparkline
+              values={trend}
+              metric="cpu"
+              label={t('columns.trendLabel', { name: machine.name })}
+            />
+          )}
         </span>
         <span className="text-right text-body-small text-fg-muted">
           {machine.revoked_at !== null
@@ -226,6 +265,16 @@ export function FleetList(): ReactNode {
   const workspace = useCurrentWorkspace().current
   const machines = useMachines(workspace?.id ?? null, filter)
   const totalPages = Math.max(1, Math.ceil((machines.data?.total ?? 0) / FLEET_PAGE_SIZE))
+  const shown = machines.data?.items ?? []
+  const sparklines = useSparklines(
+    workspace?.id ?? null,
+    shown.filter((machine) => machine.revoked_at === null).map((machine) => machine.id),
+    'cpu',
+  )
+  const open = useOpenAlerts(workspace?.id ?? null)
+  const alerting = new Set(
+    (open.data ?? []).filter((alert) => alert.state === 'firing').map((alert) => alert.machine_id),
+  )
 
   return (
     <div className="mx-auto flex w-full max-w-[var(--container-lg)] flex-col gap-6 px-4 py-8 md:px-10 md:py-12">
@@ -278,11 +327,20 @@ export function FleetList(): ReactNode {
               <span>{t('columns.machine')}</span>
               <span>{t('columns.playbooks')}</span>
               <span>{t('columns.system')}</span>
+              <span>{t('columns.cpu')}</span>
+              <span>{t('columns.memory')}</span>
+              <span>{t('columns.disk')}</span>
+              <span>{t('columns.trend')}</span>
               <span className="text-right">{t('columns.seen')}</span>
             </div>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {machines.data.items.map((machine) => (
-                <Row key={machine.id} machine={machine} />
+                <Row
+                  key={machine.id}
+                  machine={machine}
+                  trend={sparklines.data?.series[machine.id]}
+                  alerting={alerting.has(machine.id)}
+                />
               ))}
             </ul>
           </div>

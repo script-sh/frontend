@@ -84,6 +84,13 @@ export const apiPaths: {
   catalog(q: CatalogParams): ApiPath
   workspaceMachines(workspaceId: string, q: FleetParams): ApiPath
   machine(id: string): ApiPath
+  machineMetrics(id: string, range: string): ApiPath
+  machineMetricsSummary(id: string, range: string): ApiPath
+  fleetSparklines(workspaceId: string, machineIds: readonly string[], metric: string): ApiPath
+  workspaceAlertRules(workspaceId: string): ApiPath
+  alertRule(id: string): ApiPath
+  alertRuleMute(id: string): ApiPath
+  workspaceAlerts(workspaceId: string, state?: 'pending' | 'firing'): ApiPath
   versionJobs(id: string): ApiPath
   playbookJobs(id: string, q: JobListParams): ApiPath
   machineJobs(id: string, q: JobListParams): ApiPath
@@ -252,6 +259,27 @@ export const apiPaths: {
     return path(`/workspaces/${encodeURIComponent(workspaceId)}/machines?${search.toString()}`)
   },
   machine: (id) => path(`/machines/${encodeURIComponent(id)}`),
+  machineMetrics: (id, range) =>
+    path(
+      `/machines/${encodeURIComponent(id)}/metrics?${new URLSearchParams({ range }).toString()}`,
+    ),
+  machineMetricsSummary: (id, range) =>
+    path(
+      `/machines/${encodeURIComponent(id)}/metrics/summary?${new URLSearchParams({ range }).toString()}`,
+    ),
+  fleetSparklines: (workspaceId, machineIds, metric) => {
+    const search = new URLSearchParams({ workspace_id: workspaceId, metric })
+    for (const id of machineIds) search.append('machine_ids', id)
+    return path(`/fleet/metrics/sparklines?${search.toString()}`)
+  },
+  workspaceAlertRules: (workspaceId) =>
+    path(`/workspaces/${encodeURIComponent(workspaceId)}/alert-rules`),
+  alertRule: (id) => path(`/alert-rules/${encodeURIComponent(id)}`),
+  alertRuleMute: (id) => path(`/alert-rules/${encodeURIComponent(id)}/mute`),
+  workspaceAlerts: (workspaceId, state) =>
+    path(
+      `/workspaces/${encodeURIComponent(workspaceId)}/alerts${state === undefined ? '' : `?${new URLSearchParams({ state }).toString()}`}`,
+    ),
   versionJobs: (id) => path(`/versions/${encodeURIComponent(id)}/jobs`),
   playbookJobs: (id, q) => path(`/playbooks/${encodeURIComponent(id)}/jobs?${jobQuery(q)}`),
   machineJobs: (id, q) => path(`/machines/${encodeURIComponent(id)}/jobs?${jobQuery(q)}`),

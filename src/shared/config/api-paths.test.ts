@@ -21,3 +21,12 @@ describe('workspaceMachines', () => {
     expect(apiPaths.workspaceMachines('w', { limit: 50, offset: 0 })).not.toContain('playbook')
   })
 })
+
+describe('fleetSparklines', () => {
+  it('repeats machine_ids once per machine, which is how the server reads a list', () => {
+    const path = apiPaths.fleetSparklines('w', ['a', 'b'], 'cpu')
+
+    expect(path).toContain('machine_ids=a&machine_ids=b')
+    expect(path).toContain('workspace_id=w')
+  })
+})

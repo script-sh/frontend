@@ -11,6 +11,13 @@ export type MachinePlaybook = {
   via: 'pull' | 'apply'
 }
 
+export type MetricsNow = {
+  cpu: number | null
+  memory_percent: number | null
+  disk_max_percent: number | null
+  at: string
+}
+
 export type MachineSummary = {
   id: string
   workspace_id: string
@@ -25,6 +32,7 @@ export type MachineSummary = {
   revoked_at: string | null
   token: { id: number; name: string } | null
   playbooks: MachinePlaybook[]
+  metrics_now: MetricsNow | null
 }
 
 export type MachineFacts = {

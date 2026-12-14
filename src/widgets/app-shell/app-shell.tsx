@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { AlertBell } from '@/features/alerts'
 import { ChatList } from '@/features/assistant'
 import { PendingRequestsBadge } from '@/features/change-requests'
 import { GettingStarted, TOUR_ATTRIBUTE, type TourStep } from '@/features/onboarding'
@@ -187,6 +188,7 @@ function Sidebar({ sidebar }: { sidebar: SidebarState }): ReactNode {
     >
       <div className="flex items-center gap-1">
         <WorkspaceSwitcher className="flex-1" />
+        <AlertBell workspaceId={current?.id ?? null} />
         {mode === 'docked' ? (
           <SidebarToggle
             label={t('hideSidebar')}
