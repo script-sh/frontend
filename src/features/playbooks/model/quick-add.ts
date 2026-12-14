@@ -16,7 +16,7 @@ function withoutSurroundingSpace(value: string): string {
 
 function packageStep(name: string): StepDraft {
   const step = newStepDraft('package')
-  return { ...step, payload: { module: 'package', name, state: 'present' } }
+  return { ...step, payload: { module: 'package', name, state: 'present', version: '' } }
 }
 
 function directoryStep(path: string): StepDraft {

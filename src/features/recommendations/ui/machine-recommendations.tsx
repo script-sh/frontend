@@ -30,6 +30,7 @@ import {
   useRecommendationDraft,
 } from '../model/use-recommendations'
 
+const GROUP_PREVIEW = 5
 const CONFIDENCE_TONE = { certain: 'success', likely: 'attention', possible: 'neutral' } as const
 
 function EvidenceLine({ item }: { item: Recommendation }): ReactNode {
@@ -179,6 +180,7 @@ export function MachineRecommendations({
   const root = useTranslations()
   const [showDismissed, setShowDismissed] = useState(false)
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const query = useMachineRecommendations(machineId, showDismissed)
   const dismiss = useDismissRecommendation(machineId)
   const draft = useRecommendationDraft(machineId)
@@ -200,6 +202,24 @@ export function MachineRecommendations({
     draft.reset()
   }
 
+  const toggleGroup = (rows: readonly Recommendation[]): void => {
+    const next = new Set(chosen)
+    const pickable = rows.filter(draftable)
+    const all = pickable.every((item) => next.has(keyOf(item)))
+    for (const item of pickable) {
+      if (all) next.delete(keyOf(item))
+      else next.add(keyOf(item))
+    }
+    setChosen(next)
+    draft.reset()
+  }
+  const toggleExpanded = (group: string): void => {
+    const next = new Set(expanded)
+    if (next.has(group)) next.delete(group)
+    else next.add(group)
+    setExpanded(next)
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -219,11 +239,24 @@ export function MachineRecommendations({
       {items.length === 0 ? <Flash tone="success">{t('none')}</Flash> : null}
       {groupItems(items).map(({ group, items: groupRows }) => (
         <section key={group} className="flex flex-col gap-1">
-          <h3 className="m-0 text-body-medium text-fg-default text-weight-medium">
-            {t(`groups.${group}`)}
-          </h3>
+          <div className="flex flex-wrap items-center gap-3">
+            <h3 className="m-0 text-body-medium text-fg-default text-weight-medium">
+              {t(`groups.${group}`)} <span className="text-fg-muted">{groupRows.length}</span>
+            </h3>
+            {canEdit && groupRows.some(draftable) ? (
+              <button
+                type="button"
+                className="cursor-pointer border-0 bg-transparent p-0 text-body-small text-fg-accent"
+                onClick={() => toggleGroup(groupRows)}
+              >
+                {groupRows.filter(draftable).every((item) => chosen.has(keyOf(item)))
+                  ? t('clearGroup')
+                  : t('selectGroup')}
+              </button>
+            ) : null}
+          </div>
           <ul className="m-0 list-none p-0">
-            {groupRows.map((item) => (
+            {(expanded.has(group) ? groupRows : groupRows.slice(0, GROUP_PREVIEW)).map((item) => (
               <Row
                 key={keyOf(item)}
                 item={item}
@@ -235,6 +268,15 @@ export function MachineRecommendations({
               />
             ))}
           </ul>
+          {groupRows.length > GROUP_PREVIEW ? (
+            <button
+              type="button"
+              className="w-fit cursor-pointer border-0 bg-transparent p-0 text-body-small text-fg-accent"
+              onClick={() => toggleExpanded(group)}
+            >
+              {expanded.has(group) ? t('showFewer') : t('showAll', { count: groupRows.length })}
+            </button>
+          ) : null}
         </section>
       ))}
       {canEdit && keys.length > 0 ? (

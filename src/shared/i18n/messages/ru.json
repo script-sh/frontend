@@ -557,7 +557,16 @@
           "absentHint": "Убирает задание с этим именем."
         }
       },
-      "action": "Действие"
+      "action": "Действие",
+      "packageState": "Что сделать",
+      "packageState_present": "Установить",
+      "packageState_latest": "Держать свежим",
+      "packageState_absent": "Удалить",
+      "packageState_purged": "Удалить вместе с настройками",
+      "packageVersion": "Точная версия (необязательно)",
+      "packageVersionPlaceholder": "например 1.22.1-9",
+      "serviceRestarted": "Рестарт",
+      "serviceReloaded": "Перечитать настройки"
     },
     "draft": {
       "stale": {
@@ -1274,7 +1283,7 @@
       "fileDelete": "Удалить файл <code>{path}</code>",
       "lineSet": "Записать <code>{line}</code> в <code>{path}</code>",
       "lineRemove": "Убрать <code>{line}</code> из <code>{path}</code>",
-      "service": "{state, select, started {Поднять} stopped {Остановить} other {Настроить}} службу <code>{name}</code>{enabled, select, yes { и включить автозапуск} no { и выключить автозапуск} other {}}",
+      "service": "{state, select, started {Поднять} stopped {Остановить} restarted {Рестартовать} reloaded {Перечитать настройки} other {Настроить}} службу <code>{name}</code>{enabled, select, yes { и включить автозапуск} no { и выключить автозапуск} other {}}",
       "userCreate": "Создать пользователя <code>{name}</code>",
       "userDelete": "Удалить пользователя <code>{name}</code>",
       "groupCreate": "Создать группу <code>{name}</code>",
@@ -1284,7 +1293,10 @@
       "cronAdd": "Добавить в cron <code>{command}</code> (<code>{schedule}</code>, от <code>{user}</code>)",
       "cronRemove": "Удалить задание по расписанию <code>{name}</code>",
       "assert": "Проверить, что сервер подходит",
-      "template": "Записать файл <code>{path}</code> по шаблону"
+      "template": "Записать файл <code>{path}</code> по шаблону",
+      "packageInstallVersion": "Установить пакет <code>{name}</code> версии <code>{version}</code>",
+      "packageLatest": "Держать пакет <code>{name}</code> свежим",
+      "packagePurge": "Удалить пакет <code>{name}</code> вместе с настройками"
     },
     "view": {
       "showScript": "Показать готовый скрипт",
@@ -3402,6 +3414,10 @@
       "duplicate_runtime": "Больше одного окружения Python",
       "public_database_port": "Порт базы данных открыт всем",
       "old_docker_images": "Образы Docker, которые не использует ни один контейнер"
-    }
+    },
+    "selectGroup": "Выбрать все",
+    "clearGroup": "Снять выбор",
+    "showAll": "Показать все {count}",
+    "showFewer": "Свернуть"
   }
 }

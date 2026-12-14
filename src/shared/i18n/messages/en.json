@@ -557,7 +557,16 @@
           "absentHint": "Removes the job with this name."
         }
       },
-      "action": "Action"
+      "action": "Action",
+      "packageState": "What to do",
+      "packageState_present": "Install",
+      "packageState_latest": "Keep up to date",
+      "packageState_absent": "Remove",
+      "packageState_purged": "Remove with its configuration",
+      "packageVersion": "Exact version (optional)",
+      "packageVersionPlaceholder": "e.g. 1.22.1-9",
+      "serviceRestarted": "Restart",
+      "serviceReloaded": "Reload"
     },
     "draft": {
       "stale": {
@@ -1274,7 +1283,7 @@
       "fileDelete": "Delete the file <code>{path}</code>",
       "lineSet": "Set <code>{line}</code> in <code>{path}</code>",
       "lineRemove": "Remove <code>{line}</code> from <code>{path}</code>",
-      "service": "{state, select, started {Start} stopped {Stop} other {Manage}} the service <code>{name}</code>{enabled, select, yes { and start it at boot} no { and keep it off at boot} other {}}",
+      "service": "{state, select, started {Start} stopped {Stop} restarted {Restart} reloaded {Reload} other {Manage}} the service <code>{name}</code>{enabled, select, yes { and start it at boot} no { and keep it off at boot} other {}}",
       "userCreate": "Create the user <code>{name}</code>",
       "userDelete": "Delete the user <code>{name}</code>",
       "groupCreate": "Create the group <code>{name}</code>",
@@ -1284,7 +1293,10 @@
       "cronAdd": "Schedule <code>{command}</code> at <code>{schedule}</code> as <code>{user}</code>",
       "cronRemove": "Remove the scheduled job <code>{name}</code>",
       "assert": "Check that the server meets the requirements",
-      "template": "Write the file <code>{path}</code> from a template"
+      "template": "Write the file <code>{path}</code> from a template",
+      "packageInstallVersion": "Install the package <code>{name}</code> at version <code>{version}</code>",
+      "packageLatest": "Keep the package <code>{name}</code> up to date",
+      "packagePurge": "Remove the package <code>{name}</code> with its configuration"
     },
     "view": {
       "showScript": "Show the compiled script",
@@ -3402,6 +3414,10 @@
       "duplicate_runtime": "More than one Python runtime",
       "public_database_port": "A database port is open to the world",
       "old_docker_images": "Docker images no container uses"
-    }
+    },
+    "selectGroup": "Select all",
+    "clearGroup": "Clear",
+    "showAll": "Show all {count}",
+    "showFewer": "Show fewer"
   }
 }

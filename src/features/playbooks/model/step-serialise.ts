@@ -11,7 +11,12 @@ import { newArgvDraft, type StepDraft, type StepPayloadDraft } from './step-draf
 export function toPayloadJson(payload: StepPayloadDraft): StepPayloadJson {
   switch (payload.module) {
     case 'package':
-      return { module: 'package', name: payload.name, state: payload.state }
+      return {
+        module: 'package',
+        name: payload.name,
+        state: payload.state,
+        ...(payload.version === '' ? {} : { version: payload.version }),
+      }
     case 'directory':
       return {
         module: 'directory',
@@ -131,7 +136,12 @@ export function toStepRequest(step: StepDraft): StepRequest {
 export function fromPayloadJson(payload: StepPayloadJson): StepPayloadDraft {
   switch (payload.module) {
     case 'package':
-      return { module: 'package', name: payload.name, state: payload.state }
+      return {
+        module: 'package',
+        name: payload.name,
+        state: payload.state,
+        version: payload.version ?? '',
+      }
     case 'directory':
       return {
         module: 'directory',

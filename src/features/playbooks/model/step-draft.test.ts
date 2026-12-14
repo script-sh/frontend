@@ -5,7 +5,7 @@ import { toPayloadJson } from './step-serialise'
 function labelled(label: string): StepDraft {
   return {
     ...newStepDraft('package'),
-    payload: { module: 'package', name: label, state: 'present' },
+    payload: { module: 'package', name: label, state: 'present', version: '' },
     context: { cwd: `/${label}` },
     hashId: `hash-${label}`,
   }

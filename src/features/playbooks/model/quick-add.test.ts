@@ -10,7 +10,10 @@ describe('parseQuickAdd', () => {
   it.each([
     [
       'package nginx',
-      { kind: 'step', payload: { module: 'package', name: 'nginx', state: 'present' } },
+      {
+        kind: 'step',
+        payload: { module: 'package', name: 'nginx', state: 'present', version: '' },
+      },
     ],
     [
       '  directory /etc/app  ',

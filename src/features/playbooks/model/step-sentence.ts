@@ -3,6 +3,9 @@ import { describeStep } from './describe-step'
 
 export type SentenceKey =
   | 'packageInstall'
+  | 'packageInstallVersion'
+  | 'packageLatest'
+  | 'packagePurge'
   | 'packageRemove'
   | 'directoryCreate'
   | 'directoryDelete'
@@ -30,13 +33,22 @@ function presence(present: boolean, yes: SentenceKey, no: SentenceKey): Sentence
   return present ? yes : no
 }
 
+function packageKey(payload: { state: string; version?: string | null | undefined }): SentenceKey {
+  if (payload.state === 'latest') return 'packageLatest'
+  if (payload.state === 'purged') return 'packagePurge'
+  if (payload.state === 'present') {
+    return payload.version ? 'packageInstallVersion' : 'packageInstall'
+  }
+  return 'packageRemove'
+}
+
 export function stepSentence(step: StepResponse): StepSentence {
   const payload = step.payload
   switch (payload.module) {
     case 'package':
       return {
-        key: presence(payload.state === 'present', 'packageInstall', 'packageRemove'),
-        values: { name: payload.name },
+        key: packageKey(payload),
+        values: { name: payload.name, version: payload.version ?? '' },
       }
     case 'directory':
       return {
