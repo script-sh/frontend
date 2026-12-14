@@ -41,6 +41,13 @@ export type CatalogParams = {
   sort?: 'popular' | 'recent' | undefined
 }
 
+export type FleetSearchParams = {
+  q: string
+  kind?: string | undefined
+  version?: string | undefined
+  page?: number | undefined
+}
+
 export type FleetParams = {
   limit: number
   offset: number
@@ -91,6 +98,9 @@ export const apiPaths: {
   alertRule(id: string): ApiPath
   alertRuleMute(id: string): ApiPath
   workspaceAlerts(workspaceId: string, state?: 'pending' | 'firing'): ApiPath
+  machineInventory(id: string): ApiPath
+  machineScan(id: string): ApiPath
+  fleetSearch(workspaceId: string, q: FleetSearchParams): ApiPath
   versionJobs(id: string): ApiPath
   playbookJobs(id: string, q: JobListParams): ApiPath
   machineJobs(id: string, q: JobListParams): ApiPath
@@ -280,6 +290,15 @@ export const apiPaths: {
     path(
       `/workspaces/${encodeURIComponent(workspaceId)}/alerts${state === undefined ? '' : `?${new URLSearchParams({ state }).toString()}`}`,
     ),
+  machineInventory: (id) => path(`/machines/${encodeURIComponent(id)}/inventory`),
+  machineScan: (id) => path(`/machines/${encodeURIComponent(id)}/scan`),
+  fleetSearch: (workspaceId, q) => {
+    const search = new URLSearchParams({ q: q.q })
+    if (q.kind !== undefined) search.set('kind', q.kind)
+    if (q.version !== undefined) search.set('version', q.version)
+    if (q.page !== undefined && q.page > 1) search.set('page', String(q.page))
+    return path(`/workspaces/${encodeURIComponent(workspaceId)}/fleet/search?${search.toString()}`)
+  },
   versionJobs: (id) => path(`/versions/${encodeURIComponent(id)}/jobs`),
   playbookJobs: (id, q) => path(`/playbooks/${encodeURIComponent(id)}/jobs?${jobQuery(q)}`),
   machineJobs: (id, q) => path(`/machines/${encodeURIComponent(id)}/jobs?${jobQuery(q)}`),

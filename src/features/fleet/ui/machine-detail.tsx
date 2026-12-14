@@ -3,6 +3,7 @@
 import { notFound } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
+import { MachineInventory } from '@/features/inventory'
 import { DEFAULT_RANGE, MachineMetrics, type MetricsRange, parseRange } from '@/features/metrics'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
@@ -44,9 +45,15 @@ function gigabytes(mb: number): string {
   return `${(mb / 1024).toFixed(1)} GB`
 }
 
-type MachineTab = 'overview' | 'packages' | 'services' | 'jobs'
+type MachineTab = 'overview' | 'inventory' | 'packages' | 'services' | 'jobs'
 
-const MACHINE_TABS: readonly MachineTab[] = ['overview', 'packages', 'services', 'jobs']
+const MACHINE_TABS: readonly MachineTab[] = [
+  'overview',
+  'inventory',
+  'packages',
+  'services',
+  'jobs',
+]
 
 function DiskMeter({
   label,
@@ -311,7 +318,9 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
   const requested = params.get('tab')
   const range = parseRange(params.get('range'))
   const selected = MACHINE_TABS.find((tab) => tab === requested) ?? 'overview'
-  const admin = allows(useWorkspaceRole(machine?.workspace_id), 'manage')
+  const role = useWorkspaceRole(machine?.workspace_id)
+  const admin = allows(role, 'manage')
+  const editor = allows(role, 'edit')
 
   if (query.error !== null) {
     const error = ApiError.is(query.error) ? query.error : normalizeThrown(query.error)
@@ -381,6 +390,10 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
 
       {selected === 'jobs' ? (
         jobs(machine.id, machine.workspace_id)
+      ) : selected === 'inventory' ? (
+        <div data-spotlight="inventory">
+          <MachineInventory machineId={machine.id} canScan={editor} />
+        </div>
       ) : machine.facts === null ? (
         <Flash tone="info">{t('noFacts')}</Flash>
       ) : selected === 'packages' ? (
