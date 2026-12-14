@@ -1775,7 +1775,8 @@
       "packages": "Packages",
       "services": "Services",
       "jobs": "Jobs",
-      "inventory": "Inventory"
+      "inventory": "Inventory",
+      "recommendations": "Recommendations"
     },
     "title": "Fleet",
     "machine": "Machine",
@@ -3359,6 +3360,48 @@
         "container": "Containers",
         "image": "Images"
       }
+    }
+  },
+  "recommendations": {
+    "stripLabel": "Recommendations across the fleet",
+    "stripLead": "Could free {size}",
+    "onMachines": "{count, plural, one {# machine} other {# machines}}",
+    "summary": "{count, plural, =0 {Nothing to tidy} one {# finding} other {# findings}} · could free {size}",
+    "showDismissed": "Show dismissed",
+    "none": "Nothing to tidy on this machine right now. Findings appear after a deep scan.",
+    "choose": "Include {subject} in a draft",
+    "dismissed": "Dismissed",
+    "dismiss": "Dismiss",
+    "advice": "advice only",
+    "frees": "frees {size}",
+    "draft": "{count, plural, one {Draft # step} other {Draft # steps}}",
+    "draftOk": "The gate accepts it for {targets}.",
+    "draftFindings": "The gate refuses this draft:",
+    "createPlaybook": "Create playbook from this draft",
+    "confidence": {
+      "certain": "certain",
+      "likely": "likely",
+      "possible": "possible"
+    },
+    "groups": {
+      "security": "Security",
+      "updates": "Updates",
+      "cleanup": "Cleanup",
+      "maybe_unused": "Maybe unused",
+      "exposure": "Exposure"
+    },
+    "rules": {
+      "security_update": "A security update is waiting",
+      "update": "An update is waiting",
+      "autoremove": "No longer needed by anything",
+      "residual_config": "Configuration left behind by a removed package",
+      "old_kernel": "An old kernel that is not running",
+      "reboot_pending": "A reboot is needed to finish updates",
+      "unused_program": "Installed by hand and not used for 90 days",
+      "large_unused": "Large and not used for 90 days",
+      "duplicate_runtime": "More than one Python runtime",
+      "public_database_port": "A database port is open to the world",
+      "old_docker_images": "Docker images no container uses"
     }
   }
 }

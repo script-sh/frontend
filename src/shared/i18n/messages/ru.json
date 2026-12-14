@@ -1775,7 +1775,8 @@
       "packages": "Пакеты",
       "services": "Сервисы",
       "jobs": "Задания",
-      "inventory": "Инвентарь"
+      "inventory": "Инвентарь",
+      "recommendations": "Рекомендации"
     },
     "title": "Парк машин",
     "machine": "Машина",
@@ -3359,6 +3360,48 @@
         "container": "Контейнеры",
         "image": "Образы"
       }
+    }
+  },
+  "recommendations": {
+    "stripLabel": "Рекомендации по парку",
+    "stripLead": "Можно освободить {size}",
+    "onMachines": "{count, plural, one {# машина} few {# машины} many {# машин} other {# машины}}",
+    "summary": "{count, plural, =0 {Убирать нечего} one {# находка} few {# находки} many {# находок} other {# находки}} · можно освободить {size}",
+    "showDismissed": "Показать скрытые",
+    "none": "Сейчас на этой машине убирать нечего. Находки появляются после глубокого скана.",
+    "choose": "Включить {subject} в черновик",
+    "dismissed": "Скрыто",
+    "dismiss": "Скрыть",
+    "advice": "только совет",
+    "frees": "освободит {size}",
+    "draft": "{count, plural, one {Черновик из # шага} few {Черновик из # шагов} many {Черновик из # шагов} other {Черновик из # шагов}}",
+    "draftOk": "Гейт пропускает это для {targets}.",
+    "draftFindings": "Гейт отклоняет этот черновик:",
+    "createPlaybook": "Создать плейбук из черновика",
+    "confidence": {
+      "certain": "точно",
+      "likely": "вероятно",
+      "possible": "возможно"
+    },
+    "groups": {
+      "security": "Безопасность",
+      "updates": "Обновления",
+      "cleanup": "Уборка",
+      "maybe_unused": "Возможно, не нужно",
+      "exposure": "Открытое наружу"
+    },
+    "rules": {
+      "security_update": "Ждёт обновление безопасности",
+      "update": "Ждёт обновление",
+      "autoremove": "Больше никому не нужен",
+      "residual_config": "Конфигурация удалённого пакета",
+      "old_kernel": "Старое ядро, которое не запущено",
+      "reboot_pending": "Нужна перезагрузка, чтобы завершить обновления",
+      "unused_program": "Поставлен вручную и 90 дней не использовался",
+      "large_unused": "Большой и 90 дней не использовался",
+      "duplicate_runtime": "Больше одного окружения Python",
+      "public_database_port": "Порт базы данных открыт всем",
+      "old_docker_images": "Образы Docker, которые не использует ни один контейнер"
     }
   }
 }

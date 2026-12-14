@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 import { MachineInventory } from '@/features/inventory'
 import { DEFAULT_RANGE, MachineMetrics, type MetricsRange, parseRange } from '@/features/metrics'
+import { MachineRecommendations } from '@/features/recommendations'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { useRouter, useSearchParams } from '@/shared/i18n/navigation'
@@ -45,11 +46,12 @@ function gigabytes(mb: number): string {
   return `${(mb / 1024).toFixed(1)} GB`
 }
 
-type MachineTab = 'overview' | 'inventory' | 'packages' | 'services' | 'jobs'
+type MachineTab = 'overview' | 'inventory' | 'recommendations' | 'packages' | 'services' | 'jobs'
 
 const MACHINE_TABS: readonly MachineTab[] = [
   'overview',
   'inventory',
+  'recommendations',
   'packages',
   'services',
   'jobs',
@@ -390,6 +392,14 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
 
       {selected === 'jobs' ? (
         jobs(machine.id, machine.workspace_id)
+      ) : selected === 'recommendations' ? (
+        <div data-spotlight="recommendations">
+          <MachineRecommendations
+            machineId={machine.id}
+            workspaceId={machine.workspace_id}
+            canEdit={editor}
+          />
+        </div>
       ) : selected === 'inventory' ? (
         <div data-spotlight="inventory">
           <MachineInventory machineId={machine.id} canScan={editor} />

@@ -1,3 +1,4 @@
+export { postPlaybook } from './api/create-playbook'
 export { getSigningKey } from './api/signing-key'
 export type { OsTargetValue, StepContextJson, StepResponse } from './api/types'
 export { describeStep } from './model/describe-step'

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useOpenAlerts } from '@/features/alerts'
 import { MetricSparkline, useSparklines } from '@/features/metrics'
+import { RecommendationSummaryStrip } from '@/features/recommendations'
 import { allows, useCurrentWorkspace, type Workspace } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
 import { useRouter, useSearchParams } from '@/shared/i18n/navigation'
@@ -285,6 +286,7 @@ export function FleetList(): ReactNode {
           {t('searchInstalled')}
         </Link>
       </header>
+      <RecommendationSummaryStrip workspaceId={workspace?.id ?? null} />
       <Filters filter={filter} />
       {machines.error !== null ? (
         <Flash tone="danger">
