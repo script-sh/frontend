@@ -26,6 +26,7 @@ const packageStep = (name: string): StepPayloadDraft => ({
   module: 'package',
   name,
   state: 'present',
+  version: '',
 })
 
 const serviceStep = (name: string): StepPayloadDraft => ({

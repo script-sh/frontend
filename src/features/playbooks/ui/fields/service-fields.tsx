@@ -3,38 +3,10 @@
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Field } from '@/shared/ui/field'
-import { Segmented } from '@/shared/ui/segmented'
 import type { ServiceDraft, ServiceEnabledDraft, ServiceStateDraft } from '../../model/step-draft'
+import { ChoiceRow } from './choice-row'
 import { CodeInput } from './text-input'
 import type { StepFieldProps } from './types'
-
-function ChoiceRow<T extends string>({
-  label,
-  value,
-  options,
-  error,
-  onChange,
-}: {
-  label: string
-  value: T
-  options: ReadonlyArray<{ value: T; label: string }>
-  error: string | undefined
-  onChange(value: T): void
-}): ReactNode {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="w-28 text-body-medium text-weight-medium text-fg-default">{label}</span>
-        <Segmented label={label} value={value} options={options} onChange={onChange} />
-      </div>
-      {error === undefined ? null : (
-        <p role="alert" className="m-0 text-body-small text-fg-danger">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
 
 export function ServiceFields({
   payload,
@@ -60,6 +32,8 @@ export function ServiceFields({
           { value: '', label: t('serviceStateKeep') },
           { value: 'started', label: t('serviceStarted') },
           { value: 'stopped', label: t('serviceStopped') },
+          { value: 'restarted', label: t('serviceRestarted') },
+          { value: 'reloaded', label: t('serviceReloaded') },
         ]}
         onChange={(state) => onPatch({ state })}
       />

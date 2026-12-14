@@ -99,6 +99,10 @@ export const apiPaths: {
   alertRuleMute(id: string): ApiPath
   workspaceAlerts(workspaceId: string, state?: 'pending' | 'firing'): ApiPath
   machineInventory(id: string): ApiPath
+  machineRecommendations(id: string, includeDismissed: boolean): ApiPath
+  machineRecommendationDismiss(id: string): ApiPath
+  machineRecommendationDraft(id: string): ApiPath
+  recommendationSummary(workspaceId: string): ApiPath
   machineScan(id: string): ApiPath
   fleetSearch(workspaceId: string, q: FleetSearchParams): ApiPath
   versionJobs(id: string): ApiPath
@@ -291,6 +295,16 @@ export const apiPaths: {
       `/workspaces/${encodeURIComponent(workspaceId)}/alerts${state === undefined ? '' : `?${new URLSearchParams({ state }).toString()}`}`,
     ),
   machineInventory: (id) => path(`/machines/${encodeURIComponent(id)}/inventory`),
+  machineRecommendations: (id, includeDismissed) =>
+    path(
+      `/machines/${encodeURIComponent(id)}/recommendations${includeDismissed ? '?include_dismissed=true' : ''}`,
+    ),
+  machineRecommendationDismiss: (id) =>
+    path(`/machines/${encodeURIComponent(id)}/recommendations/dismiss`),
+  machineRecommendationDraft: (id) =>
+    path(`/machines/${encodeURIComponent(id)}/recommendations/draft`),
+  recommendationSummary: (workspaceId) =>
+    path(`/workspaces/${encodeURIComponent(workspaceId)}/recommendations/summary`),
   machineScan: (id) => path(`/machines/${encodeURIComponent(id)}/scan`),
   fleetSearch: (workspaceId, q) => {
     const search = new URLSearchParams({ q: q.q })

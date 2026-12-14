@@ -8,7 +8,13 @@ export type StepContextJson = {
   umask?: string
 }
 
-export type PackagePayloadJson = { module: 'package'; name: string; state: 'present' | 'absent' }
+export type PackageStateValue = 'present' | 'absent' | 'latest' | 'purged'
+export type PackagePayloadJson = {
+  module: 'package'
+  name: string
+  state: PackageStateValue
+  version?: string | null
+}
 export type DirectoryPayloadJson = {
   module: 'directory'
   path: string
@@ -35,7 +41,7 @@ export type LineInFilePayloadJson = {
 export type ServicePayloadJson = {
   module: 'service'
   name: string
-  state?: 'started' | 'stopped' | null
+  state?: 'started' | 'stopped' | 'restarted' | 'reloaded' | null
   enabled?: boolean | null
 }
 export type UserPayloadJson = {

@@ -18,7 +18,8 @@ const stepContextSchema = z.looseObject({
 const packageDraftSchema = z.object({
   module: z.literal('package'),
   name: z.string().min(1, 'validation.required'),
-  state: z.enum(['present', 'absent']),
+  state: z.enum(['present', 'absent', 'latest', 'purged']),
+  version: z.string(),
 })
 
 const directoryDraftSchema = z.object({
@@ -70,7 +71,7 @@ const serviceDraftSchema = z
   .object({
     module: z.literal('service'),
     name: required('playbooks.validation.nameRequired'),
-    state: z.enum(['', 'started', 'stopped']),
+    state: z.enum(['', 'started', 'stopped', 'restarted', 'reloaded']),
     enabled: z.enum(['', 'enabled', 'disabled']),
   })
   .superRefine((service, ctx) => {
@@ -213,7 +214,8 @@ export const draftEnvelopeSchema = z.object({
         z.object({
           module: z.literal('package'),
           name: z.string(),
-          state: z.enum(['present', 'absent']),
+          state: z.enum(['present', 'absent', 'latest', 'purged']),
+          version: z.string().optional(),
         }),
         z.object({
           module: z.literal('directory'),
@@ -244,7 +246,7 @@ export const draftEnvelopeSchema = z.object({
         z.object({
           module: z.literal('service'),
           name: z.string(),
-          state: z.enum(['', 'started', 'stopped']),
+          state: z.enum(['', 'started', 'stopped', 'restarted', 'reloaded']),
           enabled: z.enum(['', 'enabled', 'disabled']),
         }),
         z.object({

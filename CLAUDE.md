@@ -711,3 +711,11 @@ Images) with a client-side filter and at most 500 rows shown. A machine with no 
 to that machine's Inventory. `parseSearchFilter` drops a kind or version comparison the server would answer with `422`. The existing
 Packages and Services tabs stay as they were. `fleet` imports `inventory` through its index; `inventory` does not import `fleet`.
 
+
+**`feature/insight-recommendations`** (`script-sh/monolith` `docs/MACHINE_INSIGHT_PLAN.md` PR 12, §6.3): `features/recommendations`.
+`/fleet/[id]?tab=recommendations` lists a machine's findings grouped security, updates, cleanup, maybe unused, exposure, each with its
+confidence and the evidence the rule used; editors can **Dismiss** one (it returns when the evidence changes) and tick the findings that have
+a step to **Draft** them: `POST /machines/{id}/recommendations/draft` runs the whole gate and returns `targets`, and **Create playbook** posts
+exactly those steps and targets through `postPlaybook` (exported by `playbooks`). Advice rows (no `step`) and dismissed ones can never be
+ticked. The Fleet page shows a one-line summary of `GET /workspaces/{id}/recommendations/summary`. `fleet` imports `recommendations`
+through its index; `recommendations` imports `playbooks` only through its index and never `fleet`.

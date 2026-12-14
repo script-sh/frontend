@@ -71,7 +71,7 @@ describe('toStepRequest', () => {
       { module: 'command', argv: ['foo', ''] },
     ],
     [
-      { module: 'package' as const, name: 'nginx', state: 'present' as const },
+      { module: 'package' as const, name: 'nginx', state: 'present' as const, version: '' },
       { module: 'package', name: 'nginx', state: 'present' },
     ],
   ])('omits what is empty and flattens argv in order', (payload, expected) => {

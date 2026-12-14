@@ -18,7 +18,13 @@ export type StepModule =
 
 export type ArgvDraft = { key: string; value: string }
 
-export type PackageDraft = { module: 'package'; name: string; state: 'present' | 'absent' }
+export type PackageStateDraft = 'present' | 'absent' | 'latest' | 'purged'
+export type PackageDraft = {
+  module: 'package'
+  name: string
+  state: PackageStateDraft
+  version: string
+}
 export type DirectoryDraft = {
   module: 'directory'
   path: string
@@ -42,7 +48,7 @@ export type LineInFileDraft = {
   line: string
   state: 'present' | 'absent'
 }
-export type ServiceStateDraft = '' | 'started' | 'stopped'
+export type ServiceStateDraft = '' | 'started' | 'stopped' | 'restarted' | 'reloaded'
 export type ServiceEnabledDraft = '' | 'enabled' | 'disabled'
 export type ServiceDraft = {
   module: 'service'
@@ -148,7 +154,7 @@ export function newArgvDraft(value = ''): ArgvDraft {
 export function emptyPayload(module: StepModule): StepPayloadDraft {
   switch (module) {
     case 'package':
-      return { module: 'package', name: '', state: 'present' }
+      return { module: 'package', name: '', state: 'present', version: '' }
     case 'directory':
       return { module: 'directory', path: '', state: 'present', mode: '', owner: '' }
     case 'command':
@@ -249,7 +255,12 @@ export function sameStepPayload(left: StepPayloadDraft, right: StepPayloadDraft)
   if (left.module !== right.module) return false
   switch (left.module) {
     case 'package':
-      return right.module === 'package' && left.name === right.name && left.state === right.state
+      return (
+        right.module === 'package' &&
+        left.name === right.name &&
+        left.state === right.state &&
+        left.version === right.version
+      )
     case 'directory':
       return (
         right.module === 'directory' &&
