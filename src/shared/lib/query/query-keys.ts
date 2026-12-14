@@ -14,6 +14,9 @@ export const queryKeys = {
     ['machine-metrics', id, range, 'summary'] as const,
   fleetSparklines: (workspace: string, metric: string, ids: readonly string[]) =>
     ['fleet-sparklines', workspace, metric, ids] as const,
+  machineInventory: (id: string) => ['machine-inventory', id] as const,
+  fleetSearch: (workspace: string, params: Record<string, string | number | undefined>) =>
+    ['fleet-search', workspace, params] as const,
   alertRules: (workspaceId: string) => ['alert-rules', workspaceId] as const,
   openAlerts: (workspaceId: string) => ['open-alerts', workspaceId] as const,
   playbookJobs: (playbookId: string, dispatchId: string | null, limit: number) =>

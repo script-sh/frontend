@@ -60,6 +60,12 @@ export const routes: {
   oauthReturn(provider: string): Href
   explore(q?: ExploreQuery): Href
   fleet(q?: FleetQuery): Href
+  fleetSearch(q?: {
+    q?: string | undefined
+    kind?: string | undefined
+    version?: string | undefined
+    page?: number | undefined
+  }): Href
   fleetMachine(id: string, q?: { tab?: string | undefined; range?: string | undefined }): Href
   connect(): Href
   exploreEntry(id: string): Href
@@ -111,6 +117,13 @@ export const routes: {
       selector: q?.selector,
       status: q?.status,
       playbook: q?.playbook,
+      page: pageParam(q?.page),
+    }),
+  fleetSearch: (q) =>
+    withQuery('/fleet/search', {
+      q: q?.q,
+      kind: q?.kind,
+      version: q?.version,
       page: pageParam(q?.page),
     }),
   fleetMachine: (id, q) =>

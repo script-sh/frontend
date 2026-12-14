@@ -1774,7 +1774,8 @@
       "overview": "Overview",
       "packages": "Packages",
       "services": "Services",
-      "jobs": "Jobs"
+      "jobs": "Jobs",
+      "inventory": "Inventory"
     },
     "title": "Fleet",
     "machine": "Machine",
@@ -1861,7 +1862,8 @@
       "trend": "24 h",
       "trendLabel": "CPU over the last 24 hours, {name}"
     },
-    "alerting": "An alert is firing"
+    "alerting": "An alert is firing",
+    "searchInstalled": "Find installed software across machines"
   },
   "jobs": {
     "kind": {
@@ -3284,6 +3286,79 @@
       "invalid": "Check the rule: the numbers, the mount point and the labels.",
       "limit": "A workspace keeps at most 50 rules.",
       "off": "Alerts are switched off on this server."
+    }
+  },
+  "inventory": {
+    "never": "No deep scan has arrived from this machine yet.",
+    "none": "The agent has not sent an inventory yet. It scans a minute after it starts, every six hours, and after every apply; an agent older than this release never does.",
+    "scanned": "Scanned {time} · took {seconds} s",
+    "rescan": "Rescan",
+    "rescanRequested": "Scan requested: the agent picks it up at its next heartbeat",
+    "rescanFailed": "The scan could not be requested.",
+    "rebootRequired": "This machine needs a reboot to finish applying updates.",
+    "filter": "Filter this list",
+    "sectionEmpty": "Nothing found in this section.",
+    "noMatch": "Nothing matches.",
+    "sectionFailed": "This section could not be scanned: {reason}.",
+    "total": "{count} items",
+    "shownOf": "First {shown} of {total} items; narrow the filter to see others.",
+    "errors": {
+      "timeout": "it took too long",
+      "unavailable": "it is not available on this machine",
+      "failed": "the scan failed"
+    },
+    "sections": {
+      "label": "Inventory sections",
+      "packages": "Packages",
+      "python": "Python",
+      "node": "Node",
+      "containers": "Containers",
+      "images": "Images"
+    },
+    "columns": {
+      "name": "Name",
+      "version": "Version",
+      "installed": "Installed",
+      "size": "Size, MB",
+      "update": "Update",
+      "library": "Library",
+      "package": "Package",
+      "location": "Location",
+      "image": "Image",
+      "state": "State",
+      "ports": "Ports",
+      "tags": "Tags",
+      "id": "Id"
+    },
+    "packages": {
+      "manual": "by hand",
+      "automatic": "dependency",
+      "security": "security",
+      "noUpdate": "-"
+    },
+    "search": {
+      "title": "Installed software",
+      "subtitle": "Which machines have a package, library or container, and in which versions.",
+      "back": "Fleet",
+      "query": "Name, for example openssl",
+      "version": "Version",
+      "versionPlaceholder": "< 3.0.7",
+      "kindLabel": "Kind",
+      "prompt": "Type a name to search the current workspace.",
+      "empty": "Nothing installed under that name.",
+      "found": "{count} found",
+      "machines": "{count, plural, one {# machine} other {# machines}}",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}",
+      "kinds": {
+        "all": "All",
+        "package": "Packages",
+        "python": "Python",
+        "node": "Node",
+        "container": "Containers",
+        "image": "Images"
+      }
     }
   }
 }

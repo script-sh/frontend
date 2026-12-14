@@ -700,3 +700,14 @@ remove; a `silent` rule has no threshold or minutes (`requestOf` sends `>`, 0, 0
 belongs to a disk or inode rule, and the labels are checked by the server alone. The bell beside the workspace switcher counts the
 *firing* alerts of the current workspace (refreshed each minute) and links each to its machine; a muted rule still shows there,
 it only stops notifying. `fleet` imports `metrics` and `alerts` through their indexes, neither imports `fleet`.
+
+**`feature/insight-inventory`** (`script-sh/monolith` `docs/MACHINE_INSIGHT_PLAN.md` PR 8, §4.3; the backend's inventory): `features/inventory`.
+`/fleet/[id]?tab=inventory` shows the last deep scan: when it ran and how long it took, **Rescan** for editors (`POST /machines/{id}/scan`,
+the agent picks it up at its next heartbeat, so the button says *requested* and stays off), a reboot warning, a section that failed named
+with its reason, and one table per section (Packages with an update column that marks security updates, Python, Node, Containers,
+Images) with a client-side filter and at most 500 rows shown. A machine with no scan yet (`404`) says so and still offers Rescan.
+`/fleet/search?q=&kind=&version=&page=` finds a package, library or container across the current workspace: results are grouped by
+`(kind, name)` with a bar per version counting machines (a machine holding one version in two places counts once) and a link per hit
+to that machine's Inventory. `parseSearchFilter` drops a kind or version comparison the server would answer with `422`. The existing
+Packages and Services tabs stay as they were. `fleet` imports `inventory` through its index; `inventory` does not import `fleet`.
+
