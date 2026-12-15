@@ -63,7 +63,7 @@ function Group({
       {title === null ? null : <h2 className="m-0 text-title-small">{title}</h2>}
       <svg
         viewBox={`0 0 ${grid.width} ${grid.height}`}
-        style={{ width: Math.min(grid.width * 1.4, 760), maxWidth: '100%' }}
+        style={{ width: Math.min(grid.width * 1.9, 900), maxWidth: '100%' }}
         role="img"
         aria-label={title ?? t('title')}
       >
@@ -96,7 +96,7 @@ function Group({
                 x={cell.x}
                 y={cell.y + 4}
                 textAnchor="middle"
-                fontSize={11}
+                fontSize={9.5}
                 style={{ fill: 'var(--fgColor-default)', pointerEvents: 'none' }}
               >
                 {value === null ? '–' : Math.round(value)}

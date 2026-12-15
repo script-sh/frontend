@@ -5,7 +5,7 @@ export type HexGrid = { cells: HexCell[]; width: number; height: number; radius:
 const ROOT_3 = Math.sqrt(3)
 
 export function perRowFor(count: number): number {
-  return Math.max(1, Math.ceil(Math.sqrt(count * 1.2)))
+  return Math.max(1, Math.ceil(Math.sqrt(count * 2)))
 }
 
 export function hexLayout(count: number, perRow: number, radius: number): HexGrid {
