@@ -11,6 +11,7 @@ import { MachineLive } from '@/features/live'
 import {
   AvailabilityStrip,
   DEFAULT_RANGE,
+  DiskForecast,
   MachineMetrics,
   type MetricsRange,
   parseRange,
@@ -403,6 +404,8 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
       ) : null}
 
       {selected === 'overview' ? <AvailabilityStrip machineId={machine.id} /> : null}
+
+      {selected === 'overview' ? <DiskForecast machineId={machine.id} /> : null}
 
       {selected === 'overview' ? (
         <MachineMetrics
