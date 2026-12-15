@@ -195,9 +195,11 @@ export function CatalogEntry({ id }: { id: string }): ReactNode {
         <h2 className="m-0 text-title-small">{t('list.steps', { count: data.steps.length })}</h2>
         <ol className="m-0 flex list-none flex-col gap-3 p-0">
           {data.steps.map((step) => (
-            <li key={step.hash_id + String(step.index)}>
-              <ReadOnlyStep step={step} disclosure="expanded" />
-            </li>
+            <ReadOnlyStep
+              key={step.hash_id + String(step.index)}
+              step={step}
+              disclosure="expanded"
+            />
           ))}
         </ol>
       </section>
