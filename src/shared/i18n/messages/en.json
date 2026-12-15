@@ -3321,7 +3321,8 @@
     "bell": {
       "label": "{count, plural, =0 {No firing alerts} one {# firing alert} other {# firing alerts}}",
       "title": "Firing alerts",
-      "none": "Nothing is firing."
+      "none": "Nothing is firing.",
+      "clear": "Clear all"
     },
     "errors": {
       "invalid": "Check the rule: the numbers, the mount point and the labels.",
