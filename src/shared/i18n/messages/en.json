@@ -3553,5 +3553,24 @@
       "incomplete": "The walk stopped at its time limit; sizes are partial.",
       "truncated": "Only the largest directories are listed."
     }
+  },
+  "live": {
+    "title": "Live",
+    "watch": "Watch live",
+    "badge": "Live",
+    "connecting": "Connecting...",
+    "waiting": "No live samples yet. The machine's agent may be too old to stream; it keeps reporting every 30 seconds.",
+    "limited": "Too many machines are being watched live right now; try again in a minute.",
+    "unavailable": "Live metrics are not available for this machine.",
+    "cores": "CPU cores, last 3 minutes",
+    "core": "Core {n}",
+    "heatmap": "CPU use per core over time",
+    "noCores": "This machine does not report per-core load.",
+    "memory": {
+      "title": "Memory composition",
+      "used": "Used",
+      "cached": "Cached and buffers",
+      "free": "Free"
+    }
   }
 }

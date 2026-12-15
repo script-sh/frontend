@@ -115,6 +115,8 @@ export const apiPaths: {
   workspaceAlerts(workspaceId: string, state?: 'pending' | 'firing'): ApiPath
   machineInventory(id: string): ApiPath
   machineInspections(id: string): ApiPath
+  machineLive(id: string): ApiPath
+  machineLiveStream(id: string): ApiPath
   inspection(jobId: string): ApiPath
   machineRecommendations(id: string, includeDismissed: boolean): ApiPath
   machineRecommendationDismiss(id: string): ApiPath
@@ -318,6 +320,8 @@ export const apiPaths: {
     ),
   machineInventory: (id) => path(`/machines/${encodeURIComponent(id)}/inventory`),
   machineInspections: (id) => path(`/machines/${encodeURIComponent(id)}/inspections`),
+  machineLive: (id) => path(`/machines/${encodeURIComponent(id)}/live`),
+  machineLiveStream: (id) => path(`/machines/${encodeURIComponent(id)}/live/stream`),
   inspection: (jobId) => path(`/inspections/${encodeURIComponent(jobId)}`),
   machineRecommendations: (id, includeDismissed) =>
     path(
