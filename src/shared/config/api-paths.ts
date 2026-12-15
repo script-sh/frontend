@@ -48,6 +48,21 @@ export type FleetSearchParams = {
   page?: number | undefined
 }
 
+export type ChangeParams = {
+  cursor?: number | undefined
+  attribution?: string | undefined
+  kinds?: readonly string[] | undefined
+}
+
+function changeQuery(q: ChangeParams): string {
+  const search = new URLSearchParams()
+  if (q.cursor !== undefined) search.set('cursor', String(q.cursor))
+  if (q.attribution !== undefined) search.set('attribution', q.attribution)
+  for (const kind of q.kinds ?? []) search.append('kinds', kind)
+  const text = search.toString()
+  return text === '' ? '' : `?${text}`
+}
+
 export type FleetParams = {
   limit: number
   offset: number
@@ -105,6 +120,9 @@ export const apiPaths: {
   recommendationSummary(workspaceId: string): ApiPath
   machineScan(id: string): ApiPath
   machineHealth(id: string): ApiPath
+  machineChanges(id: string, q: ChangeParams): ApiPath
+  workspaceChanges(workspaceId: string, q: ChangeParams): ApiPath
+  workspaceChangesCalendar(workspaceId: string, days: number): ApiPath
   workspaceHealth(workspaceId: string): ApiPath
   fleetSearch(workspaceId: string, q: FleetSearchParams): ApiPath
   versionJobs(id: string): ApiPath
@@ -309,6 +327,13 @@ export const apiPaths: {
     path(`/workspaces/${encodeURIComponent(workspaceId)}/recommendations/summary`),
   machineScan: (id) => path(`/machines/${encodeURIComponent(id)}/scan`),
   machineHealth: (id) => path(`/machines/${encodeURIComponent(id)}/health`),
+  machineChanges: (id, q) => path(`/machines/${encodeURIComponent(id)}/changes${changeQuery(q)}`),
+  workspaceChanges: (workspaceId, q) =>
+    path(`/workspaces/${encodeURIComponent(workspaceId)}/changes${changeQuery(q)}`),
+  workspaceChangesCalendar: (workspaceId, days) =>
+    path(
+      `/workspaces/${encodeURIComponent(workspaceId)}/changes/calendar?${new URLSearchParams({ days: String(days) }).toString()}`,
+    ),
   workspaceHealth: (workspaceId) => path(`/workspaces/${encodeURIComponent(workspaceId)}/health`),
   fleetSearch: (workspaceId, q) => {
     const search = new URLSearchParams({ q: q.q })

@@ -3,6 +3,7 @@
 import { notFound } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
+import { MachineTimeline } from '@/features/changes'
 import { MachineHealth } from '@/features/health'
 import { MachineInventory } from '@/features/inventory'
 import { DEFAULT_RANGE, MachineMetrics, type MetricsRange, parseRange } from '@/features/metrics'
@@ -47,12 +48,20 @@ function gigabytes(mb: number): string {
   return `${(mb / 1024).toFixed(1)} GB`
 }
 
-type MachineTab = 'overview' | 'inventory' | 'recommendations' | 'packages' | 'services' | 'jobs'
+type MachineTab =
+  | 'overview'
+  | 'inventory'
+  | 'recommendations'
+  | 'timeline'
+  | 'packages'
+  | 'services'
+  | 'jobs'
 
 const MACHINE_TABS: readonly MachineTab[] = [
   'overview',
   'inventory',
   'recommendations',
+  'timeline',
   'packages',
   'services',
   'jobs',
@@ -403,6 +412,8 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
             canEdit={editor}
           />
         </div>
+      ) : selected === 'timeline' ? (
+        <MachineTimeline machineId={machine.id} />
       ) : selected === 'inventory' ? (
         <div data-spotlight="inventory">
           <MachineInventory machineId={machine.id} canScan={editor} />

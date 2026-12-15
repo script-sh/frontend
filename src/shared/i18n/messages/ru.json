@@ -1788,7 +1788,8 @@
       "services": "Сервисы",
       "jobs": "Задания",
       "inventory": "Инвентарь",
-      "recommendations": "Рекомендации"
+      "recommendations": "Рекомендации",
+      "timeline": "Лента"
     },
     "title": "Парк машин",
     "machine": "Машина",
@@ -1876,7 +1877,8 @@
       "trendLabel": "CPU за последние 24 часа, {name}"
     },
     "alerting": "Сработал алерт",
-    "searchInstalled": "Найти установленное ПО по всем машинам"
+    "searchInstalled": "Найти установленное ПО по всем машинам",
+    "changesFeed": "Что изменилось"
   },
   "jobs": {
     "kind": {
@@ -3457,5 +3459,44 @@
     },
     "stripLabel": "Здоровье парка",
     "stripLead": "Здоровье парка {average} · оценено {scored} из {machines}. Ниже всего:"
+  },
+  "changes": {
+    "title": "Изменения",
+    "fleetLead": "Что изменилось на ваших машинах между сканированиями и сделал ли это плейбук.",
+    "machineLead": "Что изменилось на этой машине между двумя сканированиями. Изменение относится к промежутку между сканом, который его увидел, и предыдущим.",
+    "none": "С начала наблюдения ничего не менялось.",
+    "more": "Показать старые",
+    "failed": "Не удалось загрузить изменения.",
+    "filterLabel": "Кто изменил",
+    "all": "Все",
+    "attribution": {
+      "managed": "Плейбук",
+      "managed_indirect": "После запуска плейбука",
+      "unmanaged": "Не плейбуком",
+      "approved": "одобрено"
+    },
+    "calendar": {
+      "label": "Изменения по дням за последний год",
+      "cell": "{day}: {managed} плейбуками, {unmanaged} вручную",
+      "managed": "Плейбуками",
+      "unmanaged": "Вручную"
+    },
+    "kinds": {
+      "package_installed": "Установлен",
+      "package_removed": "Удалён",
+      "package_upgraded": "Версия изменилась",
+      "python_installed": "Добавлена библиотека Python",
+      "python_removed": "Удалена библиотека Python",
+      "python_upgraded": "Изменилась библиотека Python",
+      "node_installed": "Добавлена библиотека Node",
+      "node_removed": "Удалена библиотека Node",
+      "node_upgraded": "Изменилась библиотека Node",
+      "kernel_changed": "Сменилось ядро",
+      "container_added": "Добавлен контейнер",
+      "container_removed": "Удалён контейнер",
+      "container_updated": "Изменился образ контейнера",
+      "inventory_extended": "Инвентарь расширен",
+      "bulk": "Много изменений"
+    }
   }
 }

@@ -66,6 +66,7 @@ export const routes: {
     version?: string | undefined
     page?: number | undefined
   }): Href
+  fleetChanges(): Href
   fleetMachine(id: string, q?: { tab?: string | undefined; range?: string | undefined }): Href
   connect(): Href
   exploreEntry(id: string): Href
@@ -119,6 +120,7 @@ export const routes: {
       playbook: q?.playbook,
       page: pageParam(q?.page),
     }),
+  fleetChanges: () => '/fleet/changes' as Href,
   fleetSearch: (q) =>
     withQuery('/fleet/search', {
       q: q?.q,

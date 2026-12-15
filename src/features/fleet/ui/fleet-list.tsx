@@ -283,9 +283,14 @@ export function FleetList(): ReactNode {
       <header className="flex flex-col gap-1.5">
         <h1 className="m-0 text-title-page">{t('title')}</h1>
         <p className="m-0 max-w-2xl text-body-medium text-fg-muted">{t('subtitle')}</p>
-        <Link href={routes.fleetSearch()} className="text-body-small">
-          {t('searchInstalled')}
-        </Link>
+        <div className="flex gap-4">
+          <Link href={routes.fleetSearch()} className="text-body-small">
+            {t('searchInstalled')}
+          </Link>
+          <Link href={routes.fleetChanges()} className="text-body-small">
+            {t('changesFeed')}
+          </Link>
+        </div>
       </header>
       <HealthSummaryStrip workspaceId={workspace?.id ?? null} />
       <RecommendationSummaryStrip workspaceId={workspace?.id ?? null} />

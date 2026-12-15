@@ -19,6 +19,11 @@ export const queryKeys = {
     ['machine-recommendations', id, dismissed] as const,
   recommendationSummary: (workspace: string) => ['recommendation-summary', workspace] as const,
   machineHealth: (id: string) => ['machine-health', id] as const,
+  machineChanges: (id: string, attribution: string | null) =>
+    ['machine-changes', id, attribution] as const,
+  workspaceChanges: (workspace: string, attribution: string | null) =>
+    ['workspace-changes', workspace, attribution] as const,
+  changesCalendar: (workspace: string) => ['changes-calendar', workspace] as const,
   workspaceHealth: (workspace: string) => ['workspace-health', workspace] as const,
   fleetSearch: (workspace: string, params: Record<string, string | number | undefined>) =>
     ['fleet-search', workspace, params] as const,
