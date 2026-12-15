@@ -15,8 +15,9 @@ import { useRefreshTopology, useTopology } from '../model/use-topology'
 
 const WIDTH = 1000
 const HEIGHT = 620
-const MACHINE_RADIUS = 24
-const BOX = { width: 120, height: 34 }
+const MACHINE_RADIUS = 17
+const BOX = { width: 92, height: 24 }
+const LABELS_WHEN_FEW = 14
 
 function fillOf(node: TopologyNode): string {
   if (node.kind !== 'machine') return 'var(--bgColor-muted)'
@@ -28,7 +29,7 @@ function fillOf(node: TopologyNode): string {
 }
 
 function widthOf(count: number): number {
-  return 1 + Math.min(5, Math.log10(count + 1) * 2)
+  return 0.8 + Math.min(3, Math.log10(count + 1) * 1.4)
 }
 
 function trimmed(from: Placed, to: Placed, gap: number): { x: number; y: number } {
@@ -39,7 +40,7 @@ function trimmed(from: Placed, to: Placed, gap: number): { x: number; y: number 
 }
 
 function gapOf(node: TopologyNode): number {
-  return node.kind === 'machine' ? MACHINE_RADIUS + 4 : BOX.width / 2 - 8
+  return node.kind === 'machine' ? MACHINE_RADIUS + 3 : BOX.height / 2 + 4
 }
 
 function Arrow(): ReactNode {
@@ -50,14 +51,47 @@ function Arrow(): ReactNode {
         viewBox="0 0 10 10"
         refX="8"
         refY="5"
-        markerWidth="6"
-        markerHeight="6"
-        orient="auto-start-reverse"
+        markerWidth="7"
+        markerHeight="7"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
       >
-        <path d="M 0 0 L 10 5 L 0 10 z" style={{ fill: 'var(--fgColor-muted)' }} />
+        <path d="M 0 1 L 10 5 L 0 9 z" style={{ fill: 'var(--fgColor-muted)' }} />
       </marker>
     </defs>
   )
+}
+
+function curved(
+  start: { x: number; y: number },
+  end: { x: number; y: number },
+  bend: number,
+): { d: string; mid: { x: number; y: number } } {
+  const dx = end.x - start.x
+  const dy = end.y - start.y
+  const length = Math.hypot(dx, dy) || 1
+  const cx = (start.x + end.x) / 2 - (dy / length) * bend
+  const cy = (start.y + end.y) / 2 + (dx / length) * bend
+  return {
+    d: `M ${start.x} ${start.y} Q ${cx} ${cy} ${end.x} ${end.y}`,
+    mid: {
+      x: 0.25 * start.x + 0.5 * cx + 0.25 * end.x,
+      y: 0.25 * start.y + 0.5 * cy + 0.25 * end.y,
+    },
+  }
+}
+
+function bendOf(edges: readonly TopologyEdge[]): Map<TopologyEdge, number> {
+  const seen = new Map<string, number>()
+  const bends = new Map<TopologyEdge, number>()
+  for (const edge of edges) {
+    const pair = [edge.source, edge.target].sort().join('|')
+    const index = seen.get(pair) ?? 0
+    seen.set(pair, index + 1)
+    const side = edge.source < edge.target ? 1 : -1
+    bends.set(edge, side * (14 + index * 16))
+  }
+  return bends
 }
 
 function Edges({
@@ -71,6 +105,8 @@ function Edges({
   placed: ReadonlyMap<string, Placed>
   active: string | null
 }): ReactNode {
+  const bends = useMemo(() => bendOf(edges), [edges])
+  const labelAll = edges.length <= LABELS_WHEN_FEW
   return (
     <g>
       {edges.map((edge) => {
@@ -81,35 +117,37 @@ function Edges({
         if (!from || !to || !source || !target) return null
         const end = trimmed(from, to, gapOf(target))
         const start = trimmed(to, from, gapOf(source))
-        const involved = active === null || edge.source === active || edge.target === active
+        const touches = active !== null && (edge.source === active || edge.target === active)
+        const dimmed = active !== null && !touches
+        const shape = curved(start, end, bends.get(edge) ?? 14)
         return (
           <g
             key={`${edge.source}>${edge.target}:${edge.port}`}
-            style={{ opacity: involved ? 1 : 0.12 }}
+            style={{ opacity: dimmed ? 0.08 : touches ? 1 : 0.55 }}
           >
-            <line
-              x1={start.x}
-              y1={start.y}
-              x2={end.x}
-              y2={end.y}
+            <path
+              d={shape.d}
+              fill="none"
               strokeWidth={widthOf(edge.count)}
               markerEnd="url(#service-map-arrow)"
               style={{ stroke: 'var(--fgColor-muted)' }}
             />
-            <text
-              x={(start.x + end.x) / 2}
-              y={(start.y + end.y) / 2 - 5}
-              textAnchor="middle"
-              fontSize={11}
-              strokeWidth={3}
-              style={{
-                fill: 'var(--fgColor-default)',
-                stroke: 'var(--bgColor-default)',
-                paintOrder: 'stroke',
-              }}
-            >
-              :{edge.port}
-            </text>
+            {labelAll || touches ? (
+              <text
+                x={shape.mid.x}
+                y={shape.mid.y + 3}
+                textAnchor="middle"
+                fontSize={9}
+                strokeWidth={3}
+                style={{
+                  fill: 'var(--fgColor-default)',
+                  stroke: 'var(--bgColor-default)',
+                  paintOrder: 'stroke',
+                }}
+              >
+                :{edge.port}
+              </text>
+            ) : null}
           </g>
         )
       })}
@@ -152,15 +190,15 @@ function Nodes({
                 y={at.y - BOX.height / 2}
                 width={BOX.width}
                 height={BOX.height}
-                rx={8}
+                rx={6}
                 strokeDasharray={node.kind === 'internal' ? '4 3' : undefined}
                 style={{ fill: fillOf(node), stroke: 'var(--borderColor-default)' }}
               />
               <text
                 x={at.x}
-                y={at.y + 4}
+                y={at.y + 3}
                 textAnchor="middle"
-                fontSize={11}
+                fontSize={9.5}
                 style={{ fill: 'var(--fgColor-muted)' }}
               >
                 {node.label}
@@ -193,9 +231,9 @@ function Nodes({
             />
             <text
               x={at.x}
-              y={at.y + 4}
+              y={at.y + 3}
               textAnchor="middle"
-              fontSize={11}
+              fontSize={9}
               fontWeight={600}
               style={{ fill: 'var(--fgColor-onEmphasis)', pointerEvents: 'none' }}
             >
@@ -203,9 +241,9 @@ function Nodes({
             </text>
             <text
               x={at.x}
-              y={at.y + MACHINE_RADIUS + 15}
+              y={at.y + MACHINE_RADIUS + 12}
               textAnchor="middle"
-              fontSize={12}
+              fontSize={10}
               strokeWidth={3}
               style={{
                 fill: 'var(--fgColor-default)',
@@ -248,8 +286,19 @@ function Legend(): ReactNode {
   )
 }
 
-function Graph({ topology }: { topology: Topology }): ReactNode {
+function Graph({
+  topology: full,
+  linkedOnly,
+}: {
+  topology: Topology
+  linkedOnly: boolean
+}): ReactNode {
   const router = useRouter()
+  const topology = useMemo(() => {
+    if (!linkedOnly) return full
+    const used = new Set(full.edges.flatMap((edge) => [edge.source, edge.target]))
+    return { ...full, nodes: full.nodes.filter((node) => used.has(node.id)) }
+  }, [full, linkedOnly])
   const [active, setActive] = useState<string | null>(null)
   const placed = useMemo(
     () =>
@@ -294,6 +343,7 @@ export function ServiceMap(): ReactNode {
   const topology = useTopology(workspaceId)
   const refresh = useRefreshTopology(workspaceId)
   const data = topology.data
+  const [linkedOnly, setLinkedOnly] = useState(true)
   const failure = refresh.error
   const noAgent =
     failure instanceof ApiError &&
@@ -312,6 +362,14 @@ export function ServiceMap(): ReactNode {
         >
           {refresh.isPending ? t('refreshing') : t('refresh')}
         </Button>
+        <label className="flex items-center gap-1.5 text-body-small text-fg-muted">
+          <input
+            type="checkbox"
+            checked={linkedOnly}
+            onChange={(event) => setLinkedOnly(event.target.checked)}
+          />
+          {t('linkedOnly')}
+        </label>
         {data === undefined ? null : (
           <span className="text-body-small text-fg-muted">
             {t('observed', { observed: data.observed, total: data.total })}
@@ -329,7 +387,7 @@ export function ServiceMap(): ReactNode {
       {data !== undefined && data.observed === 0 ? <Flash tone="info">{t('empty')}</Flash> : null}
       {data !== undefined && data.nodes.length > 0 ? (
         <div className="flex flex-col gap-3 rounded-lg border border-default bg-default p-3">
-          <Graph topology={data} />
+          <Graph topology={data} linkedOnly={linkedOnly} />
           <Legend />
         </div>
       ) : null}
