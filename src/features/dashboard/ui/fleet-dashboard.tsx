@@ -9,6 +9,7 @@ import { type HealthGrade, useFleetHealth } from '@/features/health'
 import { useRecommendationSummary } from '@/features/recommendations'
 import { useCurrentWorkspace } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
+import { translateKey } from '@/shared/i18n/translate-key'
 import { cn } from '@/shared/lib/cn'
 import { Link } from '@/shared/ui/link'
 import { Skeleton } from '@/shared/ui/skeleton'
@@ -65,6 +66,7 @@ function Panel({ title, children }: { title: string; children: ReactNode }): Rea
 export function FleetDashboard(): ReactNode {
   const t = useTranslations('dashboard')
   const health = useTranslations('health')
+  const root = useTranslations()
   const workspaceId = useCurrentWorkspace().current?.id ?? null
   const all = useMachines(workspaceId, ALL)
   const online = useMachines(workspaceId, ONLINE)
@@ -118,7 +120,7 @@ export function FleetDashboard(): ReactNode {
         <Panel title={t('trend')}>
           {fleet.data === undefined ? (
             <Skeleton height={110} radius="medium" />
-          ) : trend.length === 0 ? (
+          ) : trend.length < 2 ? (
             <p className="m-0 text-body-small text-fg-muted">{t('noTrend')}</p>
           ) : (
             <svg viewBox="0 0 320 110" role="img" aria-label={t('trend')} className="w-full">
@@ -225,7 +227,9 @@ export function FleetDashboard(): ReactNode {
                   <Link href={routes.fleetMachine(alert.machine_id)} className="truncate">
                     {alert.machine_name}
                   </Link>
-                  <span className="text-body-small text-fg-muted">{alert.rule.metric}</span>
+                  <span className="text-body-small text-fg-muted">
+                    {translateKey(root, `alerts.metrics.${alert.rule.metric}`)}
+                  </span>
                 </li>
               ))}
             </ul>
