@@ -1879,7 +1879,8 @@
     },
     "alerting": "An alert is firing",
     "searchInstalled": "Find installed software across machines",
-    "changesFeed": "What changed"
+    "changesFeed": "What changed",
+    "mapView": "Map view"
   },
   "jobs": {
     "kind": {
@@ -3572,5 +3573,26 @@
       "cached": "Cached and buffers",
       "free": "Free"
     }
+  },
+  "fleetMap": {
+    "title": "Fleet map",
+    "lead": "Every machine as a cell, coloured by how hard it is working right now. Click one to open it.",
+    "metric": "Colour by",
+    "memory": "Memory",
+    "disk": "Disk",
+    "groupBy": "Group by label",
+    "noGroup": "No grouping",
+    "unlabelled": "No label",
+    "legend": {
+      "good": "under 60%",
+      "warn": "60-85%",
+      "bad": "over 85%"
+    },
+    "hover": "Point at a machine to see its numbers.",
+    "online": "online",
+    "offline": "offline",
+    "noMetrics": "No metrics (offline or not reporting yet).",
+    "empty": "No machines yet.",
+    "failed": "Could not load the fleet."
   }
 }

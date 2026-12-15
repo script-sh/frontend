@@ -2,6 +2,7 @@ export type { Machine, MachineFacts, MachineSummary } from './api/fleet'
 export type { MachineLookup } from './model/machines-by-ids'
 export {
   useMachine,
+  useMachines,
   useMachinesByIds,
   useMachinesBySelector,
   useWorkspaceMachines,

@@ -290,6 +290,9 @@ export function FleetList(): ReactNode {
           <Link href={routes.fleetChanges()} className="text-body-small">
             {t('changesFeed')}
           </Link>
+          <Link href={routes.fleetMap()} className="text-body-small">
+            {t('mapView')}
+          </Link>
         </div>
       </header>
       <HealthSummaryStrip workspaceId={workspace?.id ?? null} />
