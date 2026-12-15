@@ -18,12 +18,17 @@ describe('job badge', () => {
     expect(jobBadge({ state: 'finished', outcome: 'drift' }).tone).toBe('attention')
     expect(jobBadge({ state: 'finished', outcome: 'clean' }).tone).toBe('success')
     expect(jobBadge({ state: 'expired', outcome: null }).key).toBe('state.expired')
+    expect(jobBadge({ state: 'awaiting_reboot', outcome: null })).toEqual({
+      tone: 'accent',
+      key: 'state.awaiting_reboot',
+    })
   })
 })
 
 describe('job lists', () => {
   it('keep polling while any job may still change', () => {
     expect(isLive([{ state: 'finished' }, { state: 'queued' }])).toBe(true)
+    expect(isLive([{ state: 'awaiting_reboot' }])).toBe(true)
     expect(isLive([{ state: 'finished' }, { state: 'cancelled' }, { state: 'expired' }])).toBe(
       false,
     )
@@ -52,6 +57,10 @@ describe('job lists', () => {
 
   it('ask admins to apply and editors to check', () => {
     expect([permissionFor('apply'), permissionFor('check')]).toEqual(['manage', 'edit'])
+  })
+
+  it('ask for admin to reboot and for an editor to inspect', () => {
+    expect([permissionFor('reboot'), permissionFor('inspect')]).toEqual(['manage', 'edit'])
   })
 })
 

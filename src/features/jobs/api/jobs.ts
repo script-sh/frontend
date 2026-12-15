@@ -1,11 +1,18 @@
 import { apiPaths, type JobListParams } from '@/shared/config/api-paths'
 import { apiJson, apiText, apiVoid } from '@/shared/lib/http/client'
 
-export type JobKind = 'apply' | 'check'
-export type JobState = 'queued' | 'running' | 'finished' | 'cancelled' | 'expired'
+export type VersionedKind = 'apply' | 'check'
+export type JobKind = VersionedKind | 'inspect' | 'reboot'
+export type JobState =
+  | 'queued'
+  | 'running'
+  | 'awaiting_reboot'
+  | 'finished'
+  | 'cancelled'
+  | 'expired'
 export type JobOutcome = 'ok' | 'failed' | 'clean' | 'drift'
 export type StepStatus = 'ok' | 'changed' | 'ran' | 'drift' | 'unchecked' | 'failed'
-export type SkipReason = 'revoked' | 'out_of_scope' | 'no_job_channel'
+export type SkipReason = 'revoked' | 'out_of_scope' | 'no_job_channel' | 'agent_too_old'
 
 export type StepResult = { index: number; status: StepStatus; seconds: number }
 
@@ -13,9 +20,9 @@ export type Job = {
   id: string
   dispatch_id: string
   machine: { id: string; name: string }
-  playbook_id: string
-  version_id: string
-  version_number: number
+  playbook_id: string | null
+  version_id: string | null
+  version_number: number | null
   kind: JobKind
   state: JobState
   outcome: JobOutcome | null
@@ -33,6 +40,8 @@ export type Job = {
   steps_rejected: number
   steps_reported: boolean
   has_log: boolean
+  params: Record<string, unknown> | null
+  has_result: boolean
 }
 
 export type JobPage = { items: Job[]; total: number }
@@ -47,7 +56,7 @@ export type Dispatched = {
 
 export function dispatchJobs(
   versionId: string,
-  kind: JobKind,
+  kind: VersionedKind,
   target: DispatchTarget,
 ): Promise<Dispatched> {
   return apiJson<Dispatched>({

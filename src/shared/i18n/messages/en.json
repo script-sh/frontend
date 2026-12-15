@@ -1883,14 +1883,17 @@
   "jobs": {
     "kind": {
       "apply": "Apply",
-      "check": "Drift check"
+      "check": "Drift check",
+      "inspect": "Inspection",
+      "reboot": "Reboot"
     },
     "state": {
       "queued": "Waiting",
       "running": "Running",
       "finished": "Finished",
       "cancelled": "Cancelled",
-      "expired": "Not taken"
+      "expired": "Not taken",
+      "awaiting_reboot": "Rebooting"
     },
     "outcome": {
       "ok": "Applied",
@@ -1910,7 +1913,8 @@
     "error": {
       "superseded": "Replaced by a newer job of the same kind.",
       "machineRevoked": "The machine was revoked.",
-      "stoppedReporting": "The machine stopped reporting while it ran."
+      "stoppedReporting": "The machine stopped reporting while it ran.",
+      "notComingBack": "The machine did not come back within 10 minutes."
     },
     "dispatch": {
       "open": {
@@ -1941,7 +1945,8 @@
       "reason": {
         "revoked": "revoked",
         "out_of_scope": "its server token does not open this playbook",
-        "no_job_channel": "its agent is too old — update scriptsh"
+        "no_job_channel": "its agent is too old — update scriptsh",
+        "agent_too_old": "its agent cannot do this yet — update scriptsh"
       },
       "allMachines": "All machines",
       "invalidSelector": "Labels are key=value pairs separated by commas.",
