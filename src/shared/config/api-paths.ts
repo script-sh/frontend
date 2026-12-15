@@ -114,6 +114,8 @@ export const apiPaths: {
   alertRuleMute(id: string): ApiPath
   workspaceAlerts(workspaceId: string, state?: 'pending' | 'firing'): ApiPath
   machineInventory(id: string): ApiPath
+  machineInspections(id: string): ApiPath
+  inspection(jobId: string): ApiPath
   machineRecommendations(id: string, includeDismissed: boolean): ApiPath
   machineRecommendationDismiss(id: string): ApiPath
   machineRecommendationDraft(id: string): ApiPath
@@ -315,6 +317,8 @@ export const apiPaths: {
       `/workspaces/${encodeURIComponent(workspaceId)}/alerts${state === undefined ? '' : `?${new URLSearchParams({ state }).toString()}`}`,
     ),
   machineInventory: (id) => path(`/machines/${encodeURIComponent(id)}/inventory`),
+  machineInspections: (id) => path(`/machines/${encodeURIComponent(id)}/inspections`),
+  inspection: (jobId) => path(`/inspections/${encodeURIComponent(jobId)}`),
   machineRecommendations: (id, includeDismissed) =>
     path(
       `/machines/${encodeURIComponent(id)}/recommendations${includeDismissed ? '?include_dismissed=true' : ''}`,

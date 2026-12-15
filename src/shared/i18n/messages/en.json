@@ -1789,7 +1789,8 @@
       "jobs": "Jobs",
       "inventory": "Inventory",
       "recommendations": "Recommendations",
-      "timeline": "Timeline"
+      "timeline": "Timeline",
+      "tools": "Tools"
     },
     "title": "Fleet",
     "machine": "Machine",
@@ -3502,6 +3503,55 @@
       "container_updated": "Container image changed",
       "inventory_extended": "Inventory extended",
       "bulk": "Many changes"
+    }
+  },
+  "inspections": {
+    "lead": "Ask this machine to look at itself: which processes weigh most, what a service logged, where the disk went. The agent answers within seconds.",
+    "toolLabel": "Inspection",
+    "tools": {
+      "top_processes": "Top processes",
+      "process_tree": "Process tree",
+      "service_log": "Service log",
+      "disk_usage": "Disk usage"
+    },
+    "sortLabel": "Sort by",
+    "sort": {
+      "cpu": "CPU",
+      "memory": "Memory"
+    },
+    "unit": "Service",
+    "mount": "Disk",
+    "run": "Run",
+    "waiting": "Waiting for the agent...",
+    "failed": "The agent could not run this inspection.",
+    "expired": "The result is no longer kept; run it again.",
+    "needsFacts": "The machine has not reported what this needs yet.",
+    "errors": {
+      "agent_too_old": "This machine's agent is too old for inspections; update scriptsh on it.",
+      "no_machines": "The machine is revoked or has never asked for jobs.",
+      "signing_off": "The server cannot sign jobs right now, so nothing can be sent to machines.",
+      "invalid_params": "The server refused those parameters."
+    },
+    "processes": {
+      "pid": "PID",
+      "command": "Command",
+      "user": "User",
+      "cpu": "CPU",
+      "memory": "Memory"
+    },
+    "tree": {
+      "lead": "Each program with everything it started, by resident memory.",
+      "truncated": "Showing the {count} largest."
+    },
+    "log": {
+      "search": "Search the log",
+      "copy": "Copy the log",
+      "none": "No lines match."
+    },
+    "disk": {
+      "empty": "Nothing below this directory.",
+      "incomplete": "The walk stopped at its time limit; sizes are partial.",
+      "truncated": "Only the largest directories are listed."
     }
   }
 }

@@ -15,6 +15,7 @@ export const queryKeys = {
   fleetSparklines: (workspace: string, metric: string, ids: readonly string[]) =>
     ['fleet-sparklines', workspace, metric, ids] as const,
   machineInventory: (id: string) => ['machine-inventory', id] as const,
+  inspection: (jobId: string) => ['inspection', jobId] as const,
   machineRecommendations: (id: string, dismissed: boolean) =>
     ['machine-recommendations', id, dismissed] as const,
   recommendationSummary: (workspace: string) => ['recommendation-summary', workspace] as const,

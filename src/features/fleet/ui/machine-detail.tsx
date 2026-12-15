@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 import { MachineTimeline } from '@/features/changes'
 import { MachineHealth } from '@/features/health'
+import { MachineTools } from '@/features/inspections'
 import { MachineInventory } from '@/features/inventory'
 import { DEFAULT_RANGE, MachineMetrics, type MetricsRange, parseRange } from '@/features/metrics'
 import { MachineRecommendations } from '@/features/recommendations'
@@ -53,6 +54,7 @@ type MachineTab =
   | 'inventory'
   | 'recommendations'
   | 'timeline'
+  | 'tools'
   | 'packages'
   | 'services'
   | 'jobs'
@@ -62,6 +64,7 @@ const MACHINE_TABS: readonly MachineTab[] = [
   'inventory',
   'recommendations',
   'timeline',
+  'tools',
   'packages',
   'services',
   'jobs',
@@ -375,7 +378,7 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
       </header>
 
       <UnderlineNav aria-label={t('tabs.label')}>
-        {MACHINE_TABS.map((tab) => (
+        {MACHINE_TABS.filter((tab) => tab !== 'tools' || editor).map((tab) => (
           <UnderlineNavItem
             key={tab}
             href={routes.fleetMachine(machine.id, { tab: tab === 'overview' ? undefined : tab })}
@@ -412,6 +415,8 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
             canEdit={editor}
           />
         </div>
+      ) : selected === 'tools' ? (
+        <MachineTools machineId={machine.id} facts={machine.facts} />
       ) : selected === 'timeline' ? (
         <MachineTimeline machineId={machine.id} />
       ) : selected === 'inventory' ? (
