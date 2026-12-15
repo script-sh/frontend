@@ -3679,6 +3679,7 @@
     "internal": "Unknown hosts on a private network",
     "connections": "{count} connections",
     "open": "Open {name}",
-    "focus": "Point at a machine to follow its connections."
+    "focus": "Point at a machine to follow its connections.",
+    "linkedOnly": "Only machines with connections"
   }
 }

@@ -6,6 +6,7 @@ type Body = { id: string; x: number; y: number }
 
 const TICKS = 320
 const PADDING = 56
+const MAX_STRETCH = 2.5
 
 function seeded(): () => number {
   let state = 1
@@ -39,21 +40,36 @@ export function layoutGraph(
       'link',
       forceLink<Body, { source: string; target: string }>(usable)
         .id((body) => body.id)
-        .distance(150)
+        .distance(120)
         .strength(0.6),
     )
-    .force('charge', forceManyBody().strength(-520))
-    .force('collide', forceCollide(46))
+    .force('charge', forceManyBody().strength(-380))
+    .force('collide', forceCollide(40))
     .force('x', forceX(width / 2).strength(0.06))
     .force('y', forceY(height / 2).strength(0.09))
     .stop()
   simulation.tick(TICKS)
+  return fitted(bodies, width, height)
+}
+
+function fitted(bodies: readonly Body[], width: number, height: number): Map<string, Placed> {
   const placed = new Map<string, Placed>()
+  if (bodies.length === 0) return placed
+  const xs = bodies.map((body) => body.x)
+  const ys = bodies.map((body) => body.y)
+  const minX = Math.min(...xs)
+  const minY = Math.min(...ys)
+  const spanX = Math.max(...xs) - minX
+  const spanY = Math.max(...ys) - minY
+  const scale = Math.min(
+    spanX > 0 ? (width - 2 * PADDING) / spanX : Number.POSITIVE_INFINITY,
+    spanY > 0 ? (height - 2 * PADDING) / spanY : Number.POSITIVE_INFINITY,
+    MAX_STRETCH,
+  )
+  const offsetX = (width - spanX * scale) / 2 - minX * scale
+  const offsetY = (height - spanY * scale) / 2 - minY * scale
   for (const body of bodies) {
-    placed.set(body.id, {
-      x: Math.min(width - PADDING, Math.max(PADDING, body.x)),
-      y: Math.min(height - PADDING, Math.max(PADDING, body.y)),
-    })
+    placed.set(body.id, { x: body.x * scale + offsetX, y: body.y * scale + offsetY })
   }
   return placed
 }

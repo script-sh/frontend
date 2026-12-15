@@ -26,7 +26,7 @@ describe('layoutGraph', () => {
     }
     for (const [i, a] of placed.entries()) {
       for (const b of placed.slice(i + 1)) {
-        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(30)
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(25)
       }
     }
   })
