@@ -29,6 +29,7 @@ export type MetricChartProps = {
   format(value: number | null): string
   stacked?: boolean
   domain?: [number, number | 'auto']
+  seconds?: boolean
 }
 
 const HEIGHT = 200
@@ -41,11 +42,17 @@ const TOOLTIP_BOX = {
   color: 'var(--fgColor-default)',
 }
 
-function timeFormatter(range: MetricsRange, locale: string): (at: number) => string {
+function timeFormatter(
+  range: MetricsRange,
+  locale: string,
+  seconds: boolean,
+): (at: number) => string {
   const options: Intl.DateTimeFormatOptions =
     range === '7d' || range === '30d'
       ? { month: 'short', day: 'numeric' }
-      : { hour: '2-digit', minute: '2-digit' }
+      : seconds
+        ? { hour: '2-digit', minute: '2-digit', second: '2-digit' }
+        : { hour: '2-digit', minute: '2-digit' }
   const formatter = new Intl.DateTimeFormat(locale, options)
   return (at) => formatter.format(new Date(at))
 }
@@ -58,9 +65,13 @@ function plot({
   format,
   stacked,
   domain,
+  seconds = false,
 }: MetricChartProps & { locale: string }): ReactElement {
-  const formatTime = timeFormatter(range, locale)
-  const tooltipTime = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
+  const formatTime = timeFormatter(range, locale, seconds)
+  const tooltipTime = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: seconds ? 'medium' : 'short',
+  })
   return (
     <AreaChart data={[...rows]} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
       <CartesianGrid stroke="var(--chart-grid)" vertical={false} />

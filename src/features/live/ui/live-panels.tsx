@@ -140,6 +140,7 @@ export function LivePanels({ samples }: { samples: readonly LiveSample[] }): Rea
           title={charts('cpu')}
           rows={rows}
           range="1h"
+          seconds
           format={percent}
           domain={[0, 100]}
           series={[{ key: 'cpu', label: charts('average'), color: 'var(--chart-accent)' }]}
@@ -159,6 +160,7 @@ export function LivePanels({ samples }: { samples: readonly LiveSample[] }): Rea
           title={charts('network')}
           rows={rows}
           range="1h"
+          seconds
           format={rate}
           series={[
             { key: 'rx', label: charts('received'), color: 'var(--chart-cat-2)' },
@@ -172,6 +174,7 @@ export function LivePanels({ samples }: { samples: readonly LiveSample[] }): Rea
           title={charts('diskIo')}
           rows={rows}
           range="1h"
+          seconds
           format={rate}
           series={[
             { key: 'read', label: charts('read'), color: 'var(--chart-cat-1)' },
