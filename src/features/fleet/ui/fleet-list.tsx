@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useOpenAlerts } from '@/features/alerts'
+import { HealthSummaryStrip } from '@/features/health'
 import { MetricSparkline, useSparklines } from '@/features/metrics'
 import { RecommendationSummaryStrip } from '@/features/recommendations'
 import { allows, useCurrentWorkspace, type Workspace } from '@/features/workspaces'
@@ -286,6 +287,7 @@ export function FleetList(): ReactNode {
           {t('searchInstalled')}
         </Link>
       </header>
+      <HealthSummaryStrip workspaceId={workspace?.id ?? null} />
       <RecommendationSummaryStrip workspaceId={workspace?.id ?? null} />
       <Filters filter={filter} />
       {machines.error !== null ? (

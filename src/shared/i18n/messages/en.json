@@ -3419,5 +3419,43 @@
     "clearGroup": "Clear",
     "showAll": "Show all {count}",
     "showFewer": "Show fewer"
+  },
+  "health": {
+    "title": "Health",
+    "description": "One number from what the platform sees now; checks it cannot make yet are not counted against the machine.",
+    "ringLabel": "Health score {score} out of 100",
+    "coverage": "{percent}% of checks have data",
+    "silent": "The agent has been silent, so there is no score.",
+    "noDeductions": "Nothing lowers the score.",
+    "grades": {
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor",
+      "critical": "Critical",
+      "unknown": "Unknown"
+    },
+    "categories": {
+      "security": "Security",
+      "reliability": "Reliability",
+      "performance": "Performance",
+      "hygiene": "Hygiene",
+      "compliance": "Compliance"
+    },
+    "checks": {
+      "security_updates": "Security updates waiting",
+      "fixable_vulnerabilities": "Fixable vulnerabilities",
+      "public_database_port": "Database port open to everyone",
+      "failed_units": "Failed units",
+      "reboot_pending": "Reboot pending",
+      "disk_full": "Disk nearly full",
+      "memory_p95": "Memory pressure",
+      "cpu_p95": "CPU pressure",
+      "cleanup_items": "Things to clean up",
+      "unused_software": "Unused software",
+      "updates_pile": "Updates piling up",
+      "drift": "Drift from the last check"
+    },
+    "stripLabel": "Health across the fleet",
+    "stripLead": "Fleet health {average} · {scored} of {machines} scored. Lowest:"
   }
 }

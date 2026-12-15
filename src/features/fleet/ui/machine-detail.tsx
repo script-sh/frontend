@@ -3,6 +3,7 @@
 import { notFound } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
+import { MachineHealth } from '@/features/health'
 import { MachineInventory } from '@/features/inventory'
 import { DEFAULT_RANGE, MachineMetrics, type MetricsRange, parseRange } from '@/features/metrics'
 import { MachineRecommendations } from '@/features/recommendations'
@@ -375,6 +376,8 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
           </UnderlineNavItem>
         ))}
       </UnderlineNav>
+
+      {selected === 'overview' ? <MachineHealth machineId={machine.id} /> : null}
 
       {selected === 'overview' ? (
         <MachineMetrics
