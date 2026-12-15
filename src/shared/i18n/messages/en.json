@@ -3244,6 +3244,14 @@
       "unknownDay": "before this machine enrolled",
       "days": "{count} days, oldest first",
       "worst": "Worst day: {day}, {percent}%"
+    },
+    "forecast": {
+      "title": "Disks: when they fill up",
+      "filling": "Full in about {count, plural, one {# day} other {# days}}, around {date}. Growing {rate} points a day.",
+      "fullToday": "At this rate it is full today.",
+      "steady": "Not growing in a way that fills it.",
+      "unclear": "Growing, but not steadily enough to give a date.",
+      "not_enough_data": "Not enough history yet (needs two days)."
     }
   },
   "alerts": {

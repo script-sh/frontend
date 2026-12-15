@@ -109,6 +109,7 @@ export const apiPaths: {
   machineMetrics(id: string, range: string): ApiPath
   machineMetricsSummary(id: string, range: string): ApiPath
   machineAvailability(id: string): ApiPath
+  machineForecast(id: string): ApiPath
   fleetSparklines(workspaceId: string, machineIds: readonly string[], metric: string): ApiPath
   workspaceAlertRules(workspaceId: string): ApiPath
   alertRule(id: string): ApiPath
@@ -303,6 +304,7 @@ export const apiPaths: {
     path(
       `/machines/${encodeURIComponent(id)}/metrics?${new URLSearchParams({ range }).toString()}`,
     ),
+  machineForecast: (id) => path(`/machines/${encodeURIComponent(id)}/forecast`),
   machineAvailability: (id) => path(`/machines/${encodeURIComponent(id)}/availability?days=30`),
   machineMetricsSummary: (id, range) =>
     path(

@@ -24,6 +24,14 @@ export type Sparklines = {
   series: Record<string, (number | null)[]>
 }
 
+import type { DiskForecast } from '../model/forecast'
+
+export type Forecast = { disks: DiskForecast[] }
+
+export function getForecast(id: string): Promise<Forecast> {
+  return apiJson<Forecast>({ path: apiPaths.machineForecast(id), auth: 'required' })
+}
+
 export type Availability = {
   days: { day: string; up_percent: number | null }[]
   overall_percent: number | null
