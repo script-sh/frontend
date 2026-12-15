@@ -24,6 +24,15 @@ export type Sparklines = {
   series: Record<string, (number | null)[]>
 }
 
+export type Availability = {
+  days: { day: string; up_percent: number | null }[]
+  overall_percent: number | null
+}
+
+export function getAvailability(id: string): Promise<Availability> {
+  return apiJson<Availability>({ path: apiPaths.machineAvailability(id), auth: 'required' })
+}
+
 export function getMachineMetrics(id: string, range: string): Promise<MetricsSeries> {
   return apiJson<MetricsSeries>({ path: apiPaths.machineMetrics(id, range), auth: 'required' })
 }

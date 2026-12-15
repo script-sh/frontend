@@ -10,6 +10,7 @@ export const queryKeys = {
   fleetPlaybook: (id: string) => ['fleet-playbook', id] as const,
   fleetMachine: (id: string) => ['fleet-machine', id] as const,
   machineMetrics: (id: string, range: string) => ['machine-metrics', id, range] as const,
+  machineAvailability: (id: string) => ['machine-availability', id] as const,
   machineMetricsSummary: (id: string, range: string) =>
     ['machine-metrics', id, range, 'summary'] as const,
   fleetSparklines: (workspace: string, metric: string, ids: readonly string[]) =>

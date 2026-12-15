@@ -3235,6 +3235,14 @@
     },
     "disks": {
       "title": "Disk usage"
+    },
+    "availability": {
+      "title": "Availability, last 30 days",
+      "overall": "{percent}% of the time reporting",
+      "noData": "Not enough history yet",
+      "unknownDay": "before this machine enrolled",
+      "days": "{count} days, oldest first",
+      "worst": "Worst day: {day}, {percent}%"
     }
   },
   "alerts": {

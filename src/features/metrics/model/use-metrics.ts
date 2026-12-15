@@ -3,6 +3,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/shared/lib/query/query-keys'
 import {
+  getAvailability,
   getMachineMetrics,
   getMachineMetricsSummary,
   getSparklines,
@@ -13,6 +14,15 @@ import type { MetricsRange } from './range'
 const REFRESH_MS = 20_000
 const SPARKLINE_REFRESH_MS = 60_000
 export const SPARKLINE_BATCH = 100
+
+export function useAvailability(id: string) {
+  return useQuery({
+    queryKey: queryKeys.machineAvailability(id),
+    queryFn: () => getAvailability(id),
+    refetchInterval: SPARKLINE_REFRESH_MS,
+    retry: false,
+  })
+}
 
 export function useMachineMetrics(id: string, range: MetricsRange) {
   return useQuery({
