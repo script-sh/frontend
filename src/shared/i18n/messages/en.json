@@ -1788,7 +1788,8 @@
       "services": "Services",
       "jobs": "Jobs",
       "inventory": "Inventory",
-      "recommendations": "Recommendations"
+      "recommendations": "Recommendations",
+      "timeline": "Timeline"
     },
     "title": "Fleet",
     "machine": "Machine",
@@ -1876,7 +1877,8 @@
       "trendLabel": "CPU over the last 24 hours, {name}"
     },
     "alerting": "An alert is firing",
-    "searchInstalled": "Find installed software across machines"
+    "searchInstalled": "Find installed software across machines",
+    "changesFeed": "What changed"
   },
   "jobs": {
     "kind": {
@@ -3457,5 +3459,44 @@
     },
     "stripLabel": "Health across the fleet",
     "stripLead": "Fleet health {average} · {scored} of {machines} scored. Lowest:"
+  },
+  "changes": {
+    "title": "Changes",
+    "fleetLead": "What changed on your machines between scans, and whether a playbook did it.",
+    "machineLead": "What changed on this machine between two scans. A change is placed in the interval between the scan that saw it and the one before.",
+    "none": "Nothing has changed since the platform started watching.",
+    "more": "Show older",
+    "failed": "Could not load the changes.",
+    "filterLabel": "Who changed it",
+    "all": "All",
+    "attribution": {
+      "managed": "Playbook",
+      "managed_indirect": "After a playbook run",
+      "unmanaged": "Not by a playbook",
+      "approved": "approved"
+    },
+    "calendar": {
+      "label": "Changes per day over the last year",
+      "cell": "{day}: {managed} by playbooks, {unmanaged} by hand",
+      "managed": "By playbooks",
+      "unmanaged": "By hand"
+    },
+    "kinds": {
+      "package_installed": "Installed",
+      "package_removed": "Removed",
+      "package_upgraded": "Version changed",
+      "python_installed": "Python library added",
+      "python_removed": "Python library removed",
+      "python_upgraded": "Python library changed",
+      "node_installed": "Node library added",
+      "node_removed": "Node library removed",
+      "node_upgraded": "Node library changed",
+      "kernel_changed": "Kernel changed",
+      "container_added": "Container added",
+      "container_removed": "Container removed",
+      "container_updated": "Container image changed",
+      "inventory_extended": "Inventory extended",
+      "bulk": "Many changes"
+    }
   }
 }
