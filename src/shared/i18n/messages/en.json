@@ -1880,7 +1880,8 @@
     "alerting": "An alert is firing",
     "searchInstalled": "Find installed software across machines",
     "changesFeed": "What changed",
-    "mapView": "Map view"
+    "mapView": "Map view",
+    "dashboardView": "Dashboard"
   },
   "jobs": {
     "kind": {
@@ -3594,5 +3595,30 @@
     "noMetrics": "No metrics (offline or not reporting yet).",
     "empty": "No machines yet.",
     "failed": "Could not load the fleet."
+  },
+  "dashboard": {
+    "title": "Fleet dashboard",
+    "lead": "How the fleet is doing right now: what is up, how healthy it is, what is firing and what changed.",
+    "machines": "Machines",
+    "online": "online",
+    "health": "Average health",
+    "alerts": "Alerts",
+    "firing": "firing now",
+    "findings": "Findings",
+    "toReview": "to review",
+    "direction": {
+      "up": "improving",
+      "down": "getting worse",
+      "flat": "steady"
+    },
+    "trend": "Health over time",
+    "noTrend": "No history yet. It builds up day by day.",
+    "grades": "How machines grade",
+    "noScores": "No machine has a score yet.",
+    "worst": "Needs attention first",
+    "firingAlerts": "Firing alerts",
+    "noAlerts": "Nothing is firing.",
+    "changes": "Changes in the last weeks",
+    "allChanges": "Open the full feed"
   }
 }

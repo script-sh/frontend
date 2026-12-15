@@ -35,6 +35,7 @@ export type FleetHealthResponse = {
   grades: Partial<Record<HealthGrade, number>>
   categories: Partial<Record<HealthCategory, number>>
   worst: { machine_id: string; name: string; score: number }[]
+  trend: { day: string; score: number; categories: Partial<Record<HealthCategory, number>> }[]
 }
 
 export function getMachineHealth(id: string): Promise<MachineHealthResponse> {
