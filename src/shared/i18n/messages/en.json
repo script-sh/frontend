@@ -1882,7 +1882,8 @@
     "changesFeed": "What changed",
     "mapView": "Map view",
     "dashboardView": "Dashboard",
-    "consistencyView": "Consistency"
+    "consistencyView": "Consistency",
+    "servicesView": "Service map"
   },
   "jobs": {
     "kind": {
@@ -3653,5 +3654,30 @@
     "more": "Only the first ones are shown.",
     "package": "Package",
     "missing": "missing"
+  },
+  "serviceMap": {
+    "title": "Service map",
+    "lead": "Who talks to whom, from what each machine says about its own connections. Line width is how many connections, the label is the port.",
+    "refresh": "Refresh connections",
+    "refreshing": "Asking the machines...",
+    "requested": "Asked {count} machines; the map fills in within seconds.",
+    "observed": "{observed} of {total} machines have answered",
+    "stale": "Older than 24 hours, an answer is dropped.",
+    "empty": "No machine has answered yet. Press Refresh connections to ask them.",
+    "noAgent": "No machine could take the request: they need a recent agent.",
+    "failed": "Could not load the map.",
+    "refreshFailed": "Could not ask the machines.",
+    "legend": {
+      "good": "healthy",
+      "warn": "fair",
+      "bad": "poor",
+      "none": "not scored",
+      "offline": "offline"
+    },
+    "internet": "Other peers on the internet",
+    "internal": "Unknown hosts on a private network",
+    "connections": "{count} connections",
+    "open": "Open {name}",
+    "focus": "Point at a machine to follow its connections."
   }
 }
