@@ -293,6 +293,9 @@ export function FleetList(): ReactNode {
           <Link href={routes.fleetDashboard()} className="text-body-small">
             {t('dashboardView')}
           </Link>
+          <Link href={routes.fleetConsistency()} className="text-body-small">
+            {t('consistencyView')}
+          </Link>
           <Link href={routes.fleetMap()} className="text-body-small">
             {t('mapView')}
           </Link>

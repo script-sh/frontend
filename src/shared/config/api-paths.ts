@@ -130,6 +130,7 @@ export const apiPaths: {
   workspaceChangesCalendar(workspaceId: string, days: number): ApiPath
   workspaceHealth(workspaceId: string): ApiPath
   fleetSearch(workspaceId: string, q: FleetSearchParams): ApiPath
+  fleetConsistency(workspaceId: string, label: string, value: string | undefined): ApiPath
   versionJobs(id: string): ApiPath
   playbookJobs(id: string, q: JobListParams): ApiPath
   machineJobs(id: string, q: JobListParams): ApiPath
@@ -345,6 +346,13 @@ export const apiPaths: {
       `/workspaces/${encodeURIComponent(workspaceId)}/changes/calendar?${new URLSearchParams({ days: String(days) }).toString()}`,
     ),
   workspaceHealth: (workspaceId) => path(`/workspaces/${encodeURIComponent(workspaceId)}/health`),
+  fleetConsistency: (workspaceId, label, value) => {
+    const search = new URLSearchParams({ label })
+    if (value !== undefined) search.set('value', value)
+    return path(
+      `/workspaces/${encodeURIComponent(workspaceId)}/fleet/consistency?${search.toString()}`,
+    )
+  },
   fleetSearch: (workspaceId, q) => {
     const search = new URLSearchParams({ q: q.q })
     if (q.kind !== undefined) search.set('kind', q.kind)

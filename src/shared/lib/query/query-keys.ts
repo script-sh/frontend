@@ -27,6 +27,8 @@ export const queryKeys = {
     ['workspace-changes', workspace, attribution] as const,
   changesCalendar: (workspace: string) => ['changes-calendar', workspace] as const,
   workspaceHealth: (workspace: string) => ['workspace-health', workspace] as const,
+  fleetConsistency: (workspace: string, label: string, value: string) =>
+    ['fleet-consistency', workspace, label, value] as const,
   fleetSearch: (workspace: string, params: Record<string, string | number | undefined>) =>
     ['fleet-search', workspace, params] as const,
   alertRules: (workspaceId: string) => ['alert-rules', workspaceId] as const,

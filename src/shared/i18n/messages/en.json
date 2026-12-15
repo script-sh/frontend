@@ -1881,7 +1881,8 @@
     "searchInstalled": "Find installed software across machines",
     "changesFeed": "What changed",
     "mapView": "Map view",
-    "dashboardView": "Dashboard"
+    "dashboardView": "Dashboard",
+    "consistencyView": "Consistency"
   },
   "jobs": {
     "kind": {
@@ -3628,5 +3629,21 @@
     "noAlerts": "Nothing is firing.",
     "changes": "Changes in the last weeks",
     "allChanges": "Open the full feed"
+  },
+  "consistency": {
+    "title": "Role consistency",
+    "lead": "Machines of one role should carry the same packages. This shows where they do not: a different version, or a package a machine lacks.",
+    "label": "Group by label",
+    "apply": "Show",
+    "groups": "Groups",
+    "failed": "Could not compare the machines.",
+    "noGroups": "No machine with an inventory has the label {label}.",
+    "needTwo": "A group needs at least two machines with an inventory to be compared.",
+    "silent": "{count, plural, one {# machine in this group has not sent an inventory yet and is left out.} other {# machines in this group have not sent an inventory yet and are left out.}}",
+    "same": "All {count} machines carry the same packages.",
+    "summary": "{packages} packages differ across {machines} machines. The grey version is what most hold; the number beside a machine is how often it is off.",
+    "more": "Only the first ones are shown.",
+    "package": "Package",
+    "missing": "missing"
   }
 }

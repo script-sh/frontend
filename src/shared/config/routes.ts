@@ -68,6 +68,7 @@ export const routes: {
   }): Href
   fleetChanges(): Href
   fleetMap(): Href
+  fleetConsistency(): Href
   fleetDashboard(): Href
   fleetMachine(id: string, q?: { tab?: string | undefined; range?: string | undefined }): Href
   connect(): Href
@@ -124,6 +125,7 @@ export const routes: {
     }),
   fleetChanges: () => '/fleet/changes' as Href,
   fleetMap: () => '/fleet/map' as Href,
+  fleetConsistency: () => '/fleet/consistency' as Href,
   fleetDashboard: () => '/fleet/dashboard' as Href,
   fleetSearch: (q) =>
     withQuery('/fleet/search', {
