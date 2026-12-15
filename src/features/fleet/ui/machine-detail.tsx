@@ -8,7 +8,13 @@ import { MachineHealth } from '@/features/health'
 import { MachineTools } from '@/features/inspections'
 import { MachineInventory } from '@/features/inventory'
 import { MachineLive } from '@/features/live'
-import { DEFAULT_RANGE, MachineMetrics, type MetricsRange, parseRange } from '@/features/metrics'
+import {
+  AvailabilityStrip,
+  DEFAULT_RANGE,
+  MachineMetrics,
+  type MetricsRange,
+  parseRange,
+} from '@/features/metrics'
 import { MachineRecommendations } from '@/features/recommendations'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
 import { routes } from '@/shared/config/routes'
@@ -395,6 +401,8 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
       {selected === 'overview' && machine.revoked_at === null ? (
         <MachineLive machineId={machine.id} />
       ) : null}
+
+      {selected === 'overview' ? <AvailabilityStrip machineId={machine.id} /> : null}
 
       {selected === 'overview' ? (
         <MachineMetrics

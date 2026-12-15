@@ -1,6 +1,7 @@
 export type { SparklineMetric } from './api/metrics'
 export { DEFAULT_RANGE, METRIC_RANGES, type MetricsRange, parseRange } from './model/range'
 export { useSparklines } from './model/use-metrics'
+export { AvailabilityStrip } from './ui/availability-strip'
 export { MachineMetrics } from './ui/machine-metrics'
 export { MetricChart } from './ui/metric-chart'
 export { MetricSparkline } from './ui/metric-sparkline'
