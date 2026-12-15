@@ -7,7 +7,11 @@ export type JobBadge = { tone: Tone; key: string }
 export function jobBadge(job: Pick<Job, 'state' | 'outcome'>): JobBadge {
   if (job.state !== 'finished' || job.outcome === null) {
     const tone: Tone =
-      job.state === 'running' ? 'accent' : job.state === 'expired' ? 'attention' : 'neutral'
+      job.state === 'running' || job.state === 'awaiting_reboot'
+        ? 'accent'
+        : job.state === 'expired'
+          ? 'attention'
+          : 'neutral'
     return { tone, key: `state.${job.state}` }
   }
   const tone: Tone =
@@ -29,13 +33,16 @@ export function stepTone(status: StepStatus): Tone {
 }
 
 export function isLive(jobs: readonly Pick<Job, 'state'>[]): boolean {
-  return jobs.some((job) => job.state === 'queued' || job.state === 'running')
+  return jobs.some(
+    (job) => job.state === 'queued' || job.state === 'running' || job.state === 'awaiting_reboot',
+  )
 }
 
 const KNOWN_ERRORS: Record<string, string> = {
   superseded: 'error.superseded',
   'machine revoked': 'error.machineRevoked',
   'the machine stopped reporting': 'error.stoppedReporting',
+  'the machine did not come back': 'error.notComingBack',
 }
 
 export function jobErrorKey(error: string | null): string | null {
@@ -44,7 +51,7 @@ export function jobErrorKey(error: string | null): string | null {
 }
 
 export function permissionFor(kind: JobKind): 'manage' | 'edit' {
-  return kind === 'apply' ? 'manage' : 'edit'
+  return kind === 'apply' || kind === 'reboot' ? 'manage' : 'edit'
 }
 
 export type SummaryPart = { key: 'changed' | 'ran' | 'drift' | 'failed'; count: number }

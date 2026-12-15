@@ -88,14 +88,17 @@ function JobRow({
           <Link href={routes.fleetMachine(job.machine.id)} className="text-body-small">
             {job.machine.name}
           </Link>
-        ) : (
+        ) : job.playbook_id !== null && job.version_id !== null && job.version_number !== null ? (
           <Link
             href={routes.playbookVersion(job.playbook_id, job.version_id)}
             className="text-body-small"
           >
             {t('list.version', { number: job.version_number })}
           </Link>
-        )}
+        ) : null}
+        {job.kind === 'inspect' && typeof job.params?.inspection === 'string' ? (
+          <span className="text-body-small text-fg-muted">{job.params.inspection}</span>
+        ) : null}
         {job.steps === null || summary === null ? null : (
           <span className="text-body-small text-fg-muted">
             {[

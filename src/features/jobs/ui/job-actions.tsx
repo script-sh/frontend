@@ -11,7 +11,7 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { Field } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Segmented } from '@/shared/ui/segmented'
-import type { Dispatched, JobKind } from '../api/jobs'
+import type { Dispatched, VersionedKind } from '../api/jobs'
 import { dispatchErrorKey, dispatchPlan, permissionFor, type TargetMode } from '../model/job-view'
 import { useDispatch } from '../model/use-jobs'
 
@@ -26,7 +26,7 @@ export type JobActionsProps = {
 export function JobActions({ versionId, workspaceId, onDispatched }: JobActionsProps): ReactNode {
   const t = useTranslations('jobs.dispatch')
   const role = useWorkspaceRole(workspaceId)
-  const [kind, setKind] = useState<JobKind | null>(null)
+  const [kind, setKind] = useState<VersionedKind | null>(null)
   const kinds = (['apply', 'check'] as const).filter((each) => allows(role, permissionFor(each)))
 
   if (kinds.length === 0) return null
@@ -60,7 +60,7 @@ function DispatchDialog({
   onClose,
   onDispatched,
 }: {
-  kind: JobKind
+  kind: VersionedKind
   versionId: string
   workspaceId: string
   onClose(): void

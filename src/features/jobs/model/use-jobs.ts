@@ -13,8 +13,8 @@ import {
   getMachineJobs,
   getPlaybookJobs,
   type Job,
-  type JobKind,
   type JobPage,
+  type VersionedKind,
 } from '../api/jobs'
 import { isLive } from './job-view'
 
@@ -74,7 +74,7 @@ export function useJobs(source: JobSource, limit: number) {
 
 export function useDispatch(versionId: string) {
   const queryClient = useQueryClient()
-  return useMutation<Dispatched, ApiError, { kind: JobKind; target: DispatchTarget }>({
+  return useMutation<Dispatched, ApiError, { kind: VersionedKind; target: DispatchTarget }>({
     mutationFn: ({ kind, target }) => dispatchJobs(versionId, kind, target),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['jobs'] })

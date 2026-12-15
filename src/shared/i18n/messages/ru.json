@@ -1883,14 +1883,17 @@
   "jobs": {
     "kind": {
       "apply": "Применение",
-      "check": "Проверка дрейфа"
+      "check": "Проверка дрейфа",
+      "inspect": "Проверка",
+      "reboot": "Перезагрузка"
     },
     "state": {
       "queued": "Ожидает",
       "running": "Выполняется",
       "finished": "Завершено",
       "cancelled": "Отменено",
-      "expired": "Не взято"
+      "expired": "Не взято",
+      "awaiting_reboot": "Перезагружается"
     },
     "outcome": {
       "ok": "Применено",
@@ -1910,7 +1913,8 @@
     "error": {
       "superseded": "Заменено более новым заданием того же вида.",
       "machineRevoked": "Машина отозвана.",
-      "stoppedReporting": "Машина перестала отвечать во время выполнения."
+      "stoppedReporting": "Машина перестала отвечать во время выполнения.",
+      "notComingBack": "Машина не вернулась за 10 минут."
     },
     "dispatch": {
       "open": {
@@ -1941,7 +1945,8 @@
       "reason": {
         "revoked": "отозвана",
         "out_of_scope": "её токен сервера не открывает этот плейбук",
-        "no_job_channel": "её агент устарел — обновите scriptsh"
+        "no_job_channel": "её агент устарел — обновите scriptsh",
+        "agent_too_old": "её агент пока этого не умеет — обновите scriptsh"
       },
       "allMachines": "Все машины",
       "invalidSelector": "Метки — пары key=value через запятую.",
