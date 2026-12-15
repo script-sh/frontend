@@ -7,6 +7,7 @@ import { MachineTimeline } from '@/features/changes'
 import { MachineHealth } from '@/features/health'
 import { MachineTools } from '@/features/inspections'
 import { MachineInventory } from '@/features/inventory'
+import { MachineLive } from '@/features/live'
 import { DEFAULT_RANGE, MachineMetrics, type MetricsRange, parseRange } from '@/features/metrics'
 import { MachineRecommendations } from '@/features/recommendations'
 import { allows, useWorkspaceRole } from '@/features/workspaces'
@@ -390,6 +391,10 @@ export function MachineDetail({ id, jobs }: MachineDetailProps): ReactNode {
       </UnderlineNav>
 
       {selected === 'overview' ? <MachineHealth machineId={machine.id} /> : null}
+
+      {selected === 'overview' && machine.revoked_at === null ? (
+        <MachineLive machineId={machine.id} />
+      ) : null}
 
       {selected === 'overview' ? (
         <MachineMetrics
