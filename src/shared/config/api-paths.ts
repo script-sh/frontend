@@ -104,6 +104,8 @@ export const apiPaths: {
   machineRecommendationDraft(id: string): ApiPath
   recommendationSummary(workspaceId: string): ApiPath
   machineScan(id: string): ApiPath
+  machineHealth(id: string): ApiPath
+  workspaceHealth(workspaceId: string): ApiPath
   fleetSearch(workspaceId: string, q: FleetSearchParams): ApiPath
   versionJobs(id: string): ApiPath
   playbookJobs(id: string, q: JobListParams): ApiPath
@@ -306,6 +308,8 @@ export const apiPaths: {
   recommendationSummary: (workspaceId) =>
     path(`/workspaces/${encodeURIComponent(workspaceId)}/recommendations/summary`),
   machineScan: (id) => path(`/machines/${encodeURIComponent(id)}/scan`),
+  machineHealth: (id) => path(`/machines/${encodeURIComponent(id)}/health`),
+  workspaceHealth: (workspaceId) => path(`/workspaces/${encodeURIComponent(workspaceId)}/health`),
   fleetSearch: (workspaceId, q) => {
     const search = new URLSearchParams({ q: q.q })
     if (q.kind !== undefined) search.set('kind', q.kind)
